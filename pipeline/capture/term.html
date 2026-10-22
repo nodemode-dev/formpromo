@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  @font-face { font-family: 'JBM'; src: url('package/files/jetbrains-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'JBM'; src: url('package/files/jetbrains-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+  @font-face { font-family: 'JBM'; src: url('package/files/jetbrains-mono-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
+  html, body { margin: 0; background: transparent; }
+  .term { position: absolute; left: 20px; top: 20px; width: var(--w, 860px); height: var(--h, 1000px); border-radius: 14px; overflow: hidden;
+          background: rgba(13, 13, 17, 0.94); border: 1px solid rgba(255,255,255,.10); box-shadow: 0 30px 80px rgba(0,0,0,.55);
+          font: 400 17px/1.55 'JBM', 'DejaVu Sans Mono', monospace; color: #d7d7df; }
+  .bar { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid rgba(255,255,255,.07); color: #8d8d99; font-size: 13px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; } .r { background: #ff5f57; } .y { background: #febc2e; } .g { background: #28c840; }
+  .title { margin-left: 12px; }
+  .body { padding: 18px 22px; height: calc(100% - 40px); box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+  .line { white-space: pre-wrap; word-break: break-word; }
+  .prompt { color: #f4f4f6; } .prompt b { color: #f97316; font-weight: 700; }
+  .tool { margin-top: 10px; } .tool .dot2 { color: #7ee2a8; } .tool .name { color: #ffffff; font-weight: 700; } .tool .mcp { color: #8d8d99; } .tool .args { color: #9c9cab; }
+  .res { color: #8d8d99; } .res .el { color: #5d5d6a; }
+  .say { margin-top: 10px; color: #c9c9f5; }
+  .caret { display: inline-block; width: 9px; height: 19px; background: #f97316; vertical-align: -3px; margin-left: 2px; }
+  .work { margin-top: 10px; color: #f97316; }
+</style></head>
+<body>
+<div class="term"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">claude · formvis</span></div>
+<div class="body" id="body"></div></div>
+<script>
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  // items: [{kind:'prompt'|'tool'|'res'|'say'|'work', text, name, args}]
+  window.draw = (items, opts = {}) => {
+    const b = document.getElementById('body');
+    b.innerHTML = items.map((it) => {
+      if (it.kind === 'prompt') return `<div class="line prompt"><b>&gt;</b> ${esc(it.text)}${it.caret ? '<span class="caret"></span>' : ''}</div>`;
+      if (it.kind === 'tool') return `<div class="line tool"><span class="dot2">⏺</span> <span class="name">formvis - ${esc(it.name)}</span> <span class="mcp">(MCP)</span><span class="args">${esc(it.args)}</span></div>`;
+      if (it.kind === 'sh') return `<div class="line prompt"><b>$</b> ${esc(it.text)}${it.caret ? '<span class="caret"></span>' : ''}</div>`;
+      if (it.kind === 'out') return `<div class="line res">${esc(it.text)}</div>`;
+      if (it.kind === 'res') return `<div class="line res"><span class="el">  ⎿  </span>${esc(it.text)}</div>`;
+      if (it.kind === 'say') return `<div class="line say">⏺ ${esc(it.text)}</div>`;
+      if (it.kind === 'work') return `<div class="line work">✻ ${esc(it.text)}</div>`;
+      return '';
+    }).join('');
+  };
+  window.size = (w, h) => { document.documentElement.style.setProperty('--w', w + 'px'); document.documentElement.style.setProperty('--h', h + 'px'); };
+</script>
+</body></html>

@@ -1,0 +1,668 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>formvis film</title>
+<style>
+@font-face{font-family:Inter;src:url(assets/static/Inter-Regular.otf);font-weight:400;font-display:block}
+@font-face{font-family:Inter;src:url(assets/static/Inter-Medium.otf);font-weight:500;font-display:block}
+@font-face{font-family:Inter;src:url(assets/static/Inter-SemiBold.otf);font-weight:600;font-display:block}
+@font-face{font-family:Inter;src:url(assets/static/Inter-Bold.otf);font-weight:700;font-display:block}
+@font-face{font-family:JBM;src:url(assets/static/JetBrainsMono-Regular.ttf);font-weight:400;font-display:block}
+@font-face{font-family:JBM;src:url(assets/static/JetBrainsMono-Bold.ttf);font-weight:700;font-display:block}
+:root{--void:#050506;--ink:#f4f4f6;--dim:#8b8b96;--accent:#f97316;
+  --paint:linear-gradient(90deg,#3A7BFF 0%,#9A5CFF 30%,#FF4F7A 62%,#FFAE2B 88%)}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--void);font-family:Inter,sans-serif;color:var(--ink);
+  -webkit-font-smoothing:antialiased}
+#film{position:absolute;inset:0;overflow:hidden;background:var(--void)}
+.scene{position:absolute;inset:0;display:none;overflow:hidden;background:var(--void)}
+.scene.on{display:block}
+#veil{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.full{position:absolute;left:0;top:0;width:1920px;height:1080px;display:block}
+.bgimg{position:absolute;inset:0;width:1920px;height:1080px;display:block}
+.floor{position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(transparent,rgba(255,255,255,.018))}
+.glow{position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 50% 60%,rgba(255,255,255,.035),transparent 70%)}
+.stage{position:absolute;inset:0;perspective:2400px;transform-origin:50% 50%}
+.win{position:absolute;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.10);background:#111114;
+  box-shadow:0 40px 120px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.6);
+  -webkit-box-reflect:below 10px linear-gradient(transparent 64%,rgba(255,255,255,.14))}
+.win img,.panel img{display:block;width:100%;height:100%}
+.panel{position:absolute;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#111114;
+  box-shadow:0 30px 90px rgba(0,0,0,.85);-webkit-box-reflect:below 10px linear-gradient(transparent 70%,rgba(255,255,255,.11))}
+.title{position:absolute;left:0;right:0;text-align:center;font-weight:700;letter-spacing:-.02em;white-space:pre}
+.caret{display:inline-block;width:.07em;height:.86em;background:var(--accent);vertical-align:-.06em;margin-left:.07em}
+.sub{position:absolute;left:0;right:0;text-align:center;font-weight:500;color:#b9b9c4;font-size:28px}
+.tag{position:absolute;font:500 15px/1 JBM,monospace;color:#cfcfd6;letter-spacing:.1em;text-transform:uppercase}
+.keys{position:absolute;left:0;right:0;top:952px;display:flex;justify-content:center;gap:12px}
+.key{display:inline-flex;align-items:center;justify-content:center;min-width:66px;height:66px;padding:0 18px;border-radius:14px;
+  background:#17171c;border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 0 #0b0b0e,0 20px 40px rgba(0,0,0,.6);
+  font:600 28px Inter;color:#fff}
+.key.acc{border-color:rgba(249,115,22,.7);box-shadow:0 6px 0 #0b0b0e,0 0 0 1px rgba(249,115,22,.35),0 20px 40px rgba(0,0,0,.6)}
+.pill{position:absolute;padding:12px 22px;border-radius:999px;background:rgba(10,10,12,.72);border:1px solid rgba(255,255,255,.14);
+  font-weight:600;font-size:22px;white-space:nowrap}
+.term{position:absolute}
+.term img{display:block;width:100%;height:100%}
+.chips{position:absolute;display:flex;gap:10px;flex-wrap:nowrap}
+.chip{padding:9px 16px;border-radius:999px;font-weight:600;font-size:18px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(10,10,12,.6);color:rgba(255,255,255,.35);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.chip i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.2);display:block}
+.chip.on{color:#fff;border-color:rgba(255,255,255,.28);background:rgba(16,16,20,.85)}
+.chip.on i{background:var(--accent);box-shadow:0 0 10px rgba(249,115,22,.9)}
+.chip.now{border-color:rgba(249,115,22,.85)}
+.oswin{position:absolute;border-radius:10px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.8);border:1px solid rgba(255,255,255,.12);
+  -webkit-box-reflect:below 8px linear-gradient(transparent 70%,rgba(255,255,255,.1))}
+.oswin .bar{height:34px;display:flex;align-items:center;padding:0 12px;font-size:14px;font-weight:500;color:#cfcfd6;gap:8px}
+.oswin img{display:block;width:540px;height:304px}
+.dot{width:12px;height:12px;border-radius:50%}
+.wall{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+.wall img{position:absolute;width:560px;height:315px;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.85);border:1px solid rgba(255,255,255,.1)}
+.mono{font-family:JBM,monospace}
+</style>
+<script src="data/takes.js"></script>
+<script src="data/versions.js"></script>
+<script src="data/intro.js"></script>
+</head><body><div id="film"></div><div id="veil"></div>
+<script>
+'use strict';
+const Q = new URLSearchParams(location.search);
+const VKEY = Q.get('v') || 'master__graphite-run';
+const ASSETS = Q.get('assets') || 'assets';
+const V = window.VERSIONS[VKEY];
+const T = window.TAKES;
+const FPS = 30;
+window.FPS = FPS;
+window.TOTAL_FRAMES = V.frames;
+const film = document.getElementById('film');
+const veil = document.getElementById('veil');
+
+// ---------------------------------------------------------------- helpers (all pure functions of the frame)
+const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+const easeInOutCubic = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOutExpo = t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+const easeInCubic = t => t * t * t;
+const tw = (lf, s, d, e) => { const p = clamp01((lf - s) / Math.max(1, d)); return e ? e(p) : p; };
+const px = v => v.toFixed(2) + 'px';
+const el = (tag, cls, css, html) => { const e = document.createElement(tag); if (cls) e.className = cls;
+  if (css) e.style.cssText = css; if (html !== undefined) e.innerHTML = html; return e; };
+const pending = [];
+function setSrc(img, src) {
+  if (img.__src === src) return;
+  img.__src = src; img.src = src;
+  pending.push(img.decode().catch(() => {}));
+}
+const pad5 = n => String(n).padStart(5, '0');
+const wsrc = (take, i) => `${ASSETS}/takes/${take}/w/${pad5(i)}.jpg`;
+const psrc = (take, i) => `${ASSETS}/takes/${take}/p/${pad5(i)}.jpg`;
+const S = name => `${ASSETS}/static/${name}`;
+function style(e, o) { for (const k in o) { if (e.__st === undefined) e.__st = {}; if (e.__st[k] !== o[k]) { e.__st[k] = o[k]; e.style[k] = o[k]; } } }
+
+// typed title with an orange caret: chars typed from frame s at `per` frames a char, caret blinks once typed
+function typed(node, text, lf, s, per, opts) {
+  opts = opts || {};
+  const n = Math.max(0, Math.min(text.length, Math.floor((lf - s) / per) + 1));
+  const done = lf - s >= text.length * per;
+  const blinkOn = !done || (Math.floor((lf - s - text.length * per) / 15) % 2 === 0);
+  const caretOn = lf >= s && (opts.caret !== false) && blinkOn && !(opts.hideAfter && lf > opts.hideAfter);
+  const html = (lf < s ? '' : esc(text.slice(0, n))) + `<span class="caret" style="opacity:${caretOn ? 1 : 0}"></span>`;
+  if (node.__h !== html) { node.__h = html; node.innerHTML = html; }
+}
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+// ---------------------------------------------------------------- take time remapping
+// Fits a recorded take into its slot without fast-forwarding. Menu navigation is cut out (each cut is a short
+// dissolve), typing runs a little quicker, app-clock runs stay real time, and everything else plays at one steady
+// speed of at most MAX_SPEED. If it still does not fit, the start is trimmed. Every card ends holding its result.
+const MAX_SPEED = 1.4, DISSOLVE = 7;
+function remap(takeName, durF, o) {
+  o = Object.assign({ from: 0, to: 1e9, maxSpeed: MAX_SPEED }, o || {});
+  const tk = T[takeName], plan = tk.plan || { skip: [], fast: [], keep: [] };
+  const n = tk.t.length;
+  const tEnd = Math.min(o.to, tk.t[n - 1] + tk.dur[n - 1]);
+  let spans = [[o.from, tEnd]];
+  for (const [a, b] of plan.skip) {
+    const next = [];
+    for (const [s0, e0] of spans) {
+      if (b <= s0 || a >= e0) { next.push([s0, e0]); continue; }
+      if (a > s0) next.push([s0, a]);
+      if (b < e0) next.push([b, e0]);
+    }
+    spans = next;
+  }
+  spans = spans.filter(([s0, e0]) => e0 - s0 > 0.05);
+  const tail = Math.round(Math.max(12, Math.min(30, durF * .22)));
+  const avail = (durF - tail) / FPS;
+  const inR = (t, rr) => rr.some(([a, b]) => t >= a && t < b);
+  const rateAt = (t, v) => inR(t, plan.keep) ? 1 : inR(t, plan.fast) ? Math.max(v, Math.min(2.6, v * 1.8)) : v;
+  const STEP = 1 / 120;
+  const outLen = (sp, v) => { let d = 0; for (const [s0, e0] of sp) for (let t = s0; t < e0; t += STEP) d += Math.min(STEP, e0 - t) / rateAt(t, v); return d; };
+  let v = 1;
+  if (outLen(spans, 1) > avail) {
+    if (outLen(spans, o.maxSpeed) > avail) {
+      v = o.maxSpeed;
+      while (spans.length > 1 || (spans.length === 1 && spans[0][1] - spans[0][0] > .1)) {
+        const over = outLen(spans, v) - avail;
+        if (over <= 0) break;
+        const d0 = outLen([spans[0]], v);
+        if (d0 <= over + 1e-6 && spans.length > 1) { spans.shift(); continue; }
+        let t = spans[0][0], acc = 0;
+        while (t < spans[0][1] && acc < over) { acc += STEP / rateAt(t, v); t += STEP; }
+        spans[0] = [t, spans[0][1]]; break;
+      }
+    } else {
+      let lo = 1, hi = o.maxSpeed;
+      for (let it = 0; it < 24; it++) { const mid = (lo + hi) / 2; if (outLen(spans, mid) > avail) lo = mid; else hi = mid; }
+      v = hi;
+    }
+  }
+  const frameAt = t => { let lo = 0, hi = n - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (tk.t[mid] <= t + 1e-6) lo = mid; else hi = mid - 1; } return lo; };
+  const idx = new Int32Array(durF), prev = new Int32Array(durF).fill(-1), alpha = new Float32Array(durF).fill(1), srcT = new Float64Array(durF);
+  let si = 0, t = spans.length ? spans[0][0] : o.from, joinAt = -99, joinPrev = -1, done = !spans.length;
+  for (let j = 0; j < durF; j++) {
+    if (done) { idx[j] = j ? idx[j - 1] : frameAt(o.from); srcT[j] = j ? srcT[j - 1] : o.from; continue; }
+    idx[j] = frameAt(t); srcT[j] = t;
+    if (joinPrev >= 0 && j - joinAt < DISSOLVE) { prev[j] = joinPrev; alpha[j] = easeInOutCubic((j - joinAt + 1) / (DISSOLVE + 1)); }
+    let remain = 1 / FPS;
+    while (remain > 1e-9 && !done) {
+      const r = rateAt(t, v), e0 = spans[si][1], can = (e0 - t) / r;
+      if (can > remain) { t += remain * r; remain = 0; }
+      else {
+        remain -= can; t = e0;
+        if (si + 1 < spans.length) { joinPrev = frameAt(e0 - 1e-3); si++; t = spans[si][0]; joinAt = j + 1; }
+        else done = true;
+      }
+    }
+  }
+  return { idx, prev, alpha, srcT, v };
+}
+// output frame at which source time t plays, or -1 when that moment was cut
+function outFrameAt(map, t) {
+  for (let j = 0; j < map.srcT.length; j++) if (map.srcT[j] >= t - 1e-6) return map.srcT[j] - t > .25 ? -1 : j;
+  return -1;
+}
+// two stacked images: the current frame over the previous one while a dissolve runs
+function dualImg(parent) {
+  const base = el('img', '', 'position:absolute;left:0;top:0;width:100%;height:100%;visibility:hidden');
+  const top = el('img', '', 'position:absolute;left:0;top:0;width:100%;height:100%');
+  parent.append(base, top);
+  return { set(src, prevSrc, a) {
+    setSrc(top, src);
+    if (prevSrc) { setSrc(base, prevSrc); style(base, { visibility: 'visible' }); style(top, { opacity: a.toFixed(3) }); }
+    else { style(base, { visibility: 'hidden' }); style(top, { opacity: '1' }); }
+  } };
+}
+const KEYGLYPH = k => k === 'Cmd' ? '⌘' : k === 'Shift' ? '⇧' : k === 'Return' ? '↩' : k;
+
+// ---------------------------------------------------------------- scenes
+const SCENES = {};
+const COPY = {
+  C1: ['Layers.'], C2: ['Remove background.'], C3: ['Adjustment layers.'], C4: ['Type.'],
+  C5: ['Remove anything.', 'On your computer. No key, no cost.'], C6: ['Generative Fill.'], C7: ['Layer effects.'],
+  C8: ['Film looks.'], C9: ['Liquify.'], C10: ['Neural filters.', 'On your machine.'], C11: ['Keyframes. Video out.'],
+  C12: ['PSD in. PSD out.'], C13: ['600 megapixels. 4 GB of memory.'],
+};
+const WIDE = { C9: 1, C10: 1, C13: 1 };
+
+function cardScene(id, durF, m) {
+  const take = id;
+  const tk = T[take];
+  const [title, sub] = COPY[id];
+  const root = el('div', 'scene');
+  root.appendChild(el('div', 'glow'));
+  root.appendChild(el('div', 'floor'));
+  const tEl = el('div', 'title', 'top:78px;font-size:76px');
+  root.appendChild(tEl);
+  let sEl = null;
+  if (sub) { sEl = el('div', 'sub', 'top:178px'); sEl.textContent = sub; root.appendChild(sEl); }
+  const stage = el('div', 'stage'); root.appendChild(stage);
+  const wide = !!WIDE[id];
+  const W = wide ? { x: 250, y: 236, w: 1420 } : { x: 105, y: sub ? 262 : 246, w: 1150 };
+  const win = el('div', 'win', `left:${W.x}px;top:${W.y}px;width:${W.w}px;height:${W.w * 9 / 16}px`);
+  const wl = dualImg(win); stage.appendChild(win);
+  let panel = null, pl = null;
+  if (tk.panel && !wide) {
+    panel = el('div', 'panel', `left:1340px;top:${sub ? 250 : 232}px;width:470px;height:588px`);
+    pl = dualImg(panel); stage.appendChild(panel);
+  }
+  const keys = el('div', 'keys'); root.appendChild(keys);
+  const map = remap(take, durF);
+  const caps = [];
+  tk.events.forEach(e => { if (e.kind === 'key' && e.cap && !e.held) { const o = outFrameAt(map, e.t); if (o >= 0) caps.push([o, e.cap]); } });
+  // C4: the title is retyped as "Warp." when the warp lands
+  let warpAt = -1;
+  if (id === 'C4') { const ev = tk.events.find(e => e.kind === 'cut' && e.label === 'warped'); warpAt = ev ? outFrameAt(map, ev.t) : -1; }
+  const per = durF >= 100 && title.length <= 20 ? 2 : 1;
+  // once the take reaches its last frame, the zoom panel eases over to the result
+  const lastI = tk.t.length - 1;
+  let jL = -1; if (pl && tk.result) for (let j = 0; j < durF; j++) if (map.idx[j] === lastI) { jL = j; break; }
+  return { root, update(lf) {
+    if (warpAt >= 0 && lf >= warpAt) {
+      const del = Math.min(5, lf - warpAt);
+      if (del < 5) typed(tEl, 'Type.'.slice(0, 5 - del), 0, 0, 1);
+      else typed(tEl, 'Warp.', lf, warpAt + 5, 2);
+    } else typed(tEl, title, lf, 1, per);
+    if (sEl) style(sEl, { opacity: tw(lf, 10, 14).toFixed(3) });
+    // window and panel ease in, then drift very slightly
+    const p = tw(lf, 0, 16, easeOutCubic), p2 = tw(lf, 5, 16, easeOutCubic);
+    const drift = lf / durF;
+    const ry = wide ? 0 : 8;
+    style(win, { transform: `translateX(${px((1 - p) * -70)}) rotateY(${ry}deg) rotateX(${wide ? 3 : 0}deg) scale(${(1 + .012 * drift).toFixed(4)})`, opacity: p.toFixed(3) });
+    if (panel) style(panel, { transform: `translateX(${px((1 - p2) * 70)}) rotateY(-10deg)`, opacity: p2.toFixed(3) });
+    const j = Math.min(lf, durF - 1), si = map.idx[j], pi = map.prev[j], al = map.alpha[j];
+    wl.set(wsrc(take, si), pi >= 0 ? wsrc(take, pi) : null, al);
+    if (pl) {
+      const ra = jL >= 0 ? easeInOutCubic(tw(lf, jL + 3, 14)) : 0;
+      if (ra > 0) pl.set(`${ASSETS}/takes/${take}/p/r.jpg`, psrc(take, lastI), ra);
+      else pl.set(psrc(take, si), pi >= 0 ? psrc(take, pi) : null, al);
+    }
+    let html = '';
+    for (const [o, cap] of caps) {
+      if (lf >= o && lf < o + 30) {
+        const a = tw(lf, o, 5, easeOutCubic) * (1 - tw(lf, o + 23, 7));
+        html = cap.split(' ').map(k => `<span class="key acc" style="opacity:${a.toFixed(3)};transform:translateY(${px((1 - a) * 12)})">${KEYGLYPH(k)}</span>`).join('');
+      }
+    }
+    if (keys.__h !== html) { keys.__h = html; keys.innerHTML = html; }
+  } };
+}
+for (const id of Object.keys(COPY)) SCENES[id] = (d, m) => cardScene(id, d, m);
+
+// ---- S01 / S02 / S03: the intro picture (a placeholder until the final image arrives) under a slow camera
+const CAM = window.INTRO.cam;
+const VIEW_CONTAIN = { cx: .5, cy: .5, z: 1080 / 1280 };
+const V1A = { cx: CAM.s01.cx, cy: CAM.s01.cy, z: CAM.s01.z0 }, V1B = { cx: CAM.s01.cx, cy: CAM.s01.cy, z: CAM.s01.z1 };
+const V2 = { cx: CAM.s02.cx, cy: CAM.s02.cy, z: CAM.s02.z };
+const lerpView = (a, b, q) => ({ cx: lerp(a.cx, b.cx, q), cy: lerp(a.cy, b.cy, q), z: a.z * Math.pow(b.z / a.z, q) });
+function plate(parent) {   // a 1920x1280 picture box; view() places it so (cx, cy) sits mid-frame at zoom z
+  const im = el('img', '', 'position:absolute;left:0;top:0;width:1920px;height:1280px;transform-origin:0 0;display:block');
+  im.src = S('intro.jpg'); pending.push(im.decode().catch(() => {}));
+  parent.appendChild(im);
+  return v => style(im, { transform: `translate(${px(960 - v.cx * 1920 * v.z)},${px(540 - v.cy * 1280 * v.z)}) scale(${v.z.toFixed(5)})` });
+}
+SCENES.S01 = (durF) => {
+  const root = el('div', 'scene');
+  const view = plate(root);
+  return { root, update(lf) { view(lerpView(V1A, V1B, lf / durF)); }, tin: 12 };
+};
+SCENES.S02 = (durF) => {
+  const root = el('div', 'scene');
+  const view = plate(root);
+  return { root, update(lf) { view(lerpView(V1B, V2, easeInOutCubic(tw(lf, 0, durF * .82)))); } };
+};
+SCENES.S03 = (durF, m, ver) => {
+  const root = el('div', 'scene');
+  root.appendChild(el('div', 'glow')); root.appendChild(el('div', 'floor'));
+  const mD = Math.max(0, Math.min(durF - 30, m.drop1 !== undefined ? m.drop1 : 60));
+  const hasS02 = ver.shots.some(s => s.id === 'S02');
+  const full = el('div', '', 'position:absolute;inset:0;overflow:hidden;background:#000'); root.appendChild(full);
+  const fullView = plate(full);
+  const stage = el('div', 'stage'); root.appendChild(stage);
+  // the 1920x1080 app frame flies from filling the screen to its floating pose
+  const box = el('div', '', 'position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0');
+  const winBox = el('div', 'win', 'position:absolute;left:0;top:0;width:1920px;height:1080px;border-radius:20px;-webkit-box-reflect:none');
+  const winImg = el('img'); winImg.src = S('opener_window.jpg'); pending.push(winImg.decode().catch(() => {}));
+  winBox.appendChild(winImg); box.appendChild(winBox);
+  // the picture on the formvis canvas (measured) and in the frame when the camera has pulled all the way back
+  const docW = 1227, docX = 84, docY = 174, fsW = 1620, fsX = 150, fsY = 0;
+  const k0 = docW / fsW;
+  const ov = el('div', '', `position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000;transform-origin:0 0;transform:translate(${px(docX - fsX * k0)},${px(docY - fsY * k0)}) scale(${k0.toFixed(5)})`);
+  plate(ov)(VIEW_CONTAIN);
+  box.appendChild(ov); stage.appendChild(box);
+  const P0 = { s: 1 / k0, x: fsX - docX / k0, y: fsY - docY / k0, ry: 0, rx: 0 };
+  const P1 = { s: 1080 / 1920, x: 740, y: 230, ry: -14, rx: 3 };
+  const text = el('div', '', 'position:absolute;left:150px;top:396px');
+  const meet = el('div', '', 'font-weight:500;font-size:42px;color:var(--dim)'); meet.textContent = 'Meet';
+  const big = el('div', '', 'font-weight:700;font-size:118px;letter-spacing:-.035em;line-height:1.02'); big.textContent = 'formvis.';
+  const by = el('div', '', 'margin-top:18px;font-size:26px;color:var(--dim)'); by.textContent = 'by NodeMode';
+  text.append(meet, big, by); root.appendChild(text);
+  return { root, update(lf) {
+    if (lf < mD) {
+      // pull back to the whole picture (the short cut pans first)
+      let v;
+      if (hasS02) v = lerpView(V2, VIEW_CONTAIN, easeInOutCubic(lf / mD));
+      else {
+        const a = Math.round(mD * .45);
+        v = lf < a ? lerpView(V1B, V2, easeInOutCubic(lf / a)) : lerpView(V2, VIEW_CONTAIN, easeInOutCubic((lf - a) / (mD - a)));
+      }
+      fullView(v);
+      style(full, { display: 'block' }); style(box, { visibility: 'hidden' });
+    } else { style(full, { display: 'none' }); style(box, { visibility: 'visible' }); }
+    const p = easeInOutCubic(tw(lf, mD, 34));
+    const P = { s: lerp(P0.s, P1.s, p), x: lerp(P0.x, P1.x, p), y: lerp(P0.y, P1.y, p), ry: lerp(0, P1.ry, p), rx: lerp(0, P1.rx, p) };
+    const drift = tw(lf, mD + 34, durF - mD - 34);
+    const cx = 960 * P.s, cy = 540 * P.s;
+    style(box, { transform: `translate(${px(P.x - 10 * drift + cx)},${px(P.y + cy)}) rotateY(${P.ry.toFixed(3)}deg) rotateX(${P.rx.toFixed(3)}deg) translate(${px(-cx)},${px(-cy)}) scale(${P.s.toFixed(5)})` });
+    style(winBox, { webkitBoxReflect: p > .98 ? 'below 18px linear-gradient(transparent 64%,rgba(255,255,255,.14))' : 'none',
+      boxShadow: p > .02 ? '0 60px 180px rgba(0,0,0,.85)' : 'none' });
+    style(ov, { opacity: (1 - tw(lf, mD + 6, 22)).toFixed(3) });
+    style(meet, { opacity: tw(lf, mD - 8, 8).toFixed(3) });
+    const b = tw(lf, mD - 5, 5, easeOutCubic);
+    style(big, { opacity: b.toFixed(3), transform: `translateY(${px((1 - b) * 26)})` });
+    style(by, { opacity: tw(lf, mD + 10, 12).toFixed(3) });
+  } };
+};
+
+// ---- C14: and everything else, a tilted wall of the real windows
+SCENES.C14 = (durF) => {
+  const root = el('div', 'scene');
+  root.appendChild(el('div', 'glow'));
+  const tEl = el('div', 'title', 'top:78px;font-size:76px;z-index:2'); root.appendChild(tEl);
+  const stage = el('div', 'stage', 'perspective:2000px'); root.appendChild(stage);
+  const wall = el('div', 'wall'); stage.appendChild(wall);
+  const n = T.wall, cols = 5, imgs = [];
+  for (let k = 0; k < 15; k++) {
+    const c = k % cols, r = Math.floor(k / cols);
+    const im = el('img', '', `left:${(c - 2) * 600 - 280 + (r % 2) * 300}px;top:${(r - 1) * 355 - 157}px`);
+    im.src = S(`wall_${String(k % n).padStart(2, '0')}.jpg`); pending.push(im.decode().catch(() => {}));
+    wall.appendChild(im); imgs.push(im);
+  }
+  return { root, update(lf) {
+    const d = lf / durF;
+    const inP = tw(lf, 0, 16, easeOutCubic);
+    style(wall, { transform: `translate(-50%,-50%) translateY(${px(90)}) rotateX(${(24 - 4 * d).toFixed(3)}deg) rotateY(${(-22 + 6 * d).toFixed(3)}deg) rotateZ(6deg) translateX(${px(160 - 320 * d)}) translateZ(${px(-260 + 80 * inP)})`,
+      opacity: inP.toFixed(3) });
+    imgs.forEach((im, k) => style(im, { opacity: tw(lf, k * .8, 8).toFixed(3) }));
+    typed(tEl, 'And everything else.', lf, 1, Math.max(1, Math.min(3, Math.floor(durF / 50))));
+  } };
+};
+
+// ---- A1: the turn
+SCENES.A1 = (durF) => {
+  const root = el('div', 'scene');
+  const small = el('div', 'title', 'top:330px;font-size:40px;font-weight:500;color:var(--dim)'); small.textContent = 'formvis works with';
+  const big = el('div', 'title', 'top:390px;font-size:120px;letter-spacing:-.035em');
+  root.append(small, big);
+  const row = el('div', '', 'position:absolute;left:0;right:0;top:600px;display:flex;justify-content:center;gap:22px');
+  const names = ['Claude Code', 'Codex', 'Cursor'];
+  const pills = names.map(nm => { const p = el('div', 'pill', 'position:relative;font-size:28px;padding:16px 30px'); p.textContent = nm; row.appendChild(p); return p; });
+  root.appendChild(row);
+  const s = Math.max(2, Math.round(durF * .06));
+  return { root, update(lf) {
+    style(small, { opacity: tw(lf, 0, 8).toFixed(3) });
+    typed(big, 'your AI agents.', lf, s, Math.max(1, Math.min(2, Math.floor(durF / 50))));
+    pills.forEach((p, k) => { const a = tw(lf, s + 12 + k * 5, 8, easeOutCubic); style(p, { opacity: a.toFixed(3), transform: `translateY(${px((1 - a) * 16)})` }); });
+  } };
+};
+
+// ---- A2: the one-line setup, then "50 tools."
+SCENES.A2 = (durF) => {
+  const root = el('div', 'scene');
+  root.appendChild(el('div', 'glow'));
+  const tEl = el('div', 'title', 'top:150px;font-size:96px;letter-spacing:-.03em'); root.appendChild(tEl);
+  const term = el('div', 'term', 'left:390px;top:380px;width:1140px;height:460px;filter:drop-shadow(0 40px 80px rgba(0,0,0,.8))');
+  const img = el('img'); term.appendChild(img); root.appendChild(term);
+  const A2 = T.A2_terminal;
+  const typeEnd = Math.round(durF * .62);
+  return { root, update(lf) {
+    const st = tw(lf, 2, typeEnd - 2) * A2.st[A2.n - 1];
+    let k = 0; while (k < A2.n - 1 && A2.st[k + 1] <= st + 1e-6) k++;
+    setSrc(img, `${ASSETS}/takes/A2_terminal/${pad5(k)}.png`);
+    const a = tw(lf, 0, 10, easeOutCubic);
+    style(term, { opacity: a.toFixed(3), transform: `translateY(${px((1 - a) * 24)})` });
+    typed(tEl, '50 tools.', lf, typeEnd, 2);
+  } };
+};
+
+// ---- A3: consent, the click on Allow lands in the music's silence
+SCENES.A3 = (durF, m) => {
+  const root = el('div', 'scene');
+  const bg = el('img', 'bgimg'); bg.src = S('trails_blur.jpg'); pending.push(bg.decode().catch(() => {})); root.appendChild(bg);
+  const short = durF < 100;
+  const tEl = el('div', 'title', `top:${short ? 150 : 140}px;font-size:${short ? 70 : 72}px`); root.appendChild(tEl);
+  const sEl = el('div', 'sub', 'top:240px;font-size:28px'); sEl.textContent = 'Every agent edit is one undoable step. Anything that costs money asks first.';
+  if (!short) root.appendChild(sEl);
+  const panel = el('div', 'panel', 'left:520px;top:350px;width:880px;height:460px');
+  const img = el('img'); panel.appendChild(img); root.appendChild(panel);
+  const tk = T['A3-A6_agent'];
+  const click = tk.events.find(e => e.kind === 'click' && e.label === 'Allow');
+  const tClick = tk.t[click.frame];
+  let mB = m.brk !== undefined ? m.brk : Math.round(durF * .75);
+  mB = Math.max(18, Math.min(durF - 12, mB));
+  const title = short ? 'Your AI agent edits it.' : 'You stay in control.';
+  return { root, update(lf) {
+    // real-speed cursor up to the click, held before it; the dialog holds pressed, then fades
+    const ts = Math.min(tClick + 2 / FPS, tClick + (lf - mB) / FPS);
+    let k = 0; while (k < 46 && tk.t[k + 1] <= ts + 1e-6) k++;
+    setSrc(img, `${ASSETS}/takes/A3-A6_agent/d/${pad5(Math.max(1, Math.min(k, click.frame)))}.jpg`);
+    const a = tw(lf, 0, 10, easeOutCubic), out = tw(lf, mB + 8, Math.max(6, Math.min(20, durF - mB - 8)), easeInCubic);
+    style(panel, { opacity: (a * (1 - out)).toFixed(3), transform: `translateY(${px((1 - a) * 24)}) scale(${(1 - .04 * out).toFixed(4)})` });
+    typed(tEl, title, lf, 1, short ? 1 : 2);
+    style(sEl, { opacity: tw(lf, 12, 12).toFixed(3) });
+  } };
+};
+
+// ---- A4: launch, the light trails rush past
+SCENES.A4 = (durF) => {
+  const root = el('div', 'scene');
+  const layers = [];
+  for (let k = 0; k < 7; k++) {
+    const im = el('img', 'bgimg', `opacity:${(k === 0 ? 1 : .22).toFixed(2)};transform-origin:62% 55%`);
+    im.src = S('trails.jpg'); pending.push(im.decode().catch(() => {})); root.appendChild(im); layers.push(im);
+  }
+  const flash = el('div', '', 'position:absolute;inset:0;background:radial-gradient(ellipse at 62% 55%,rgba(255,240,230,.9),rgba(255,120,60,.25) 40%,transparent 70%)');
+  root.appendChild(flash);
+  return { root, update(lf) {
+    const p = lf / durF;
+    const base = 1 + 1.4 * easeInCubic(p);
+    const spread = .06 + .5 * p;
+    layers.forEach((im, k) => style(im, { transform: `scale(${(base * (1 + spread * k / 6)).toFixed(4)})`, filter: k === 0 ? `brightness(${(1 + 1.2 * p).toFixed(3)})` : 'none' }));
+    style(flash, { opacity: (Math.max(0, 1 - lf / 6) * .8 + tw(lf, durF - 10, 10) * 1).toFixed(3) });
+  } };
+};
+
+// ---- A5: the agent at work. Terminal left (drawn from the session log), the formvis window right, the steps below
+const A5_STEPS = [['New backdrop', 61.2], ['Cut out', 63.0], ['Light matched', 77.0], ['Light leak', 87.2], ['Headline', 87.8], ['Fade-in', 106.8], ['Exported', 127.0]];
+SCENES.A5 = (durF, m, ver) => {
+  const root = el('div', 'scene');
+  const bg = el('img', 'bgimg'); bg.src = S('trails_soft.jpg'); pending.push(bg.decode().catch(() => {})); root.appendChild(bg);
+  root.appendChild(el('div', '', 'position:absolute;inset:0;background:linear-gradient(rgba(5,5,6,.35),rgba(5,5,6,.6))'));
+  const stage = el('div', 'stage'); root.appendChild(stage);
+  const term = el('div', 'term', 'left:78px;top:118px;width:720px;height:832px;filter:drop-shadow(0 40px 80px rgba(0,0,0,.85))');
+  const timg = el('img'); term.appendChild(timg); stage.appendChild(term);
+  const win = el('div', 'win', 'left:800px;top:214px;width:1020px;height:573.75px');
+  const wimg = el('img'); win.appendChild(wimg); stage.appendChild(win);
+  const chips = el('div', 'chips', 'left:780px;top:872px;width:1080px;justify-content:center');
+  const chipEls = A5_STEPS.map(([nm]) => { const c = el('div', 'chip', '', `<i></i>${nm}`); chips.appendChild(c); return c; });
+  root.appendChild(chips);
+  const tag = el('div', 'tag', 'right:52px;top:52px;color:#e6e6ea'); tag.textContent = 'Real session, sped up'; root.appendChild(tag);
+  const spd = el('div', 'tag', 'right:52px;top:78px;color:var(--accent)'); root.appendChild(spd);
+  const tk = T['A3-A6_agent'], tm = T.A5_terminal;
+  const t0 = tk.t[46], st0 = 61.09, stEnd = 154.95;
+  const sess = i => st0 + (tk.t[i] - t0);
+  const P1 = Math.round(Math.min(24, durF * .1)), tail = Math.round(Math.min(24, durF * .07));
+  // session time runs slower around each tool call and faster through the waits between them
+  const calls = T.calls.map(c => c[0]).filter(t => t >= st0 - 1 && t <= stEnd);
+  const wAt = t => calls.some(c => t >= c - 1 && t <= c + 3) ? 1 : .3;
+  const grid = [], G = .05; let acc = 0;
+  for (let t = st0; t <= stEnd + 1e-9; t += G) { grid.push([t, acc]); acc += wAt(t) * G; }
+  const sessAt = q => {   // q in 0..1 of the weighted session
+    const target = q * acc; let lo = 0, hi = grid.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (grid[mid][1] <= target) lo = mid; else hi = mid - 1; }
+    const [t, a] = grid[lo]; return Math.min(stEnd, t + (target - a) / wAt(t));
+  };
+  spd.textContent = '';
+  const bar = 60 * 2 * FPS / ver.bpm;       // frames per 2 bars
+  const base = el('img', '', 'position:absolute;left:0;top:0;width:100%;height:100%');
+  const over = el('img', '', 'position:absolute;left:0;top:0;width:100%;height:100%;opacity:0');
+  wimg.replaceWith(base); win.appendChild(over);
+  return { root, update(lf) {
+    let st;
+    if (lf < P1) st = 7.1 * (lf / P1);
+    else st = sessAt(clamp01((lf - P1) / Math.max(1, durF - P1 - tail)));
+    let k = 0; while (k < tm.n - 1 && tm.st[k + 1] <= st + 1e-6) k++;
+    setSrc(timg, `${ASSETS}/takes/A5_terminal/${pad5(k)}.png`);
+    let wi = 46; if (st >= st0) { while (wi < 233 && sess(wi + 1) <= st + 1e-6) wi++; }
+    setSrc(base, wsrc('A3-A6_agent', wi));
+    let al = 0;
+    if (st >= st0 && wi < 233) { const f = (st - sess(wi)) / Math.max(1e-6, sess(wi + 1) - sess(wi)); al = clamp01((f - .4) / .6); }
+    if (al > 0) { setSrc(over, wsrc('A3-A6_agent', wi + 1)); style(over, { opacity: al.toFixed(3) }); } else style(over, { opacity: '0' });
+    chipEls.forEach((c, j) => {
+      const on = st >= A5_STEPS[j][1];
+      const now = on && (j === A5_STEPS.length - 1 || st < A5_STEPS[j + 1][1]);
+      const cls = 'chip' + (on ? ' on' : '') + (now ? ' now' : '');
+      if (c.className !== cls) c.className = cls;
+    });
+    // camera: favours the terminal or the canvas, switching on bar lines
+    const a = tw(lf, 0, 10, easeOutCubic);
+    style(term, { opacity: a.toFixed(3), transform: `translateX(${px((1 - a) * -60)})` });
+    style(win, { opacity: a.toFixed(3), transform: `translateX(${px((1 - a) * 60)}) rotateY(-9deg)` });
+    if (durF > 300) {
+      const seg = Math.floor(lf / (2 * bar)), into = lf - seg * 2 * bar;
+      const prevFocus = seg % 2 === 0 ? 1 : 0, focus = seg % 2 === 0 ? 0 : 1;   // 0 terminal, 1 canvas
+      const q = seg === 0 ? 1 : tw(into, 0, 24, easeInOutCubic);
+      const f = lerp(seg === 0 ? focus : prevFocus, focus, q);
+      style(stage, { transform: 'scale(1.022)', transformOrigin: `${(18 + 64 * f).toFixed(2)}% 46%` });
+    }
+  } };
+};
+
+// ---- generic card on the agent take (A6: history and undo)
+SCENES.A6 = (durF) => {
+  const root = el('div', 'scene');
+  const bg = el('img', 'bgimg'); bg.src = S('trails_blur.jpg'); pending.push(bg.decode().catch(() => {})); root.appendChild(bg);
+  const tEl = el('div', 'title', 'top:78px;font-size:72px'); root.appendChild(tEl);
+  const stage = el('div', 'stage'); root.appendChild(stage);
+  const win = el('div', 'win', 'left:105px;top:246px;width:1150px;height:646.9px');
+  const wimg = el('img'); win.appendChild(wimg); stage.appendChild(win);
+  const panel = el('div', 'panel', 'left:1340px;top:232px;width:470px;height:588px');
+  const pimg = el('img'); panel.appendChild(pimg); stage.appendChild(panel);
+  const keys = el('div', 'keys'); root.appendChild(keys);
+  const take = 'A3-A6_agent', tk = T[take];
+  const map = remap(take, durF, { from: 98.9, to: 106 });
+  const caps = [];
+  tk.events.forEach(e => { if (e.kind === 'key' && e.cap && e.t >= 98.9) { const o = outFrameAt(map, e.t); if (o >= 0) caps.push([o, e.cap]); } });
+  const wl = dualImg(win), pl = dualImg(panel);
+  wimg.remove(); pimg.remove();
+  return { root, update(lf) {
+    typed(tEl, 'Every edit is a step you can undo.', lf, 1, 1);
+    const p = tw(lf, 0, 16, easeOutCubic), p2 = tw(lf, 5, 16, easeOutCubic);
+    style(win, { transform: `translateX(${px((1 - p) * -70)}) rotateY(8deg)`, opacity: p.toFixed(3) });
+    style(panel, { transform: `translateX(${px((1 - p2) * 70)}) rotateY(-10deg)`, opacity: p2.toFixed(3) });
+    const j = Math.min(lf, durF - 1), si = map.idx[j], pi = map.prev[j], al = map.alpha[j];
+    wl.set(wsrc(take, si), pi >= 0 ? wsrc(take, pi) : null, al);
+    pl.set(psrc(take, si), pi >= 0 ? psrc(take, pi) : null, al);
+    let html = '';
+    for (const [o, cap] of caps) if (lf >= o && lf < o + 30) {
+      const a = tw(lf, o, 5, easeOutCubic) * (1 - tw(lf, o + 23, 7));
+      html = cap.split(' ').map(k => `<span class="key acc" style="opacity:${a.toFixed(3)}">${KEYGLYPH(k)}</span>`).join('');
+    }
+    if (keys.__h !== html) { keys.__h = html; keys.innerHTML = html; }
+  } };
+};
+
+// ---- A7: the agent's three exports fan out
+SCENES.A7 = (durF) => {
+  const root = el('div', 'scene');
+  const bg = el('img', 'bgimg'); bg.src = S('trails_blur.jpg'); pending.push(bg.decode().catch(() => {})); root.appendChild(bg);
+  const stage = el('div', 'stage'); root.appendChild(stage);
+  const defs = [
+    ['exp_instagram-1x1.jpg', 500, 500, 130, 250, 14, -3, '1:1, Instagram', 280, 800],
+    ['exp_x-16x9.jpg', 720, 405, 650, 330, 0, 0, '16:9, X', 950, 785],
+    ['exp_stories-9x16.jpg', 300, 533, 1440, 200, -14, 3, '9:16, Stories', 1475, 784],
+  ];
+  const items = defs.map(([f, w, h, x, y, ry, rz, label, lx, ly]) => {
+    const p = el('div', 'panel', `left:${x}px;top:${y}px;width:${w}px;height:${h}px`);
+    const im = el('img'); im.src = S(f); pending.push(im.decode().catch(() => {})); p.appendChild(im); stage.appendChild(p);
+    const lab = el('div', 'pill', `left:${lx}px;top:${ly}px;font-size:21px`); lab.textContent = label; root.appendChild(lab);
+    return { p, lab, x, y, w, h, ry, rz };
+  });
+  return { root, update(lf) {
+    items.forEach((it, k) => {
+      const a = tw(lf, k * 4, 16, easeOutCubic);
+      const cx = 960 - (it.x + it.w / 2), cy = 540 - (it.y + it.h / 2);
+      style(it.p, { opacity: a.toFixed(3), transform: `translate(${px(cx * (1 - a))},${px(cy * (1 - a))}) rotateY(${(it.ry * a).toFixed(3)}deg) rotateZ(${(it.rz * a).toFixed(3)}deg) scale(${(.6 + .4 * a).toFixed(4)})` });
+      style(it.lab, { opacity: tw(lf, 14 + k * 4, 8).toFixed(3) });
+    });
+  } };
+};
+
+// ---- E1: where it runs
+SCENES.E1 = (durF) => {
+  const root = el('div', 'scene');
+  root.appendChild(el('div', 'glow')); root.appendChild(el('div', 'floor'));
+  const tEl = el('div', 'title', 'top:120px;font-size:84px'); root.appendChild(tEl);
+  const sEl = el('div', 'sub', 'top:232px'); sEl.textContent = 'Also in your browser and inside NodeMode.'; root.appendChild(sEl);
+  const mk = (x, kind) => {
+    const w = el('div', 'oswin', `left:${x}px;top:400px;width:542px`);
+    let bar;
+    if (kind === 'mac') bar = el('div', 'bar', 'background:#232327', '<span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span style="flex:1;text-align:center;margin-right:52px">formvis</span>');
+    else if (kind === 'win') bar = el('div', 'bar', 'background:#1f1f1f;padding-right:0', '<span style="flex:1">formvis</span><span style="width:44px;text-align:center">&#8211;</span><span style="width:44px;text-align:center">&#9633;</span><span style="width:44px;text-align:center">&#10005;</span>');
+    else bar = el('div', 'bar', 'background:#2b2b2b;justify-content:center;position:relative', '<span>formvis</span><span style="position:absolute;right:12px;width:20px;height:20px;border-radius:50%;background:#444;display:flex;align-items:center;justify-content:center;font-size:11px">&#10005;</span>');
+    const im = el('img'); im.src = S('e1.jpg'); pending.push(im.decode().catch(() => {}));
+    w.append(bar, im); root.appendChild(w);
+    const lab = el('div', 'tag', `left:${x}px;width:542px;top:770px;text-align:center;color:var(--dim)`); lab.textContent = kind === 'mac' ? 'macOS' : kind === 'win' ? 'Windows' : 'Linux';
+    root.appendChild(lab);
+    return [w, lab];
+  };
+  const ws = [mk(110, 'mac'), mk(689, 'win'), mk(1268, 'lin')];
+  return { root, update(lf) {
+    typed(tEl, 'Runs where you work.', lf, 2, 1);
+    style(sEl, { opacity: tw(lf, 12, 10).toFixed(3) });
+    ws.forEach(([w, lab], k) => { const a = tw(lf, 3 + k * 4, 12, easeOutCubic);
+      style(w, { opacity: a.toFixed(3), transform: `translateY(${px((1 - a) * 30)})` }); style(lab, { opacity: a.toFixed(3) }); });
+  }, tin: 9 };
+};
+
+SCENES.E2 = (durF) => {
+  const root = el('div', 'scene');
+  root.appendChild(el('div', 'glow'));
+  const tEl = el('div', 'title', 'top:430px;font-size:120px;letter-spacing:-.035em'); root.appendChild(tEl);
+  return { root, update(lf) { typed(tEl, 'Free. Open source.', lf, 1, 1, { caret: true }); }, tin: 9 };
+};
+
+SCENES.E3 = (durF, m) => {
+  const root = el('div', 'scene');
+  root.appendChild(el('div', 'glow'));
+  const col = el('div', '', 'position:absolute;left:0;right:0;top:250px;display:flex;flex-direction:column;align-items:center');
+  const logoWrap = el('div', '', 'position:relative;width:190px;height:190px');
+  const halo = el('div', '', 'position:absolute;inset:-60px;border-radius:50%;background:radial-gradient(circle,rgba(255,120,80,.35),rgba(154,92,255,.12) 45%,transparent 70%)');
+  const logo = el('img', '', 'position:relative;width:190px;height:190px;display:block'); logo.src = S('logo.svg'); pending.push(logo.decode().catch(() => {}));
+  logoWrap.append(halo, logo);
+  const name = el('div', '', 'margin-top:34px;font-weight:700;font-size:100px;letter-spacing:-.035em'); name.textContent = 'formvis';
+  const by = el('div', '', 'margin-top:4px;font-size:26px;color:var(--dim)'); by.textContent = 'by NodeMode';
+  const url = el('div', 'mono', 'margin-top:42px;font-weight:500;font-size:26px;letter-spacing:.08em;color:#e2e2e8'); url.textContent = 'github.com/nodemode-ai/formvis';
+  const lic = el('div', '', 'margin-top:16px;font-size:20px;color:var(--dim)'); lic.textContent = 'Free and open source · GPL-3.0';
+  col.append(logoWrap, name, by, url, lic); root.appendChild(col);
+  const hit = m.hit !== undefined && m.hit > 6 && m.hit < durF ? m.hit : -1;
+  return { root, update(lf) {
+    const a = tw(lf, 0, 14, easeOutCubic);
+    style(logoWrap, { opacity: a.toFixed(3), transform: `scale(${(.86 + .14 * a + (hit >= 0 ? .07 * Math.sin(Math.PI * tw(lf, hit, 12)) : 0)).toFixed(4)})` });
+    style(halo, { opacity: (hit >= 0 ? .25 + .75 * Math.sin(Math.PI * tw(lf, hit, 16)) : .35).toFixed(3) });
+    style(name, { opacity: tw(lf, 5, 12).toFixed(3) });
+    style(by, { opacity: tw(lf, 10, 12).toFixed(3) });
+    style(url, { opacity: tw(lf, 16, 12).toFixed(3) });
+    style(lic, { opacity: tw(lf, 22, 12).toFixed(3) });
+  }, tin: 9, tout: 14 };
+};
+
+// ---------------------------------------------------------------- build the version
+const BUILT = V.shots.map(sh => {
+  const m = {};
+  for (const k in V.markers) m[k] = V.markers[k] - sh.start;
+  const make = SCENES[sh.id];
+  if (!make) throw new Error('no scene for ' + sh.id);
+  const sc = make(sh.frames, m, V);
+  sc.id = sh.id; sc.start = sh.start; sc.frames = sh.frames;
+  film.appendChild(sc.root);
+  return sc;
+});
+window.__ready = pending.splice(0);
+let active = null;
+window.seekToFrame = function (f) {
+  f = Math.max(0, Math.min(V.frames - 1, f));
+  let sc = BUILT[BUILT.length - 1];
+  for (const s of BUILT) if (f >= s.start && f < s.start + s.frames) { sc = s; break; }
+  if (active !== sc) { if (active) active.root.classList.remove('on'); sc.root.classList.add('on'); active = sc; }
+  const lf = f - sc.start;
+  sc.update(lf);
+  let v = 0;
+  if (sc.tin) v = Math.max(v, 1 - lf / sc.tin);
+  if (sc.tout) v = Math.max(v, 1 - (sc.frames - 1 - lf) / sc.tout);
+  veil.style.opacity = clamp01(v).toFixed(3);
+  const w = pending.splice(0);
+  return w.length ? Promise.all(w).then(() => true) : true;
+};
+window.enterRenderMode = () => {};
+window.__scenes = BUILT.map(s => [s.id, s.start, s.frames]);
+</script>
+</body></html>

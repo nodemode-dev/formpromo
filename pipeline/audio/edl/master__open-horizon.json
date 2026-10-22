@@ -1,0 +1,225 @@
+{
+ "cut": "master",
+ "track": "open-horizon",
+ "frames": 4170,
+ "fps": 30,
+ "bpm": 120.0,
+ "shots": [
+  {
+   "shot": "S01",
+   "title": "Neon: PHOTON STUDIO IS DEAD",
+   "start_frame": 0,
+   "frames": 120,
+   "start": 0,
+   "end": 4.0
+  },
+  {
+   "shot": "S02",
+   "title": "Pan to the FORM VIS mural",
+   "start_frame": 120,
+   "frames": 60,
+   "start": 4.0,
+   "end": 6.0
+  },
+  {
+   "shot": "S03",
+   "title": "Pull back; Meet formvis. lands on the drop",
+   "start_frame": 180,
+   "frames": 180,
+   "start": 6.0,
+   "end": 12.0
+  },
+  {
+   "shot": "C1",
+   "title": "Layers",
+   "start_frame": 360,
+   "frames": 120,
+   "start": 12.0,
+   "end": 16.0
+  },
+  {
+   "shot": "C2",
+   "title": "Remove background",
+   "start_frame": 480,
+   "frames": 240,
+   "start": 16.0,
+   "end": 24.0
+  },
+  {
+   "shot": "C3",
+   "title": "Adjustment layers",
+   "start_frame": 720,
+   "frames": 180,
+   "start": 24.0,
+   "end": 30.0
+  },
+  {
+   "shot": "C4",
+   "title": "Type",
+   "start_frame": 900,
+   "frames": 120,
+   "start": 30.0,
+   "end": 34.0
+  },
+  {
+   "shot": "C5",
+   "title": "Remove anything",
+   "start_frame": 1020,
+   "frames": 120,
+   "start": 34.0,
+   "end": 38.0
+  },
+  {
+   "shot": "C6",
+   "title": "Generative Fill",
+   "start_frame": 1140,
+   "frames": 300,
+   "start": 38.0,
+   "end": 48.0
+  },
+  {
+   "shot": "C7",
+   "title": "Layer effects",
+   "start_frame": 1440,
+   "frames": 180,
+   "start": 48.0,
+   "end": 54.0
+  },
+  {
+   "shot": "C8",
+   "title": "Film looks",
+   "start_frame": 1620,
+   "frames": 180,
+   "start": 54.0,
+   "end": 60.0
+  },
+  {
+   "shot": "C9",
+   "title": "Liquify",
+   "start_frame": 1800,
+   "frames": 120,
+   "start": 60.0,
+   "end": 64.0
+  },
+  {
+   "shot": "C10",
+   "title": "Neural filters",
+   "start_frame": 1920,
+   "frames": 120,
+   "start": 64.0,
+   "end": 68.0
+  },
+  {
+   "shot": "C11",
+   "title": "Keyframes",
+   "start_frame": 2040,
+   "frames": 180,
+   "start": 68.0,
+   "end": 74.0
+  },
+  {
+   "shot": "C12",
+   "title": "PSD in. PSD out.",
+   "start_frame": 2220,
+   "frames": 60,
+   "start": 74.0,
+   "end": 76.0
+  },
+  {
+   "shot": "C13",
+   "title": "600 megapixels",
+   "start_frame": 2280,
+   "frames": 60,
+   "start": 76.0,
+   "end": 78.0
+  },
+  {
+   "shot": "C14",
+   "title": "And everything else",
+   "start_frame": 2340,
+   "frames": 240,
+   "start": 78.0,
+   "end": 86.0
+  },
+  {
+   "shot": "A1",
+   "title": "formvis works with your AI agents",
+   "start_frame": 2580,
+   "frames": 120,
+   "start": 86.0,
+   "end": 90.0
+  },
+  {
+   "shot": "A2",
+   "title": "Connect: one line, 50 tools",
+   "start_frame": 2700,
+   "frames": 180,
+   "start": 90.0,
+   "end": 96.0
+  },
+  {
+   "shot": "A3",
+   "title": "You stay in control: Allow, in the break",
+   "start_frame": 2880,
+   "frames": 240,
+   "start": 96.0,
+   "end": 104.0
+  },
+  {
+   "shot": "A4",
+   "title": "Launch: light trails on the drop",
+   "start_frame": 3120,
+   "frames": 60,
+   "start": 104.0,
+   "end": 106.0
+  },
+  {
+   "shot": "A5",
+   "title": "The agent at work (real Claude Code session)",
+   "start_frame": 3180,
+   "frames": 480,
+   "start": 106.0,
+   "end": 122.0
+  },
+  {
+   "shot": "A6",
+   "title": "Every edit is a step you can undo",
+   "start_frame": 3660,
+   "frames": 120,
+   "start": 122.0,
+   "end": 126.0
+  },
+  {
+   "shot": "A7",
+   "title": "Exports fan out: 1:1, 16:9, 9:16",
+   "start_frame": 3780,
+   "frames": 120,
+   "start": 126.0,
+   "end": 130.0
+  },
+  {
+   "shot": "E1",
+   "title": "Runs where you work",
+   "start_frame": 3900,
+   "frames": 60,
+   "start": 130.0,
+   "end": 132.0
+  },
+  {
+   "shot": "E2",
+   "title": "Free. Open source.",
+   "start_frame": 3960,
+   "frames": 60,
+   "start": 132.0,
+   "end": 134.0
+  },
+  {
+   "shot": "E3",
+   "title": "End card",
+   "start_frame": 4020,
+   "frames": 150,
+   "start": 134.0,
+   "end": 139.0
+  }
+ ]
+}

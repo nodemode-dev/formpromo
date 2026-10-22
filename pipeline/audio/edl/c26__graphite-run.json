@@ -1,0 +1,81 @@
+{
+ "cut": "c26",
+ "track": "graphite-run",
+ "frames": 780,
+ "fps": 30,
+ "bpm": 120.0,
+ "shots": [
+  {
+   "shot": "S01",
+   "title": "Neon: PHOTON STUDIO IS DEAD",
+   "start_frame": 0,
+   "frames": 60,
+   "start": 0,
+   "end": 2.0
+  },
+  {
+   "shot": "S03",
+   "title": "Meet formvis. on the drop",
+   "start_frame": 60,
+   "frames": 60,
+   "start": 2.0,
+   "end": 4.0
+  },
+  {
+   "shot": "C2",
+   "title": "Remove background",
+   "start_frame": 120,
+   "frames": 60,
+   "start": 4.0,
+   "end": 6.0
+  },
+  {
+   "shot": "C6",
+   "title": "Generative Fill",
+   "start_frame": 180,
+   "frames": 60,
+   "start": 6.0,
+   "end": 8.0
+  },
+  {
+   "shot": "C8",
+   "title": "Film looks",
+   "start_frame": 240,
+   "frames": 60,
+   "start": 8.0,
+   "end": 10.0
+  },
+  {
+   "shot": "A3",
+   "title": "Your AI agent edits it: Allow, in the break",
+   "start_frame": 300,
+   "frames": 60,
+   "start": 10.0,
+   "end": 12.0
+  },
+  {
+   "shot": "A5",
+   "title": "The agent at work, on the drop",
+   "start_frame": 360,
+   "frames": 240,
+   "start": 12.0,
+   "end": 20.0
+  },
+  {
+   "shot": "E2",
+   "title": "Free. Open source.",
+   "start_frame": 600,
+   "frames": 60,
+   "start": 20.0,
+   "end": 22.0
+  },
+  {
+   "shot": "E3",
+   "title": "End card",
+   "start_frame": 660,
+   "frames": 120,
+   "start": 22.0,
+   "end": 26.0
+  }
+ ]
+}

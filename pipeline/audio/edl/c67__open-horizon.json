@@ -1,0 +1,145 @@
+{
+ "cut": "c67",
+ "track": "open-horizon",
+ "frames": 2010,
+ "fps": 30,
+ "bpm": 120.0,
+ "shots": [
+  {
+   "shot": "S01",
+   "title": "Neon: PHOTON STUDIO IS DEAD",
+   "start_frame": 0,
+   "frames": 60,
+   "start": 0,
+   "end": 2.0
+  },
+  {
+   "shot": "S03",
+   "title": "Pan, pull back; Meet formvis. on the drop",
+   "start_frame": 60,
+   "frames": 120,
+   "start": 2.0,
+   "end": 6.0
+  },
+  {
+   "shot": "C2",
+   "title": "Remove background",
+   "start_frame": 180,
+   "frames": 120,
+   "start": 6.0,
+   "end": 10.0
+  },
+  {
+   "shot": "C6",
+   "title": "Generative Fill",
+   "start_frame": 300,
+   "frames": 180,
+   "start": 10.0,
+   "end": 16.0
+  },
+  {
+   "shot": "C3",
+   "title": "Adjustment layers",
+   "start_frame": 480,
+   "frames": 60,
+   "start": 16.0,
+   "end": 18.0
+  },
+  {
+   "shot": "C4",
+   "title": "Type",
+   "start_frame": 540,
+   "frames": 60,
+   "start": 18.0,
+   "end": 20.0
+  },
+  {
+   "shot": "C8",
+   "title": "Film looks",
+   "start_frame": 600,
+   "frames": 60,
+   "start": 20.0,
+   "end": 22.0
+  },
+  {
+   "shot": "C9",
+   "title": "Liquify",
+   "start_frame": 660,
+   "frames": 60,
+   "start": 22.0,
+   "end": 24.0
+  },
+  {
+   "shot": "C10",
+   "title": "Neural filters",
+   "start_frame": 720,
+   "frames": 60,
+   "start": 24.0,
+   "end": 26.0
+  },
+  {
+   "shot": "C11",
+   "title": "Keyframes",
+   "start_frame": 780,
+   "frames": 60,
+   "start": 26.0,
+   "end": 28.0
+  },
+  {
+   "shot": "C14",
+   "title": "And everything else",
+   "start_frame": 840,
+   "frames": 120,
+   "start": 28.0,
+   "end": 32.0
+  },
+  {
+   "shot": "A1",
+   "title": "your AI agents.",
+   "start_frame": 960,
+   "frames": 60,
+   "start": 32.0,
+   "end": 34.0
+  },
+  {
+   "shot": "A3",
+   "title": "Allow, in the break",
+   "start_frame": 1020,
+   "frames": 180,
+   "start": 34.0,
+   "end": 40.0
+  },
+  {
+   "shot": "A5",
+   "title": "The agent at work, on the drop",
+   "start_frame": 1200,
+   "frames": 300,
+   "start": 40.0,
+   "end": 50.0
+  },
+  {
+   "shot": "A7",
+   "title": "Exports fan out",
+   "start_frame": 1500,
+   "frames": 120,
+   "start": 50.0,
+   "end": 54.0
+  },
+  {
+   "shot": "E2",
+   "title": "Free. Open source.",
+   "start_frame": 1620,
+   "frames": 120,
+   "start": 54.0,
+   "end": 58.0
+  },
+  {
+   "shot": "E3",
+   "title": "End card",
+   "start_frame": 1740,
+   "frames": 270,
+   "start": 58.0,
+   "end": 67.0
+  }
+ ]
+}

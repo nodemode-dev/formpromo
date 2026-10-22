@@ -1,0 +1,1625 @@
+[
+ {
+  "name": "get_document",
+  "description": "The open document: name, size, resolution, colour mode (rgb, cmyk, grayscale...), bit depth, colour profile, the layers bottom to top (id, name, kind, visible, opacity, blend, parent group), the active layer and the selection's bounds.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "get_image",
+  "description": "The document as it looks, as a PNG image, its longer side at most max_size pixels.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "max_size": {
+     "type": "integer",
+     "minimum": 64,
+     "maximum": 2048,
+     "default": 1024
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "new_document",
+  "description": "Opens a new document.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "width": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 30000
+    },
+    "height": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 30000
+    },
+    "name": {
+     "type": "string",
+     "maxLength": 120
+    },
+    "background": {
+     "type": "string",
+     "enum": [
+      "white",
+      "transparent",
+      "black"
+     ],
+     "default": "white"
+    }
+   },
+   "required": [
+    "width",
+    "height"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "select",
+  "description": "Changes the selection: a rectangle or ellipse (x, y, width, height in pixels) combined by mode, or all, none, or invert.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "shape": {
+     "type": "string",
+     "enum": [
+      "rectangle",
+      "ellipse",
+      "all",
+      "none",
+      "invert"
+     ]
+    },
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "width": {
+     "type": "number",
+     "minimum": 1
+    },
+    "height": {
+     "type": "number",
+     "minimum": 1
+    },
+    "mode": {
+     "type": "string",
+     "enum": [
+      "replace",
+      "add",
+      "subtract",
+      "intersect"
+     ],
+     "default": "replace"
+    }
+   },
+   "required": [
+    "shape"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "add_layer",
+  "description": "Adds an empty layer above the active one and makes it active; returns its id.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "maxLength": 120
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "set_layer",
+  "description": "Changes a layer's name, visibility, opacity (0 to 1) or blend mode, or makes it the active layer.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "A layer id from get_document."
+    },
+    "name": {
+     "type": "string",
+     "maxLength": 120
+    },
+    "visible": {
+     "type": "boolean"
+    },
+    "opacity": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "blend": {
+     "type": "string"
+    },
+    "active": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "delete_layer",
+  "description": "Deletes a layer (undoable).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "A layer id from get_document."
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "fill",
+  "description": "Fills the selection (or the whole active layer when nothing is selected) with a colour.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$",
+     "description": "#rrggbb"
+    }
+   },
+   "required": [
+    "color"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "add_adjustment",
+  "description": "Adds an adjustment layer (for example curves, levels, hsv, exposure, splitToning, halation, glow) with optional parameters.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string"
+    },
+    "params": {
+     "type": "object",
+     "description": "The adjustment's parameters, as its Properties show them."
+    }
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "place_image",
+  "description": "Places a PNG or JPEG image (base64) as a new layer at x, y.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "data": {
+     "type": "string",
+     "description": "Base64 image data."
+    },
+    "name": {
+     "type": "string",
+     "maxLength": 120
+    },
+    "x": {
+     "type": "number",
+     "default": 0
+    },
+    "y": {
+     "type": "number",
+     "default": 0
+    }
+   },
+   "required": [
+    "data"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "undo",
+  "description": "Steps back through the document's history.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "steps": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100,
+     "default": 1
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "redo",
+  "description": "Steps forward through the document's history.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "steps": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100,
+     "default": 1
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "generative_fill",
+  "description": "Fills the selection (select first) and returns the new layer, masked to the selection. With no prompt it removes what the selection covers, filling from the surroundings; with a prompt it paints that. model auto uses LaMa (no prompt) or Krea 2 (a prompt) on this computer when downloaded, else FLUX on fal, which asks the person first. Fails with what to download or set up when nothing can run.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "prompt": {
+     "type": "string",
+     "maxLength": 2000,
+     "default": ""
+    },
+    "model": {
+     "type": "string",
+     "enum": [
+      "auto",
+      "lama",
+      "krea-2",
+      "fal"
+     ],
+     "default": "auto",
+     "description": "auto: on this computer first (LaMa with no prompt, Krea 2 with one), fal last (asks the person, costs money)."
+    },
+    "influence": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.4,
+     "description": "Krea 2 only: how much what the selection covers shapes the result."
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "generative_expand",
+  "description": "Grows the canvas by the margins (pixels) and fills the new border, continuing the picture; a prompt describes what to add there. model as generative_fill.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "left": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 8000,
+     "default": 0
+    },
+    "top": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 8000,
+     "default": 0
+    },
+    "right": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 8000,
+     "default": 0
+    },
+    "bottom": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 8000,
+     "default": 0
+    },
+    "prompt": {
+     "type": "string",
+     "maxLength": 2000,
+     "default": ""
+    },
+    "model": {
+     "type": "string",
+     "enum": [
+      "auto",
+      "lama",
+      "krea-2",
+      "fal"
+     ],
+     "default": "auto",
+     "description": "auto: on this computer first (LaMa with no prompt, Krea 2 with one), fal last (asks the person, costs money)."
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "generate_image",
+  "description": "Generates a picture from a prompt as a new layer the size of the document. model auto uses Krea 2 or FLUX.2 [klein] on this computer when installed, else FLUX1.1 [pro] on fal, which asks the person first.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "prompt": {
+     "type": "string",
+     "maxLength": 2000
+    },
+    "model": {
+     "type": "string",
+     "enum": [
+      "auto",
+      "krea-2",
+      "flux2-klein-4b",
+      "fal"
+     ],
+     "default": "auto"
+    }
+   },
+   "required": [
+    "prompt"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "upscale",
+  "description": "Enlarges what the document shows 2 or 4 times into a new document. model auto uses Real-ESRGAN on this computer when downloaded, else Real-ESRGAN on fal (asks first).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "scale": {
+     "type": "integer",
+     "enum": [
+      2,
+      4
+     ],
+     "default": 2
+    },
+    "model": {
+     "type": "string",
+     "enum": [
+      "auto",
+      "local",
+      "fal"
+     ],
+     "default": "auto"
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "remove_background",
+  "description": "Removes the active layer's background on this computer, keeping the subject (a mask on the layer; undoable).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "open_file",
+  "description": "Opens a picture (PNG, JPEG, WebP, AVIF, GIF, TIFF, HEIC, camera raw) or a project (.fmv, .psd, .psb, .ora) from an absolute path as a new document.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "Absolute path, e.g. /Users/me/Pictures/beach.jpg"
+    }
+   },
+   "required": [
+    "path"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "save_project",
+  "description": "Saves the document as a formvis project (.fmv: layers, masks, adjustments and text stay editable) at an absolute path, replacing a file there.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "Absolute path ending .fmv"
+    }
+   },
+   "required": [
+    "path"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "export_image",
+  "description": "Writes the document as it looks to an absolute path as PNG, JPEG or WebP (by the path's extension), replacing a file there.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "Absolute path ending .png, .jpg or .webp"
+    },
+    "quality": {
+     "type": "number",
+     "minimum": 0.1,
+     "maximum": 1,
+     "default": 0.92
+    }
+   },
+   "required": [
+    "path"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "switch_document",
+  "description": "Makes an open document the one tools act on, by its id from get_document's documents.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "A layer id from get_document."
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "resize_image",
+  "description": "Resamples the whole document to width x height pixels (keep the shape by scaling both by one factor).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "width": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 30000
+    },
+    "height": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 30000
+    }
+   },
+   "required": [
+    "width",
+    "height"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "resize_canvas",
+  "description": "Changes the canvas to width x height without scaling the picture; anchor says where the picture stays.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "width": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 30000
+    },
+    "height": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 30000
+    },
+    "anchor": {
+     "type": "string",
+     "enum": [
+      "center",
+      "top-left",
+      "top",
+      "top-right",
+      "left",
+      "right",
+      "bottom-left",
+      "bottom",
+      "bottom-right"
+     ],
+     "default": "center"
+    }
+   },
+   "required": [
+    "width",
+    "height"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "crop",
+  "description": "Crops the document to a rectangle in pixels.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "x": {
+     "type": "integer"
+    },
+    "y": {
+     "type": "integer"
+    },
+    "width": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "height": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "required": [
+    "x",
+    "y",
+    "width",
+    "height"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "flip_canvas",
+  "description": "Flips the whole document horizontally or vertically.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "direction": {
+     "type": "string",
+     "enum": [
+      "horizontal",
+      "vertical"
+     ]
+    }
+   },
+   "required": [
+    "direction"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "transform_layer",
+  "description": "Moves, scales, rotates or flips a layer (id from get_document): x and y are its new top-left in pixels, scale a percentage, rotation degrees.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "A layer id from get_document."
+    },
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "scale": {
+     "type": "number",
+     "minimum": 1,
+     "maximum": 1000
+    },
+    "rotation": {
+     "type": "number",
+     "minimum": -360,
+     "maximum": 360
+    },
+    "flip": {
+     "type": "string",
+     "enum": [
+      "horizontal",
+      "vertical"
+     ]
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "rasterize_layer",
+  "description": "Turns a text, shape or smart-object layer into pixels, so filters and painting apply to it.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "A layer id from get_document."
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "duplicate_layer",
+  "description": "Duplicates a layer above itself; returns the copy's id.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "A layer id from get_document."
+    },
+    "name": {
+     "type": "string",
+     "maxLength": 120
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "move_layer",
+  "description": "Moves a layer above or below another in the stack.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "A layer id from get_document."
+    },
+    "target": {
+     "type": "string",
+     "description": "A layer id from get_document."
+    },
+    "where": {
+     "type": "string",
+     "enum": [
+      "above",
+      "below"
+     ],
+     "default": "above"
+    }
+   },
+   "required": [
+    "id",
+    "target"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "merge_layers",
+  "description": "Merges layers into one (the ids given, or with only one id that layer into the one below it).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "ids": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "description": "A layer id from get_document."
+     },
+     "minItems": 1
+    }
+   },
+   "required": [
+    "ids"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "flatten_image",
+  "description": "Flattens every layer into one.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "add_text",
+  "description": "Adds a text layer; returns its id. x and y are the top-left of the text in pixels; size in pixels; color as #rrggbb.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string",
+     "maxLength": 5000
+    },
+    "x": {
+     "type": "number",
+     "default": 0
+    },
+    "y": {
+     "type": "number",
+     "default": 0
+    },
+    "size": {
+     "type": "number",
+     "minimum": 1,
+     "maximum": 2000,
+     "default": 48
+    },
+    "color": {
+     "type": "string",
+     "default": "#000000"
+    },
+    "font": {
+     "type": "string",
+     "default": "Inter"
+    },
+    "bold": {
+     "type": "boolean",
+     "default": false
+    },
+    "italic": {
+     "type": "boolean",
+     "default": false
+    },
+    "align": {
+     "type": "string",
+     "enum": [
+      "left",
+      "center",
+      "right"
+     ],
+     "default": "left"
+    }
+   },
+   "required": [
+    "text"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "draw_shape",
+  "description": "Draws a shape layer: a rectangle, ellipse, triangle, star, line or arrow within x, y, width, height, filled and/or stroked (colors #rrggbb; omit fill or stroke for none).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "enum": [
+      "rectangle",
+      "ellipse",
+      "triangle",
+      "star",
+      "polygon",
+      "line",
+      "arrow"
+     ]
+    },
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "width": {
+     "type": "number",
+     "minimum": 1
+    },
+    "height": {
+     "type": "number",
+     "minimum": 1
+    },
+    "fill": {
+     "type": "string"
+    },
+    "stroke": {
+     "type": "string"
+    },
+    "stroke_width": {
+     "type": "number",
+     "minimum": 0.5,
+     "maximum": 200,
+     "default": 3
+    }
+   },
+   "required": [
+    "kind",
+    "x",
+    "y",
+    "width",
+    "height"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "select_subject",
+  "description": "Selects the main subject (a person, animal or object) on this computer.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "select_color_range",
+  "description": "Selects pixels near a colour (#rrggbb) in the active layer; fuzziness 0 to 200 widens the range.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "color": {
+     "type": "string"
+    },
+    "fuzziness": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 200,
+     "default": 40
+    }
+   },
+   "required": [
+    "color"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "apply_filter",
+  "description": "Applies a filter to the active layer (inside the selection if there is one). kind and its settings: gaussianBlur {radius}, motionBlur {angle, distance}, addNoise {amount, gaussian, monochromatic}, unsharpMask {usmAmount, usmRadius, threshold}, lensBlur {lensRadius}, surfaceBlur, radialBlur, tiltShift, irisBlur, fieldBlur. Unnamed settings keep their defaults.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "enum": [
+      "gaussianBlur",
+      "motionBlur",
+      "addNoise",
+      "unsharpMask",
+      "lensBlur",
+      "smartSharpen",
+      "surfaceBlur",
+      "radialBlur",
+      "tiltShift",
+      "irisBlur",
+      "fieldBlur"
+     ]
+    },
+    "settings": {
+     "type": "object",
+     "default": {}
+    }
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "set_adjustment",
+  "description": "Changes an adjustment layer's parameters (id from get_document; the same parameters as add_adjustment).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "A layer id from get_document."
+    },
+    "params": {
+     "type": "object"
+    }
+   },
+   "required": [
+    "id",
+    "params"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "color_match",
+  "description": "Matches a layer's colours to what is beneath it or around it, as a Curves layer clipped to it; amount 0 to 1.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "A layer id from get_document."
+    },
+    "to": {
+     "type": "string",
+     "enum": [
+      "beneath",
+      "around"
+     ],
+     "default": "beneath"
+    },
+    "amount": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 1
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "add_film_layer",
+  "description": "Adds a film look as its own layer: a light leak (color amber|red|magenta|gold from left|right|top|bottom|corner) or a frame (style film|white|line).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "enum": [
+      "leak",
+      "frame"
+     ]
+    },
+    "color": {
+     "type": "string",
+     "enum": [
+      "amber",
+      "red",
+      "magenta",
+      "gold"
+     ],
+     "default": "amber"
+    },
+    "from": {
+     "type": "string",
+     "enum": [
+      "left",
+      "right",
+      "top",
+      "bottom",
+      "corner"
+     ],
+     "default": "left"
+    },
+    "style": {
+     "type": "string",
+     "enum": [
+      "film",
+      "white",
+      "line"
+     ],
+     "default": "film"
+    }
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "timeline_get",
+  "description": "The document's video timeline: frame rate, length in frames and seconds, the playhead, the work area, loops, and per layer (top first) its clip (start and length in frames), fades and keyframes. Null when it has none.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "timeline_create",
+  "description": "Creates a video timeline with a track per layer, fps frames a second and seconds long. A document has a video timeline or a frame animation, not both.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "fps": {
+     "type": "number",
+     "minimum": 1,
+     "maximum": 240,
+     "default": 30
+    },
+    "seconds": {
+     "type": "number",
+     "minimum": 0.1,
+     "maximum": 3600,
+     "default": 5
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "timeline_delete",
+  "description": "Deletes the video timeline: its clips, keyframes and transitions (the layers stay).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "timeline_set",
+  "description": "Changes the frame rate, the length in seconds, the work area (work_in to work_out, frames, work_out excluded) or the loop count (0 forever).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "fps": {
+     "type": "number",
+     "minimum": 1,
+     "maximum": 240
+    },
+    "seconds": {
+     "type": "number",
+     "minimum": 0.01,
+     "maximum": 3600
+    },
+    "work_in": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "work_out": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "loops": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 65535
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "timeline_go_to",
+  "description": "Moves the playhead to a frame; the window shows that moment. Not an edit.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "frame": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "frame"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "timeline_clip",
+  "description": "Moves or trims a layer's clip: start is the frame where it begins, length how many frames it lasts. Outside its clip the layer does not show.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "A layer id from get_document."
+    },
+    "start": {
+     "type": "integer"
+    },
+    "length": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "timeline_split",
+  "description": "Splits a layer's clip at a frame (default the playhead): the clip ends there and a copy of the layer carries on with the rest and the same keyframes; returns the copy's id.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "A layer id from get_document."
+    },
+    "frame": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "timeline_keyframe",
+  "description": "Keys a layer's property at a frame (default the playhead): x and y in pixels, opacity and fill 0 to 1, style 1 (its layer style on) or 0; interpolation linear or hold (until the next keyframe). delete removes the keyframe at that frame; clear removes all of the property's keyframes.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "A layer id from get_document."
+    },
+    "property": {
+     "type": "string",
+     "enum": [
+      "x",
+      "y",
+      "opacity",
+      "fill",
+      "style"
+     ]
+    },
+    "frame": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "value": {
+     "type": "number"
+    },
+    "interpolation": {
+     "type": "string",
+     "enum": [
+      "linear",
+      "hold"
+     ],
+     "default": "linear"
+    },
+    "delete": {
+     "type": "boolean",
+     "default": false
+    },
+    "clear": {
+     "type": "boolean",
+     "default": false
+    }
+   },
+   "required": [
+    "id",
+    "property"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "timeline_transition",
+  "description": "Adds a transition to a layer's clip: fade_in, fade_out or fade (both) over seconds, to transparent or with black or white (the layer turns to that colour at the clip's edge); cross_fade with the clip starting or ending within it (only the upper fades, so the picture never dips); or remove.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "A layer id from get_document."
+    },
+    "kind": {
+     "type": "string",
+     "enum": [
+      "fade_in",
+      "fade_out",
+      "fade",
+      "cross_fade",
+      "remove"
+     ]
+    },
+    "seconds": {
+     "type": "number",
+     "minimum": 0.01,
+     "maximum": 600,
+     "default": 1
+    },
+    "color": {
+     "type": "string",
+     "enum": [
+      "transparent",
+      "black",
+      "white"
+     ],
+     "default": "transparent"
+    }
+   },
+   "required": [
+    "id",
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "timeline_frame_image",
+  "description": "One frame of the video timeline as a PNG image, its longer side at most max_size pixels.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "frame": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_size": {
+     "type": "integer",
+     "minimum": 64,
+     "maximum": 2048,
+     "default": 1024
+    }
+   },
+   "required": [
+    "frame"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "timeline_render",
+  "description": "Renders the video timeline to an absolute path: .mp4 (H.264), .gif, or .zip (numbered PNG frames); every frame, or from to to (frames, to excluded); scale 1, 0.5 or 0.25. Replaces a file there.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "Absolute path ending .mp4, .gif or .zip"
+    },
+    "from": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "to": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "scale": {
+     "type": "number",
+     "enum": [
+      1,
+      0.5,
+      0.25
+     ],
+     "default": 1
+    }
+   },
+   "required": [
+    "path"
+   ],
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": false
+  }
+ }
+]

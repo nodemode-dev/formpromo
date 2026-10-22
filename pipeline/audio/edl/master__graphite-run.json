@@ -1,0 +1,225 @@
+{
+ "cut": "master",
+ "track": "graphite-run",
+ "frames": 4170,
+ "fps": 30,
+ "bpm": 120.0,
+ "shots": [
+  {
+   "shot": "S01",
+   "title": "Neon: PHOTON STUDIO IS DEAD",
+   "start_frame": 0,
+   "frames": 240,
+   "start": 0,
+   "end": 8.0
+  },
+  {
+   "shot": "S02",
+   "title": "Pan to the FORM VIS mural",
+   "start_frame": 240,
+   "frames": 179,
+   "start": 8.0,
+   "end": 13.975
+  },
+  {
+   "shot": "S03",
+   "title": "Pull back; Meet formvis. lands on the drop",
+   "start_frame": 419,
+   "frames": 180,
+   "start": 13.975,
+   "end": 19.975
+  },
+  {
+   "shot": "C1",
+   "title": "Layers",
+   "start_frame": 599,
+   "frames": 120,
+   "start": 19.975,
+   "end": 23.975
+  },
+  {
+   "shot": "C2",
+   "title": "Remove background",
+   "start_frame": 719,
+   "frames": 180,
+   "start": 23.975,
+   "end": 29.975
+  },
+  {
+   "shot": "C3",
+   "title": "Adjustment layers",
+   "start_frame": 899,
+   "frames": 120,
+   "start": 29.975,
+   "end": 33.975
+  },
+  {
+   "shot": "C4",
+   "title": "Type",
+   "start_frame": 1019,
+   "frames": 120,
+   "start": 33.975,
+   "end": 37.975
+  },
+  {
+   "shot": "C5",
+   "title": "Remove anything",
+   "start_frame": 1139,
+   "frames": 120,
+   "start": 37.975,
+   "end": 41.975
+  },
+  {
+   "shot": "C6",
+   "title": "Generative Fill",
+   "start_frame": 1259,
+   "frames": 240,
+   "start": 41.975,
+   "end": 49.975
+  },
+  {
+   "shot": "C7",
+   "title": "Layer effects",
+   "start_frame": 1499,
+   "frames": 120,
+   "start": 49.975,
+   "end": 53.975
+  },
+  {
+   "shot": "C8",
+   "title": "Film looks",
+   "start_frame": 1619,
+   "frames": 120,
+   "start": 53.975,
+   "end": 57.975
+  },
+  {
+   "shot": "C9",
+   "title": "Liquify",
+   "start_frame": 1739,
+   "frames": 120,
+   "start": 57.975,
+   "end": 61.975
+  },
+  {
+   "shot": "C10",
+   "title": "Neural filters",
+   "start_frame": 1859,
+   "frames": 120,
+   "start": 61.975,
+   "end": 65.975
+  },
+  {
+   "shot": "C11",
+   "title": "Keyframes",
+   "start_frame": 1979,
+   "frames": 120,
+   "start": 65.975,
+   "end": 69.975
+  },
+  {
+   "shot": "C12",
+   "title": "PSD in. PSD out.",
+   "start_frame": 2099,
+   "frames": 60,
+   "start": 69.975,
+   "end": 71.975
+  },
+  {
+   "shot": "C13",
+   "title": "600 megapixels",
+   "start_frame": 2159,
+   "frames": 60,
+   "start": 71.975,
+   "end": 73.975
+  },
+  {
+   "shot": "C14",
+   "title": "And everything else",
+   "start_frame": 2219,
+   "frames": 180,
+   "start": 73.975,
+   "end": 79.975
+  },
+  {
+   "shot": "A1",
+   "title": "formvis works with your AI agents",
+   "start_frame": 2399,
+   "frames": 120,
+   "start": 79.975,
+   "end": 83.975
+  },
+  {
+   "shot": "A2",
+   "title": "Connect: one line, 50 tools",
+   "start_frame": 2519,
+   "frames": 120,
+   "start": 83.975,
+   "end": 87.975
+  },
+  {
+   "shot": "A3",
+   "title": "You stay in control: Allow, in the break",
+   "start_frame": 2639,
+   "frames": 240,
+   "start": 87.975,
+   "end": 95.975
+  },
+  {
+   "shot": "A4",
+   "title": "Launch: light trails on the drop",
+   "start_frame": 2879,
+   "frames": 60,
+   "start": 95.975,
+   "end": 97.975
+  },
+  {
+   "shot": "A5",
+   "title": "The agent at work (real Claude Code session)",
+   "start_frame": 2939,
+   "frames": 660,
+   "start": 97.975,
+   "end": 119.975
+  },
+  {
+   "shot": "A6",
+   "title": "Every edit is a step you can undo",
+   "start_frame": 3599,
+   "frames": 120,
+   "start": 119.975,
+   "end": 123.975
+  },
+  {
+   "shot": "A7",
+   "title": "Exports fan out: 1:1, 16:9, 9:16",
+   "start_frame": 3719,
+   "frames": 120,
+   "start": 123.975,
+   "end": 127.975
+  },
+  {
+   "shot": "E1",
+   "title": "Runs where you work",
+   "start_frame": 3839,
+   "frames": 120,
+   "start": 127.975,
+   "end": 131.975
+  },
+  {
+   "shot": "E2",
+   "title": "Free. Open source.",
+   "start_frame": 3959,
+   "frames": 60,
+   "start": 131.975,
+   "end": 133.975
+  },
+  {
+   "shot": "E3",
+   "title": "End card",
+   "start_frame": 4019,
+   "frames": 151,
+   "start": 133.975,
+   "end": 139.0
+  }
+ ]
+}

@@ -1,0 +1,208 @@
+cut,track,shot,title,start_frame,frames,start,end
+c26,graphite-run,S01,Neon: PHOTON STUDIO IS DEAD,0,60,0,2.0
+c26,graphite-run,S03,Meet formvis. on the drop,60,60,2.0,4.0
+c26,graphite-run,C2,Remove background,120,60,4.0,6.0
+c26,graphite-run,C6,Generative Fill,180,60,6.0,8.0
+c26,graphite-run,C8,Film looks,240,60,8.0,10.0
+c26,graphite-run,A3,"Your AI agent edits it: Allow, in the break",300,60,10.0,12.0
+c26,graphite-run,A5,"The agent at work, on the drop",360,240,12.0,20.0
+c26,graphite-run,E2,Free. Open source.,600,60,20.0,22.0
+c26,graphite-run,E3,End card,660,120,22.0,26.0
+c26,open-horizon,S01,Neon: PHOTON STUDIO IS DEAD,0,60,0,2.0
+c26,open-horizon,S03,Meet formvis. on the drop,60,60,2.0,4.0
+c26,open-horizon,C2,Remove background,120,60,4.0,6.0
+c26,open-horizon,C6,Generative Fill,180,60,6.0,8.0
+c26,open-horizon,C8,Film looks,240,60,8.0,10.0
+c26,open-horizon,A3,"Your AI agent edits it: Allow, in the break",300,60,10.0,12.0
+c26,open-horizon,A5,"The agent at work, on the drop",360,240,12.0,20.0
+c26,open-horizon,E2,Free. Open source.,600,60,20.0,22.0
+c26,open-horizon,E3,End card,660,120,22.0,26.0
+c26,precision-velocity,S01,Neon: PHOTON STUDIO IS DEAD,0,58,0,1.935
+c26,precision-velocity,S03,Meet formvis. on the drop,58,58,1.935,3.87
+c26,precision-velocity,C2,Remove background,116,58,3.87,5.806
+c26,precision-velocity,C6,Generative Fill,174,58,5.806,7.741
+c26,precision-velocity,C8,Film looks,232,58,7.741,9.677
+c26,precision-velocity,A3,"Your AI agent edits it: Allow, in the break",290,58,9.677,11.613
+c26,precision-velocity,A5,"The agent at work, on the drop",348,233,11.613,19.355
+c26,precision-velocity,E2,Free. Open source.,581,58,19.355,21.29
+c26,precision-velocity,E3,End card,639,141,21.29,26.0
+c26,the-snap-point,S01,Neon: PHOTON STUDIO IS DEAD,0,58,0,1.935
+c26,the-snap-point,S03,Meet formvis. on the drop,58,58,1.935,3.87
+c26,the-snap-point,C2,Remove background,116,58,3.87,5.806
+c26,the-snap-point,C6,Generative Fill,174,58,5.806,7.741
+c26,the-snap-point,C8,Film looks,232,58,7.741,9.677
+c26,the-snap-point,A3,"Your AI agent edits it: Allow, in the break",290,45,9.677,11.157
+c26,the-snap-point,A5,"The agent at work, on the drop",335,232,11.157,18.899
+c26,the-snap-point,E2,Free. Open source.,567,58,18.899,20.834
+c26,the-snap-point,E3,End card,625,155,20.834,26.0
+c67,graphite-run,S01,Neon: PHOTON STUDIO IS DEAD,0,60,0,2.0
+c67,graphite-run,S03,"Pan, pull back; Meet formvis. on the drop",60,120,2.0,6.0
+c67,graphite-run,C2,Remove background,180,120,6.0,10.0
+c67,graphite-run,C6,Generative Fill,300,180,10.0,16.0
+c67,graphite-run,C3,Adjustment layers,480,60,16.0,18.0
+c67,graphite-run,C4,Type,540,60,18.0,20.0
+c67,graphite-run,C8,Film looks,600,60,20.0,22.0
+c67,graphite-run,C9,Liquify,660,60,22.0,24.0
+c67,graphite-run,C10,Neural filters,720,60,24.0,26.0
+c67,graphite-run,C11,Keyframes,780,60,26.0,28.0
+c67,graphite-run,C14,And everything else,840,120,28.0,32.0
+c67,graphite-run,A1,your AI agents.,960,60,32.0,34.0
+c67,graphite-run,A3,"Allow, in the break",1020,180,34.0,40.0
+c67,graphite-run,A5,"The agent at work, on the drop",1200,360,40.0,52.0
+c67,graphite-run,A7,Exports fan out,1560,120,52.0,56.0
+c67,graphite-run,E2,Free. Open source.,1680,120,56.0,60.0
+c67,graphite-run,E3,End card,1800,210,60.0,67.0
+c67,open-horizon,S01,Neon: PHOTON STUDIO IS DEAD,0,60,0,2.0
+c67,open-horizon,S03,"Pan, pull back; Meet formvis. on the drop",60,120,2.0,6.0
+c67,open-horizon,C2,Remove background,180,120,6.0,10.0
+c67,open-horizon,C6,Generative Fill,300,180,10.0,16.0
+c67,open-horizon,C3,Adjustment layers,480,60,16.0,18.0
+c67,open-horizon,C4,Type,540,60,18.0,20.0
+c67,open-horizon,C8,Film looks,600,60,20.0,22.0
+c67,open-horizon,C9,Liquify,660,60,22.0,24.0
+c67,open-horizon,C10,Neural filters,720,60,24.0,26.0
+c67,open-horizon,C11,Keyframes,780,60,26.0,28.0
+c67,open-horizon,C14,And everything else,840,120,28.0,32.0
+c67,open-horizon,A1,your AI agents.,960,60,32.0,34.0
+c67,open-horizon,A3,"Allow, in the break",1020,180,34.0,40.0
+c67,open-horizon,A5,"The agent at work, on the drop",1200,300,40.0,50.0
+c67,open-horizon,A7,Exports fan out,1500,120,50.0,54.0
+c67,open-horizon,E2,Free. Open source.,1620,120,54.0,58.0
+c67,open-horizon,E3,End card,1740,270,58.0,67.0
+c67,precision-velocity,S01,Neon: PHOTON STUDIO IS DEAD,0,58,0,1.935
+c67,precision-velocity,S03,"Pan, pull back; Meet formvis. on the drop",58,116,1.935,5.806
+c67,precision-velocity,C2,Remove background,174,116,5.806,9.677
+c67,precision-velocity,C6,Generative Fill,290,175,9.677,15.484
+c67,precision-velocity,C3,Adjustment layers,465,58,15.484,17.419
+c67,precision-velocity,C8,Film looks,523,58,17.419,19.355
+c67,precision-velocity,C9,Liquify,581,58,19.355,21.29
+c67,precision-velocity,C10,Neural filters,639,58,21.29,23.226
+c67,precision-velocity,C11,Keyframes,697,58,23.226,25.161
+c67,precision-velocity,C14,And everything else,755,116,25.161,29.032
+c67,precision-velocity,A1,your AI agents.,871,58,29.032,30.967
+c67,precision-velocity,A3,"Allow, in the break",929,174,30.967,36.775
+c67,precision-velocity,A5,"The agent at work, on the drop",1103,465,36.775,52.259
+c67,precision-velocity,A7,Exports fan out,1568,116,52.259,56.13
+c67,precision-velocity,E2,Free. Open source.,1684,116,56.13,60.001
+c67,precision-velocity,E3,End card,1800,210,60.001,67.0
+c67,the-snap-point,S01,Neon: PHOTON STUDIO IS DEAD,0,58,0,1.935
+c67,the-snap-point,S03,"Pan, pull back; Meet formvis. on the drop",58,116,1.935,5.806
+c67,the-snap-point,C2,Remove background,174,116,5.806,9.677
+c67,the-snap-point,C6,Generative Fill,290,175,9.677,15.484
+c67,the-snap-point,C3,Adjustment layers,465,58,15.484,17.419
+c67,the-snap-point,C4,Type,523,58,17.419,19.355
+c67,the-snap-point,C8,Film looks,581,58,19.355,21.29
+c67,the-snap-point,C9,Liquify,639,58,21.29,23.226
+c67,the-snap-point,C10,Neural filters,697,58,23.226,25.161
+c67,the-snap-point,C11,Keyframes,755,58,25.161,27.097
+c67,the-snap-point,C14,And everything else,813,116,27.097,30.968
+c67,the-snap-point,A1,your AI agents.,929,58,30.968,32.903
+c67,the-snap-point,A3,"Allow, in the break",987,161,32.903,38.254
+c67,the-snap-point,A5,"The agent at work, on the drop",1148,406,38.254,51.803
+c67,the-snap-point,A7,Exports fan out,1554,116,51.803,55.674
+c67,the-snap-point,E2,Free. Open source.,1670,116,55.674,59.545
+c67,the-snap-point,E3,End card,1786,224,59.545,67.0
+master,graphite-run,S01,Neon: PHOTON STUDIO IS DEAD,0,240,0,8.0
+master,graphite-run,S02,Pan to the FORM VIS mural,240,179,8.0,13.975
+master,graphite-run,S03,Pull back; Meet formvis. lands on the drop,419,180,13.975,19.975
+master,graphite-run,C1,Layers,599,120,19.975,23.975
+master,graphite-run,C2,Remove background,719,180,23.975,29.975
+master,graphite-run,C3,Adjustment layers,899,120,29.975,33.975
+master,graphite-run,C4,Type,1019,120,33.975,37.975
+master,graphite-run,C5,Remove anything,1139,120,37.975,41.975
+master,graphite-run,C6,Generative Fill,1259,240,41.975,49.975
+master,graphite-run,C7,Layer effects,1499,120,49.975,53.975
+master,graphite-run,C8,Film looks,1619,120,53.975,57.975
+master,graphite-run,C9,Liquify,1739,120,57.975,61.975
+master,graphite-run,C10,Neural filters,1859,120,61.975,65.975
+master,graphite-run,C11,Keyframes,1979,120,65.975,69.975
+master,graphite-run,C12,PSD in. PSD out.,2099,60,69.975,71.975
+master,graphite-run,C13,600 megapixels,2159,60,71.975,73.975
+master,graphite-run,C14,And everything else,2219,180,73.975,79.975
+master,graphite-run,A1,formvis works with your AI agents,2399,120,79.975,83.975
+master,graphite-run,A2,"Connect: one line, 50 tools",2519,120,83.975,87.975
+master,graphite-run,A3,"You stay in control: Allow, in the break",2639,240,87.975,95.975
+master,graphite-run,A4,Launch: light trails on the drop,2879,60,95.975,97.975
+master,graphite-run,A5,The agent at work (real Claude Code session),2939,660,97.975,119.975
+master,graphite-run,A6,Every edit is a step you can undo,3599,120,119.975,123.975
+master,graphite-run,A7,"Exports fan out: 1:1, 16:9, 9:16",3719,120,123.975,127.975
+master,graphite-run,E1,Runs where you work,3839,120,127.975,131.975
+master,graphite-run,E2,Free. Open source.,3959,60,131.975,133.975
+master,graphite-run,E3,End card,4019,151,133.975,139.0
+master,open-horizon,S01,Neon: PHOTON STUDIO IS DEAD,0,120,0,4.0
+master,open-horizon,S02,Pan to the FORM VIS mural,120,60,4.0,6.0
+master,open-horizon,S03,Pull back; Meet formvis. lands on the drop,180,180,6.0,12.0
+master,open-horizon,C1,Layers,360,120,12.0,16.0
+master,open-horizon,C2,Remove background,480,240,16.0,24.0
+master,open-horizon,C3,Adjustment layers,720,180,24.0,30.0
+master,open-horizon,C4,Type,900,120,30.0,34.0
+master,open-horizon,C5,Remove anything,1020,120,34.0,38.0
+master,open-horizon,C6,Generative Fill,1140,300,38.0,48.0
+master,open-horizon,C7,Layer effects,1440,180,48.0,54.0
+master,open-horizon,C8,Film looks,1620,180,54.0,60.0
+master,open-horizon,C9,Liquify,1800,120,60.0,64.0
+master,open-horizon,C10,Neural filters,1920,120,64.0,68.0
+master,open-horizon,C11,Keyframes,2040,180,68.0,74.0
+master,open-horizon,C12,PSD in. PSD out.,2220,60,74.0,76.0
+master,open-horizon,C13,600 megapixels,2280,60,76.0,78.0
+master,open-horizon,C14,And everything else,2340,240,78.0,86.0
+master,open-horizon,A1,formvis works with your AI agents,2580,120,86.0,90.0
+master,open-horizon,A2,"Connect: one line, 50 tools",2700,180,90.0,96.0
+master,open-horizon,A3,"You stay in control: Allow, in the break",2880,240,96.0,104.0
+master,open-horizon,A4,Launch: light trails on the drop,3120,60,104.0,106.0
+master,open-horizon,A5,The agent at work (real Claude Code session),3180,480,106.0,122.0
+master,open-horizon,A6,Every edit is a step you can undo,3660,120,122.0,126.0
+master,open-horizon,A7,"Exports fan out: 1:1, 16:9, 9:16",3780,120,126.0,130.0
+master,open-horizon,E1,Runs where you work,3900,60,130.0,132.0
+master,open-horizon,E2,Free. Open source.,3960,60,132.0,134.0
+master,open-horizon,E3,End card,4020,150,134.0,139.0
+master,precision-velocity,S01,Neon: PHOTON STUDIO IS DEAD,0,232,0,7.742
+master,precision-velocity,S02,Pan to the FORM VIS mural,232,116,7.742,11.613
+master,precision-velocity,S03,Pull back; Meet formvis. lands on the drop,348,175,11.613,17.419
+master,precision-velocity,C1,Layers,523,116,17.419,21.29
+master,precision-velocity,C2,Remove background,639,116,21.29,25.161
+master,precision-velocity,C3,Adjustment layers,755,116,25.161,29.032
+master,precision-velocity,C5,Remove anything,871,116,29.032,32.903
+master,precision-velocity,C6,Generative Fill,987,174,32.903,38.709
+master,precision-velocity,C7,Layer effects,1161,116,38.709,42.58
+master,precision-velocity,C8,Film looks,1277,117,42.58,46.451
+master,precision-velocity,C10,Neural filters,1394,116,46.451,50.322
+master,precision-velocity,C11,Keyframes,1510,116,50.322,54.193
+master,precision-velocity,C14,And everything else,1626,174,54.193,60.0
+master,precision-velocity,A1,formvis works with your AI agents,1800,116,60.001,63.872
+master,precision-velocity,A2,"Connect: one line, 50 tools",1916,116,63.872,67.743
+master,precision-velocity,A3,"You stay in control: Allow, in the break",2032,233,67.743,75.485
+master,precision-velocity,A4,Launch: light trails on the drop,2265,58,75.485,77.42
+master,precision-velocity,A5,The agent at work (real Claude Code session),2323,871,77.42,106.453
+master,precision-velocity,A6,Every edit is a step you can undo,3194,116,106.453,110.324
+master,precision-velocity,A7,"Exports fan out: 1:1, 16:9, 9:16",3310,174,110.324,116.13
+master,precision-velocity,E1,Runs where you work,3484,174,116.13,121.937
+master,precision-velocity,E2,Free. Open source.,3658,116,121.937,125.808
+master,precision-velocity,E3,End card,3774,396,125.808,139.0
+master,the-snap-point,S01,Neon: PHOTON STUDIO IS DEAD,0,232,0,7.742
+master,the-snap-point,S02,Pan to the FORM VIS mural,232,187,7.742,13.963
+master,the-snap-point,S03,Pull back; Meet formvis. lands on the drop,419,174,13.963,19.769
+master,the-snap-point,C1,Layers,593,116,19.769,23.64
+master,the-snap-point,C2,Remove background,709,232,23.64,31.382
+master,the-snap-point,C3,Adjustment layers,941,117,31.382,35.253
+master,the-snap-point,C4,Type,1058,116,35.253,39.124
+master,the-snap-point,C5,Remove anything,1174,116,39.124,42.995
+master,the-snap-point,C6,Generative Fill,1290,290,42.995,52.672
+master,the-snap-point,C7,Layer effects,1580,116,52.672,56.543
+master,the-snap-point,C8,Film looks,1696,116,56.543,60.414
+master,the-snap-point,C9,Liquify,1812,117,60.414,64.285
+master,the-snap-point,C10,Neural filters,1929,116,64.285,68.156
+master,the-snap-point,C11,Keyframes,2045,116,68.156,72.027
+master,the-snap-point,C12,PSD in. PSD out.,2161,58,72.027,73.962
+master,the-snap-point,C13,600 megapixels,2219,58,73.962,75.898
+master,the-snap-point,C14,And everything else,2277,232,75.898,83.64
+master,the-snap-point,A1,formvis works with your AI agents,2509,116,83.64,87.511
+master,the-snap-point,A2,"Connect: one line, 50 tools",2625,102,87.511,90.892
+master,the-snap-point,A3,"You stay in control: Allow, in the break",2727,174,90.892,96.698
+master,the-snap-point,A4,Launch: light trails on the drop,2901,58,96.698,98.633
+master,the-snap-point,A5,The agent at work (real Claude Code session),2959,639,98.633,119.924
+master,the-snap-point,A6,Every edit is a step you can undo,3598,116,119.924,123.795
+master,the-snap-point,A7,"Exports fan out: 1:1, 16:9, 9:16",3714,116,123.795,127.668
+master,the-snap-point,E1,Runs where you work,3830,116,127.668,131.539
+master,the-snap-point,E2,Free. Open source.,3946,58,131.539,133.474
+master,the-snap-point,E3,End card,4004,166,133.474,139.0

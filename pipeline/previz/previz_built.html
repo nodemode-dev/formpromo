@@ -1,0 +1,343 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  :root { --void:#050506; --ink:#f4f4f6; --dim:#8b8b96; --accent:#f97316;
+          --paint:linear-gradient(90deg,#3A7BFF 0%,#9A5CFF 30%,#FF4F7A 62%,#FFAE2B 88%); }
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--void);font-family:Inter,sans-serif;color:var(--ink)}
+  .scene{position:absolute;inset:0;display:none;overflow:hidden}
+  .scene.on{display:block}
+  .full{position:absolute;inset:0;background-size:cover;background-position:center}
+  .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.65) 100%)}
+  .stage{position:absolute;inset:0;perspective:2400px}
+  .win{position:absolute;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.09);
+       box-shadow:0 40px 120px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.6);
+       -webkit-box-reflect:below 10px linear-gradient(transparent 62%,rgba(255,255,255,.16));}
+  .win img{display:block;width:100%}
+  .floor{position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(transparent,rgba(255,255,255,.015))}
+  .title{position:absolute;left:0;right:0;text-align:center;font-weight:700;letter-spacing:-.02em}
+  .caret{display:inline-block;width:.07em;height:.9em;background:var(--accent);vertical-align:-.08em;margin-left:.06em}
+  .tag{position:absolute;font:500 14px/1 'JetBrains Mono',ui-monospace,monospace;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+  .panel{position:absolute;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 90px rgba(0,0,0,.85);
+         -webkit-box-reflect:below 10px linear-gradient(transparent 70%,rgba(255,255,255,.12));}
+  .checker{background-color:#cfcfd4;background-image:linear-gradient(45deg,#a9a9b0 25%,transparent 25%),linear-gradient(-45deg,#a9a9b0 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#a9a9b0 75%),linear-gradient(-45deg,transparent 75%,#a9a9b0 75%);background-size:28px 28px;background-position:0 0,0 14px,14px -14px,-14px 0}
+  .term{position:absolute;background:rgba(14,14,18,.92);border:1px solid rgba(255,255,255,.1);border-radius:14px;box-shadow:0 40px 120px rgba(0,0,0,.85);
+        font:15px/1.55 'JetBrains Mono',ui-monospace,monospace;color:#d6d6de;overflow:hidden}
+  .term .bar{height:38px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.07);color:#9a9aa6;font-size:13px}
+  .dot{width:12px;height:12px;border-radius:50%;background:#3a3a44}
+  .term .body{padding:18px 22px}
+  .p{color:#fff}.p b{color:var(--accent)}
+  .ok{color:#7ee2a8}.tn{color:#ffb86b}.arg{color:#7c7c8a}.say{color:#c9c9f5}
+  .prog{height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin:14px 0 6px;overflow:hidden}
+  .prog i{display:block;height:100%;width:62%;background:var(--paint)}
+  .cap{position:absolute;padding:10px 18px;border-radius:999px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.12);font-weight:600;font-size:22px}
+  .key{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:64px;padding:0 14px;border-radius:14px;background:#17171c;border:1px solid rgba(255,255,255,.14);
+       box-shadow:0 6px 0 #0b0b0e,0 20px 40px rgba(0,0,0,.6);font:600 28px Inter;color:#fff;margin:0 6px}
+</style></head><body>
+
+<!-- F1 · S01 cold open: neon sign, full bleed -->
+<section class="scene" id="f1">
+  <div class="full" style="background-image:url(img/opener.jpg);background-size:190%;background-position:42% 36%"></div>
+  <div class="vig"></div>
+  <div class="tag" style="left:40px;bottom:36px">S01 · 00:00 · neon flickers on · slow push</div>
+</section>
+
+<!-- F2 · S02 pan right to the mural -->
+<section class="scene" id="f2">
+  <div class="full" style="background-image:url(img/opener.jpg);background-size:210%;background-position:96% 78%"></div>
+  <div class="vig"></div>
+  <div class="tag" style="left:40px;bottom:36px">S02 · 00:04 · pan right, the wall answers</div>
+</section>
+
+<!-- F3 · S03 pull back, Meet formvis -->
+<section class="scene" id="f3">
+  <div class="floor"></div>
+  <div class="stage">
+    <div class="win" style="left:760px;top:200px;width:1060px;transform:rotateY(-14deg) rotateX(3deg)"><img src="img/win_opener.jpg"></div>
+  </div>
+  <div style="position:absolute;left:150px;top:400px">
+    <div style="font-weight:500;font-size:40px;color:var(--dim)">Meet</div>
+    <div style="font-weight:700;font-size:112px;letter-spacing:-.035em;line-height:1.02">formvis.</div>
+    <div style="margin-top:18px;font-size:24px;color:var(--dim)">by NodeMode</div>
+  </div>
+  <div class="tag" style="left:40px;bottom:36px">S03 · 00:08 · window floats in the void, reflection on the floor</div>
+</section>
+
+<!-- F4 · C2 feature card -->
+<section class="scene" id="f4">
+  <div class="floor"></div>
+  <div class="title" style="top:84px;font-size:76px">Remove background<span class="caret"></span></div>
+  <div class="stage">
+    <div class="win" style="left:120px;top:250px;width:1120px;transform:rotateY(8deg)"><img src="img/win_removebg.jpg"></div>
+    <div class="panel checker" style="left:1330px;top:230px;width:470px;height:620px;transform:rotateY(-10deg)">
+      <img src="img/cutout.png" style="position:absolute;left:-30px;bottom:0;height:600px">
+    </div>
+  </div>
+  <div class="cap" style="left:420px;top:930px;font-size:19px;font-weight:500;color:#cfcfd6">Subject found with the ML engine · 1.8 s, on the CPU</div>
+  <div class="tag" style="left:40px;bottom:36px">C2 · 00:20 · real capture, formvis 1.63.0</div>
+</section>
+
+<!-- F5 · A2/A3 consent -->
+<section class="scene" id="f5">
+  <div class="full" style="background-image:url(img/trails.jpg);filter:blur(18px) brightness(.35);transform:scale(1.1)"></div>
+  <div class="title" style="top:150px;font-size:64px">You stay in control.</div>
+  <div class="title" style="top:240px;font-size:26px;font-weight:500;color:#b9b9c4">Every agent edit is one undoable step. Anything that costs money asks first.</div>
+  <div class="panel" style="left:560px;top:380px;width:800px;"><img src="img/consent.jpg" style="width:100%;display:block"></div>
+  <div class="tag" style="left:40px;bottom:36px">A3 · 01:16 · the real consent dialog</div>
+</section>
+
+<!-- F6 · A5 the agent at work -->
+<section class="scene" id="f6">
+  <div class="full" style="background-image:url(img/trails.jpg);filter:blur(10px) brightness(.4) saturate(1.2);transform:scale(1.08)"></div>
+  <div class="term" style="left:70px;top:150px;width:700px;height:760px">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:10px">claude · formvis</span></div>
+    <div class="body" id="tx"></div>
+  </div>
+  <div class="stage">
+    <div class="win" style="left:820px;top:190px;width:1040px;transform:rotateY(-9deg)"><img src="img/win_agent2.jpg"></div>
+  </div>
+  <div class="cap" style="left:1130px;top:880px">Light leak</div><div class="tag" style="right:40px;top:40px;color:#ddd">Real session, sped up</div>
+  <div class="tag" style="left:40px;bottom:36px">A5 · real Claude Code session on the patched build: the brief and every tool line are from the run</div>
+</section>
+
+<!-- F7 · E3 end card -->
+<section class="scene" id="f7">
+  <div style="position:absolute;left:0;right:0;top:300px;display:flex;flex-direction:column;align-items:center">
+    <img src="img/logo.svg" width="170" height="170">
+    <div style="margin-top:30px;font-weight:700;font-size:92px;letter-spacing:-.035em">formvis</div>
+    <div style="margin-top:6px;font-size:24px;color:var(--dim)">by NodeMode</div>
+    <div style="margin-top:38px;font:500 22px 'JetBrains Mono',monospace;letter-spacing:.14em;color:#d8d8de">github.com/nodemode-ai/formvis</div>
+    <div style="margin-top:14px;font-size:18px;color:var(--dim)">Free and open source · GPL-3.0</div>
+  </div>
+  <div class="tag" style="left:40px;bottom:36px">E3 · end card: the app's own mark</div>
+</section>
+
+<!-- F8 · A7 the agent's exports fan out -->
+<section class="scene" id="f8">
+  <div class="full" style="background-image:url(img/trails.jpg);filter:blur(16px) brightness(.3);transform:scale(1.1)"></div>
+  <div class="stage">
+    <div class="panel" style="left:190px;top:250px;width:520px;transform:rotateY(14deg) rotateZ(-3deg)"><img src="img/exp_ig.jpg" style="width:100%;display:block"></div>
+    <div class="panel" style="left:640px;top:330px;width:700px;transform:translateZ(80px)"><img src="img/exp_x.jpg" style="width:100%;display:block"></div>
+    <div class="panel" style="left:1360px;top:200px;width:330px;transform:rotateY(-14deg) rotateZ(3deg)"><img src="img/exp_st.jpg" style="width:100%;display:block"></div>
+  </div>
+  <div class="cap" style="left:330px;top:820px;font-size:18px">1:1 · Instagram</div>
+  <div class="cap" style="left:900px;top:760px;font-size:18px">16:9 · X</div>
+  <div class="cap" style="left:1420px;top:840px;font-size:18px">9:16 · Stories</div>
+  <div class="tag" style="left:40px;bottom:36px">A7 · the three files the agent exported, as it made them</div>
+</section>
+
+<script>
+  const tx = [["p","In formvis, make a launch poster from the astronaut photo: cut the astronaut out, put her on the light-trails road, match her light to the scene, add the headline FORMVIS and a magenta light leak, fade the headline in over the first second on a short timeline, then export the poster for Instagram (1:1), X (16:9) and Stories (9:16). Keep every step editable."]]
+  const lines = [
+[
+"tool",
+"open_file",
+"{\"path\": \"~/promo/pexels-markusspiske-1679719.jpg\"}"
+],
+[
+"tool",
+"place_image",
+"{\"path\": \"~/promo/pexels-cottonbro-7170768-org.jpg\", \"name\": \u2026}"
+],
+[
+"tool",
+"get_image",
+"{}"
+],
+[
+"tool",
+"remove_background",
+"{}"
+],
+[
+"tool",
+"transform_layer",
+"{\"id\": \"B4E09D64-F1D6-4301-B4BA-34FFAF78D487\", \"x\": 980, \"y\":\u2026}"
+],
+[
+"tool",
+"color_match",
+"{\"id\": \"B4E09D64-F1D6-4301-B4BA-34FFAF78D487\", \"amount\": 0.6}"
+],
+[
+"tool",
+"get_image",
+"{}"
+],
+[
+"tool",
+"add_adjustment",
+"{\"kind\": \"splitToning\", \"params\": {\"highlightColor\": \"#ffb46b\u2026}"
+],
+[
+"tool",
+"add_text",
+"{\"text\": \"FORMVIS\", \"font\": \"Inter\", \"bold\": true, \"size\": 90\u2026}"
+],
+[
+"tool",
+"add_film_layer",
+"{\"kind\": \"leak\", \"color\": \"magenta\", \"from\": \"right\"}"
+],
+[
+"tool",
+"get_image",
+"{}"
+],
+[
+"tool",
+"transform_layer",
+"{\"id\": \"0548B236-60A1-4671-9DA8-E8533C2F2C64\", \"x\": 820, \"y\":\u2026}"
+],
+[
+"tool",
+"set_layer",
+"{\"id\": \"881362DA-F6C3-4E20-8EA3-CA17373DBA1A\", \"opacity\": 0.5\u2026}"
+],
+[
+"tool",
+"transform_layer",
+"{\"id\": \"0548B236-60A1-4671-9DA8-E8533C2F2C64\", \"x\": 724}"
+],
+[
+"tool",
+"get_image",
+"{}"
+],
+[
+"tool",
+"transform_layer",
+"{\"id\": \"0548B236-60A1-4671-9DA8-E8533C2F2C64\", \"y\": 250}"
+],
+[
+"tool",
+"timeline_create",
+"{\"fps\": 30, \"seconds\": 3}"
+],
+[
+"tool",
+"timeline_keyframe",
+"{\"id\": \"0548B236-60A1-4671-9DA8-E8533C2F2C64\", \"property\": \"o\u2026}"
+],
+[
+"tool",
+"timeline_keyframe",
+"{\"id\": \"0548B236-60A1-4671-9DA8-E8533C2F2C64\", \"property\": \"o\u2026}"
+],
+[
+"tool",
+"timeline_go_to",
+"{\"frame\": 60}"
+],
+[
+"tool",
+"get_image",
+"{}"
+],
+[
+"tool",
+"save_project",
+"{\"path\": \"/home/claude/capture/exports/formvis-launch-poster.\u2026}"
+],
+[
+"tool",
+"crop",
+"{\"x\": 960, \"y\": 0, \"width\": 3840, \"height\": 3840}"
+],
+[
+"tool",
+"transform_layer",
+"{\"id\": \"0548B236-60A1-4671-9DA8-E8533C2F2C64\", \"scale\": 75}"
+],
+[
+"tool",
+"get_image",
+"{\"max_size\": 768}"
+],
+[
+"tool",
+"export_image",
+"{\"path\": \"/home/claude/capture/exports/formvis-poster-instagr\u2026}"
+],
+[
+"tool",
+"open_file",
+"{\"path\": \"/home/claude/capture/exports/formvis-launch-poster.\u2026}"
+],
+[
+"tool",
+"crop",
+"{\"x\": 0, \"y\": 400, \"width\": 5760, \"height\": 3240}"
+],
+[
+"tool",
+"timeline_go_to",
+"{\"frame\": 60}"
+],
+[
+"tool",
+"get_image",
+"{\"max_size\": 768}"
+],
+[
+"tool",
+"get_document",
+"{}"
+],
+[
+"tool",
+"transform_layer",
+"{\"id\": \"0548B236-60A1-4671-9DA8-E8533C2F2C64\", \"scale\": 80, \"\u2026}"
+],
+[
+"tool",
+"get_image",
+"{\"max_size\": 768}"
+],
+[
+"tool",
+"export_image",
+"{\"path\": \"/home/claude/capture/exports/formvis-poster-x-16x9.\u2026}"
+],
+[
+"tool",
+"open_file",
+"{\"path\": \"/home/claude/capture/exports/formvis-launch-poster.\u2026}"
+],
+[
+"tool",
+"crop",
+"{\"x\": 1770, \"y\": 0, \"width\": 2160, \"height\": 3840}"
+],
+[
+"tool",
+"timeline_go_to",
+"{\"frame\": 60}"
+],
+[
+"tool",
+"transform_layer",
+"{\"id\": \"0548B236-60A1-4671-9DA8-E8533C2F2C64\", \"scale\": 45, \"\u2026}"
+],
+[
+"tool",
+"get_image",
+"{\"max_size\": 768}"
+],
+[
+"tool",
+"export_image",
+"{\"path\": \"/home/claude/capture/exports/formvis-poster-stories\u2026}"
+],
+[
+"tool",
+"save_project",
+"{\"path\": \"/home/claude/capture/exports/formvis-launch-poster-\u2026}"
+]
+];
+  const el = document.getElementById('tx');
+  el.innerHTML = '<div class="p"><b>&gt;</b> ' + tx[0][1] + '</div><div style="height:14px"></div>' +
+    lines.slice(0, 13).map(([k,a,b]) => k==='tool' ? `<div><span class="ok">●</span> <span class="tn">${a}</span> <span class="arg">${b.replace(/\/home\/claude\/src\/assets\/promo-assets_/,'~/promo')}</span></div>` : `<div class="say" style="margin:8px 0">${a}</div>`).join('');
+  const s = new URLSearchParams(location.search).get('s') || 'f1';
+  document.getElementById(s).classList.add('on');
+</script>
+</body></html>
