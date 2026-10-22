@@ -1,0 +1,7 @@
+out/
+out4k/
+assets/
+assets4k/
+archive/
+*.mp4
+__pycache__/
