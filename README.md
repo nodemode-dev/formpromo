@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="brand/formpromo_icon_macos.png" width="160" height="160" alt="FormPromo app icon">
+</p>
+
 # form_promo_lab
 
 ![version](https://img.shields.io/badge/version-v1.0.0-f97316) ![license](https://img.shields.io/badge/license-GPL--3.0-3A7BFF)
@@ -18,6 +22,26 @@ Load the skill first: `skills/promo-lab-kit/SKILL.md`.
 | `pipeline/previz/` | The approved previz pages and the version timeline builder |
 | `plan/` | The three plan revisions (v3 is the shot-by-shot script), the doc-to-HTML converter |
 | `data/` | `versions.js` (12 versions: shots, frames, music markers), `intro.js` (opener camera), the shot-timing CSV |
+| `brand/` | FormPromo icon sources: `formpromo_icon_macos.png` (1024 master), `formpromo_glyph.svg` (vector) |
+| `src-tauri/icons/` | App bundle icon set at the path Tauri reads: `32x32.png`, `64x64.png`, `128x128.png`, `128x128@2x.png`, `icon.png`, `icon.icns`, `icon.ico` |
+
+## App icon
+
+The icon set is staged for the desktop app build. When the Tauri shell lands, `src-tauri/tauri.conf.json` points at it:
+
+```json
+"bundle": {
+  "icon": [
+    "icons/32x32.png",
+    "icons/128x128.png",
+    "icons/128x128@2x.png",
+    "icons/icon.icns",
+    "icons/icon.ico"
+  ]
+}
+```
+
+To regenerate the set after editing the master: `npx tauri icon brand/formpromo_icon_macos.png` (writes to `src-tauri/icons/`).
 
 ## Quick start
 
