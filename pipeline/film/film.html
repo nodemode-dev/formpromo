@@ -1089,11 +1089,12 @@ B['credits'] = (sh, i) => {
   s.append(thanks, logo);
   const rollEnd = dur * .72;
   return { root: s, cues: [{ t: rollEnd, k: 'swell' }], update(t) {
-    const hgt = roll.scrollHeight || H * 2;
-    set(roll, { transform: `translateY(${(-tw(t, 0, rollEnd + .4) * (hgt + H * .42)).toFixed(2)}px)` });
-    const e = spring(t - rollEnd, 1.6, .8);
+    const hgt = roll.scrollHeight || H * 2, travel = hgt + H * .42, sp = travel / (rollEnd + .4);
+    const tThanks = Math.max(rollEnd * .8, Math.min(rollEnd, (travel - H * .6) / sp));
+    set(roll, { transform: `translateY(${(-tw(t, 0, rollEnd + .4) * travel).toFixed(2)}px)`, opacity: (1 - tw(t, tThanks - .2, .5)).toFixed(3) });
+    const e = spring(t - tThanks, 1.6, .8);
     set(thanks, { opacity: clamp01(e * 2).toFixed(3), transform: `translateY(${((1 - e) * 40 * U).toFixed(2)}px)` });
-    set(logo, { opacity: clamp01(spring(t - rollEnd - .3, 1.6, .8) * 2).toFixed(3) });
+    set(logo, { opacity: clamp01(spring(t - tThanks - .3, 1.6, .8) * 2).toFixed(3) });
   } };
 };
 B['bento'] = (sh, i) => {
