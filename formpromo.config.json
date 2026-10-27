@@ -1,0 +1,16 @@
+{
+  "format": "formpromo-config",
+  "format_version": 1,
+  "workspace": "workspace",
+  "roots": {
+    "src": "{workspace}/src",
+    "rec": "{workspace}/rec",
+    "audio": "{workspace}/audio",
+    "film": "{workspace}/film",
+    "deliver": "{workspace}/deliver",
+    "capture": "{workspace}/capture",
+    "previz": "{workspace}/previz",
+    "app_repo": "{workspace}/src/formvis/formvis",
+    "app_logo": "{workspace}/patchwork/frontend/public/favicon.svg"
+  }
+}
