@@ -54,6 +54,16 @@ export class TerminalView {
       cursor: token('--accent', '#ff4f7a'),
       cursorAccent: token('--bg-0', '#0b090d'),
       selectionBackground: token('--accent-dim', 'rgba(255,79,122,0.16)'),
+      black: token('--bg-3', '#221d27'),
+      red: token('--danger', '#ff5d5d'),
+      green: token('--ok', '#3ecf8e'),
+      yellow: token('--warn', '#ffae2b'),
+      blue: token('--info', '#6aa8ff'),
+      magenta: token('--violet', '#9a5cff'),
+      cyan: token('--info', '#6aa8ff'),
+      white: token('--text-2', '#b3abbd'),
+      brightBlack: token('--text-3', '#80778b'),
+      brightWhite: token('--text', '#f4f1f6'),
     };
   }
 
@@ -91,6 +101,7 @@ export class TerminalView {
       theme: this.theme(),
       overviewRuler: { width: 0 },
     });
+    term.attachCustomKeyEventHandler((e) => !((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.code === 'KeyJ'));
     const fit = new FitAddon();
     term.loadAddon(fit);
     const host = el(`<div class="term-screen" data-id="${escapeHtml(info.id)}" hidden></div>`);
@@ -165,13 +176,21 @@ export class TerminalView {
     this.events.emit('active', { id });
   }
 
+  revive(id: string): void {
+    const s = this.sessions.get(id);
+    if (!s) return;
+    s.gone = false;
+    s.tries = 0;
+    if (!s.socket) this.connect(s);
+  }
+
   focus(): void {
     if (this.active) this.sessions.get(this.active)?.term.focus();
   }
 
   fit(): void {
     const s = this.active ? this.sessions.get(this.active) : null;
-    if (!s || s.host.hidden || !s.host.clientWidth) return;
+    if (!s || s.host.hidden || s.host.clientWidth < 80 || s.host.clientHeight < 60) return;
     try {
       s.fit.fit();
       this.sendSize(s);
