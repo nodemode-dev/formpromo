@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Mux a rendered frame directory with its music bed into the deliverable (under the 30 MB transfer limit)
-and an archive master, then probe both."""
 import json, os, subprocess, sys
 import fpconfig
 
@@ -36,10 +34,10 @@ if not os.path.exists(archive) or '--force' in sys.argv:
 
 import shutil
 vbr = None
-if os.path.getsize(archive) < 29.0e6:      # the archive quality already fits: deliver it as is
+if os.path.getsize(archive) < 29.0e6:
     shutil.copy(archive, deliver)
 else:
-    limit = 29.2e6 * 8                     # bits, leaves room for the container
+    limit = 29.2e6 * 8
     vbr = min(int((limit - 160e3 * dur) / dur * 0.96), 9_000_000)
     pl = f'{ROOT}/out/{V}/x264pass'
     x264 = ['-c:v', 'libx264', '-preset', 'slow', '-b:v', str(vbr), '-maxrate', str(int(vbr * 2.2)), '-bufsize', str(int(vbr * 4)),

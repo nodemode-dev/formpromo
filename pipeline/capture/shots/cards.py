@@ -1,4 +1,3 @@
-"""The feature cards C1 to C12, each one take in the real app. usage: cards.py CARD [scale] [name]"""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lib2 import *
@@ -13,10 +12,9 @@ FX = A + "/layer-effects_/"
 
 
 def c1(pg):
-    """Layers: select Neon and Mural, Cmd G folds them into a group, the Neon's eye goes off (the sign goes dark) and on."""
     build_opener(pg, timeline=False)
     run(pg, "fit"); pg.keyboard.press("v"); pg.wait_for_timeout(800); clear_toasts(pg)
-    pg.evaluate("window.formvis.engine.selectLayer(window.formvis.engine.current.doc.layers[0].id)")  # Corridor active
+    pg.evaluate("window.formvis.engine.selectLayer(window.formvis.engine.current.doc.layers[0].id)")
     s = Shot(pg, NAME)
     s.cursor(x=1100, y=700).snap(0.4)
     s.click_on(layer_row("Neon"), sec=0.6, after=0.2, dx=0.6)
@@ -30,7 +28,6 @@ def c1(pg):
 
 
 def c2(pg):
-    """Remove background: Filter > Remove Background, OK; the mask lands and the backdrop goes to checkerboard."""
     prep(pg, A + "/remove-bkgd_/pexels-cottonbro-7170768-org.jpg", "Astronaut")
     s = Shot(pg, NAME)
     s.cursor(x=900, y=560).snap(0.4)
@@ -45,7 +42,6 @@ def c2(pg):
 
 
 def c3(pg):
-    """Adjustment layers: a Curves layer gets an S-curve, then a Split Toning layer pushes the fog teal."""
     prep(pg, S + "pexels-eberhardgross-1287083.jpg", "Forest")
     s = Shot(pg, NAME)
     s.cursor(x=900, y=600).snap(0.4)
@@ -68,7 +64,6 @@ def c3(pg):
 
 
 def slide_label(s, pg, label, to, sec=0.6, frm=None):
-    """Drag the open dialog's slider named label to fraction to (of its range)."""
     loc = pg.locator(f".cv-dialog input[type=range][aria-label={json.dumps(label)}] >> visible=true").first
     b = loc.bounding_box()
     f = loc.evaluate("r => (r.value - r.min) / (r.max - r.min)") if frm is None else frm
@@ -80,18 +75,16 @@ def slide_label(s, pg, label, to, sec=0.6, frm=None):
 
 
 def dd_pick(s, row_label, value, sec=0.45):
-    """Pick value from the open dialog's dropdown in the row named row_label."""
     s.click_on(f".cv-dialog .cv-field:has(> span:text-is({json.dumps(row_label)})) .cv-dd-btn", sec=sec, after=0.25)
     s.click_on(f".cv-dd-pop .cv-dd-item[data-value={json.dumps(value)}]", sec=0.4, after=0.3)
 
 
 def dlg_slider(pg, i):
-    """The i-th range slider of the open dialog: (x of value fraction f, y) as a function, and the current fraction."""
     b = pg.evaluate("""(i) => { const d = [...document.querySelectorAll('.cv-dialog')].filter(x => x.offsetParent).pop();
       const r = [...d.querySelectorAll('input[type=range]')].filter(x => x.offsetParent)[i]; const k = r.getBoundingClientRect();
       return [k.x, k.y + k.height / 2, k.width, (r.value - r.min) / (r.max - r.min)]; }""", i)
     x, y, w, f = b
-    pad = 8   # the thumb's half width: the track's travel is inset by it
+    pad = 8
     return (lambda u: x + pad + (w - 2 * pad) * u), y, f
 
 
@@ -102,14 +95,13 @@ def slide(s, pg, i, to, sec=0.6):
 
 
 def c3_finish(pg, s):
-    slide(s, pg, 1, 0.72)   # Shadow saturation up
+    slide(s, pg, 1, 0.72)
     s.hold(0.3)
     s.click_on(ok_button(), sec=0.4, after=1.2)
     return s
 
 
 def c4(pg):
-    """Type: the Type tool sets "Golden hour." on the street, Font Style goes to Bold, then Warp Text bends it."""
     prep(pg, S + "pexels-myatezhny39-30171530.jpg", "Street", tool="t")
     pg.evaluate("(() => { const e = window.formvis.engine; e.fg = { r: 255, g: 244, b: 225 }; e.textSettings = { ...e.textSettings, size: 600, color: { r: 255, g: 244, b: 225 } }; e.emit('options', null); })()")
     s = Shot(pg, NAME)
@@ -120,7 +112,6 @@ def c4(pg):
     s.hold(0.3)
     s.key("Meta+Enter", cap="Cmd Return", after=0.4)
     s.cursor("arrow")
-    # Font Style: Regular to Bold, in the Type tool's bar (the new layer takes it)
     s.click_on("label.cv-opt:has(span:text-is('Font Style')) .cv-dd-btn", sec=0.5, after=0.25)
     s.click_on(".cv-dd-pop .cv-dd-item[data-value='bold']", sec=0.35, after=0.5)
     menu(s, ["Layer", "Warp Text..."], after=0.2)
@@ -134,7 +125,6 @@ def c4(pg):
 
 
 def c5(pg):
-    """Remove: the Remove tool paints over the small orange pumpkin; on release it is filled from around it."""
     prep(pg, S + "pexels-darya-grey_owl-132130036-29264872.jpg", "Pumpkins", tool=None)
     pg.evaluate("(() => { const e = window.formvis.engine; e.setTool('remove'); e.setBrush({ diameter: 380, hardness: 0.85 }); })()")
     view_region(pg, 1200, 1500, 3712, 4500, margin=0.02)
@@ -142,7 +132,6 @@ def c5(pg):
     s.cursor("none", x=900, y=500)
     pg.mouse.move(900, 500)
     s.snap(0.4)
-    # a scribble over the orange pumpkin (doc 2790..3712 x 2500..3320)
     pts = []
     for k, (a, b) in enumerate([(2900, 2600), (3650, 2620), (3650, 2780), (2860, 2800), (2840, 2980), (3660, 2970), (3660, 3150), (2900, 3170), (2960, 3300), (3600, 3290)]):
         pts.append(tuple(doc_to_page(pg, a, b)))
@@ -154,7 +143,6 @@ def c5(pg):
 
 
 def top_dialog_box(pg, js_find):
-    """Centre of an element found by js_find(dialog) in the top-most open dialog."""
     return pg.evaluate("""(f) => { const d = [...document.querySelectorAll('.cv-dialog')].filter(x => x.offsetParent).pop();
       const el = (new Function('d', f))(d); el.scrollIntoView({ block: 'nearest' }); const k = el.getBoundingClientRect(); return [k.x + k.width / 2, k.y + k.height / 2]; }""", js_find)
 
@@ -163,8 +151,6 @@ ROW = "return [...d.querySelectorAll('.cv-field')].find(r => r.firstElementChild
 
 
 def c7(pg):
-    """Layer effects, the ghost-and-light look built live on the photo: a cut-out copy of her, motion-blurred and slid
-    right in Screen (made before the take), then Layer Style gives the ghost a pink-to-blue Gradient Overlay."""
     prep(pg, FX + "55C5002A-4C75-4929-854C-C9C4724655DD.png", "Portrait")
     e = "window.formvis.engine"
     pg.evaluate(f"{e}.duplicateLayers('Ghost')"); pg.wait_for_timeout(400)
@@ -186,7 +172,6 @@ def c7(pg):
     menu(s, ["Layer", "Layer Style", "Layer Style..."], after=0.2)
     pg.wait_for_timeout(700)
     s.snap(0.3)
-    # Gradient Overlay on: its checkbox, then From pink and To blue, then the angle across
     box = top_dialog_box(pg, (ROW % "'Gradient Overlay'") + ".querySelector('input[type=checkbox]')")
     pg.wait_for_timeout(200); s.snap(0.2)
     box = top_dialog_box(pg, (ROW % "'Gradient Overlay'") + ".querySelector('input[type=checkbox]')")
@@ -220,7 +205,6 @@ def c7(pg):
 
 
 def c8(pg):
-    """Film looks: Halation, Glow and Grain layers, then a Light Leak and a Frame film layer; the bulbs bloom step by step."""
     prep(pg, S + "pexels-lusaya-401107.jpg", "Bulbs")
     s = Shot(pg, NAME)
     s.cursor(x=800, y=560).snap(0.4)
@@ -239,7 +223,6 @@ def c8(pg):
 
 
 def c9(pg):
-    """Liquify: Filter > Liquify, Find faces, then Smile and Eye Size nudged; the preview follows."""
     prep(pg, FX + "40BEEA8A-D6E9-4654-8B5F-7A9DE7CAC9AB.png", "Portrait")
     s = Shot(pg, NAME)
     s.cursor(x=800, y=560).snap(0.4)
@@ -258,7 +241,6 @@ def c9(pg):
 
 
 def c10(pg):
-    """Neural filters: Depth Blur focuses on the lamp."""
     prep(pg, S + "pexels-lebele-10255956.jpg", "Lamppost")
     s = Shot(pg, NAME)
     s.cursor(x=800, y=560).snap(0.4)
@@ -277,8 +259,6 @@ def c10(pg):
 
 
 def c11(pg):
-    """Animation: the opener's video timeline; the Neon track opens on its opacity keys, the playhead scrubs through
-    the flicker (the canvas follows), then Render Video."""
     build_opener(pg, timeline=True, seconds=8)
     run(pg, "fit"); pg.keyboard.press("h"); pg.wait_for_timeout(800); clear_toasts(pg)
     pg.evaluate("window.formvis.engine.setVideoTime(0)"); pg.wait_for_timeout(800)
@@ -291,7 +271,6 @@ def c11(pg):
     y = r["y"] + r["height"] / 2
     x0 = r["x"] + 6
     s.move(x0, y, sec=0.45)
-    # scrub: the playhead follows the pointer; formvis redraws the frame under it
     s.drag([(x0, y), (x0 + r["width"] * 0.06, y), (x0 + r["width"] * 0.16, y)], 1.6, label="scrub through the flicker")
     s.hold(0.4)
     s.click_on(".cv-vtl button:text-is('Render')", sec=0.5, after=0.3)
@@ -301,7 +280,6 @@ def c11(pg):
 
 
 def c12(pg):
-    """PSD in, PSD out: a layered lotus document exported as a PSD, opened again, its layers intact."""
     prep(pg, S + "pexels-james-lee-932763-2017021.jpg", "Lotus")
     e = "window.formvis.engine"
     pg.evaluate(f"{e}.addAdjustmentLayer('curves')"); pg.wait_for_timeout(300)
@@ -335,14 +313,10 @@ def c12(pg):
 
 
 def c13(pg):
-    """600 megapixels: File > New, 30,000 by 20,000 typed into the real dialog, Create; the status bar reads the size and
-    the memory formvis holds. (A brush stroke across it takes minutes per dab on this CPU-only machine, so the take
-    stops at the open document.)"""
     s = Shot(pg, NAME)
     s.cursor(x=1100, y=640).snap(0.5)
     menu(s, ["File", "New Canvas..."], after=0.3)
     pg.wait_for_timeout(800); s.snap(0.2)
-    # unlink width and height first (the chain between them)
     lk = pg.evaluate("""(() => { const d = [...document.querySelectorAll('.cv-dialog')].filter(x => x.offsetParent).pop();
       const w = d.querySelector("input[aria-label='Width']"); const all = [...d.querySelectorAll('input, button')]; const b = all[all.indexOf(w) + 1];
       const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()""")
@@ -353,7 +327,7 @@ def c13(pg):
         x, y = s.at(f".cv-dialog input[aria-label={json.dumps(lab)}]")
         s.move(x, y, sec=0.45)
         s.ring = len(s.frames)
-        pg.mouse.click(x, y, click_count=3)   # a triple click selects the field's text
+        pg.mouse.click(x, y, click_count=3)
         s.mark("click", x=round(x, 1), y=round(y, 1), label=f"{lab} field")
         s.snap(); s.snap()
         s.cursor("beam")
@@ -364,7 +338,6 @@ def c13(pg):
     s.click_on(".cv-dialog button:text-is('Create')", sec=0.5, after=0)
     s.cut("created", settle=2000); clear_toasts(pg)
     s.snap(0.4)
-    # the size, as the status bar reads it
     x, y = pg.evaluate("(() => { const r = document.querySelector('.cv-st-dims').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()")
     s.mark("status", text=pg.evaluate("document.querySelector('.cv-st-dims').textContent + ' | ' + document.querySelector('.cv-st-mem').textContent"))
     s.move(x + 60, y - 40, sec=0.6)

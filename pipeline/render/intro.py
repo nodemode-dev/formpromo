@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""The opener's picture. With no argument it draws a labelled placeholder; given the final image it uses that.
-
-    python3 intro.py 1                    # 1080p assets, placeholder
-    python3 intro.py 2 /path/final.png    # 4K assets, the real picture
-
-Writes assets[4k]/static/intro.jpg (the plate the opener camera moves over) and opener_window.jpg (the formvis
-window the opener lands in, with the plate on its canvas and in its Navigator), and data/intro.js (the camera).
-"""
 import json, os, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import fpconfig
@@ -19,7 +11,6 @@ os.makedirs(f'{A}/static', exist_ok=True)
 FONT = '/usr/share/fonts/opentype/inter/'
 MONO = f'{A}/static/JetBrainsMono-Regular.ttf'
 
-# the camera, in fractions of the picture (z = 1 fills the frame's width)
 CAM = dict(s01=dict(cx=.5, cy=.45, z0=1.0, z1=1.06), s02=dict(cx=.72, cy=.56, z=1.8))
 
 
@@ -48,7 +39,6 @@ def placeholder(w, h):
     ctext(h * .36, 'INTRO IMAGE', big, (236, 236, 242, 255))
     ctext(h * .36 + 330 * u, 'Placeholder. The final image drops in here.', mid, (139, 139, 150, 255))
     d.text((ins + 40 * u, ins + 30 * u), 'S01 · S02 · S03 · 3:2 picture, 6720 x 4480 or larger', font=mono, fill=(150, 150, 160, 255))
-    # where the S02 pan lands
     s2 = CAM['s02']
     fw, fh = 1 / s2['z'], (1080 / 1280) / s2['z']
     x0, x1 = (s2['cx'] - fw / 2) * w, (s2['cx'] + fw / 2) * w
@@ -70,7 +60,7 @@ def main():
     if SRC:
         plate = Image.open(SRC).convert('RGB')
         r = plate.width / plate.height
-        if abs(r - 1.5) > .01:               # centre-crop to 3:2
+        if abs(r - 1.5) > .01:
             if r > 1.5:
                 nw = int(plate.height * 1.5); plate = plate.crop(((plate.width - nw) // 2, 0, (plate.width + nw) // 2, plate.height))
             else:
@@ -80,14 +70,13 @@ def main():
         plate = placeholder(W, H)
     plate.save(f'{A}/static/intro.jpg', quality=93)
 
-    # the formvis window the opener lands in: the take's last frame with this picture on its canvas
     shot = json.load(open(f'{fpconfig.REC}/S01-S03_opener/shot.json'))
     win = Image.open(f'{fpconfig.REC}/S01-S03_opener/f/' + shot['frames'][-1]['file']).convert('RGB')
     win = win.resize((1920 * SCALE, 1080 * SCALE), Image.LANCZOS)
     s = SCALE
-    doc = (84, 174, 1227, 818)               # measured picture rect on the canvas
+    doc = (84, 174, 1227, 818)
     win.paste(plate.resize((doc[2] * s, doc[3] * s), Image.LANCZOS), (doc[0] * s, doc[1] * s))
-    nav = (1688, 97, 176, 87)                # Navigator thumbnail: cover-fit
+    nav = (1688, 97, 176, 87)
     tw, th = int(nav[2] * s), int(nav[2] / 1.5 * s)
     thumb = plate.resize((tw, th), Image.LANCZOS)
     cy = (th - nav[3] * s) // 2

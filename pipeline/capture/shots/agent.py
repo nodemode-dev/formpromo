@@ -1,8 +1,3 @@
-"""Act III, one take: a real Claude Code session drives formvis over MCP while the window is recorded in 4K.
-A3: the consent dialog appears on the agent's first call; the cursor clicks Allow (frame-stepped, the agent waits).
-A5: the session runs in real time; frames are captured as fast as 4K allows, each holding for the real time it covered.
-A6: Window > History, then Cmd Z steps back one and Cmd Shift Z forward again.
-The session's stream-json log (every tool call, timed) is saved beside the frames for the terminal panel in the edit."""
 import json, os, subprocess, sys, threading, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lib2 import *
@@ -63,7 +58,6 @@ with sync_playwright() as pw:
     th.join(timeout=5)
     pg.wait_for_timeout(1500)
     s.snap(1.0)
-    # A6: the History panel, one step back and forward again
     s.cursor("arrow", x=1300, y=600)
     try:
         s.key("Meta+0", cap="Cmd 0", after=0.6)
