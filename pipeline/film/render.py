@@ -89,11 +89,11 @@ def main() -> int:
         for s in sounds:
             cmd += ["-i", s]
         if len(sounds) == 2:
-            cmd += ["-filter_complex", "[2:a]volume=0.8[fx];[1:a][fx]amix=inputs=2:normalize=0:duration=first[a]", "-map", "0:v", "-map", "[a]"]
+            cmd += ["-filter_complex", "[2:a]volume=0.8[fx];[1:a][fx]amix=inputs=2:normalize=0:duration=longest,apad[a]", "-map", "0:v", "-map", "[a]"]
         elif sounds:
-            cmd += ["-map", "0:v", "-map", "1:a"]
+            cmd += ["-filter_complex", "[1:a]apad[a]", "-map", "0:v", "-map", "[a]"]
         if sounds:
-            cmd += ["-c:a", "aac", "-b:a", "256k", "-shortest"]
+            cmd += ["-c:a", "aac", "-b:a", "256k", "-t", f"{len(frames) / fps:.4f}"]
         cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", str(a.crf), "-pix_fmt", "yuv420p", "-color_primaries", "bt709",
                 "-color_trc", "bt709", "-colorspace", "bt709", "-movflags", "+faststart", a.out]
         enc = subprocess.Popen(cmd, stdin=subprocess.PIPE)

@@ -1208,7 +1208,7 @@ document.body.appendChild(defs);
 const hbv = defs.querySelector('#hbv');
 const finish = el('div', 'stage', 'pointer-events:none');
 const grainTiles = [0, 1, 2, 3].map(seed => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), im = g.createImageData(256, 256);
-  let x = 2463534242 + seed * 7919; for (let p = 0; p < im.data.length; p += 4) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; const v = (x >>> 0) % 256; im.data[p] = im.data[p + 1] = im.data[p + 2] = v; im.data[p + 3] = 15; }
+  let x = 2463534242 + seed * 7919; for (let p = 0; p < im.data.length; p += 4) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; const v = (x >>> 0) % 256; im.data[p] = im.data[p + 1] = im.data[p + 2] = v; im.data[p + 3] = 5; }
   g.putImageData(im, 0, 0); return c.toDataURL(); });
 const grain = el('div', '', 'position:absolute;inset:0'); const vig = el('div', '', 'position:absolute;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(0,0,0,.34) 100%)');
 finish.append(grain, vig); root.appendChild(finish);
@@ -1239,8 +1239,8 @@ window.seekToFrame = async (f) => {
   for (const x of shown) if (!active.has(x)) { x.b.root.classList.remove('on'); styleRoot(x, {}); }
   for (const [x, o] of active) { x.b.root.classList.add('on'); styleRoot(x, o); x.b.update((f - x.a) / FPS); }
   shown = new Set(active.keys());
-  const g = Math.floor(f / FPS * 20);
-  set(grain, { backgroundImage: `url(${grainTiles[g % 4]})`, backgroundPosition: `${(g * 73) % 256}px ${(g * 151) % 256}px` });
+  const g = Math.floor(f / FPS * 12);
+  set(grain, { backgroundImage: `url(${grainTiles[g % 4]})`, backgroundSize: `${Math.round(384 * U)}px`, backgroundPosition: `${(g * 73) % 384}px ${(g * 151) % 384}px` });
   const wait = pending.splice(0); await Promise.all(wait);
   await document.fonts.ready;
 };
