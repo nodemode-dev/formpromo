@@ -2,6 +2,24 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v2.0.3 · posters from the v2.0.2 film
+
+- All 39 posters were drawn again with `template posters --kit formpromo-sample --force` against the v2.0.2 film renderer (scene builders, soft masks, moving holds, per-aspect layouts, brighter screens), about 2.5 s each. Every poster is 640 px wide, 12 to 25 KB (limit 80 KB), at `templates/builtin/<id>/poster.webp`.
+- Each template was also rendered at 0.2, 0.3, 0.4, 0.5, 0.6, 0.75 and 0.9 of its first cut and the frames were compared on contact strips; `AT_FOR` follows what looked best. Changed:
+  - `agent-act` 0.6 (was the 40 percent default): four terminal lines typed instead of three, the whole command history visible.
+  - `app-store-preview` 0.5: the template editor with its title; at 0.4 the title still carried the previous scene's fade.
+  - `before-after` 0.6 (was 0.3): the divider at 0.3 sat on the left edge with nothing to compare; at 0.6 it is mid-frame with the After label and the title whole.
+  - `credits-roll` 0.2: at 0.4 the first heading had already rolled off the top.
+  - `end-card-cta` 0.75: the only frame with the button; 0.4 showed the logo and no call to action.
+  - `hero-loop` 0.5: the tilted screen with a title over it, instead of the bare editor.
+  - `how-it-works` 0.6: step 03 over the colour gallery, instead of step 02 over a grey page.
+  - `launch-film` 0.5: a title ("Edit a template.") beside the editor; 0.4 was the gallery with no title.
+  - `lower-thirds` 0.75: the lower third over the colourful gallery instead of the dim claims page.
+  - `photo-montage` 0.6 (was 0.3): the editor and its timeline sharp; 0.3 was a flat form page and 0.4 a cross-dissolve.
+  - `story-sequence` 0.3 (was 0.6): the gallery card and the title "39 templates." over it; the title and the card are both sharp, 0.6 was mostly empty dark.
+- Kept as they were: carousel 0.3, device-turntable 0.5, feature-spotlight 0.3, maker-intro 0.2, milestones-timeline 0.2, social-teaser 0.3, stat-reveal 0.3, zoom-tour 0.5, and the 40 percent default for the other 20.
+- Weak by nature: `bumper` and `logo-sting` are the same still logo at every fraction; `kinetic-quote`, `stat-reveal` and `countdown` are one centred line on a dark ground; `agent-chat` and `agent-act` show small captured screens, so their detail is dim at 640 px; `milestones-timeline` shows only the first two of its dates because the rest run off the right edge by design.
+
 ## v2.0.2 · from the final verification on a fresh clone
 
 - A fresh `./formpromo_oc_install` could not build any preview: the film staging's detail maps (`outputs/film.py`, v2.0.2's crop snapping) import numpy, which only `requirements_desktop.txt` listed. numpy 2.5.4 is now in `requirements.txt` (and unpinned in `requirements_macos.txt`, like its neighbours); LICENSES.md already carried it.

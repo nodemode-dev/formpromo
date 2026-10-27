@@ -12,8 +12,9 @@ SAMPLE = "formpromo-sample"
 WIDTH = 640
 AT = 0.4
 AT_FOR: dict[str, float] = {
-    "before-after": 0.3, "carousel": 0.3, "device-turntable": 0.5, "feature-spotlight": 0.3, "maker-intro": 0.2,
-    "milestones-timeline": 0.2, "photo-montage": 0.3, "social-teaser": 0.3, "stat-reveal": 0.3, "story-sequence": 0.6, "zoom-tour": 0.5,
+    "agent-act": 0.6, "app-store-preview": 0.5, "before-after": 0.6, "carousel": 0.3, "credits-roll": 0.2, "device-turntable": 0.5,
+    "end-card-cta": 0.75, "feature-spotlight": 0.3, "hero-loop": 0.5, "how-it-works": 0.6, "launch-film": 0.5, "lower-thirds": 0.75,
+    "maker-intro": 0.2, "milestones-timeline": 0.2, "photo-montage": 0.6, "social-teaser": 0.3, "stat-reveal": 0.3, "story-sequence": 0.3, "zoom-tour": 0.5,
 }
 
 
