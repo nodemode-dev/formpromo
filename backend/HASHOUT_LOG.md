@@ -2,6 +2,14 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v1.7.2 · the ending, takes that hold, timed takes
+
+- Every ending is the formvis film's (owner, 2026-10-27, with its 11 s reference): the price typed one character a frame, then the end card with the logo, the name, the maker, the address and the licence fading in one after another (0, 5, 10, 16 and 22 frames, 12 to 14 frames each). `base.END_CARD` holds the timeline's E3 measures in percent of the short side (logo 190 px, name 100 px, maker 26 px dim, address 26 px tracked, licence 20 px dim, centred at -195, -10, +60, +134 and +178 px of a 1080 frame), and `HEADLINE` the E2 line (120 px, 50 px above centre). FormVFX types the line with `text/sourceText` keys; FormCut, which has no text keys, gets one clip per character, each 2 ms short of a frame so two never show at once. Not reproduced in the hosts: the orange caret, the soft glow behind, and the logo's pulse on the last hit.
+- The Feature spotlight ends the same way: a `price` headline (the kit's `free` claim) before the end card.
+- A take of frames becomes a clip held on its last frame for 30 s (`tpad`), because a scene is often longer than its take and both hosts showed black once the footage ran out. A take with a `concat.txt` (every capture) is encoded with that file's own frame durations, so a stepped take plays at the speed it was recorded at.
+- A feature card's title drops to the lower third when the take fills the frame, not only when it is an inset.
+- FormVFX keeps one ffmpeg decoder per video layer alive while a project is open, about 200 MB each; with FormCut rendering beside it on an 8 GB machine, FormCut was killed for memory twice. A long session should leave FormVFX closed while FormCut renders.
+
 ## v1.7.1 · outputs: FormVFX, FormEncoder, contact sheets
 
 - FormVFX is driven through `POST /api/rpc` `command.execute` with `x-formvfx-local: 1` and `x-formvfx-source: formpromo`: `file.newProject`, `file.import` (item ids come back in path order), `comp.new`, `footage.overlayEdit` (a footage layer at a time, trimmed to the scene), `layer.newText` with a `box` (a paragraph box 86 percent of the width, so long lines wrap in 9:16), `layer.timing`, `layer.setTransform`, `prop.addKey` on `transform/opacity` in layer seconds, `essential.addProperty` on `text/sourceText`, `essential.setTemplateName`, `file.saveAs`. Layers are added bottom first (bed, base, inset, lines, titles) because each new layer goes on top. FormVFX's scale 100 is the footage's own pixels, so FormPromo scales from the probed size: cover for the base, contain times the inset share for an inset.
