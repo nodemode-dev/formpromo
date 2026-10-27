@@ -125,9 +125,21 @@ def export(args) -> int:
     options = {k: v for k, v in (("out", args.out), ("film", args.film)) if v}
     if args.frames:
         options["frames"] = [int(f) for f in args.frames.split(",") if f.strip()]
+    for name in ("format", "width", "fps", "source", "poster_at"):
+        if getattr(args, name, None) is not None:
+            options[name] = getattr(args, name)
+    if getattr(args, "budget_kb", None):
+        options["budget_kb"] = args.budget_kb
     result = outputs.realise(args.output, doc, folder, options)
     for note in result.get("notes", []):
         print(f"note: {note}")
+    if args.output == "loop":
+        lines = [f"{kind}: {row['file']} ({row['kb']:.0f} KB, {row['width']} px" + (f", {row['fps']} fps" if "fps" in row else "") + (", over budget" if not row["within_budget"] else "") + ")"
+                 for kind, row in result["files"].items()]
+        lines.append(f"poster: {result['poster']['file']} (at {result['poster']['at']} s)")
+        lines += [f"{kind} loop check: {c['status']}, seam {c['seam']} against {c['motion_in']} in and {c['motion_out']} out, excursion {c['excursion']}" for kind, c in result["loop_check"].items()]
+        _out(args, result, "\n".join(lines))
+        return 0
     _out(args, result, f"{stage.key(doc)} -> {args.output}: {result.get('file') or result.get('staged')}")
     return 1 if result.get("code") else 0
 
@@ -212,6 +224,65 @@ def music_analyze(args) -> int:
     return 0
 
 
+def _document(args) -> tuple[dict, Path | None]:
+    ref = getattr(args, "document", None) or (args.kit if args.kit and args.kit.endswith(".json") and Path(args.kit).is_file() else None)
+    if ref:
+        doc = json.loads(Path(ref).read_text(encoding="utf-8"))
+        errors = schema.errors("document", doc)
+        if errors:
+            raise EngineError(f"{ref} is not a promo document: {errors[0]}")
+        return doc, None
+    if not (args.kit and args.template and args.cut):
+        raise EngineError("name a kit with --template and --cut, or a document file")
+    args.track = getattr(args, "track", None)
+    args.aspect = getattr(args, "aspect", None)
+    return _build(args)
+
+
+def _bed(doc: dict, folder: Path | None) -> Path | None:
+    for a in doc.get("assets", []):
+        if a["id"] == doc.get("bed"):
+            path = Path(a["path"])
+            return path if path.is_absolute() else (folder / path if folder else None)
+    return None
+
+
+def lint_cmd(args) -> int:
+    from .engine import lint
+    doc, _ = _document(args)
+    rep = lint.lint(doc, [w for w in (args.waive or "").split(",") if w])
+    _out(args, rep, lint.text(rep))
+    if not rep["ok"] or (args.strict and rep["counts"]["high"]):
+        return 1
+    return 0
+
+
+def beats_cmd(args) -> int:
+    from .engine import beatgrid
+    doc, folder = _document(args)
+    rep = beatgrid.report(doc, _bed(doc, folder) if not args.no_kicks else None)
+    _out(args, rep, beatgrid.text(rep))
+    return 1 if rep["off"] else 0
+
+
+def check_film_cmd(args) -> int:
+    from .engine import qa
+    rep = qa.check_film(Path(args.film_file), Path(args.stage) if args.stage else None, args.target, args.loop, not args.no_scan)
+    if args.out:
+        Path(args.out).write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")
+    _out(args, rep, qa.text(rep))
+    return 0 if rep["ok"] else 1
+
+
+def sheet_cmd(args) -> int:
+    from .engine import sheets
+    doc, folder = _build(args)
+    stage.save_build(doc, folder)
+    rep = sheets.make(doc, folder, args.mode, names=[n for n in (args.names or "").split(",") if n], at=args.at, count=args.count, step=args.step, width=args.width)
+    _out(args, rep, f"{rep['mode']} sheet: {rep['sheet']} ({len(rep['tiles'])} tiles)")
+    return 0
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="formpromo", description="FormPromo: kits and templates in, promo documents and previews out.",
                                 epilog="The dispatcher also takes: (no word) or dev to open the window, serve, mcp, agents, doctor, packages, claude, "
@@ -259,6 +330,9 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--kit", required=True); s.add_argument("--template", required=True); s.add_argument("--cut", required=True)
     s.add_argument("--track"); s.add_argument("--aspect"); s.add_argument("--out", help="where the project file goes (default: the kit's builds folder)")
     s.add_argument("--film"); s.add_argument("--frames", help="preview: comma list of frames to render"); s.add_argument("--json", action="store_true")
+    s.add_argument("--format", choices=["gif", "webm", "both"], help="loop: the file kind (default gif)"); s.add_argument("--width", type=int, help="loop: pixel width")
+    s.add_argument("--fps", type=int, help="loop: GIF frame rate"); s.add_argument("--budget-kb", type=int, help="loop: size budget per file")
+    s.add_argument("--source", help="loop: a rendered MP4 to build from instead of rendering the film"); s.add_argument("--poster-at", type=float, help="loop: poster frame time in seconds")
     s.set_defaults(fn=export)
     s = sub.add_parser("encode", help="FormCut projects encoded by FormEncoder, one per aspect, waited for and verified")
     s.add_argument("--kit", required=True); s.add_argument("--template", required=True); s.add_argument("--cut", required=True)
@@ -268,6 +342,27 @@ def parser() -> argparse.ArgumentParser:
 
     film = sub.add_parser("film", help="the render stage folder").add_subparsers(dest="cmd", required=True)
     s = film.add_parser("setup", help="copy the render scripts, timeline and data into the film folder"); s.add_argument("--film"); s.set_defaults(fn=film_setup)
+
+    s = sub.add_parser("lint", help="motion lint over a built promo document: critical, high and medium findings with a fix each")
+    s.add_argument("kit", nargs="?", help="a kit, or a promo document file"); s.add_argument("--template"); s.add_argument("--cut"); s.add_argument("--track")
+    s.add_argument("--aspect"); s.add_argument("--document", help="a promo document file instead of a kit"); s.add_argument("--waive", help="comma list of rule ids to leave out")
+    s.add_argument("--strict", action="store_true", help="exit 1 on high findings too"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=lint_cmd)
+    s = sub.add_parser("beats", help="each cut's distance from the bed's beat grid and markers, flagged beyond a frame")
+    s.add_argument("kit", nargs="?"); s.add_argument("--template"); s.add_argument("--cut"); s.add_argument("--track"); s.add_argument("--aspect")
+    s.add_argument("--document"); s.add_argument("--no-kicks", action="store_true", help="skip measuring the bed's kick drums"); s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=beats_cmd)
+    s = sub.add_parser("check-film", help="post-render checks on an MP4: pops and flashes, frozen stretches, loop seam, mix, export compliance")
+    s.add_argument("film_file"); s.add_argument("--stage", help="the film stage folder (default: found beside the file); lists the film's own cuts and seams")
+    s.add_argument("--target", default="social", choices=["social", "web", "store"]); s.add_argument("--loop", action="store_true", default=None, help="treat it as a loop")
+    s.add_argument("--no-scan", action="store_true", help="skip the frame scan"); s.add_argument("--out", help="also write the JSON report here"); s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=check_film_cmd)
+    s = sub.add_parser("sheet", help="a review sheet: even, beats, markers, strip, overview, phone or named frames")
+    s.add_argument("--kit", required=True); s.add_argument("--template", required=True); s.add_argument("--cut", required=True)
+    s.add_argument("--track"); s.add_argument("--aspect"); s.add_argument("--mode", default="even", choices=["even", "beats", "markers", "strip", "overview", "phone", "named"])
+    s.add_argument("--names", help="named mode: comma list (start, end, mid, shot:ID, cut:ID, marker:NAME, 12.4s, a frame number)")
+    s.add_argument("--at", help="strip mode: a time in seconds, or seam:ID / cut:ID / marker:NAME")
+    s.add_argument("--count", type=int, default=8); s.add_argument("--step", type=int, default=1); s.add_argument("--width", type=int); s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=sheet_cmd)
 
     mus = sub.add_parser("music", help="beds and track analysis").add_subparsers(dest="cmd", required=True)
     s = mus.add_parser("beds"); s.add_argument("kit"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=music_beds)

@@ -2,11 +2,11 @@
 
 Generated from the FormPromo engine by `./formpromo agents sync`; do not edit by hand.
 
-30 tools on the `formpromo` server. Read-only tools never ask the person; every other tool asks once per agent per session in the FormPromo window while the policy is ask, and the ones marked always asks ask every time.
+34 tools on the `formpromo` server. Read-only tools never ask the person; every other tool asks once per agent per session in the FormPromo window while the policy is ask, and the ones marked always asks ask every time.
 
 ## Contents
 
-`status` `kit_list` `kit_get` `kit_create` `kit_add_assets` `kit_set_info` `kit_set_style` `kit_check` `music_beds` `template_list` `template_describe` `template_check` `template_create` `template_duplicate` `template_update` `template_export` `template_import` `build` `approval_status` `outputs` `export_film` `export_formcut` `preview_frame` `export_formvfx` `contact_sheet` `encode` `build_status` `terminal_open` `terminal_send` `terminal_read` · Prompts
+`status` `kit_list` `kit_get` `kit_create` `kit_add_assets` `kit_set_info` `kit_set_style` `kit_check` `music_beds` `template_list` `template_describe` `template_check` `template_create` `template_duplicate` `template_update` `template_export` `template_import` `build` `approval_status` `outputs` `export_film` `export_formcut` `preview_frame` `export_formvfx` `contact_sheet` `lint` `beat_grid` `check_film` `export_loop` `encode` `build_status` `terminal_open` `terminal_send` `terminal_read` · Prompts
 
 ## status
 
@@ -164,7 +164,7 @@ Build, then render the finished MP4 with FormPromo's own film renderer: the take
 
 Kind: changes things.
 
-Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `out?` (string); `blur?` (integer); `sfx?` (boolean); `frames?` (array of integer).
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `out?` (string); `blur?` (integer); `sfx?` (boolean); `check?` (boolean): run check_film on the result; `frames?` (array of integer).
 
 ## export_formcut
 
@@ -176,11 +176,11 @@ Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string
 
 ## preview_frame
 
-Build, stage the document for FormPromo's own timeline, and render the listed frames (default frame 0) as PNG files when the film root has its render stage. Returns the file paths to look at.
+Build, stage the document for FormPromo's own timeline, and render the listed frames (default frame 0) as PNG files when the film root has its render stage. Returns the file paths to look at. With names (start, end, mid, shot:ID, cut:ID, before:ID, marker:NAME, 12.4s or a frame number) or a mode (beats: one frame per shot at its settled moment; markers; strip: consecutive frames around at; overview), the film renderer draws those frames instead and each comes back labelled.
 
 Kind: changes things.
 
-Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `frames?` (array of integer).
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `frames?` (array of integer); `names?` (array of string); `mode?` (string); `at?` (string): strip: a time in seconds, or seam:ID, cut:ID, marker:NAME; `count?` (integer); `step?` (integer).
 
 ## export_formvfx
 
@@ -192,11 +192,43 @@ Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string
 
 ## contact_sheet
 
-Export to formcut or formvfx, then have that app render frames of the project (six, evenly spaced, unless times in seconds are given) into one PNG sheet. Look at it before saying a promo is right.
+Export to formcut or formvfx, then have that app render frames of the project (six, evenly spaced, unless times in seconds are given) into one PNG sheet. Look at it before saying a promo is right. With a mode the film renderer draws the sheet instead, no host app needed: even (six), beats (one frame per shot at its settled moment), markers (each marker and 6 frames after), strip (count consecutive frames around at, to judge a fast move or a seam), overview (two frames a second, small), phone (six frames at phone width, to judge legibility), named (names: start, end, mid, shot:ID, cut:ID, before:ID, marker:NAME, 12.4s, a frame number).
 
 Kind: changes things.
 
-Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `output?` (string); `times?` (array of number); `width?` (integer).
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `output?` (string); `times?` (array of number); `width?` (integer); `mode?` (string); `names?` (array of string); `at?` (string): strip: a time in seconds, or seam:ID, cut:ID, marker:NAME; `count?` (integer); `step?` (integer).
+
+## lint
+
+Motion lint over a built promo document, read-only: critical, high and medium findings (read time, holds with nothing new, shot lengths, stagger budget, cuts off the beat grid, loop fades, safe area, emoji), each with the shot, the frame and a fix. Never asks. Fix every critical finding before rendering.
+
+Kind: read-only.
+
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `waive?` (array of string).
+
+## beat_grid
+
+Where each cut and marker of a built document sits against the bed's beat grid, in frames and milliseconds, flagged beyond one frame; also measures the bed's kick drums against the grid. Read-only.
+
+Kind: read-only.
+
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `kicks?` (boolean).
+
+## check_film
+
+Post-render checks on a finished MP4, read-only: a pop and flash scan of frame differences (the film's own cuts and seams set aside when its stage folder is found), frozen stretches, the loop seam for loop films, integrated loudness, true peak, LRA and mono fold, and export compliance (H.264, yuv420p, BT.709 tags, faststart, an audio track, the muted layer non-default). Returns JSON and a summary.
+
+Kind: read-only.
+
+Arguments: `file` (string); `stage?` (string): the film stage folder (default: builds/film/NAME beside the file); `target?` (string); `loop?` (boolean); `scan?` (boolean): false skips the frame scan.
+
+## export_loop
+
+Build, then make a looping GIF and/or a silent WebM web loop from the film renderer (or from a rendered MP4 given as source), with a palette built once and no dithering, a size budget that lowers width and frame rate until it fits, a poster frame, and a measured loop seam. For loop templates (hero-loop, website-hero-loop, ambient loops) and any cut on request.
+
+Kind: changes things.
+
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `format?` (string); `out?` (string); `width?` (integer); `fps?` (integer); `budget_kb?` (integer); `source?` (string); `poster_at?` (number).
 
 ## encode
 
