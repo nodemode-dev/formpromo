@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.0.2 · 2026-10-27
+
+- Music beds cut for any length keep the music at full level until the end card and end on the track's own close; short cuts no longer fall silent; the film's mix stays under full scale
+- The film draws every scene of the launch film (export fan, platform windows, agent pills, typed terminal, consent), keeps every hold moving, fades masked words in instead of slicing them, fits landscape screens into portrait frames without cutting words, and slows click zooms so motion blur smears
+- A fresh install builds previews (numpy is installed with the engine), and relative kit paths work with FormCut
+
 ## v2.0.1 · 2026-10-27
 
 - Using a template on a kit whose music has no bed for that cut now builds on the silent bed instead of failing; logos show thumbnails
