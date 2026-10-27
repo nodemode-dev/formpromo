@@ -25,3 +25,9 @@ description: Connecting to the FormPromo engine, consent and approval, and what 
 ## Setting clients up
 
 `./formpromo agents install` adds the server and this skill to Claude Code, Codex and Cursor for the user account (`claude-desktop` too, by name); `--dry-run` shows what it would change. Config files are backed up before they change, and an invalid one is left alone.
+
+## Hard lessons
+
+- After a decline, ask in chat; a retry loop is refused for ten minutes anyway.
+- Read-only tools never ask, so use `kit_check` and `template_describe` freely before a changing call.
+- After changing skills or tools run `./formpromo agents sync`, then `--check`.

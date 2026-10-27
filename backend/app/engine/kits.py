@@ -79,7 +79,7 @@ def new(kit_id: str, name: str, product: str | None = None, folder: Path | None 
         "id": kit_id,
         "name": name,
         "info": {"product": {"name": product or name}, "claims": [], "copy": {}, "features": []},
-        "style": DEFAULT_STYLE,
+        "style": {**DEFAULT_STYLE, "palette_origin": {n: "default" for n in DEFAULT_STYLE["palette"]}},
         "assets": [],
         "music": [],
         "targets": [],
@@ -88,9 +88,18 @@ def new(kit_id: str, name: str, product: str | None = None, folder: Path | None 
     return folder / KIT_FILE
 
 
-def add(ref: str, files: list[str], licence: str, role: str | None = None, credit: str | None = None, in_place: bool = False) -> list[dict]:
+LICENCE_CLASSES = ("own", "public-domain", "attribution", "limited", "restricted", "unknown")
+CHANNELS = ("social", "web-ad", "store", "broadcast", "client", "template")
+
+
+def add(ref: str, files: list[str], licence: str, role: str | None = None, credit: str | None = None, in_place: bool = False,
+        licence_class: str | None = None, not_for: list[str] | None = None) -> list[dict]:
     if not licence or not licence.strip():
         raise EngineError("every asset needs its licence (for example \"Owner's image\", \"Pexels License\", \"CC BY 4.0\")")
+    if licence_class and licence_class not in LICENCE_CLASSES:
+        raise EngineError(f"licence_class is one of {', '.join(LICENCE_CLASSES)}")
+    if any(c not in CHANNELS for c in not_for or []):
+        raise EngineError(f"not_for lists channels from {', '.join(CHANNELS)}")
     kit, folder = load(ref)
     by_hash = {a["sha256"]: a for a in kit["assets"] if a.get("sha256")}
     taken = {a["id"] for a in kit["assets"]}
@@ -123,6 +132,10 @@ def add(ref: str, files: list[str], licence: str, role: str | None = None, credi
         asset.update({"sha256": digest, "bytes": ingest.size(src)})
         asset.update(ingest.probe(src, kind))
         asset["licence"] = licence.strip()
+        if licence_class:
+            asset["licence_class"] = licence_class
+        if not_for:
+            asset["not_for"] = list(not_for)
         if credit:
             asset["credit"] = credit
         ingest.thumbnail(src, folder / THUMBS / f"{asset['id']}.webp", kind)
@@ -167,6 +180,11 @@ def check(ref: str, deep: bool = False) -> tuple[list[str], list[str]]:
     for c in info["claims"]:
         if c["status"] == "check":
             warnings.append(f"claim {c['id']} is under check: {c['source'].get('note') or c['source']['ref']}")
+        elif c.get("drafted") and c["status"] == "verified":
+            warnings.append(f"claim {c['id']} was drafted by a tool and is marked verified: confirm its source with the person, then remove drafted")
+    more_errors, more_notes = licence_notes(kit)
+    errors += more_errors
+    warnings += more_notes
     for a in kit["assets"]:
         path = folder / a["path"]
         if not path.exists():
@@ -176,6 +194,84 @@ def check(ref: str, deep: bool = False) -> tuple[list[str], list[str]]:
         elif deep and ingest.sha256(path) != a["sha256"]:
             errors.append(f"asset {a['id']}: {a['path']} changed since it was ingested")
     return errors, warnings
+
+
+CREDIT_FAMILY = re.compile(r"\bCC[ -]BY\b", re.I)
+
+
+def ideas_only(kit: dict) -> set[str]:
+    ids = {a["id"] for a in kit.get("assets", []) if a.get("role") == "reference"}
+    return ids | set((kit.get("style") or {}).get("references") or [])
+
+
+def _music_assets(kit: dict) -> dict[str, str]:
+    owner = {}
+    for t in kit.get("music", []):
+        owner.setdefault(t["asset"], t["id"])
+        for bed in t.get("beds", {}).values():
+            if bed.get("asset"):
+                owner.setdefault(bed["asset"], t["id"])
+    return owner
+
+
+def licence_class(kit: dict, asset: dict) -> str | None:
+    if asset.get("licence_class"):
+        return asset["licence_class"]
+    owner = _music_assets(kit).get(asset["id"])
+    track = next((t for t in kit.get("music", []) if t["id"] == owner), None)
+    master = next((a for a in kit["assets"] if track and a["id"] == track["asset"]), None)
+    return master.get("licence_class") if master else None
+
+
+def licence_notes(kit: dict) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    assets = {a["id"]: a for a in kit["assets"]}
+    hidden = ideas_only(kit)
+    for rid in (kit.get("style") or {}).get("references") or []:
+        if rid not in assets:
+            errors.append(f"style/references: no asset {rid!r}")
+    for rid in sorted(hidden & set(assets)):
+        uses = asset_uses(kit, rid)
+        if uses:
+            errors.append(f"asset {rid} is a reference (ideas only, never shown) but is used by {', '.join(uses)}")
+    owner = _music_assets(kit)
+    for t in kit.get("music", []):
+        master = assets.get(t["asset"])
+        if master is None:
+            continue
+        cls = licence_class(kit, master)
+        if cls in (None, "unknown"):
+            notes.append(f"music {t['id']}: the licence of {master['id']} ({master['licence']}) is not confirmed (licence_class is {cls or 'not set'}); do not publish until it is")
+    for a in kit["assets"]:
+        if a["id"] in hidden:
+            continue
+        cls = licence_class(kit, a)
+        if a["id"] not in owner and cls == "unknown":
+            notes.append(f"asset {a['id']}: its licence ({a['licence']}) is marked unknown; do not publish until it is confirmed")
+        if (cls == "attribution" or (cls is None and CREDIT_FAMILY.search(a["licence"]))) and not a.get("credit"):
+            notes.append(f"asset {a['id']}: its licence ({a['licence']}) asks for a credit and none is recorded; set credit")
+        if cls == "restricted":
+            notes.append(f"asset {a['id']}: restricted licence ({a['licence']}); use it only inside what its terms allow")
+    for g in kit.get("targets", []):
+        channels = g.get("channels") or []
+        if not channels:
+            continue
+        track = g.get("track") or next((t["id"] for t in kit.get("music", []) if g["cut"] in t.get("beds", {})), None)
+        for a in kit["assets"]:
+            if a["id"] in hidden or (owner.get(a["id"]) not in (None, track)):
+                continue
+            cls = licence_class(kit, a)
+            what = f"track {owner[a['id']]}" if a["id"] in owner else f"asset {a['id']}"
+            clash = [c for c in channels if c in (a.get("not_for") or [])]
+            if clash:
+                notes.append(f"target {g['id']}: {what} ({a['licence']}) is not licensed for {', '.join(clash)}")
+            elif cls == "restricted":
+                notes.append(f"target {g['id']}: {what} has a restricted licence; confirm it covers {', '.join(channels)}")
+            elif cls == "limited":
+                notes.append(f"target {g['id']}: {what} is free with usage limits; check them against {', '.join(channels)}")
+            if "template" in channels and cls in ("limited", "restricted", "unknown"):
+                notes.append(f"target {g['id']}: the film is a template for others and {what} is {cls}; passing it on may not be allowed")
+    return errors, notes
 
 
 def listing() -> list[dict]:
@@ -200,11 +296,57 @@ def update(ref: str, section: str, value, merge: bool = True) -> dict:
         raise EngineError(f"a kit's {section!r} is not changed this way; the sections are {', '.join(SECTIONS)} (assets come in through add)")
     kit, folder = load(ref)
     if merge and isinstance(value, dict) and isinstance(kit.get(section), dict):
-        kit[section] = {**kit[section], **value}
+        if section == "style":
+            kit[section], _ = merge_style(kit[section], value)
+        else:
+            if section == "info" and isinstance(value.get("claims"), list):
+                value = {**value, "claims": enter_drafts(kit["info"].get("claims", []), value["claims"])}
+            kit[section] = {**kit[section], **value}
     else:
         kit[section] = value
     save(kit, folder)
     return kit
+
+
+def merge_style(old: dict, incoming: dict) -> tuple[dict, list[str]]:
+    merged = {**old, **{k: v for k, v in incoming.items() if k not in ("palette", "palette_origin")}}
+    palette, origin = dict(old.get("palette", {})), dict(old.get("palette_origin", {}))
+    declared = incoming.get("palette_origin") if isinstance(incoming.get("palette_origin"), dict) else {}
+    kept = []
+    for name, colour in (incoming.get("palette") or {}).items():
+        sampled = declared.get(name) == "sampled"
+        if sampled and name in palette and name not in origin:
+            kept.append(name)
+            continue
+        palette[name] = colour
+        if sampled:
+            origin[name] = "sampled"
+        else:
+            origin.pop(name, None)
+    if palette:
+        merged["palette"] = palette
+    if origin:
+        merged["palette_origin"] = origin
+    else:
+        merged.pop("palette_origin", None)
+    return merged, kept
+
+
+def set_style(ref: str, value: dict) -> tuple[dict, list[str]]:
+    kit, folder = load(ref)
+    kit["style"], kept = merge_style(kit["style"], value)
+    save(kit, folder)
+    return kit, kept
+
+
+def enter_drafts(old: list, new: list) -> list:
+    known = {c.get("id") for c in old if isinstance(c, dict)}
+    out = []
+    for c in new:
+        if isinstance(c, dict) and c.get("drafted") and c.get("id") not in known and c.get("status") != "check":
+            c = {**c, "status": "check"}
+        out.append(c)
+    return out
 
 
 class InUse(EngineError):
@@ -213,7 +355,7 @@ class InUse(EngineError):
         self.used_by = used_by
 
 
-EDITABLE = ("role", "licence", "credit", "source_url", "hints")
+EDITABLE = ("role", "licence", "licence_class", "not_for", "credit", "source_url", "hints")
 REF = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 
 

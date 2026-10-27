@@ -19,3 +19,9 @@ Records the app as footage. Each take is a folder `rec/[take]/` with `f/*.jpg` (
 ## For a new form* app
 
 Start servers (`start_servers.sh` pattern), survey the UI (`survey*.py`, `probe_ui.py`) to find selectors and dialog rects, then script takes. Record a rehearsal take first and contact-sheet it with `sheet.py`.
+
+## Hard lessons
+
+- Show only what the product really shows; never stage a result it cannot produce.
+- Measure overlay rectangles from pixels, never from estimates.
+- Captures of the owner's own apps are the owner's to show; footage and stock never enter the repository.

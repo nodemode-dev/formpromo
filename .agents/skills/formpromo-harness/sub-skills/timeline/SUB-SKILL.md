@@ -20,3 +20,9 @@ description: Builds and changes timeline.html scenes, pacing, remap and zoom pan
 - Close: exports fan, OS windows, price line, end card pulsing on `hit`.
 
 New app: the words, timing, wide cards and retitles come from the kit and the template through a promo document (`./formpromo build --stage`), which the timeline plays instead of `data/versions.js`; only the result centres in `prep.py` are still per app. Look at frames before rendering: render 20 to 30 test frames with `render.py --frames` and contact-sheet them with `sheet.py`.
+
+## Hard lessons
+
+- No CSS animation, no clock reads, no playing video: every pixel is a function of the frame.
+- Fast-forwarded takes read as jarring; keep playback near 1.4x and cut menu navigation with dissolves.
+- Hold every result before moving on.

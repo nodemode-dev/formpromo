@@ -42,11 +42,11 @@ Ingest files or take folders into a kit: copied in, hashed, probed and thumbnail
 
 Kind: changes things.
 
-Arguments: `kit` (string); `paths` (array of string); `licence` (string); `role?` (string); `credit?` (string); `in_place?` (boolean): Record the files where they are instead of copying them in.
+Arguments: `kit` (string); `paths` (array of string); `licence` (string); `role?` (string); `credit?` (string); `licence_class?` (any): own, public-domain, attribution, limited, restricted or unknown; leave out when it is not known; `not_for?` (array of any): Channels the licence terms exclude; `in_place?` (boolean): Record the files where they are instead of copying them in.
 
 ## kit_set_info
 
-Merge fields into a kit's info (product, claims, copy, features, platforms, cta). A list you send replaces that list.
+Merge fields into a kit's info (product, claims, copy, features, platforms, cta). A list you send replaces that list. A new claim marked drafted: true (written from a site, a folder or a conversation) always enters with status check.
 
 Kind: changes things.
 
@@ -54,7 +54,7 @@ Arguments: `kit` (string); `info` (object).
 
 ## kit_set_style
 
-Merge fields into a kit's style (palette, type, motion, safe_area).
+Merge fields into a kit's style (palette, type, motion, safe_area, and the optional never list and ideas-only references). Send a colour read from a picture or a page with palette_origin {name: "sampled"}: a colour the person typed is never replaced by a sampled one (the reply lists kept_typed).
 
 Kind: changes things.
 
@@ -62,7 +62,7 @@ Arguments: `kit` (string); `style` (object).
 
 ## kit_check
 
-Validate a kit: errors stop a build, notes are warnings (files not in place, claims under check).
+Validate a kit: errors stop a build, notes are warnings (files not in place, claims under check or drafted, unconfirmed music licences, a credit a licence asks for, and licences that clash with a target's channels).
 
 Kind: read-only.
 

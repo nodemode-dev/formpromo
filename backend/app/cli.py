@@ -30,7 +30,7 @@ def kit_new(args) -> int:
 
 
 def kit_add(args) -> int:
-    for row in kits.add(args.kit, args.files, args.licence, args.role, args.credit, args.in_place):
+    for row in kits.add(args.kit, args.files, args.licence, args.role, args.credit, args.in_place, args.licence_class, [c.strip() for c in args.not_for.split(",") if c.strip()] if args.not_for else None):
         print(f"{row['id']}: already in the kit" if row.get("duplicate") else f"{row['id']}: {row['kind']}, {row['path']}")
     return 0
 
@@ -113,6 +113,8 @@ def build(args) -> int:
     print(f"{stage.key(doc)}: {len(doc['shots'])} shots, {doc['frames']} frames at {doc['fps']} fps -> {path}")
     if checks:
         print("note: claims under check: " + ", ".join(checks))
+    for note in resolve.placeholder_notes(doc):
+        print(f"warning: {note}")
     if args.stage:
         print(f"staged for the preview: {stage.stage_document(doc, Path(args.film) if args.film else None)}")
     return 0
@@ -226,6 +228,8 @@ def parser() -> argparse.ArgumentParser:
     s = kit.add_parser("add", help="ingest files or take folders into a kit")
     s.add_argument("kit"); s.add_argument("files", nargs="+"); s.add_argument("--licence", required=True)
     s.add_argument("--role"); s.add_argument("--credit"); s.add_argument("--in-place", action="store_true", help="record the files where they are instead of copying them in")
+    s.add_argument("--licence-class", choices=kits.LICENCE_CLASSES, help="own, public-domain, attribution, limited, restricted or unknown")
+    s.add_argument("--not-for", help="channels the licence excludes, comma separated: " + ", ".join(kits.CHANNELS))
     s.set_defaults(fn=kit_add)
     s = kit.add_parser("check", help="validate a kit and its references")
     s.add_argument("kit"); s.add_argument("--deep", action="store_true", help="also re-hash every asset"); s.add_argument("--json", action="store_true")

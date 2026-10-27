@@ -19,6 +19,17 @@ Worked example, the formvis launch films of v1.0.0 written out as data: `example
 - An asset without `sha256` is listed but not yet ingested; ingesting hashes it, and the hash is what a document carries.
 - The `source: generated` binding is reserved: format_version 1 refuses it, so no slot is filled by generation until a later plan allows it.
 
+## Optional fields added within version 1
+
+These are optional and format_version stays 1: a kit or document without them is read exactly as before, and nothing in the film changes unless a field is used.
+
+- `style.never` (list of strings): what the brand's motion and look must never do, in the owner's words. Read by agents and checks; no scene reads it.
+- `style.references` (list of asset ids) and the asset role `reference`: pictures or films the owner admires, for ideas only (pace, moves, structure). The resolver never offers them to a template, they never reach a document or the credits, and `kit_check` errors when one is used as a take, logo or track.
+- `style.palette_origin` (name to `sampled` or `default`): which palette colours the owner did not type. A name that is not listed was typed, and a colour sent as sampled never replaces it (`kit_set_style` reports `kept_typed`); a typed colour replaces anything. New kits list their starting colours as `default`. The resolver leaves this field and `references` out of the document's copy of the style.
+- claim `drafted` (boolean): the claim was written by a tool or an agent from a site, a folder or a conversation. A new drafted claim always enters with status `check`; `kit_check` notes a drafted claim marked verified.
+- asset `licence_class` (`own`, `public-domain`, `attribution`, `limited`, `restricted`, `unknown`) and `not_for` (channels the licence excludes); target `channels` (`social`, `web-ad`, `store`, `broadcast`, `client`, `template`). `kit_check` notes a credit a licence asks for and the kit lacks, an unconfirmed or unknown music licence (an absent class is never read as fine for music), restricted assets, and any asset whose `not_for` meets a target's channels. An export writes a `.credits.txt` beside the file listing the assets the document uses and nothing else.
+- document slot `placeholder` (boolean) and top-level `placeholders` (shot, slot, text, why): slots filled by a template's non-empty fallback (`stand-in`) or by wording such as "lorem ipsum", "placeholder", "TBD" or "your ... here" (`wording`). A build prints a warning for each and the export notes repeat them; the on-screen label is the film's job.
+
 ## Bindings
 
 | Form | Fills a slot with |
