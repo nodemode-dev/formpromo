@@ -76,7 +76,6 @@ window.TOTAL_FRAMES = V.frames;
 const film = document.getElementById('film');
 const veil = document.getElementById('veil');
 
-// ---------------------------------------------------------------- helpers (all pure functions of the frame)
 const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
 const lerp = (a, b, t) => a + (b - a) * t;
 const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
@@ -99,7 +98,6 @@ const psrc = (take, i) => `${ASSETS}/takes/${take}/p/${pad5(i)}.jpg`;
 const S = name => `${ASSETS}/static/${name}`;
 function style(e, o) { for (const k in o) { if (e.__st === undefined) e.__st = {}; if (e.__st[k] !== o[k]) { e.__st[k] = o[k]; e.style[k] = o[k]; } } }
 
-// typed title with an orange caret: chars typed from frame s at `per` frames a char, caret blinks once typed
 function typed(node, text, lf, s, per, opts) {
   opts = opts || {};
   const n = Math.max(0, Math.min(text.length, Math.floor((lf - s) / per) + 1));
@@ -113,10 +111,6 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const slot = (sh, name, fallback) => { const s = sh && sh.slots && sh.slots[name]; return s && s.text !== undefined ? s.text : fallback; };
 const takeOf = (sh, fallback) => (sh && sh.slots && sh.slots.take && sh.slots.take.asset) || fallback;
 
-// ---------------------------------------------------------------- take time remapping
-// Fits a recorded take into its slot without fast-forwarding. Menu navigation is cut out (each cut is a short
-// dissolve), typing runs a little quicker, app-clock runs stay real time, and everything else plays at one steady
-// speed of at most MAX_SPEED. If it still does not fit, the start is trimmed. Every card ends holding its result.
 const MAX_SPEED = 1.4, DISSOLVE = 7;
 function remap(takeName, durF, o) {
   o = Object.assign({ from: 0, to: 1e9, maxSpeed: MAX_SPEED }, o || {});
@@ -179,12 +173,10 @@ function remap(takeName, durF, o) {
   }
   return { idx, prev, alpha, srcT, v };
 }
-// output frame at which source time t plays, or -1 when that moment was cut
 function outFrameAt(map, t) {
   for (let j = 0; j < map.srcT.length; j++) if (map.srcT[j] >= t - 1e-6) return map.srcT[j] - t > .25 ? -1 : j;
   return -1;
 }
-// two stacked images: the current frame over the previous one while a dissolve runs
 function dualImg(parent) {
   const base = el('img', '', 'position:absolute;left:0;top:0;width:100%;height:100%;visibility:hidden');
   const top = el('img', '', 'position:absolute;left:0;top:0;width:100%;height:100%');
@@ -197,7 +189,6 @@ function dualImg(parent) {
 }
 const KEYGLYPH = k => k === 'Cmd' ? '⌘' : k === 'Shift' ? '⇧' : k === 'Return' ? '↩' : k;
 
-// ---------------------------------------------------------------- scenes
 const SCENES = {};
 const COPY = {
   C1: ['Layers.'], C2: ['Remove background.'], C3: ['Adjustment layers.'], C4: ['Type.'],
@@ -232,12 +223,10 @@ function cardScene(id, durF, m, sh) {
   const map = remap(take, durF);
   const caps = [];
   tk.events.forEach(e => { if (e.kind === 'key' && e.cap && !e.held) { const o = outFrameAt(map, e.t); if (o >= 0) caps.push([o, e.cap]); } });
-  // C4: the title is retyped as "Warp." when the warp lands
   let warpAt = -1;
   const retitle = sh ? sh.params && sh.params.retitle : (id === 'C4' ? { text: 'Warp.', at_event: 'warped' } : null);
   if (retitle) { const ev = tk.events.find(e => e.kind === 'cut' && e.label === retitle.at_event); warpAt = ev ? outFrameAt(map, ev.t) : -1; }
   const per = durF >= 100 && title.length <= 20 ? 2 : 1;
-  // once the take reaches its last frame, the zoom panel eases over to the result
   const lastI = tk.t.length - 1;
   let jL = -1; if (pl && tk.result) for (let j = 0; j < durF; j++) if (map.idx[j] === lastI) { jL = j; break; }
   return { root, update(lf) {
@@ -247,7 +236,6 @@ function cardScene(id, durF, m, sh) {
       else typed(tEl, retitle.text, lf, warpAt + title.length, 2);
     } else typed(tEl, title, lf, 1, per);
     if (sEl) style(sEl, { opacity: tw(lf, 10, 14).toFixed(3) });
-    // window and panel ease in, then drift very slightly
     const p = tw(lf, 0, 16, easeOutCubic), p2 = tw(lf, 5, 16, easeOutCubic);
     const drift = lf / durF;
     const ry = wide ? 0 : 8;
@@ -272,13 +260,12 @@ function cardScene(id, durF, m, sh) {
 }
 for (const id of Object.keys(COPY)) SCENES[id] = (d, m) => cardScene(id, d, m);
 
-// ---- S01 / S02 / S03: the intro picture (a placeholder until the final image arrives) under a slow camera
 const CAM = window.INTRO.cam;
 const VIEW_CONTAIN = { cx: .5, cy: .5, z: 1080 / 1280 };
 const V1A = { cx: CAM.s01.cx, cy: CAM.s01.cy, z: CAM.s01.z0 }, V1B = { cx: CAM.s01.cx, cy: CAM.s01.cy, z: CAM.s01.z1 };
 const V2 = { cx: CAM.s02.cx, cy: CAM.s02.cy, z: CAM.s02.z };
 const lerpView = (a, b, q) => ({ cx: lerp(a.cx, b.cx, q), cy: lerp(a.cy, b.cy, q), z: a.z * Math.pow(b.z / a.z, q) });
-function plate(parent) {   // a 1920x1280 picture box; view() places it so (cx, cy) sits mid-frame at zoom z
+function plate(parent) {
   const im = el('img', '', 'position:absolute;left:0;top:0;width:1920px;height:1280px;transform-origin:0 0;display:block');
   im.src = S('intro.jpg'); pending.push(im.decode().catch(() => {}));
   parent.appendChild(im);
@@ -302,12 +289,10 @@ SCENES.S03 = (durF, m, ver, sh) => {
   const full = el('div', '', 'position:absolute;inset:0;overflow:hidden;background:#000'); root.appendChild(full);
   const fullView = plate(full);
   const stage = el('div', 'stage'); root.appendChild(stage);
-  // the 1920x1080 app frame flies from filling the screen to its floating pose
   const box = el('div', '', 'position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0');
   const winBox = el('div', 'win', 'position:absolute;left:0;top:0;width:1920px;height:1080px;border-radius:20px;-webkit-box-reflect:none');
   const winImg = el('img'); winImg.src = S('opener_window.jpg'); pending.push(winImg.decode().catch(() => {}));
   winBox.appendChild(winImg); box.appendChild(winBox);
-  // the picture on the formvis canvas (measured) and in the frame when the camera has pulled all the way back
   const docW = 1227, docX = 84, docY = 174, fsW = 1620, fsX = 150, fsY = 0;
   const k0 = docW / fsW;
   const ov = el('div', '', `position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000;transform-origin:0 0;transform:translate(${px(docX - fsX * k0)},${px(docY - fsY * k0)}) scale(${k0.toFixed(5)})`);
@@ -322,7 +307,6 @@ SCENES.S03 = (durF, m, ver, sh) => {
   text.append(meet, big, by); root.appendChild(text);
   return { root, update(lf) {
     if (lf < mD) {
-      // pull back to the whole picture (the short cut pans first)
       let v;
       if (hasS02) v = lerpView(V2, VIEW_CONTAIN, easeInOutCubic(lf / mD));
       else {
@@ -347,7 +331,6 @@ SCENES.S03 = (durF, m, ver, sh) => {
   } };
 };
 
-// ---- C14: and everything else, a tilted wall of the real windows
 SCENES.C14 = (durF, m, ver, sh) => {
   const root = el('div', 'scene');
   root.appendChild(el('div', 'glow'));
@@ -371,7 +354,6 @@ SCENES.C14 = (durF, m, ver, sh) => {
   } };
 };
 
-// ---- A1: the turn
 SCENES.A1 = (durF, m, ver, sh) => {
   const root = el('div', 'scene');
   const small = el('div', 'title', 'top:330px;font-size:40px;font-weight:500;color:var(--dim)'); small.textContent = slot(sh, 'lead', 'formvis works with');
@@ -389,7 +371,6 @@ SCENES.A1 = (durF, m, ver, sh) => {
   } };
 };
 
-// ---- A2: the one-line setup, then "50 tools."
 SCENES.A2 = (durF, m, ver, sh) => {
   const root = el('div', 'scene');
   root.appendChild(el('div', 'glow'));
@@ -408,7 +389,6 @@ SCENES.A2 = (durF, m, ver, sh) => {
   } };
 };
 
-// ---- A3: consent, the click on Allow lands in the music's silence
 SCENES.A3 = (durF, m, ver, sh) => {
   const root = el('div', 'scene');
   const bg = el('img', 'bgimg'); bg.src = S('trails_blur.jpg'); pending.push(bg.decode().catch(() => {})); root.appendChild(bg);
@@ -425,7 +405,6 @@ SCENES.A3 = (durF, m, ver, sh) => {
   mB = Math.max(18, Math.min(durF - 12, mB));
   const title = short ? slot(sh, 'title_short', 'Your AI agent edits it.') : slot(sh, 'title', 'You stay in control.');
   return { root, update(lf) {
-    // real-speed cursor up to the click, held before it; the dialog holds pressed, then fades
     const ts = Math.min(tClick + 2 / FPS, tClick + (lf - mB) / FPS);
     let k = 0; while (k < 46 && tk.t[k + 1] <= ts + 1e-6) k++;
     setSrc(img, `${ASSETS}/takes/A3-A6_agent/d/${pad5(Math.max(1, Math.min(k, click.frame)))}.jpg`);
@@ -436,7 +415,6 @@ SCENES.A3 = (durF, m, ver, sh) => {
   } };
 };
 
-// ---- A4: launch, the light trails rush past
 SCENES.A4 = (durF) => {
   const root = el('div', 'scene');
   const layers = [];
@@ -455,7 +433,6 @@ SCENES.A4 = (durF) => {
   } };
 };
 
-// ---- A5: the agent at work. Terminal left (drawn from the session log), the formvis window right, the steps below
 const A5_STEPS = [['New backdrop', 61.2], ['Cut out', 63.0], ['Light matched', 77.0], ['Light leak', 87.2], ['Headline', 87.8], ['Fade-in', 106.8], ['Exported', 127.0]];
 SCENES.A5 = (durF, m, ver, sh) => {
   const root = el('div', 'scene');
@@ -475,18 +452,17 @@ SCENES.A5 = (durF, m, ver, sh) => {
   const t0 = tk.t[46], st0 = 61.09, stEnd = 154.95;
   const sess = i => st0 + (tk.t[i] - t0);
   const P1 = Math.round(Math.min(24, durF * .1)), tail = Math.round(Math.min(24, durF * .07));
-  // session time runs slower around each tool call and faster through the waits between them
   const calls = T.calls.map(c => c[0]).filter(t => t >= st0 - 1 && t <= stEnd);
   const wAt = t => calls.some(c => t >= c - 1 && t <= c + 3) ? 1 : .3;
   const grid = [], G = .05; let acc = 0;
   for (let t = st0; t <= stEnd + 1e-9; t += G) { grid.push([t, acc]); acc += wAt(t) * G; }
-  const sessAt = q => {   // q in 0..1 of the weighted session
+  const sessAt = q => {
     const target = q * acc; let lo = 0, hi = grid.length - 1;
     while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (grid[mid][1] <= target) lo = mid; else hi = mid - 1; }
     const [t, a] = grid[lo]; return Math.min(stEnd, t + (target - a) / wAt(t));
   };
   spd.textContent = '';
-  const bar = 60 * 2 * FPS / ver.bpm;       // frames per 2 bars
+  const bar = 60 * 2 * FPS / ver.bpm;
   const base = el('img', '', 'position:absolute;left:0;top:0;width:100%;height:100%');
   const over = el('img', '', 'position:absolute;left:0;top:0;width:100%;height:100%;opacity:0');
   wimg.replaceWith(base); win.appendChild(over);
@@ -507,13 +483,12 @@ SCENES.A5 = (durF, m, ver, sh) => {
       const cls = 'chip' + (on ? ' on' : '') + (now ? ' now' : '');
       if (c.className !== cls) c.className = cls;
     });
-    // camera: favours the terminal or the canvas, switching on bar lines
     const a = tw(lf, 0, 10, easeOutCubic);
     style(term, { opacity: a.toFixed(3), transform: `translateX(${px((1 - a) * -60)})` });
     style(win, { opacity: a.toFixed(3), transform: `translateX(${px((1 - a) * 60)}) rotateY(-9deg)` });
     if (durF > 300) {
       const seg = Math.floor(lf / (2 * bar)), into = lf - seg * 2 * bar;
-      const prevFocus = seg % 2 === 0 ? 1 : 0, focus = seg % 2 === 0 ? 0 : 1;   // 0 terminal, 1 canvas
+      const prevFocus = seg % 2 === 0 ? 1 : 0, focus = seg % 2 === 0 ? 0 : 1;
       const q = seg === 0 ? 1 : tw(into, 0, 24, easeInOutCubic);
       const f = lerp(seg === 0 ? focus : prevFocus, focus, q);
       style(stage, { transform: 'scale(1.022)', transformOrigin: `${(18 + 64 * f).toFixed(2)}% 46%` });
@@ -521,7 +496,6 @@ SCENES.A5 = (durF, m, ver, sh) => {
   } };
 };
 
-// ---- generic card on the agent take (A6: history and undo)
 SCENES.A6 = (durF, m, ver, sh) => {
   const root = el('div', 'scene');
   const bg = el('img', 'bgimg'); bg.src = S('trails_blur.jpg'); pending.push(bg.decode().catch(() => {})); root.appendChild(bg);
@@ -555,7 +529,6 @@ SCENES.A6 = (durF, m, ver, sh) => {
   } };
 };
 
-// ---- A7: the agent's three exports fan out
 SCENES.A7 = (durF, m, ver, sh) => {
   const root = el('div', 'scene');
   const bg = el('img', 'bgimg'); bg.src = S('trails_blur.jpg'); pending.push(bg.decode().catch(() => {})); root.appendChild(bg);
@@ -582,7 +555,6 @@ SCENES.A7 = (durF, m, ver, sh) => {
   } };
 };
 
-// ---- E1: where it runs
 SCENES.E1 = (durF, m, ver, sh) => {
   const root = el('div', 'scene');
   root.appendChild(el('div', 'glow')); root.appendChild(el('div', 'floor'));
@@ -641,7 +613,6 @@ SCENES.E3 = (durF, m, ver, sh) => {
   }, tin: 9, tout: 14 };
 };
 
-// ---------------------------------------------------------------- build the version
 const SCENE_TYPES = {
   'plate-camera': sh => (sh.params && sh.params.move === 'pan') ? SCENES.S02 : SCENES.S01,
   'app-reveal': () => SCENES.S03,
