@@ -190,9 +190,8 @@ def media_file(asset: dict, cache: Path, fps: int) -> tuple[Path | None, str]:
 
 
 def _refs(value) -> list[dict]:
-    if isinstance(value, list):
-        return [v for v in value if isinstance(v, dict)]
-    return [value] if isinstance(value, dict) else []
+    refs = [v for v in value if isinstance(v, dict)] if isinstance(value, list) else [value] if isinstance(value, dict) else []
+    return [{**r, "asset": a} for r in refs for a in (r["asset"] if isinstance(r.get("asset"), list) else [r.get("asset")])]
 
 
 def _end_card(shot_id: str, start: float, seconds: float, fps: int, pictures: list, texts: list, fade_out: float, W: int, H: int) -> list[dict]:
