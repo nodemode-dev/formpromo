@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -e
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+say() { printf '[formpromo] %s\n' "$*"; }
+[ -f "$ROOT/backend/venv/bin/activate" ] || { say "engine venv missing, run ./formpromo_oc_install"; exit 1; }
+# shellcheck disable=SC1091
+source "$ROOT/backend/venv/bin/activate"
+cd "$ROOT/backend"
+pip install -r requirements_desktop.txt
+if ! command -v cargo >/dev/null 2>&1; then
+  say "Rust is not installed. Install it from https://rustup.rs then rerun setup/install_desktop"
+  exit 1
+fi
+if [ "$(uname -s)" = Linux ] && ! pkg-config --exists webkit2gtk-4.1 2>/dev/null; then
+  say "Tauri needs system libraries. On Debian or Ubuntu run:"
+  say "sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf"
+  exit 1
+fi
+[ -x "$ROOT/frontend/node_modules/.bin/tauri" ] || ( cd "$ROOT/frontend" && npm ci )
+say "desktop toolchain ready: rustc $(rustc --version | awk '{print $2}')"
