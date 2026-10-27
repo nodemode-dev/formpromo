@@ -469,8 +469,8 @@
           597
         ]
       },
-      "sha256": "5d2c7c17ce79d0028987e7bc55b8802768ba6b5af9bab5678d9e33359018f8b0",
-      "bytes": 189434,
+      "sha256": "92abc0c05dbfe6ce53529c4bcf4aefc1baeddbdfabd611b2903766576949e166",
+      "bytes": 190636,
       "width": 1920,
       "height": 1080
     },
@@ -480,8 +480,8 @@
       "role": "backdrop",
       "path": "media/stills/backdrop.jpg",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "c6d1d2aa4290b0290b2fd0dfe0744ff18dbfe9bee19c86d4f0025dd4758a145c",
-      "bytes": 184208,
+      "sha256": "b1f2d335b4ee826981d4d4381c2fd971ca31f61253671798722694004c25def8",
+      "bytes": 187768,
       "width": 1920,
       "height": 1080
     },
@@ -491,8 +491,8 @@
       "role": "compare-a",
       "path": "media/stills/compare-a.jpg",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "4ca116376cb981fc5f16098f309598193f42b3976566b6b895e88f7049d51188",
-      "bytes": 178132,
+      "sha256": "ada281bfce878fbcbc2adfcf60231234ff900f9eb5fc54a139ab6b8600ace64e",
+      "bytes": 181626,
       "width": 1920,
       "height": 1080
     },
@@ -502,8 +502,8 @@
       "role": "compare-b",
       "path": "media/stills/compare-b.jpg",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "c6d1d2aa4290b0290b2fd0dfe0744ff18dbfe9bee19c86d4f0025dd4758a145c",
-      "bytes": 184208,
+      "sha256": "b1f2d335b4ee826981d4d4381c2fd971ca31f61253671798722694004c25def8",
+      "bytes": 187768,
       "width": 1920,
       "height": 1080
     },
@@ -513,8 +513,8 @@
       "role": "agent-exports",
       "path": "media/stills/exports",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "5ff7c374f60542f692a64f5fec443126713b2f2eb631785a2da0f5f1b12e30a8",
-      "bytes": 447066
+      "sha256": "a999f5dd07b18db7a8c4a2f43e767ac14b1b9636d7a163c6e52fca3d47514946",
+      "bytes": 492676
     },
     {
       "id": "platform-still",
@@ -522,8 +522,8 @@
       "role": "platform-still",
       "path": "media/stills/platform.jpg",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "c6d1d2aa4290b0290b2fd0dfe0744ff18dbfe9bee19c86d4f0025dd4758a145c",
-      "bytes": 184208,
+      "sha256": "b1f2d335b4ee826981d4d4381c2fd971ca31f61253671798722694004c25def8",
+      "bytes": 187768,
       "width": 1920,
       "height": 1080
     },
@@ -532,8 +532,8 @@
       "kind": "take",
       "path": "media/takes/t-kits",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "3af0072bd4199181f583f9c06780f19b7ffd496715e35452bea0db9ec71772e6",
-      "bytes": 880535
+      "sha256": "70434c9ace30f657eafcfd9b2f69ed31438c3fda8cca0307ac822ed947c5a725",
+      "bytes": 882379
     },
     {
       "id": "t-info",
@@ -541,8 +541,8 @@
       "path": "media/takes/t-info",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
       "role": "spotlight-take",
-      "sha256": "bd029a7b6f5666b2209c9ac5e963136e1392ccab1a04d6f6b8717e2f456bce9c",
-      "bytes": 435583
+      "sha256": "2d13baa36f234e8cb386adf3c204544e52d196f6a497bbc24d110183ad639815",
+      "bytes": 436837
     },
     {
       "id": "t-gallery",
@@ -550,40 +550,40 @@
       "path": "media/takes/t-gallery",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
       "role": "opener-take",
-      "sha256": "a74e62343566ae5801a55bcbefd4177e87ae7831097a3abd97677eac35081222",
-      "bytes": 668966
+      "sha256": "1082e5939fcf82eaae9c73ce54f8bb593dbcaad9acb544435a117f3d20b2dc1c",
+      "bytes": 680940
     },
     {
       "id": "t-editor",
       "kind": "take",
       "path": "media/takes/t-editor",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "94aa928b1398d35c686ccfc7f8bf3ab936336c28b972b84ca9ce947774e39555",
-      "bytes": 931928
+      "sha256": "bc0eb8910adc2d1c563b4a78c7ca30c76a24bccc7d8882a506a9659ea272998a",
+      "bytes": 933922
     },
     {
       "id": "t-preview",
       "kind": "take",
       "path": "media/takes/t-preview",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "b1cf4e294c36072aee99c6cf4f9c4240ac95bcbdb04f6677da19460f21d10300",
-      "bytes": 871786
+      "sha256": "ab7a9152740adb93fb93b947181f5f18f4251e18b5c097d895d929c591a59f3b",
+      "bytes": 879867
     },
     {
       "id": "t-outputs",
       "kind": "take",
       "path": "media/takes/t-outputs",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "eecb5193b936c433007db86ebce45129f68112c3596268c9556d66bb21d61827",
-      "bytes": 487068
+      "sha256": "ca14afd8bf2fe40ccd1ce192774c03b1dd9d1d4f19aab52d01342046daa28031",
+      "bytes": 856410
     },
     {
       "id": "t-agents",
       "kind": "take",
       "path": "media/takes/t-agents",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "55d8a8ac78faa7af07f6e40b6c0e835c0a7193c235fc0861aa35f2a575720515",
-      "bytes": 425486
+      "sha256": "6bb20274ef2d909acff06937f7824ceafce75ad036fc2f6051ea163adb5f9153",
+      "bytes": 368006
     },
     {
       "id": "t-terminal",
@@ -591,8 +591,8 @@
       "path": "media/takes/t-terminal",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
       "role": "agent-take",
-      "sha256": "ea09f7d8e662f1696acc503fafeacbc7abd4691c4ea0b49f46d8e4b0d54c5d84",
-      "bytes": 673215
+      "sha256": "e8e78a8e679905d3997a97c918465dcae801a06d3d6b87542235cb3d637d42a0",
+      "bytes": 674959
     },
     {
       "id": "sample-track",

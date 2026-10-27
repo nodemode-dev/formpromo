@@ -38,9 +38,13 @@ The name `formpromo-sample` resolves to this folder when no kit of that name is 
 
 ## Regenerating the pictures
 
-The takes and stills are captures of the window made by driving the engine's own window with headless Chromium. They show FormPromo at v2.0.2. The window is a 1280 x 720 CSS px viewport at a device scale factor of 1.5, so every frame is a 1920 x 1080 JPEG (quality 87) and the app's 11 to 13 px text lands at 16 to 20 px in a 1080p film. Each take's `shot.json` has `size` [1280, 720], the coordinate space of its `x` and `y`, which are CSS px.
+The takes and stills are captures of the window made by driving the engine's own window with headless Chromium. They show FormPromo at v2.0.4, a configured install: FormCut, FormVFX and FormEncoder running so the Outputs page lists them as Ready, one real FormCut export and one stills render done, and the agents set up. The window is a 1280 x 720 CSS px viewport at a device scale factor of 1.5, so every frame is a 1920 x 1080 JPEG (quality 87) and the app's 11 to 13 px text lands at 16 to 20 px in a 1080p film. Each take's `shot.json` has `size` [1280, 720], the coordinate space of its `x` and `y`, which are CSS px.
 
-What is staged is only what a person would have done first: the kit is picked, Launch film is chosen with `Use`, its c26 or master cut is built with `Build` (the Preview page shows a playing film frame, not an empty player), the timing bed files from `make_beds.py` are in the audio root so Launch film builds without a marker error, and a three-frame still render has run on the Outputs page so it shows a finished row. The workspace was `/home/demo/promo` so no scratch path shows on screen.
+What is staged is only what a person would have done first: the kit is picked, Launch film is chosen with `Use`, its c26 or master cut is built with `Build` (the Preview page shows a playing film frame, not an empty player), the timing bed files from `make_beds.py` are in the audio root so Launch film builds without a marker error, and a three-frame still render has run on the Outputs page so it shows a finished row. The peers were started the way a person would: FormCut (`uvicorn app.main:app --port 8040`) and FormVFX (port 8250, `FORMVFX_AGENTS=allow`) so the engine finds them on their default ports, and one real FormCut export of the master cut written to the kit's builds folder (FormCut stops answering its health check while it exports, so the Outputs page reads "not found" for that minute; the takes are made after it, with the export already done). `formpromo agents install` ran with `HOME=/home/demo`, so the Agents page shows Claude Code with MCP set up and its skill installed and the MCP command `/home/demo/FormPromo/Agent/bin/formpromo mcp`. Codex and Cursor are not on the capture machine, so their rows are hidden with a style rule in the `t-agents` frames rather than shown as not installed. The workspace was `/home/demo/promo` so no scratch path shows on screen. The `t-outputs` take renders three stills, scrolls past the FormCut card with its Ready badge and a finished export row, and ends on that card above FormVFX, also Ready.
+
+The kit is captured twice: once on the old media, assembled into the kit, then Kits, the editor and the Preview (and the intro) again, so their frames show the new pictures.
+
+The three pictures in `media/stills/exports/` are made for drawing small in the export fan, so each is a tight crop of a screen that reads at a third of its size: the finished film frame (`Claims with sources.` with the claims screen, from the Preview player's own stage at device scale 3), the Outputs page with FormCut finished and FormVFX Ready, and the gallery with the fit switch on, both taken in a 960 x 540 CSS window at device scale 2 so the text is larger relative to the frame.
 
 | Take | Ends on |
 | --- | --- |
@@ -49,8 +53,8 @@ What is staged is only what a person would have done first: the kit is picked, L
 | `t-gallery` | the Templates gallery with posters, filtered to the templates that fit the kit |
 | `t-editor` | Launch film in the editor on the master cut, a scene selected, timeline and markers |
 | `t-preview` | the built c26 cut sought to the Claims shot: the film's own frame in the player, shots and claims beside it |
-| `t-outputs` | the Film card with a finished stills row |
-| `t-agents` | Policy (Ask) and the three clients with their MCP command and agent folder |
+| `t-outputs` | the FormCut card Ready with a finished export row, FormVFX Ready below it |
+| `t-agents` | Policy (Ask) and Claude Code with MCP set up and its skill installed, the MCP command and the agent folder |
 | `t-terminal` | the terminal dock after `formpromo kit check formpromo-sample` and `formpromo template list` |
 
 `intro.jpg` is the Preview page on the Templates shot of c26 (its `canvas_rect` and the camera hint follow the player); `backdrop`, `compare-a`, `compare-b` and `platform` are the Templates gallery without a kit, with the kit and its fit switch on, and the last frame of `t-gallery`.

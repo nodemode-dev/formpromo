@@ -15,7 +15,7 @@ from .engine.outputs import film
 from .engine.outputs.base import asset_map
 
 router = APIRouter(prefix="/api", tags=["preview"])
-FILES = {"film.html": "text/html", "world.js": "text/javascript", "data.js": "text/javascript"}
+FILES = {"film.html": "text/html", "world.js": "text/javascript", "data.js": "text/javascript", "cursor.svg": "image/svg+xml"}
 KEY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,120}$")
 DRAFTS_KEPT = 10
 _tables: dict[str, tuple[int, dict]] = {}
