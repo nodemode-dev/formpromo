@@ -16,13 +16,13 @@ Scenes: `lead` (headline), `session` (agent-session), `control` (headline), `pri
 
 ## agent-chat · Agent chat
 
-Ask and it happens: a chat panel where the request types in, the agent thinks and answers, and beside it the recorded session doing the work with the camera on each click. Request and reply from the kit's copy (agent_prompt, agent_reply); the take from the role agent-take.
+Ask and it happens: the promise in a line, then a chat panel where the request types in, the agent thinks and answers, and beside it the recorded session doing the work with the camera on each click. Request and reply from the kit's copy (agent_prompt, agent_reply); the take from the role agent-take.
 
 Cuts: ac20 (20-second cut, 20 s), ac12 (12-second cut, 12 s). Aspects: 16:9, 9:16. Outputs: preview, formcut, formvfx.
 
 Needs: markers none; roles agent-take, logo; lists claims.
 
-Scenes: `chat` (agent-chat), `price` (headline), `end` (end-card).
+Scenes: `lead` (headline), `chat` (agent-chat), `price` (headline), `end` (end-card).
 
 ## app-store-preview · App-store preview
 
@@ -376,9 +376,9 @@ Scenes: `title` (headline), `feature` (feature-card), `price` (headline), `end` 
 
 ## youtube-pair · YouTube intro and outro pair
 
-A channel's bookends: a 6 s intro (results sliding in as strips, then the series and title on the hit) and a 20 s outro that holds a calm frame with the logo, name and address, and leaves two empty video regions and room for the subscribe element where YouTube places its end screen.
+A channel's bookends: a 5 s intro (results sliding in as strips, then the logo on the hit at 0.8 s with one white flash, the series and the title) and a 20 s outro that holds a calm frame with the logo, name and address, and leaves two empty video regions and room for the subscribe element where YouTube places its end screen.
 
-Cuts: y6 (6-second intro, 6 s), y20 (20-second outro, 20 s). Aspects: 16:9. Outputs: preview, formcut, formvfx.
+Cuts: y5 (5-second intro, 5 s), y20 (20-second outro, 20 s). Aspects: 16:9. Outputs: preview, formcut, formvfx.
 
 Needs: markers none; roles logo; lists features, claims.
 

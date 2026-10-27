@@ -29,6 +29,9 @@ Worked example, the formvis launch films of v1.0.0 written out as data: `example
 | `{"role": "backdrop"}`, `{"role": "item.take"}`, `"many": true` | the asset (or all assets) with that role, or the item's take |
 | `{"role": "features.take", "many": true}` | every feature's take, in kit order |
 | `{"from": "info.features.title"}` | a list: that field of every item of a kit list, in kit order |
+| `{"from": "info.copy.maker_name", "fallback_from": "info.product.by"}` | the first field, or the second when the kit lacks the first |
+| `{"role": "maker-portrait", "fallback_role": "logo"}` | the first role's asset, or the second's when the kit has none |
+| `{"claim": "item.id"}` | inside an `each` step over claims, the current claim |
 
 ## Timing
 
@@ -36,7 +39,7 @@ A cut's sequence is a list of steps, each a scene or one scene per item of a kit
 
 The markers are roles: a kit's bed lists, in film seconds, the moments a template may pin to. The Launch film needs `drop1` (the first drop), `turn` (where the film turns to its third act), `launch` (the biggest drop) and `close` (where the close begins).
 
-Fill steps share whole bars (at least one each) when there is a bar of free time per fill step, and the last one takes what remains, so cuts stay on bar lines. A span may come up short by up to half a frame, which the last step in it absorbs. A feature's `order` for a cut overrides kit order in that cut. An `each` step over features may carry `per_item` (the bars a feature takes when the kit gives none for this cut, so a template builds from any kit's features; later features drop first) and `limit` (at most that many items). When a kit has no bed for the cut, the film is built on a silent bed: the template cut's `seconds`, 2 s bars, no markers (a template that pins to markers then refuses the kit).
+Fill steps share whole bars (at least one each) when there is a bar of free time per fill step, and the last one takes what remains, so cuts stay on bar lines. A span may come up short by up to half a frame, which the last step in it absorbs. A feature's `order` for a cut overrides kit order in that cut. An `each` step over claims leaves out claims under `check` or `cut` and any listed in its `skip`. An `each` step over features (or claims) may carry `per_item` (the bars a feature takes when the kit gives none for this cut, so a template builds from any kit's features; later features drop first) and `limit` (at most that many items). When a kit has no bed for the cut, the film is built on a silent bed: the template cut's `seconds`, 2 s bars, no markers (a template that pins to markers then refuses the kit).
 
 ## Scene types
 
@@ -80,6 +83,29 @@ Wave 2 (v1.9.0) added twelve more:
 | `changelog` | A list of lines rising in with a NEW tag, rolling up when longer than the frame | title, lines |
 | `plan-card` | A plan's name, its price, every included line ticked off, a button | plan, price, lines, cta |
 | `bumper` | Stills flashing on the beat, then the logo sting | stills, logo, name, by |
+
+Wave 3 (v1.10.0) and the three that follow it (wave 4) added fifteen more:
+
+| Type | What it shows | Slots |
+| --- | --- | --- |
+| `statement` | One sentence set big, in one of three treatments by its place in the film (a full statement with a rule, a split with a picture, one word at a time on the beat) | text, stills |
+| `maker-card` | A portrait in a ringed disc, the maker's name, role and line | portrait, kicker, name, role, line |
+| `chapter` | A chapter number in outline, a progress rule, the title and a preview of the take | kicker, title, take |
+| `audiogram` | A cover, titles, a waveform driven by the bed's own spectrum, captions lighting word by word, a progress bar | cover, show, title, lines |
+| `montage` | One picture per beat, a flash on each bar, a counter, then a line | stills, title |
+| `map` | A dotted world (Natural Earth, public domain) flying to a pin with ripples and a card; no pin without coordinates | coords, place, sub |
+| `milestones` | A line drawing itself with dated nodes popping in ("date · name" lines) | title, items |
+| `family-grid` | A grid of several apps' pictures, one lit at a time with its name | title, apps, names |
+| `app-capture` | A take full frame at its native size with a ring on each click and a caption (App Store rules) | take, title |
+| `yt-intro` | Pictures sliding in as strips, then a series line and a title on the hit | stills, series, title |
+| `end-screen` | A calm 20 s frame with the logo and empty regions for YouTube's end screen elements | logo, name, url, label |
+| `ambient-loop` | Colour fields and floating pictures, periodic in the shot's length | stills |
+| `credits` | Who made it, every asset's licence and every claim's source from the document, then thank you | name, by, made_label, thanks, logo |
+| `bento` | Tiles of different sizes, each a picture with a name chip, assembling and lighting one at a time | title, stills, names |
+| `agent-chat` | A chat panel (the request typed, the agent thinking and answering) beside the session at work | take, prompt, reply |
+| `type-poster` | Lines of huge type in rows, weights and outlines alternating, colour blocks, rows drifting | lines, title |
+
+Store sizes: a template may list `886:1920` (iPhone, 886x1920) and `3:4` (iPad, 1200x1600) among its aspects, as Apple's app preview specification asks; the Mac preview is `16:9` at 1920x1080.
 
 From v1.8.0 the film output also draws `card-wall` (a floor of cards rising and drifting) and `agent-session` (a terminal typing beside the recorded session), and every `feature-card` after the first alternates with a split layout.
 

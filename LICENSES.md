@@ -38,7 +38,13 @@ The licences above are read from each installed package's own metadata (`pip sho
 | Tool | Licence | Used for |
 | --- | --- | --- |
 | Playwright with Chromium | Apache-2.0 (Playwright), BSD-style (Chromium) | recording takes, rendering the preview frames, and the film output's frames |
-| numpy | BSD-3-Clause | the film output's motion blur and synthesised sound design |
+| numpy | BSD-3-Clause | the film output's motion blur, synthesised sound design and the audiogram's spectrum |
+
+## Data in the tree
+
+| Data | Licence | Used for |
+| --- | --- | --- |
+| `pipeline/film/world.js`, a 180 by 84 dot mask of the land, rasterised from Natural Earth's 1:110m land polygons (`ne_110m_land`, nvkelso/natural-earth-vector) | Public domain ("All versions of Natural Earth raster + vector map data found on this website are in the public domain", naturalearthdata.com terms of use); credit optional: Made with Natural Earth | the map scene |
 | librosa, soundfile, pyloudnorm, matplotlib | each project's own licence, to be vetted when a build ships them | music analysis and beds |
 | FFmpeg, ffprobe | LGPL or GPL depending on the build | probing and encoding; always run as a separate program found on the computer, never bundled |
 
