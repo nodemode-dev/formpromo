@@ -2,6 +2,15 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v1.7.3 · the film output
+
+- The finished MP4 is now FormPromo's own (owner, 2026-10-27, on the v1.7.2 host renders: "extremely bad"; research in the sidecar's `MOTION_RESEARCH.md`). `outputs/film.py` stages `pipeline/film/film.html` with a `data.js` of the document, the kit's stills and every take as frames plus its click events; `pipeline/film/render.py` seeks the page frame by frame in headless Chromium and pipes JPEGs to ffmpeg with the bed. About 2 minutes for 26 s at 1080p on CPU, against about 20 for FormCut.
+- The page is a pure function of the frame: `seekToFrame(f)` builds the scene for that frame, sets every style from closed-form springs and eases, and waits for image decodes and fonts, so any frame renders alone and the same every time.
+- A take plays at 1 to 1.6x, end-aligned so it finishes on its result. Its clicks inside the played span are the camera's keys: arrive at 1.85x on the control 0.35 s before the click, pull back to 1.12x 0.75 s after the last one, moved in log zoom over 0.55 s, the visible rect kept inside the frame.
+- A feature beat opens on a type card (title rising word by word out of masks, the last word in the accent) for a quarter of the beat, 0.6 to 1 s, then hard cuts to the take; a headline followed by anything but the end card is a type card too, and only the price is typed with the caret. Lines wider than 84 percent of the frame wrap, balanced.
+- The ending is the timeline's E2 and E3 at the same sizes and frame offsets, with what the hosts could not do: the caret, the glow, the logo's pulse and halo on the `hit` marker, and the last 15 frames fading out as the reference does.
+- Host outputs stay starting edits for the person to retune; the film is the faithful render.
+
 ## v1.7.2 · the ending, takes that hold, timed takes
 
 - Every ending is the formvis film's (owner, 2026-10-27, with its 11 s reference): the price typed one character a frame, then the end card with the logo, the name, the maker, the address and the licence fading in one after another (0, 5, 10, 16 and 22 frames, 12 to 14 frames each). `base.END_CARD` holds the timeline's E3 measures in percent of the short side (logo 190 px, name 100 px, maker 26 px dim, address 26 px tracked, licence 20 px dim, centred at -195, -10, +60, +134 and +178 px of a 1080 frame), and `HEADLINE` the E2 line (120 px, 50 px above centre). FormVFX types the line with `text/sourceText` keys; FormCut, which has no text keys, gets one clip per character, each 2 ms short of a frame so two never show at once. Not reproduced in the hosts: the orange caret, the soft glow behind, and the logo's pulse on the last hit.
