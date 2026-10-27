@@ -60,7 +60,12 @@ def _needs(kit: dict, template: dict, markers: dict, roles: dict) -> None:
 
 def _items(kit: dict, step: dict, cut: str) -> list:
     if step["each"] != "info.features":
-        return list(kit["info"].get(LISTS[step["each"]], []))
+        found = [x for x in kit["info"].get(LISTS[step["each"]], [])
+                 if not (isinstance(x, dict) and (x.get("id") in step.get("skip", []) or x.get("status") in ("cut", "check")))]
+        if step.get("per_item") and step["each"] == "info.claims":
+            rule = step["per_item"]
+            found = [{**c, "cuts": {cut: {**rule, "drop": rule.get("drop", len(found) - i)}}} for i, c in enumerate(found)]
+        return found[:step["limit"]] if step.get("limit") else found
     every = kit["info"].get("features", [])
     if step.get("per_item"):
         rule = step["per_item"]
@@ -201,11 +206,14 @@ class _Slots:
         if "from" in binding:
             head, *rest = binding["from"].split(".")
             value = _dig(item, rest) if head == "item" else _dig(self.kit[head], rest)
+            if value is None and binding.get("fallback_from"):
+                head2, *rest2 = binding["fallback_from"].split(".")
+                value = _dig(item, rest2) if head2 == "item" else _dig(self.kit[head2], rest2)
             if value is None:
                 return {"text": binding["fallback"]} if "fallback" in binding else None
             return {"text": value}
         if "claim" in binding:
-            cid = item.get("claim") if binding["claim"] == "item.claim" else binding["claim"]
+            cid = item.get("claim") if binding["claim"] == "item.claim" else item.get("id") if binding["claim"] == "item.id" else binding["claim"]
             if not cid:
                 return None
             c = self.claims.get(cid)
@@ -220,10 +228,14 @@ class _Slots:
                 slot["check"] = True
             return slot
         if "role" in binding:
-            if binding["role"] == "features.take":
-                ids = [f["take"] for f in self.kit["info"].get("features", []) if f.get("take")]
-            else:
-                ids = [item["take"]] if binding["role"] == "item.take" else self.roles.get(binding["role"], [])
+            ids = []
+            for role in [binding["role"]] + ([binding["fallback_role"]] if binding.get("fallback_role") else []):
+                if role == "features.take":
+                    ids = [f["take"] for f in self.kit["info"].get("features", []) if f.get("take")]
+                else:
+                    ids = [item["take"]] if role == "item.take" else self.roles.get(role, [])
+                if ids:
+                    break
             if not ids:
                 return None
             self.used_assets.update(ids)
@@ -280,7 +292,8 @@ def resolve(kit: dict, template: dict, cut: str, track: str | None = None, aspec
     target = next((g for g in kit.get("targets", []) if g["cut"] == cut and g.get("track") in (None, track_id) and g["aspect"] == aspect), {})
     width, height = target.get("width"), target.get("height")
     if not width:
-        width, height = {"16:9": (1920, 1080), "9:16": (1080, 1920), "1:1": (1080, 1080), "4:5": (1080, 1350)}[aspect]
+        width, height = {"16:9": (1920, 1080), "9:16": (1080, 1920), "1:1": (1080, 1080), "4:5": (1080, 1350),
+                         "886:1920": (886, 1920), "3:4": (1200, 1600)}[aspect]
     doc = {
         "format": "formpromo-document", "format_version": 1,
         "kit": {"id": kit["id"], "name": kit["name"]},

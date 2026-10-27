@@ -224,7 +224,7 @@
       "properties": {
         "id": { "$ref": "#/$defs/ref" },
         "cut": { "$ref": "#/$defs/ref" },
-        "aspect": { "enum": ["16:9", "9:16", "1:1", "4:5"] },
+        "aspect": { "enum": ["16:9", "9:16", "1:1", "4:5", "886:1920", "3:4"] },
         "track": { "$ref": "#/$defs/ref" },
         "fps": { "type": "integer", "minimum": 1, "maximum": 120 },
         "width": { "type": "integer", "minimum": 16 },

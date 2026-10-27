@@ -23,7 +23,7 @@
     },
     "cut": { "type": "string" },
     "track": { "type": "string" },
-    "aspect": { "enum": ["16:9", "9:16", "1:1", "4:5"] },
+    "aspect": { "enum": ["16:9", "9:16", "1:1", "4:5", "886:1920", "3:4"] },
     "fps": { "type": "integer", "minimum": 1, "maximum": 120 },
     "width": { "type": "integer", "minimum": 16 },
     "height": { "type": "integer", "minimum": 16 },

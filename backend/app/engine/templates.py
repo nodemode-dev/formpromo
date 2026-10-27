@@ -77,8 +77,8 @@ def check(tpl: dict) -> list[str]:
             for kind, sid in step.get("scene_for", {}).items():
                 if sid not in scenes:
                     errs.append(f"{where}: scene_for {kind} names no scene {sid!r}")
-            if "fit" in step["timing"] and step.get("each") != "info.features":
-                errs.append(f"{where}: fit timing needs each: info.features")
+            if "fit" in step["timing"] and step.get("each") != "info.features" and not (step.get("each") == "info.claims" and step.get("per_item")):
+                errs.append(f"{where}: fit timing needs each: info.features, or info.claims with per_item")
             if "scene_for" in step and step.get("each") != "info.features":
                 errs.append(f"{where}: scene_for needs each: info.features")
     for sid, scene in scenes.items():
