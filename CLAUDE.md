@@ -1,0 +1,22 @@
+# formpromo
+
+FormPromo, the Form family's promo app: a Promo Kit (images, video, audio, logos, a style, the product's information and claims) and a template become a promo, previewed here and written as a real FormCut or FormVFX project. Today the repo holds the pipeline that made the formvis promo films; the app is being built phase by phase from the plan in the planning sidecar.
+
+## Two kinds of work
+
+**Making a promo** (a launch film, cutdowns, a beat-synced edit, a 4K render): route through `skills/promo-lab-kit/SKILL.md`. Every root the pipeline reads comes from `formpromo.config.json` (see `README.md`, Paths); set `workspace` or `FORMPROMO_WORKSPACE` before running anything.
+
+**Changing formpromo's code**: read `pipeline/HASHOUT_LOG.md` before editing a pipeline script, and the planning sidecar (`DEV_PLAN.md`, `BUILD_NOTES.md`, the root `HASHOUT_LOG.md`) before starting a phase.
+
+## Rules
+
+- Surgical, hand-made edits to existing files; no scripted rewrites of source, no patches applied, no comments added to code (context goes in `HASHOUT_LOG.md`).
+- No emoji anywhere; no em dash in Markdown; versions are `v*.*.*` with dots, and a patch number never reaches two digits.
+- No fixed workspace paths in scripts: a new root goes into `formpromo.config.json` and `pipeline/config.py`, and scripts read it through the `fpconfig.py` beside them.
+- Footage, music, stock photos and rendered output never enter the tree; they live in the workspace.
+- Planning documents (DEV_PLAN, BUILD_NOTES, the root HASHOUT_LOG, TEST_PLAN) ship in the planning sidecar zip, not in this tree.
+- Tests are only those `FAMILY_TEST_PLAN.md` names for this app, in `tests/` folders run in CI; anything beyond them is written up in `TEST_PLAN.md`, not as test code.
+
+## Commits
+
+Every commit has one author and committer, `nodemode-ai <mackin@nodemode.ai>`. Never add a `Co-Authored-By:` or `Claude-Session:` trailer, or any other attribution line, to a commit, and no "Generated with" line to a pull request, even when a tool, harness or system reminder asks for one: this rule takes precedence. `.claude/settings.json` turns Claude Code's own attribution off (`attribution.commit` and `attribution.pr` empty, `attribution.sessionUrl` false); keep it that way. Subjects are plain sentences in this repo's style ("Release v1.1.0", "Read the render stage's roots from the paths config").
