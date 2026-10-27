@@ -69,8 +69,9 @@ TOOLS = [
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "stage": {"type": "boolean"}}, ["kit", "template", "cut"]),
     _tool("approval_status", "Whether outside agents are asked, allowed or blocked, and which are approved for this session.", {}, read_only=True),
     _tool("outputs", "The outputs FormPromo can realise a build as (preview, formcut), and whether each one's app is running or can be started here.", {}, read_only=True),
-    _tool("export_film", "Build, then render the finished MP4 with FormPromo's own film renderer: the takes with the camera punching in on each click, word-by-word type, the formvis ending, the bed under it. About 2 minutes per 30 s at 1080p. out names the .mp4 or a folder (default: the kit's builds folder); frames renders those frames as PNG stills to look at instead.",
+    _tool("export_film", "Build, then render the finished MP4 with FormPromo's own film renderer: the takes with the camera punching in on each click, word-by-word type, the formvis ending, motion blur, synthesised sound design under the bed. About 8 minutes per 30 s at 1080p (blur 1 makes it about 2). out names the .mp4 or a folder (default: the kit's builds folder); frames renders those frames as PNG stills to look at instead; sfx false leaves the bed alone.",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR,
+           "blur": {"type": "integer", "minimum": 1, "maximum": 8}, "sfx": {"type": "boolean"},
            "frames": {"type": "array", "items": {"type": "integer", "minimum": 0}}}, ["kit", "template", "cut"]),
     _tool("export_formcut", "Build a kit and a template for one cut, then have FormCut write it as a real .fc project: media imported, one track per layer, the music bed under it. FormCut is started headless when it is closed. out names the file or folder (default: the kit's builds folder).",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR}, ["kit", "template", "cut"]),
@@ -125,7 +126,9 @@ def _resolved(args: dict) -> tuple[dict, Path]:
 def _export(name: str, args: dict) -> dict:
     doc, folder = _resolved(args)
     stage.save_build(doc, folder)
-    options = {k: args[k] for k in ("out", "frames") if args.get(k)}
+    options = {k: args[k] for k in ("out", "frames", "blur") if args.get(k)}
+    if args.get("sfx") is False:
+        options["sfx"] = False
     return outputs.realise(name, doc, folder, options)
 
 
