@@ -73,7 +73,7 @@ async def mcp(request: Request) -> Response:
             if denied:
                 result = tools.fail(denied)
             else:
-                result = await asyncio.get_running_loop().run_in_executor(None, tools.call, name, args, consent.state)
+                result = await asyncio.get_running_loop().run_in_executor(None, tools.call, name, args, consent.state, client)
             entry = bus.note(client, name, "refused" if denied else ("error" if result.get("isError") else "ok"))
             await bus.broadcast({"type": "activity", **entry})
             out = _ok(rid, result, modern)

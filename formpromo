@@ -9,5 +9,6 @@ case "${1:-}" in
   mcp) shift; exec "$PY" "$ROOT/setup/mcp_stdio.py" "$@" ;;
   agents) shift; exec "$PY" "$ROOT/setup/agents.py" "$@" ;;
   doctor) shift; exec "$PY" "$ROOT/setup/doctor.py" "$@" ;;
+  claude) shift; exec "$PY" -m app.agent.claude_code "$@" ;;
   *) exec "$PY" -m app.cli "$@" ;;
 esac

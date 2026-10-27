@@ -12,6 +12,9 @@ def main() -> int:
     if head == "serve":
         from .server import main as serve
         return serve(argv[1:])
+    if head == "claude":
+        from .agent.claude_code import main as claude
+        return claude(argv[1:])
     if head in SCRIPTS:
         script = REPO / "setup" / SCRIPTS[head]
         sys.argv = [str(script), *argv[1:]]

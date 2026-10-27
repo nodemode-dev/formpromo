@@ -5,6 +5,7 @@ from .. import __version__
 from ..engine import EngineError, kits, music, resolve, schema, stage, templates
 from ..engine.paths import ROOTS, WORKSPACE
 from . import agent_config as cfg
+from . import consent, terminal
 
 INSTRUCTIONS = (
     "FormPromo builds music-synced promo films from a kit (the person's media, style and sourced claims) and a template (scenes, "
@@ -67,6 +68,12 @@ TOOLS = [
     _tool("build", "Resolve a kit and a template into a promo document for one cut (and track): shots with frames and filled slots. Saved beside the kit; stage also adds it to the preview's documents.",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "stage": {"type": "boolean"}}, ["kit", "template", "cut"]),
     _tool("approval_status", "Whether outside agents are asked, allowed or blocked, and which are approved for this session.", {}, read_only=True),
+    _tool("terminal_open", "Open a shell in FormPromo's agent folder that this agent owns, for the command line and the pipeline scripts. Asks the person every time.",
+          {"title": _STR, "cols": {"type": "integer"}, "rows": {"type": "integer"}}, destructive=True),
+    _tool("terminal_send", "Type text into a terminal this agent opened; enter adds a carriage return after it.",
+          {"id": _STR, "text": _STR, "enter": {"type": "boolean"}}, ["id", "text"]),
+    _tool("terminal_read", "The recent output of a terminal this agent opened (up to limit characters, default 4000), whether it is still running, and its exit code.",
+          {"id": _STR, "limit": {"type": "integer"}}, ["id"], read_only=True),
 ]
 NAMES = {t["name"] for t in TOOLS}
 READ_ONLY = {t["name"] for t in TOOLS if t["annotations"]["readOnlyHint"]}
@@ -105,7 +112,7 @@ def _build(args: dict) -> dict:
     return out
 
 
-def _run(name: str, args: dict, consent_state) -> object:
+def _run(name: str, args: dict, consent_state, owner: str) -> object:
     if name == "status":
         return _status()
     if name == "kit_list":
@@ -146,13 +153,32 @@ def _run(name: str, args: dict, consent_state) -> object:
         return _build(args)
     if name == "approval_status":
         return consent_state()
+    if name.startswith("terminal_"):
+        return _terminal(name, args, owner)
     raise EngineError(f"no tool named {name}")
 
 
-def call(name: str, args: dict, consent_state) -> dict:
+def _terminal(name: str, args: dict, owner: str) -> dict:
+    if name == "terminal_open":
+        return terminal.open_shell(owner, args.get("cols", 120), args.get("rows", 32), args.get("title")).describe()
+    s = terminal.SESSIONS.get(str(args["id"]))
+    if s is None or s.owner != owner:
+        raise EngineError(f"no terminal {args['id']} that this agent opened; terminal_open makes one")
+    if name == "terminal_send":
+        text = args["text"] + ("\r" if args.get("enter") else "")
+        if len(text.encode("utf-8")) > terminal.MAX_INPUT:
+            raise EngineError(f"one send is at most {terminal.MAX_INPUT} bytes")
+        terminal.write(s, text)
+        return {"sent": True, "alive": s.alive}
+    text, seq = s.snapshot()
+    limit = max(1, min(int(args.get("limit") or 4000), terminal.SCROLLBACK))
+    return {**s.describe(), "seq": seq, "text": text[-limit:]}
+
+
+def call(name: str, args: dict, consent_state, client: str = "agent") -> dict:
     try:
-        return ok(_run(name, args, consent_state))
-    except EngineError as e:
+        return ok(_run(name, args, consent_state, "agent:" + consent.client_key(client)))
+    except (EngineError, terminal.TerminalError) as e:
         return fail(str(e))
     except (KeyError, TypeError) as e:
         return fail(f"{name}: missing or wrong argument ({e}); the tool's input schema lists what it takes")
