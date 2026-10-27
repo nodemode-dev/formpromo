@@ -1,16 +1,87 @@
 import json
+import os
+import re
 import shutil
 import subprocess
+import sys
+import threading
+import time
 from pathlib import Path
+from typing import Callable
 
 from PIL import Image
 
 from .. import EngineError, stage
-from ..paths import REPO
+from ..paths import REPO, frozen
 from .base import Output, asset_map
 
 FILM = REPO / "pipeline" / "film"
 STILL = {"image", "logo"}
+PROGRESS = re.compile(r"^frame (\d+)/(\d+)")
+DEPENDENCIES = "import numpy, PIL, playwright"
+FIX_PYTHON = "python3 -m pip install numpy pillow playwright"
+FIX_CHROMIUM = "python3 -m playwright install chromium"
+FIX_FFMPEG = "install ffmpeg and put it on the PATH (https://ffmpeg.org/download.html)"
+_probe: dict = {"at": 0.0, "ok": None, "why": ""}
+
+
+class Link:
+    def __init__(self, base: str):
+        self.base = base
+        self.media: dict[str, str] = {}
+        self.notes: list[str] = []
+
+    def add(self, key: str, path: Path) -> str:
+        self.media[key] = str(Path(path).resolve())
+        return f"{self.base}m/{key}"
+
+
+def python() -> list[str]:
+    return [sys.executable, "--script"] if frozen() else ["python3"]
+
+
+def chromium_found() -> bool:
+    places = []
+    if os.environ.get("PLAYWRIGHT_BROWSERS_PATH") and os.environ["PLAYWRIGHT_BROWSERS_PATH"] != "0":
+        places.append(Path(os.environ["PLAYWRIGHT_BROWSERS_PATH"]))
+    home = Path.home()
+    places += [home / ".cache" / "ms-playwright", home / "Library" / "Caches" / "ms-playwright"]
+    if os.environ.get("LOCALAPPDATA"):
+        places.append(Path(os.environ["LOCALAPPDATA"]) / "ms-playwright")
+    return any(p.is_dir() and any(p.glob("chromium-*")) for p in places)
+
+
+def _dependencies() -> tuple[bool, str]:
+    if frozen():
+        return True, ""
+    if time.monotonic() - _probe["at"] > 60 or _probe["ok"] is None:
+        try:
+            r = subprocess.run([*python(), "-c", DEPENDENCIES], capture_output=True, text=True, timeout=30)
+            ok, why = r.returncode == 0, (r.stderr.strip().splitlines() or [""])[-1]
+        except (OSError, subprocess.SubprocessError) as e:
+            ok, why = False, str(e)
+        _probe.update(at=time.monotonic(), ok=ok, why=why)
+    return _probe["ok"], _probe["why"]
+
+
+def run(cmd: list[str], progress: Callable[[int, int], None] | None = None, register: Callable | None = None) -> tuple[int, dict, str]:
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    if register:
+        register(proc)
+    out: list[str] = []
+    drain = threading.Thread(target=lambda: out.extend(proc.stdout), daemon=True)
+    drain.start()
+    tail: list[str] = []
+    for line in proc.stderr:
+        found = PROGRESS.match(line)
+        if found and progress:
+            progress(int(found.group(1)), int(found.group(2)))
+        else:
+            tail = (tail + [line.rstrip()])[-8:]
+    code = proc.wait()
+    drain.join(5)
+    lines = [l for l in out if l.startswith("{")]
+    return code, json.loads(lines[-1]) if lines else {}, "\n".join(tail)[-400:]
 
 
 def _size(path: Path) -> tuple[int, int]:
@@ -18,7 +89,7 @@ def _size(path: Path) -> tuple[int, int]:
         return im.size
 
 
-def _take(asset: dict, cache: Path, fps: int) -> dict | None:
+def _take(asset: dict, cache: Path, fps: int, link: Link | None = None) -> dict | None:
     folder = Path(asset["file"])
     if asset["kind"] == "video" and folder.is_file():
         out = cache / f"{asset['id']}-frames"
@@ -44,7 +115,7 @@ def _take(asset: dict, cache: Path, fps: int) -> dict | None:
     w, h = _size(sub / frames[0]["file"])
     vw, vh = shot.get("size") or [w, h]
     last = frames[-1]
-    return {"dir": sub.as_uri(), "w": w, "h": h, "vw": vw, "vh": vh, "length": round(last["t"] + last.get("dur", 0), 4),
+    return {"dir": link.add(asset["id"], sub) if link else sub.as_uri(), "w": w, "h": h, "vw": vw, "vh": vh, "length": round(last["t"] + last.get("dur", 0), 4),
             "frames": [{"t": round(f["t"], 4), "file": f["file"]} for f in frames],
             "events": [{k: e[k] for k in ("t", "kind", "x", "y", "label") if k in e} for e in shot.get("events", [])]}
 
@@ -58,24 +129,27 @@ def _credits(doc: dict, assets: dict) -> dict:
     return {"assets": used, "claims": [{"text": c["text"], "source": c.get("source", "")} for c in doc.get("claims", [])]}
 
 
-def stage_film(doc: dict, kit_folder: Path, out: Path) -> Path:
+def stage_film(doc: dict, kit_folder: Path, out: Path, link: Link | None = None) -> Path:
     assets = asset_map(doc, kit_folder)
     cache = kit_folder / "builds" / "media"
     table = {}
+    where = lambda aid, f: link.add(aid, f) if link else f.resolve().as_uri()
     for aid, a in assets.items():
         f = Path(a["file"])
         if a["kind"] in STILL and f.is_file() and f.suffix.lower() != ".svg":
             w, h = _size(f)
-            table[aid] = {"url": f.resolve().as_uri(), "w": w, "h": h}
+            table[aid] = {"url": where(aid, f), "w": w, "h": h}
         elif a["kind"] in ("take", "video"):
-            t = _take(a, cache, doc["fps"])
+            t = _take(a, cache, doc["fps"], link)
             if t:
                 table[aid] = t
         elif a["kind"] == "still-set" and f.is_dir():
             first = sorted(p for p in f.rglob("*") if p.suffix.lower() in (".png", ".jpg", ".jpeg"))
             if first:
                 w, h = _size(first[0])
-                table[aid] = {"url": first[0].resolve().as_uri(), "w": w, "h": h}
+                table[aid] = {"url": where(aid, first[0]), "w": w, "h": h}
+        if link and aid not in table and a["kind"] in ("image", "logo", "take", "video", "still-set"):
+            link.notes.append(f"{aid} is not drawn in the preview ({'an SVG' if f.suffix.lower() == '.svg' else 'not found or not readable at ' + str(f)})")
     pal = (doc.get("style") or {}).get("palette") or {}
     data = {"width": doc["width"], "height": doc["height"], "fps": doc["fps"], "frames": doc["frames"], "bpm": doc.get("bpm") or 120,
             "markers": {k: v for k, v in (doc.get("markers") or {}).items()}, "shots": doc["shots"], "assets": table,
@@ -85,6 +159,8 @@ def stage_film(doc: dict, kit_folder: Path, out: Path) -> Path:
     shutil.copy2(FILM / "film.html", out / "film.html")
     shutil.copy2(FILM / "world.js", out / "world.js")
     (out / "data.js").write_text("window.FILM=" + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
+    if link:
+        (out / "media.json").write_text(json.dumps(link.media), encoding="utf-8")
     return out
 
 
@@ -94,7 +170,18 @@ class Film(Output):
     makes = "the finished MP4, rendered by FormPromo's own film renderer from the takes, with the bed"
 
     def detect(self) -> dict:
-        return {"available": shutil.which("ffmpeg") is not None, "renderer": str(FILM / "film.html")}
+        found = {"available": True, "renderer": str(FILM / "film.html")}
+        ok, why = _dependencies()
+        problems = []
+        if shutil.which("ffmpeg") is None:
+            problems.append(("ffmpeg is not on the PATH", FIX_FFMPEG))
+        if not chromium_found():
+            problems.append(("Chromium for Playwright is not installed", FIX_CHROMIUM))
+        if not ok:
+            problems.append((f"the render step's Python lacks numpy, Pillow or Playwright ({why})", FIX_PYTHON))
+        if problems:
+            found.update(available=False, reason="; ".join(p[0] for p in problems), fix=" and ".join(p[1] for p in problems))
+        return found
 
     def realise(self, doc: dict, kit_folder: Path, options: dict) -> dict:
         key = stage.key(doc)
@@ -104,7 +191,7 @@ class Film(Output):
         if out.is_dir() or out.suffix.lower() != ".mp4":
             out = out / f"{key}.mp4"
         out.parent.mkdir(parents=True, exist_ok=True)
-        cmd = ["python3", str(FILM / "render.py"), str(work), str(out)]
+        cmd = [*python(), str(FILM / "render.py"), str(work), str(out)]
         if bed and Path(bed).is_file():
             cmd += ["--audio", str(bed)]
         if options.get("sfx", True):
@@ -112,10 +199,8 @@ class Film(Output):
         cmd += ["--blur", str(int(options.get("blur") or 4)), "--crf", str(int(options.get("crf") or 18))]
         if options.get("frames"):
             cmd += ["--frames", ",".join(str(int(f)) for f in options["frames"]), "--stills", str(work / "stills")]
-        r = subprocess.run(cmd, capture_output=True, text=True)
-        lines = [l for l in r.stdout.splitlines() if l.startswith("{")]
-        report = json.loads(lines[-1]) if lines else {}
-        if r.returncode:
-            raise EngineError(f"the film renderer stopped ({r.returncode}): {(report.get('errors') or [r.stderr.strip()[-400:]])}")
+        code, report, tail = run(cmd, options.get("progress"), options.get("register"))
+        if code:
+            raise EngineError(f"the film renderer stopped ({code}): {(report.get('errors') or [tail])}")
         return {"output": self.name, "file": str(out) if not options.get("frames") else None, "stills": report.get("stills"), "stage": str(work),
                 "frames": report.get("frames")}

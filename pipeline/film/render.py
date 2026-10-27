@@ -71,9 +71,11 @@ def main() -> int:
         pg.evaluate("window.filmReady")
         if a.stills:
             out = Path(a.stills); out.mkdir(parents=True, exist_ok=True)
-            for f in frames:
+            for i, f in enumerate(frames):
+                print(f"frame {i}/{len(frames)}", file=sys.stderr, flush=True)
                 pg.evaluate(f"window.seekToFrame({f})")
                 pg.screenshot(path=str(out / f"{f:05d}.png"), clip={"x": 0, "y": 0, "width": W, "height": H})
+            print(f"frame {len(frames)}/{len(frames)}", file=sys.stderr, flush=True)
             b.close()
             print(json.dumps({"stills": str(out), "frames": frames, "errors": errors[:5]}))
             return 1 if errors else 0
@@ -104,7 +106,7 @@ def main() -> int:
             pg.evaluate(f"window.seekToFrame({t})")
             return np.asarray(Image.open(io.BytesIO(pg.screenshot(type="jpeg", quality=95, clip={"x": 0, "y": 0, "width": W, "height": H}))).convert("RGB"))
 
-        for f in frames:
+        for i, f in enumerate(frames):
             if n == 1:
                 enc.stdin.write(shot(f).tobytes())
             else:
@@ -114,8 +116,8 @@ def main() -> int:
                 for j in range(n):
                     acc += shot(min(max(f + SHUTTER * ((j + .5) / n - .5), lo), hi))
                 enc.stdin.write((acc // n).astype(np.uint8).tobytes())
-            if f % 150 == 0:
-                print(f"frame {f}/{total}", file=sys.stderr, flush=True)
+            if i % 30 == 0:
+                print(f"frame {i}/{len(frames)}", file=sys.stderr, flush=True)
         enc.stdin.close()
         code = enc.wait()
         b.close()
