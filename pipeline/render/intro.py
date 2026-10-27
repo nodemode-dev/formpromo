@@ -9,6 +9,7 @@ window the opener lands in, with the plate on its canvas and in its Navigator), 
 """
 import json, os, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
+import fpconfig
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SCALE = int(sys.argv[1]) if len(sys.argv) > 1 else 1
@@ -80,8 +81,8 @@ def main():
     plate.save(f'{A}/static/intro.jpg', quality=93)
 
     # the formvis window the opener lands in: the take's last frame with this picture on its canvas
-    shot = json.load(open('/home/claude/rec/S01-S03_opener/shot.json'))
-    win = Image.open('/home/claude/rec/S01-S03_opener/f/' + shot['frames'][-1]['file']).convert('RGB')
+    shot = json.load(open(f'{fpconfig.REC}/S01-S03_opener/shot.json'))
+    win = Image.open(f'{fpconfig.REC}/S01-S03_opener/f/' + shot['frames'][-1]['file']).convert('RGB')
     win = win.resize((1920 * SCALE, 1080 * SCALE), Image.LANCZOS)
     s = SCALE
     doc = (84, 174, 1227, 818)               # measured picture rect on the canvas

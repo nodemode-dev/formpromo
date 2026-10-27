@@ -10,9 +10,10 @@ Writes assets/ and data/takes.js. Scale 1 = 1080p film, scale 2 = 4K film.
 import json, math, os, shutil, sys
 from multiprocessing import Pool
 from PIL import Image, ImageFilter, ImageEnhance
+import fpconfig
 
-REC = '/home/claude/rec'
-SRC = '/home/claude/src/assets/promo-assets_'
+REC = fpconfig.REC
+SRC = f'{fpconfig.SRC}/assets/promo-assets_'
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SCALE = int(sys.argv[1]) if len(sys.argv) > 1 else 1
 A = os.path.join(ROOT, 'assets' if SCALE == 1 else 'assets4k')
@@ -281,7 +282,7 @@ def main():
         Image.open(f'{REC}/C14_wall/{x}').convert('RGB').resize((560 * SCALE, 315 * SCALE), Image.LANCZOS) \
             .save(f'{S}/wall_{k:02d}.jpg', quality=90)
     data['wall'] = len(walls)
-    shutil.copy('/home/claude/patchwork/frontend/public/favicon.svg', f'{S}/logo.svg')
+    shutil.copy(fpconfig.APP_LOGO, f'{S}/logo.svg')
     for f in ('JetBrainsMono-Regular.ttf', 'JetBrainsMono-Bold.ttf'):
         shutil.copy(f'/mnt/skills/examples/canvas-design/canvas-fonts/{f}', f'{S}/{f}')
     for f in ('Inter-Regular.otf', 'Inter-Medium.otf', 'Inter-SemiBold.otf', 'Inter-Bold.otf'):

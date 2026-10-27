@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # 1080p: the three graphite-run cuts, rendered in two shards each, then encoded
-cd /home/claude/film
+export FORMPROMO_REPO="${FORMPROMO_REPO:-$(cd "$(dirname "$0")/../.." && pwd)}"
+F="$(python3 "$FORMPROMO_REPO/pipeline/config.py" film)" || exit 1
+cd "$F" || exit 1
 for V in master__graphite-run c67__graphite-run c26__graphite-run; do
   N=$(python3 -c "import json;print(json.loads(open('data/versions.js').read().split('=',1)[1].rstrip(';\n'))['$V']['frames'])")
   H=$((N / 2))

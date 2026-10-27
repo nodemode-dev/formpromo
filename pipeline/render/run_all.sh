@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Render and encode the remaining versions one after another; each version's encode log says when it is ready.
-cd /home/claude/film
+export FORMPROMO_REPO="${FORMPROMO_REPO:-$(cd "$(dirname "$0")/../.." && pwd)}"
+F="$(python3 "$FORMPROMO_REPO/pipeline/config.py" film)" || exit 1
+cd "$F" || exit 1
 python3 encode.py c26__graphite-run > logs/enc_c26__graphite-run.log 2>&1
 for V in master__open-horizon c67__open-horizon c26__open-horizon \
          master__precision-velocity c67__precision-velocity c26__precision-velocity \

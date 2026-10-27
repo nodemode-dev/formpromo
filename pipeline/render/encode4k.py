@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """4K master: a rendered 3840x2160 frame folder plus its music bed, x264 at high quality, then probed."""
 import json, os, subprocess, sys
+import fpconfig
 V = sys.argv[1]
 ROOT = os.path.dirname(os.path.abspath(__file__))
 FR = f'{ROOT}/out4k/{V}/frames'
 vers = json.loads(open(f'{ROOT}/data/versions.js').read().split('=', 1)[1].rstrip(';\n'))
 v = vers[V]; N = v['frames']; dur = N / 30
 cut = {'master': '2m19', 'c67': '67s', 'c26': '26s'}[v['cut']]
-os.makedirs('/home/claude/deliver/films/4k', exist_ok=True)
-out = f'/home/claude/deliver/films/4k/formvis-promo_{cut}_{v["track"]}_4k_v2.mp4'
+os.makedirs(f'{fpconfig.DELIVER}/films/4k', exist_ok=True)
+out = f'{fpconfig.DELIVER}/films/4k/formvis-promo_{cut}_{v["track"]}_4k_v2.mp4'
 have = len([f for f in os.listdir(FR) if f.endswith('.jpg')])
 assert have == N, f'{have} frames rendered, {N} expected'
 r = subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', f'{FR}/f%05d.jpg',
-                    '-i', f'/home/claude/audio/beds/{V}.wav', '-map', '0:v', '-map', '1:a',
+                    '-i', f'{fpconfig.AUDIO}/beds/{V}.wav', '-map', '0:v', '-map', '1:a',
                     '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-tune', 'film', '-pix_fmt', 'yuv420p',
                     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
                     '-c:a', 'aac', '-b:a', '256k', '-frames:v', str(N), '-movflags', '+faststart', out],

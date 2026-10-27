@@ -2,20 +2,21 @@
 """Mux a rendered frame directory with its music bed into the deliverable (under the 30 MB transfer limit)
 and an archive master, then probe both."""
 import json, os, subprocess, sys
+import fpconfig
 
 V = sys.argv[1]
 ROOT = os.path.dirname(os.path.abspath(__file__))
 FR = f'{ROOT}/out/{V}/frames'
-BED = f'/home/claude/audio/beds/{V}.wav'
+BED = f'{fpconfig.AUDIO}/beds/{V}.wav'
 vers = json.loads(open(f'{ROOT}/data/versions.js').read().split('=', 1)[1].rstrip(';\n'))
 v = vers[V]
 N = v['frames']
 dur = N / 30
 cut = {'master': '2m19', 'c67': '67s', 'c26': '26s'}[v['cut']]
-os.makedirs('/home/claude/deliver/films', exist_ok=True)
+os.makedirs(f'{fpconfig.DELIVER}/films', exist_ok=True)
 os.makedirs(f'{ROOT}/archive', exist_ok=True)
 TAG = os.environ.get('TAG', '_v2')
-deliver = f'/home/claude/deliver/films/formvis-promo_{cut}_{v["track"]}_1080p{TAG}.mp4'
+deliver = f'{fpconfig.DELIVER}/films/formvis-promo_{cut}_{v["track"]}_1080p{TAG}.mp4'
 archive = f'{ROOT}/archive/formvis-promo_{cut}_{v["track"]}_1080p_hq{TAG}.mp4'
 have = len([f for f in os.listdir(FR) if f.endswith('.jpg')])
 assert have == N, f'{have} frames rendered, {N} expected'

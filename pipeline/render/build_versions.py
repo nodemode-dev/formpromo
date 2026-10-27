@@ -1,10 +1,11 @@
 import csv, json
-rows = list(csv.DictReader(open('/home/claude/deliver/music-beds/all_versions_shot_timings.csv')))
+import fpconfig
+rows = list(csv.DictReader(open(f'{fpconfig.DELIVER}/music-beds/all_versions_shot_timings.csv')))
 out = {}
 for r in rows:
     key = f"{r['cut']}__{r['track']}"
     if key not in out:
-        bed = json.load(open(f'/home/claude/audio/beds/{key}.json'))
+        bed = json.load(open(f'{fpconfig.AUDIO}/beds/{key}.json'))
         out[key] = dict(cut=r['cut'], track=r['track'], frames=bed['frames'], bpm=bed['bpm'],
                         markers={k: round(v * 30) for k, v in bed['markers'].items()}, shots=[])
     out[key]['shots'].append(dict(id=r['shot'], start=int(r['start_frame']), frames=int(r['frames'])))
