@@ -39,7 +39,9 @@ def allowed_origin(origin: str, port: int) -> bool:
 def decide(scope: dict, port: int) -> str | None:
     headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
     try:
-        host = (urlsplit("http://" + headers.get("host", "")).hostname or "").lower()
+        sent_to = urlsplit("http://" + headers.get("host", ""))
+        host = (sent_to.hostname or "").lower()
+        own = ("http", host, sent_to.port or 80)
     except ValueError:
         return "bad host"
     if host not in LOOPBACK_HOSTS:
@@ -48,7 +50,8 @@ def decide(scope: dict, port: int) -> str | None:
         return "client"
     origin = headers.get("origin")
     if origin is not None:
-        if origin.strip().lower() == "null" or not allowed_origin(origin, port):
+        same = own[2] == port and _origin_key(origin) == own
+        if origin.strip().lower() == "null" or not (same or allowed_origin(origin, port)):
             return "origin"
     elif headers.get("sec-fetch-site", "").strip().lower() == "cross-site":
         return "cross-site"
