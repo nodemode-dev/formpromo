@@ -1,0 +1,30 @@
+# Changelog
+
+## v2.0.0 · 2026-10-27
+
+- FormPromo is released through formcompiler: `checks.yml` runs the tests, the FormVFX panel package and the window's build on main and on `compile_v*` branches, and a release is a version bump plus a `compile_vX.Y.Z` branch (see README, Releases)
+- The desktop app (macOS, Linux, Windows) is built by formcompiler from `./formpromo install`, `install-desktop` and `desktop build`, and ships the engine, the 39 built-in templates, the sample kit and the agent skills
+- The FormVFX panel ships beside it as `formpromo-formvfx-panel.formpkg`, listed in formcompiler's signed extension index
+- This changelog starts here; each later release adds its section, which formcompiler uses as the release notes
+
+## v1.12.0 · 2026-10-27
+
+- The FormVFX panel builds a template into the open FormVFX project as one undo step, after consent; `./formpromo packages` builds its package reproducibly
+- A sample kit made only of FormPromo's own brand folder and window captures builds all 39 templates, and draws the gallery's posters
+- `./formpromo install-desktop` and `./formpromo desktop build|dev`; the Outputs page lists the running FormEncoder's presets
+
+## v1.11.0 · 2026-10-27
+
+- The FormPromo window: kits, style, info and claims, templates gallery, template editor, preview, outputs, terminal and agents, with consent for outside agents; the desktop shell with the engine as a sidecar
+
+## v1.8.0 to v1.10.0 · 2026-10-27
+
+- 39 built-in templates in four waves, with seam transitions, grain, motion blur, sound design and music beds cut to any length
+
+## v1.2.0 to v1.7.5 · 2026-10-27
+
+- The engine (kits, templates, the resolver, promo documents), the contracts, the service and agent stack (MCP, skills, consent, terminals, the Claude Code bridge), and the outputs: preview, film, FormCut, FormVFX, FormEncoder and contact sheets
+
+## v1.0.0 to v1.1.0
+
+- The pipeline that made the formvis promo films
