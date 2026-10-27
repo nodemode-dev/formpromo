@@ -2,11 +2,11 @@
 
 Generated from the FormPromo engine by `./formpromo agents sync`; do not edit by hand.
 
-19 tools on the `formpromo` server. Read-only tools never ask the person; every other tool asks once per agent per session in the FormPromo window while the policy is ask, and the ones marked always asks ask every time.
+22 tools on the `formpromo` server. Read-only tools never ask the person; every other tool asks once per agent per session in the FormPromo window while the policy is ask, and the ones marked always asks ask every time.
 
 ## Contents
 
-`status` `kit_list` `kit_get` `kit_create` `kit_add_assets` `kit_set_info` `kit_set_style` `kit_check` `music_beds` `template_list` `template_describe` `template_check` `template_create` `template_duplicate` `template_update` `template_export` `template_import` `build` `approval_status` · Prompts
+`status` `kit_list` `kit_get` `kit_create` `kit_add_assets` `kit_set_info` `kit_set_style` `kit_check` `music_beds` `template_list` `template_describe` `template_check` `template_create` `template_duplicate` `template_update` `template_export` `template_import` `build` `approval_status` `terminal_open` `terminal_send` `terminal_read` · Prompts
 
 ## status
 
@@ -151,6 +151,30 @@ Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string
 Whether outside agents are asked, allowed or blocked, and which are approved for this session.
 
 Kind: read-only.
+
+## terminal_open
+
+Open a shell in FormPromo's agent folder that this agent owns, for the command line and the pipeline scripts. Asks the person every time.
+
+Kind: changes things, always asks.
+
+Arguments: `title?` (string); `cols?` (integer); `rows?` (integer).
+
+## terminal_send
+
+Type text into a terminal this agent opened; enter adds a carriage return after it.
+
+Kind: changes things.
+
+Arguments: `id` (string); `text` (string); `enter?` (boolean).
+
+## terminal_read
+
+The recent output of a terminal this agent opened (up to limit characters, default 4000), whether it is still running, and its exit code.
+
+Kind: read-only.
+
+Arguments: `id` (string); `limit?` (integer).
 
 ## Prompts
 

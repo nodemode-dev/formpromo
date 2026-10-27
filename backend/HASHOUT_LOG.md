@@ -2,6 +2,19 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v1.6.0 · terminals, the Claude Code bridge, the agent folder, the family tests
+
+- Terminals follow standard section 5 with formvfx's `Session` engine (generation check, incremental UTF-8 decoder, scrollback trimmed by whole chunks). Changes from formvfx: the contract's limits (16 sessions, 24 sockets, 64 KB input, cols 10 to 1000, rows 4 to 500), exit as a binary frame carrying the code, the pump reaps with `WNOHANG` so a stuck child never blocks a thread, close sends SIGHUP and a thread sends SIGKILL after 1.5 s, and Windows needs pywinpty (no pipe fallback, which had no terminal at all).
+- The stream socket checks the session id before the window cookie: 4404 for an id that does not exist, then 4403 without T2, then 4429 over 24 sockets. Ids are 16 random hex characters, so answering 4404 first says nothing an attacker can use, and it is what lets F1 prove the guard passes a window origin on a real socket path.
+- The REST routes, other than `GET /api/terminal/status`, are window only. The standard allows outside agents to read and write their own terminals over REST after consent; FormPromo gives them that through the MCP tools instead, so the consent gate is the one place agents are checked.
+- Child environment: every `FORMPROMO_` variable is dropped, then the port, data folder, config, workspace and root overrides are put back (an allowlist, so a new token can never leak by default), plus `FORMPROMO_URL` and `FORMPROMO_AGENT_DIR`. Only a terminal the window opened gets `FORMPROMO_INAPP_TOKEN`, which the relay sends as `x-formpromo-inapp`; an agent's terminal is an outside agent's.
+- An agent's terminal is owned by `agent:<client key>`; `terminal_send` and `terminal_read` refuse any other. `terminal_open` is a gated action, so it asks every time even for an approved agent.
+- The agent folder is made the first time a terminal opens, never at boot (F5 checks that the engine writes nothing into the home folder). It holds only the harness skill; the skillset is for changing this repo.
+- `./formpromo claude` runs Claude Code in the agent folder over its `.mcp.json` (the stdio relay), without the launch or in-app token: from a terminal outside the window it is an outside agent and asks like one.
+- The guard's own-origin rule: an Origin equal to the Host the request was sent to, on the engine's port, passes; before, only 127.0.0.1 and localhost were in the list, so `http://[::1]:8350` was refused. F1 found it.
+- The tests use starlette's test client with httpx 0.28.1, which still works in starlette 1.10 with a deprecation warning (it asks for httpx2). The v1.5.0 note that it needs httpx2 was wrong: it needs either.
+- F2's changing tool is `kit_set_style` on a kit that does not exist: it passes the gate like any changing tool, then fails in the engine, so the allowed-policy case writes nothing into the workspace.
+
 ## v1.5.0 · the service and the agent stack
 
 - Shape: AGENT_STACK_STANDARD v0.2.0 (formai.tools sidecar) in formvfx's layout. Where formvfx is still pre-standard (an agent-token gate instead of consent policies, no T1/T2), the standard wins, so FormPromo needs no section 11 row of its own. The MCP server is JSON-RPC by hand, as formvfx's is: no SDK dependency, and the protocol versions it speaks are a list in `mcp_router.py`.

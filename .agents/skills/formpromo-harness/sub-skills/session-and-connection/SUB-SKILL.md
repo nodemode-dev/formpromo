@@ -18,6 +18,10 @@ description: Connecting to the FormPromo engine, consent and approval, and what 
 - After a decline, the same agent is refused for ten minutes. Ask the person in chat what they want instead; do not retry in a loop.
 - Agents started from FormPromo's own terminal carry its in-app token and are never asked.
 
+## Terminals
+
+`terminal_open` asks the person every time and opens a shell in FormPromo's agent folder that only you can use: `terminal_send` types into it (`enter` presses return) and `terminal_read` returns its recent output and exit code. Use it for the command line (`formpromo kit check my-app`) and the pipeline scripts; use the MCP tools for kits, templates and builds. `./formpromo claude` starts Claude Code in the agent folder with this server and this skill.
+
 ## Setting clients up
 
 `./formpromo agents install` adds the server and this skill to Claude Code, Codex and Cursor for the user account (`claude-desktop` too, by name); `--dry-run` shows what it would change. Config files are backed up before they change, and an invalid one is left alone.

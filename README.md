@@ -4,7 +4,7 @@
 
 # FormPromo
 
-![version](https://img.shields.io/badge/version-v1.5.0-f97316) ![license](https://img.shields.io/badge/license-GPL--3.0-3A7BFF)
+![version](https://img.shields.io/badge/version-v1.6.0-f97316) ![license](https://img.shields.io/badge/license-GPL--3.0-3A7BFF)
 
 FormPromo is becoming the Form family's promo app: a kit of your images, video, music, style and claims, a template, a preview, and a real FormCut or FormVFX project at the end. Today this repo holds the pipeline that made the formvis promo films (2:19, 67 s, 26 s, music-synced, 1080p and 4K), kept so the same method builds promos for any form* family app. Every shot is the real app, recorded frame by frame in headless Chromium; the edit is a deterministic HTML timeline rendered frame by frame; the music decides every cut.
 
@@ -15,7 +15,8 @@ Agents load `.claude/skills/formpromo-harness/SKILL.md` to make promos and `.cla
 | Path | What it is |
 | --- | --- |
 | `.claude/skills/` | `formpromo-harness` (making promos, with the capture, music, timeline and render stages of the film method) and `formpromo-skillset` (changing the code), mirrored to `.agents/skills` |
-| `backend/app/agent/` | The agent stack: request guard, tokens, consent, the MCP server, the stdio relay, client install |
+| `backend/app/agent/` | The agent stack: request guard, tokens, consent, the MCP server, the stdio relay, client install, terminals, the Claude Code bridge, the agent folder |
+| `backend/tests/` | The family test layers (F1 to F5, F9), run in CI by `.github/workflows/ci.yml` |
 | `setup/` | `agents.py` (sync, install, status, policy), `mcp_stdio.py`, `doctor.py` |
 | `formpromo.config.json` | The workspace and every root the pipeline reads (see Paths) |
 | `pipeline/config.py` | Loads the config; `python3 pipeline/config.py <root>` prints one root. Each pipeline folder has an `fpconfig.py` that imports it |
@@ -79,7 +80,18 @@ To regenerate the set after editing the master: `npx tauri icon brand/formpromo_
 ./formpromo agents status             # clients found, the consent policy, skills in step
 ./formpromo agents policy allowed     # or ask (the default) or blocked
 ./formpromo agents sync               # regenerate the skill's tool and template references; --check fails on drift
+./formpromo claude                    # Claude Code in the agent folder (~/FormPromo/Agent), with this server and the harness skill
 ```
+
+The engine also runs terminals for the window (`/api/terminal`, one shell, Claude Code, Codex or Cursor per tab, always in the agent folder; `FORMPROMO_TERMINAL=0` turns them off). An agent can open its own with `terminal_open`, which asks the person every time.
+
+## Tests
+
+```bash
+cd backend && venv/bin/pip install -r requirements-test.txt && venv/bin/python -m pytest tests -q -p no:cacheprovider
+```
+
+`backend/tests` holds the family test layers this app takes (F1 guard, F2 consent, F3 MCP, F4 versions, F5 boot, F9 strip profiles), copied from the family templates with only `conftest.py`'s config block changed. CI runs them on every push.
 
 In this repository `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` already run `./formpromo mcp`. Read-only tools never ask. A changing tool asks once per agent per session in the FormPromo window, and replacing a template asks every time. With no window open and the policy at ask, an outside agent is told to open FormPromo to approve. The engine answers only this computer's own window and agents: other hosts, other origins and cross-site requests from web pages are refused.
 
