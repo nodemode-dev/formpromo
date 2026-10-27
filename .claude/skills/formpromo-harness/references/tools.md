@@ -160,7 +160,7 @@ Kind: read-only.
 
 ## export_film
 
-Build, then render the finished MP4 with FormPromo's own film renderer: the takes with the camera punching in on each click, word-by-word type, the formvis ending, motion blur, synthesised sound design under the bed. About 8 minutes per 30 s at 1080p (blur 1 makes it about 2). out names the .mp4 or a folder (default: the kit's builds folder); frames renders those frames as PNG stills to look at instead; sfx false leaves the bed alone.
+Build, then render the finished MP4 with FormPromo's own film renderer: the takes with the camera punching in on each click, word-by-word type, the formvis ending, motion blur, synthesised sound design under the bed (hits, booms and swells in the mix; clicks, typing ticks and whooshes muted, kept as a second, non-default audio track). About 8 minutes per 30 s at 1080p (blur 1 makes it about 2). out names the .mp4 or a folder (default: the kit's builds folder); frames renders those frames as PNG stills to look at instead; sfx false leaves the bed alone.
 
 Kind: changes things.
 

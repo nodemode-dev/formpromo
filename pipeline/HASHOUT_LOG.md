@@ -2,6 +2,10 @@
 
 Context for the pipeline scripts, kept here instead of in code comments. Newest first.
 
+## v2.0.4 · clicks and whooshes muted, kept as a layer
+
+- Owner, 2026-10-27: "remove the clicks and swoosh because they are extremely annoying and don't actually work with the videos (keep them in the files BUT mute those layers)". `sfx.MUTED` names `click`, `tick`, `whoosh` and `swish`. `render.py --mute` (default those four) renders the sound design twice from the same cues: `sfx.wav` with every other kind (hit, boom, swell, cut), which is mixed under the bed as before, and `sfx-muted.wav` with the muted kinds, which never reaches the mix. The MP4 carries the mix as its default audio track ("Mix") and, when the cut has any muted cue, the muted layer as a second audio track with no default disposition ("Muted sound design (click, swish, tick, whoosh)"), so players play the mix and an editor can still turn the layer on. Both WAVs stay in the film's stage folder. `--mute ""` brings everything back into the mix.
+
 ## v2.0.3 · end card, type safe area, sting, true peak
 
 From the third critic pass over the final films. Checked on stills for everything, and by full renders of logo-sting l6 and youtube-pair y5 for the motion and audio items.

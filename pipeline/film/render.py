@@ -53,6 +53,7 @@ def main() -> int:
     p.add_argument("stage"); p.add_argument("out")
     p.add_argument("--audio"); p.add_argument("--frames"); p.add_argument("--stills"); p.add_argument("--crf", type=int, default=16)
     p.add_argument("--blur", type=int, default=1); p.add_argument("--sfx", action="store_true")
+    p.add_argument("--mute", default=",".join(sfx.MUTED))
     a = p.parse_args()
     stage = Path(a.stage).resolve()
     data = json.loads((stage / "data.js").read_text(encoding="utf-8").split("=", 1)[1].rstrip().rstrip(";"))
@@ -79,21 +80,30 @@ def main() -> int:
             b.close()
             print(json.dumps({"stills": str(out), "frames": frames, "errors": errors[:5]}))
             return 1 if errors else 0
-        sounds = []
+        sounds, muted = [], None
         if a.audio:
             sounds.append(a.audio)
         if a.sfx:
             cues = pg.evaluate("window.filmCues()")
+            mute = {k for k in a.mute.split(",") if k}
+            kept = sorted({c["k"] for c in cues} - mute)
             fx = stage / "sfx.wav"
-            sfx.write(fx, sfx.render(cues, total / fps))
+            sfx.write(fx, sfx.render(cues, total / fps, kept))
             sounds.append(str(fx))
+            if mute & {c["k"] for c in cues}:
+                muted = stage / "sfx-muted.wav"
+                sfx.write(muted, sfx.render(cues, total / fps, mute))
         cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-framerate", str(fps), "-i", "-"]
-        for s in sounds:
+        for s in sounds + ([str(muted)] if muted else []):
             cmd += ["-i", s]
+        limit = "aresample=192000,alimiter=limit=0.8:level=false:attack=3:release=60,aresample=48000,apad"
         if len(sounds) == 2:
-            cmd += ["-filter_complex", "[2:a]volume=0.8[fx];[1:a][fx]amix=inputs=2:normalize=0:duration=longest,aresample=192000,alimiter=limit=0.8:level=false:attack=3:release=60,aresample=48000,apad[a]", "-map", "0:v", "-map", "[a]"]
+            cmd += ["-filter_complex", f"[2:a]volume=0.8[fx];[1:a][fx]amix=inputs=2:normalize=0:duration=longest,{limit}[a]", "-map", "0:v", "-map", "[a]"]
         elif sounds:
-            cmd += ["-filter_complex", "[1:a]aresample=192000,alimiter=limit=0.8:level=false:attack=3:release=60,aresample=48000,apad[a]", "-map", "0:v", "-map", "[a]"]
+            cmd += ["-filter_complex", f"[1:a]{limit}[a]", "-map", "0:v", "-map", "[a]"]
+        if muted:
+            cmd += ["-map", f"{len(sounds) + 1}:a", "-disposition:a:0", "default", "-disposition:a:1", "0",
+                    "-metadata:s:a:0", "handler_name=Mix", "-metadata:s:a:1", f"handler_name=Muted sound design ({', '.join(sorted(mute))})"]
         if sounds:
             cmd += ["-c:a", "aac", "-b:a", "256k", "-t", f"{len(frames) / fps:.4f}"]
         cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", str(a.crf), "-pix_fmt", "yuv420p", "-color_primaries", "bt709",

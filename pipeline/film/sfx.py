@@ -91,12 +91,15 @@ def swell(d=1.4, gain=.18):
 SOUNDS = {"whoosh": whoosh, "swish": swish, "click": click, "tick": tick, "cut": cut, "boom": boom, "hit": hit, "swell": swell}
 
 
-def render(cues, seconds):
+MUTED = ("click", "tick", "whoosh", "swish")
+
+
+def render(cues, seconds, kinds=None):
     n = int(SR * seconds)
     bus = np.zeros((n, 2))
     for i, c in enumerate(cues):
         make = SOUNDS.get(c["k"])
-        if not make:
+        if not make or (kinds is not None and c["k"] not in kinds):
             continue
         s = make()
         pan = .5 + .18 * np.sin(i * 1.7)
