@@ -765,14 +765,14 @@
           "seconds": 139.0,
           "bar_seconds": 2.0,
           "markers": {
-            "brk": 93.967,
-            "close": 127.967,
-            "drop1": 15.967,
-            "hit": 135.967,
-            "launch": 95.967,
-            "lift": 79.967,
-            "outro": 127.967,
-            "turn": 79.967
+            "brk": 93.975,
+            "close": 127.975,
+            "drop1": 15.975,
+            "hit": 135.975,
+            "launch": 95.975,
+            "lift": 79.975,
+            "outro": 127.975,
+            "turn": 79.975
           }
         },
         "c67": {
@@ -863,43 +863,43 @@
         "master": {
           "asset": "bed-master-precision-velocity",
           "seconds": 139.0,
-          "bar_seconds": 1.9355,
+          "bar_seconds": 1.93548,
           "markers": {
-            "b": 60.0,
-            "brk": 73.533,
-            "close": 116.133,
-            "d": 110.333,
-            "drop1": 13.533,
-            "hit": 137.433,
-            "launch": 75.5,
-            "outro": 121.933,
-            "turn": 60.0
+            "b": 60.001,
+            "brk": 73.549,
+            "close": 116.13,
+            "d": 110.323,
+            "drop1": 13.548,
+            "hit": 137.417,
+            "launch": 75.485,
+            "outro": 121.937,
+            "turn": 60.001
           }
         },
         "c67": {
           "asset": "bed-c67-precision-velocity",
           "seconds": 67.0,
-          "bar_seconds": 1.9355,
+          "bar_seconds": 1.93548,
           "markers": {
-            "brk": 34.833,
-            "close": 56.133,
-            "drop1": 3.867,
-            "hit": 63.867,
-            "launch": 36.767,
-            "turn": 29.033
+            "brk": 34.839,
+            "close": 56.13,
+            "drop1": 3.871,
+            "hit": 63.871,
+            "launch": 36.775,
+            "turn": 29.032
           }
         },
         "c26": {
           "asset": "bed-c26-precision-velocity",
           "seconds": 26.0,
-          "bar_seconds": 1.9355,
+          "bar_seconds": 1.93548,
           "markers": {
-            "brk": 9.667,
-            "close": 19.367,
-            "drop1": 1.933,
-            "hit": 23.233,
-            "launch": 11.6,
-            "turn": 9.667
+            "brk": 9.677,
+            "close": 19.355,
+            "drop1": 1.935,
+            "hit": 23.226,
+            "launch": 11.613,
+            "turn": 9.677
           }
         }
       }
@@ -913,42 +913,42 @@
         "master": {
           "asset": "bed-master-the-snap-point",
           "seconds": 139.0,
-          "bar_seconds": 1.9355,
+          "bar_seconds": 1.93548,
           "markers": {
-            "brk": 95.233,
-            "brk1": 46.867,
-            "close": 127.667,
-            "drop1": 15.9,
-            "drop2": 48.8,
-            "launch": 96.7,
-            "outro": 127.667,
-            "swell": 0.433,
-            "turn": 83.633
+            "brk": 95.218,
+            "brk1": 46.868,
+            "close": 127.668,
+            "drop1": 15.898,
+            "drop2": 48.798,
+            "launch": 96.698,
+            "outro": 127.668,
+            "swell": 0.448,
+            "turn": 83.64
           }
         },
         "c67": {
           "asset": "bed-c67-the-snap-point",
           "seconds": 67.0,
-          "bar_seconds": 1.9355,
+          "bar_seconds": 1.93548,
           "markers": {
-            "brk": 36.767,
-            "close": 55.667,
-            "drop1": 3.867,
-            "launch": 38.267,
-            "outro": 55.667,
-            "turn": 30.967
+            "brk": 36.774,
+            "close": 55.674,
+            "drop1": 3.871,
+            "launch": 38.254,
+            "outro": 55.674,
+            "turn": 30.968
           }
         },
         "c26": {
           "asset": "bed-c26-the-snap-point",
           "seconds": 26.0,
-          "bar_seconds": 1.9355,
+          "bar_seconds": 1.93548,
           "markers": {
-            "brk": 9.667,
-            "close": 18.9,
-            "drop1": 1.933,
-            "launch": 11.167,
-            "turn": 9.667
+            "brk": 9.677,
+            "close": 18.899,
+            "drop1": 1.935,
+            "launch": 11.157,
+            "turn": 9.677
           }
         }
       }
