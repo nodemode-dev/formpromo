@@ -207,7 +207,28 @@ function productShot(scene, take, t0, dur, opts) {
     const s = base * f.z, vw = w / s, vh = h / s;
     const x = Math.min(Math.max(f.x - vw / 2, 0), take.w - vw), y = Math.min(Math.max(f.y - vh / 2, 0), take.h - vh);
     set(im, { width: take.w + 'px', height: take.h + 'px', transform: `scale(${s.toFixed(5)}) translate(${(-x).toFixed(2)}px,${(-y).toFixed(2)}px)` });
-    return { x, y, vw, vh };
+    return { x, y, vw, vh, s };
+  };
+  const mkCur = host => { if (!clicks.length) return null; const im = el('img', '', 'position:absolute;pointer-events:none;z-index:5;left:0;top:0'); src(im, 'cursor.svg'); host.appendChild(im); return im; };
+  const cur1 = mkCur(card), cur2 = loupe ? mkCur(card2) : null;
+  const PRE = .12, LEAVE = .1;
+  const start0 = { x: Math.max(take.w * .05, clicks.length ? clicks[0].x - take.w * .16 : 0), y: Math.min(take.h * .95, clicks.length ? clicks[0].y + take.h * .12 : 0) };
+  const curPos = lt => {
+    let from = start0, tFrom = Math.max(0, clicks[0].at - PRE - 1.1);
+    for (const c of clicks) {
+      const arr = Math.max(tFrom + .2, c.at - PRE);
+      if (lt < arr) { const u = inOut2(clamp01((lt - tFrom) / (arr - tFrom))), b = Math.sin(Math.PI * u) * .06; return { x: lerp(from.x, c.x, u) - (c.y - from.y) * b, y: lerp(from.y, c.y, u) + (c.x - from.x) * b }; }
+      from = c; tFrom = c.at + LEAVE;
+      if (lt < tFrom) return c;
+    }
+    return from;
+  };
+  const curPress = lt => { let p = 1; for (const c of clicks) { const d = lt - c.at; if (d > -.07 && d < .22) p = Math.min(p, 1 - .16 * Math.sin(Math.PI * (d + .07) / .29)); } return p; };
+  const curPlace = (im, r, lt, z) => {
+    if (!im) return;
+    const p = curPos(lt), th = Math.min(64 * U, 37 * U * Math.pow(z, .3)), box = th * 676 / 545, hot = box * 85 / 676;
+    set(im, { width: box.toFixed(2) + 'px', height: box.toFixed(2) + 'px', left: ((p.x - r.x) * r.s - hot).toFixed(2) + 'px', top: ((p.y - r.y) * r.s - hot).toFixed(2) + 'px',
+      transformOrigin: `${hot.toFixed(2)}px ${hot.toFixed(2)}px`, transform: `scale(${curPress(lt).toFixed(3)})`, opacity: clamp01(lt / .35).toFixed(3) });
   };
   return { card, cy, ch, loupe, clicks: clicks.map(c => t0 + c.at), update(t) {
     const lt = t - t0;
@@ -216,12 +237,14 @@ function productShot(scene, take, t0, dur, opts) {
     const e = spring(lt, 1.6, .9), settle = tw(lt, 0, Math.min(visible, 1.8), cubicOut), side = opts.from || 0;
     const pose = d => `translate(${((1 - e) * side * 140 * U).toFixed(2)}px,${((1 - e) * (side ? 0 : 60) * U + d).toFixed(2)}px) rotateY(${lerp(side ? -12 : -7, 0, settle).toFixed(3)}deg) rotateX(${lerp(3, 0, settle).toFixed(3)}deg) scale(${(lerp(.94, 1, e) * (1 + .035 * clamp01(lt / visible))).toFixed(4)})`;
     if (loupe) {
-      view(img, { x: centre.x, y: centre.y, z: 1 }, cw, ch);
+      const r0 = view(img, { x: centre.x, y: centre.y, z: 1 }, cw, ch);
+      curPlace(cur1, r0, lt, 1);
       src(img2, file);
-      const r = view(img2, focus2(lt), cw, lh), q = cw / take.w;
+      const f2 = focus2(lt), r = view(img2, f2, cw, lh), q = cw / take.w;
+      curPlace(cur2, r, lt, f2.z);
       set(ring, { left: (r.x * q).toFixed(2) + 'px', top: (r.y * q).toFixed(2) + 'px', width: (r.vw * q).toFixed(2) + 'px', height: (r.vh * q).toFixed(2) + 'px' });
       set(card2, { transform: pose(24 * U * (1 - e)) });
-    } else view(img, focus1(lt), cw, ch);
+    } else { const f1 = focus1(lt); curPlace(cur1, view(img, f1, cw, ch), lt, f1.z); }
     set(card, { transform: pose(0) });
   } };
 }
@@ -1399,6 +1422,9 @@ B['consent'] = (sh, i) => {
   const focus = has && click ? snapView(take, { x: click.x * take.w / take.vw, y: click.y * take.h / take.vh, z: Z }, cw, ch, base) : { x: take ? take.w / 2 : 0, y: take ? take.h / 2 : 0, z: 1 };
   const ring = el('div', '', `position:absolute;left:50%;top:${cy + ch / 2}px;width:${240 * U}px;height:${240 * U}px;margin:${-120 * U}px 0 0 ${-120 * U}px;border-radius:50%;border:${3 * U}px solid var(--accent)`);
   if (!has) s.appendChild(ring);
+  const curEl = has && click ? el('img', '', 'position:absolute;pointer-events:none;z-index:5;left:0;top:0') : null;
+  if (curEl) { src(curEl, 'cursor.svg'); cardEl.appendChild(curEl); }
+  const cTar = click ? { x: click.x * take.w / take.vw, y: click.y * take.h / take.vh } : null;
   return { root: s, cues: [{ t: 0, k: 'whoosh' }, { t: mB, k: 'click' }], update(t) {
     bd.update(t); head.rise(t, 0, .06); if (sub) sub.rise(t, .15, .03);
     const e = spring(t, 1.7, .85), out = tw(t, mB + .5, Math.min(.6, dur - mB - .5), cubicIn);
@@ -1410,6 +1436,15 @@ B['consent'] = (sh, i) => {
       const fx = lerp(take.w / 2, focus.x, q), fy = lerp(take.h / 2, focus.y, q);
       const x = Math.min(Math.max(fx - vw / 2, 0), take.w - vw), y = Math.min(Math.max(fy - vh / 2, 0), take.h - vh);
       set(img, { width: take.w + 'px', height: take.h + 'px', transform: `scale(${s2.toFixed(5)}) translate(${(-x).toFixed(2)}px,${(-y).toFixed(2)}px)` });
+      if (curEl) {
+        const arr = Math.max(.5, mB - .12), u = inOut2(clamp01((t - Math.max(0, arr - 1.1)) / Math.min(1.1, arr))), b = Math.sin(Math.PI * u) * .06;
+        const sx = Math.max(take.w * .05, cTar.x - take.w * .16), sy = Math.min(take.h * .95, cTar.y + take.h * .12);
+        const px = lerp(sx, cTar.x, u) - (cTar.y - sy) * b, py = lerp(sy, cTar.y, u) + (cTar.x - sx) * b;
+        const th = Math.min(64 * U, 37 * U * Math.pow(z, .3)), box = th * 676 / 545, hot = box * 85 / 676, d = t - mB;
+        const pr = d > -.07 && d < .22 ? 1 - .16 * Math.sin(Math.PI * (d + .07) / .29) : 1;
+        set(curEl, { width: box.toFixed(2) + 'px', height: box.toFixed(2) + 'px', left: ((px - x) * s2 - hot).toFixed(2) + 'px', top: ((py - y) * s2 - hot).toFixed(2) + 'px',
+          transformOrigin: `${hot.toFixed(2)}px ${hot.toFixed(2)}px`, transform: `scale(${pr.toFixed(3)})`, opacity: clamp01(t / .5).toFixed(3) });
+      }
     } else { const r = (t % 1.6) / 1.6; set(ring, { transform: `scale(${(.6 + r).toFixed(3)})`, opacity: ((1 - r) * .7 * e).toFixed(3) }); }
     set(cardEl, { transform: `translateY(${((1 - e) * 60 * U + out * 20 * U).toFixed(2)}px) rotateX(${lerp(4, 0, e).toFixed(3)}deg) scale(${(lerp(.94, 1, e) * (1 - .03 * out)).toFixed(4)})`, opacity: (clamp01(e * 2) * (1 - .6 * out)).toFixed(3), visibility: has ? 'visible' : 'hidden' });
   } };

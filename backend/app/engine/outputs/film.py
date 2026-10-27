@@ -170,6 +170,8 @@ def stage_film(doc: dict, kit_folder: Path, out: Path, link: Link | None = None)
     out.mkdir(parents=True, exist_ok=True)
     shutil.copy2(FILM / "film.html", out / "film.html")
     shutil.copy2(FILM / "world.js", out / "world.js")
+    if (REPO / "brand" / "formpromo_cursor.svg").is_file():
+        shutil.copy2(REPO / "brand" / "formpromo_cursor.svg", out / "cursor.svg")
     (out / "data.js").write_text("window.FILM=" + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
     if link:
         (out / "media.json").write_text(json.dumps(link.media), encoding="utf-8")
