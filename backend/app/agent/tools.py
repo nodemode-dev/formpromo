@@ -73,6 +73,15 @@ TOOLS = [
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR}, ["kit", "template", "cut"]),
     _tool("preview_frame", "Build, stage the document for FormPromo's own timeline, and render the listed frames (default frame 0) as PNG files when the film root has its render stage. Returns the file paths to look at.",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "frames": {"type": "array", "items": {"type": "integer", "minimum": 0}}}, ["kit", "template", "cut"]),
+    _tool("export_formvfx", "Build, then have FormVFX write it as a real .fvxproj: one composition with the media, the texts and the bed, its text slots as Template Controls so the person can retune the words in FormVFX. FormVFX is started headless when closed; it refuses when FormVFX has unsaved work open.",
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR}, ["kit", "template", "cut"]),
+    _tool("contact_sheet", "Export to formcut or formvfx, then have that app render frames of the project (six, evenly spaced, unless times in seconds are given) into one PNG sheet. Look at it before saying a promo is right.",
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "output": {"type": "string", "enum": ["formcut", "formvfx"]},
+           "times": {"type": "array", "items": {"type": "number", "minimum": 0}}, "width": {"type": "integer", "minimum": 160, "maximum": 1920}}, ["kit", "template", "cut"]),
+    _tool("encode", "Deliver files: for each aspect (default: the kit's targets for this cut), FormCut writes the project, FormEncoder renders and encodes it with a preset for that aspect (16:9 YouTube 1080p, 9:16 Instagram Reels, 1:1 Instagram feed, or presets {aspect: preset id}), waits and verifies every file. Can take minutes.",
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspects": {"type": "array", "items": _STR}, "presets": {"type": "object"}, "out": _STR,
+           "timeout": {"type": "number", "minimum": 30, "maximum": 86400}}, ["kit", "template", "cut"]),
+    _tool("build_status", "What a kit's builds folder holds: promo documents, FormCut and FormVFX projects, contact sheets and delivered files.", {"kit": _STR}, ["kit"], read_only=True),
     _tool("terminal_open", "Open a shell in FormPromo's agent folder that this agent owns, for the command line and the pipeline scripts. Asks the person every time.",
           {"title": _STR, "cols": {"type": "integer"}, "rows": {"type": "integer"}}, destructive=True),
     _tool("terminal_send", "Type text into a terminal this agent opened; enter adds a carriage return after it.",
@@ -115,6 +124,18 @@ def _export(name: str, args: dict) -> dict:
     stage.save_build(doc, folder)
     options = {k: args[k] for k in ("out", "frames") if args.get(k)}
     return outputs.realise(name, doc, folder, options)
+
+
+def _encode(args: dict) -> dict:
+    kit, _ = kits.load(args["kit"])
+    aspects = args.get("aspects") or sorted({t["aspect"] for t in kit.get("targets", []) if t.get("cut") == args["cut"]}) or ["16:9"]
+    docs, folder = [], None
+    for aspect in aspects:
+        doc, folder = _resolved({**args, "aspect": aspect})
+        stage.save_build(doc, folder)
+        docs.append(doc)
+    options = {k: args[k] for k in ("out", "presets", "timeout") if args.get(k)}
+    return outputs.encode(docs, folder, options)
 
 
 def _build(args: dict) -> dict:
@@ -177,6 +198,16 @@ def _run(name: str, args: dict, consent_state, owner: str) -> object:
         return _export("formcut", args)
     if name == "preview_frame":
         return _export("preview", {**args, "frames": args.get("frames") or [0]})
+    if name == "export_formvfx":
+        return _export("formvfx", args)
+    if name == "contact_sheet":
+        doc, folder = _resolved(args)
+        stage.save_build(doc, folder)
+        return outputs.contact_sheet(args.get("output") or "formcut", doc, folder, args.get("times"), int(args.get("width") or 480))
+    if name == "encode":
+        return _encode(args)
+    if name == "build_status":
+        return outputs.status(kits.load(args["kit"])[1])
     raise EngineError(f"no tool named {name}")
 
 

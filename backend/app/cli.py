@@ -120,6 +120,19 @@ def export(args) -> int:
     return 1 if result.get("code") else 0
 
 
+def encode(args) -> int:
+    from .agent import tools
+    params = {k: v for k, v in vars(args).items() if k in ("kit", "template", "cut", "track", "out") and v}
+    if args.aspects:
+        params["aspects"] = [a.strip() for a in args.aspects.split(",") if a.strip()]
+    result = tools._encode(params)
+    for row in result["targets"]:
+        for f in row["files"]:
+            print(f"{row['key']}: {f['status']} {f.get('path') or f.get('error') or ''}")
+    _out(args, result, f"verified: {'yes' if result['verified'] else 'no'}")
+    return 0 if result["verified"] else 1
+
+
 def outputs_list(args) -> int:
     from .engine import outputs
     rows = outputs.listing()
@@ -205,12 +218,16 @@ def parser() -> argparse.ArgumentParser:
             s.add_argument("--out"); s.add_argument("--frames", help="comma list of frames"); s.add_argument("--step", type=int)
         s.set_defaults(fn=fn)
 
-    s = sub.add_parser("export", help="build, then realise it as a host project (formcut) or a staged preview")
-    s.add_argument("output", help="preview or formcut (formpromo outputs lists them)")
+    s = sub.add_parser("export", help="build, then realise it as a host project (formcut, formvfx) or a staged preview")
+    s.add_argument("output", help="preview, formcut or formvfx (formpromo outputs lists them)")
     s.add_argument("--kit", required=True); s.add_argument("--template", required=True); s.add_argument("--cut", required=True)
     s.add_argument("--track"); s.add_argument("--aspect"); s.add_argument("--out", help="where the project file goes (default: the kit's builds folder)")
     s.add_argument("--film"); s.add_argument("--frames", help="preview: comma list of frames to render"); s.add_argument("--json", action="store_true")
     s.set_defaults(fn=export)
+    s = sub.add_parser("encode", help="FormCut projects encoded by FormEncoder, one per aspect, waited for and verified")
+    s.add_argument("--kit", required=True); s.add_argument("--template", required=True); s.add_argument("--cut", required=True)
+    s.add_argument("--track"); s.add_argument("--aspects", help="comma list (default: the kit's targets for the cut)"); s.add_argument("--out"); s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=encode)
     s = sub.add_parser("outputs", help="the outputs and whether their apps are here"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=outputs_list)
 
     film = sub.add_parser("film", help="the render stage folder").add_subparsers(dest="cmd", required=True)
