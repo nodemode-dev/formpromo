@@ -2,6 +2,15 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v1.12.0 · the FormVFX panel
+
+- Phase 8 plan Part A and B. New: `panel.py` (a second loopback socket for the panel, started and stopped by `main.lifespan`; `FORMPROMO_PANEL=0` turns it off), `engine/outputs/program.py` (the recorder and the program format), `setup/build_packages.py`, and `plugins/formvfx-panel/` (its own HASHOUT_LOG has the panel side). `agent_config.py` gained `PANEL_SOURCE` and `PANEL_HEADER`.
+- The compose refactor. `FormVFX.realise` is now guard, `file.newProject`, `compose`, then save. `compose(ex, doc, kit_folder, options)` talks to an executor: `Live` wraps the real RPC, `program.Recorder` records steps and hands back references (`Ref`, `Expr`) that refuse truth tests, iteration, `len` and comparison, so no branch can depend on a value only known when the program runs. `program(doc, kit_folder, options)` returns the program. Equivalence checked in four configurations (including an audio bed) by comparing `project.summary` after the old live build, the new live build and the replayed program: identical.
+- Place mode (`mode: place`) emits `project.summary`, `comp.open` on the host's active comp, then `layer.addItem` at the host's time, instead of saving a project.
+- Size. The 26 s Graphite Run cut on the formvis launch kit is 136 steps, 21 layers, 8 Template Controls, 19,960 bytes compact.
+- Panel routes (`/panel/hello`, `kits`, `kits/{id}`, `templates`, `fit`, `POST program`) call the same resolver and `tools._resolved` as the MCP tools. A program build passes `consent.gate("panel:formvfx-panel", ...)` as `formvfx_panel_build`; the reads use a read-only gate call named `formvfx_panel_read`. The build is allowed 130 s on the panel side.
+- Packages. `.formpkg` is a stored zip, fixed date 1980-01-01, manifest first with sorted keys. Two builds give identical bytes (sha256 6d3ca5ef78e4ab7843e0ba0d19bed96fd4c1ca82c75f1483f7d57476657125a7, 52,103 bytes). `./formpromo packages [--out DIR] [--check]` runs `setup/build_packages.py` (added in `launch.py` at the merge).
+
 ## v1.11.0 · the window put together (WP-A to WP-F merged)
 
 - Consent now gives `remember` three values, so the dialog's buttons are true to their labels: `false` lets one call through and asks again next time, `true` adds the client to the session set, `"always"` also writes it to `agents.json` (the Remembered list). Before, any allow of an ordinary action already held for the session and `remember: true` persisted across restarts (WP-E's finding). The dialog gained "Always allow this agent"; always-asks actions still show only Decline and Allow once. The router passes `"always"` through and coerces anything else to a bool.

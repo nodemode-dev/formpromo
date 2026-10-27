@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPTS = {"mcp": "mcp_stdio.py", "agents": "agents.py", "doctor": "doctor.py"}
+SCRIPTS = {"mcp": "mcp_stdio.py", "agents": "agents.py", "doctor": "doctor.py", "packages": "build_packages.py"}
 
 
 def say(text: str) -> None:

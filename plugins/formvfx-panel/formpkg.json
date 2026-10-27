@@ -1,0 +1,15 @@
+{
+  "author": "nodemode.ai",
+  "description": "Build FormPromo promos into the open FormVFX project: pick a kit, a template, a cut and an aspect, and the promo is laid in as a composition whose words are Template Controls.",
+  "height": 640,
+  "id": "formpromo-formvfx-panel",
+  "kind": "script-plugin",
+  "licence": "GPL-3.0-only",
+  "main": "index.html",
+  "minimum_app": "0.52.3",
+  "name": "FormPromo",
+  "native": false,
+  "permissions": ["document", "files-read"],
+  "product": "formvfx",
+  "width": 420
+}

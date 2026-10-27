@@ -18,6 +18,7 @@ Route the change, read the living log for that area, then edit by hand.
 | Agent stack | `backend/app/agent/`, `setup/mcp_stdio.py`, `setup/agents.py` | `backend/HASHOUT_LOG.md` |
 | Pipeline and timeline | `pipeline/`, `pipeline/timeline/timeline.html`, `data/` | `pipeline/HASHOUT_LOG.md` |
 | Templates | `templates/builtin/[id]/template.json` | `contracts/README.md` |
+| FormVFX panel and its socket | `plugins/formvfx-panel/`, `setup/build_packages.py`, `backend/app/panel.py`, `backend/app/engine/outputs/program.py` | `plugins/formvfx-panel/HASHOUT_LOG.md`, `backend/HASHOUT_LOG.md` |
 
 Specialists: `sub-skills/engine-and-contracts/SUB-SKILL.md`, `sub-skills/agent-stack/SUB-SKILL.md`, `sub-skills/pipeline-and-timeline/SUB-SKILL.md`, `sub-skills/release-discipline/SUB-SKILL.md`.
 
@@ -27,6 +28,9 @@ Specialists: `sub-skills/engine-and-contracts/SUB-SKILL.md`, `sub-skills/agent-s
 - The engine imports neither FastAPI nor the agent package; the service and the agent stack call the engine, never the reverse.
 - Every request reaches a router only through LocalGuard. A new route under `/api/` that changes anything also requires the window session (`require_window`); agents change things only through MCP tools, which pass the consent gate.
 - `backend/app/agent/agent_config.py` is the only file of the agent stack that should differ from the family standard (`AGENT_STACK_STANDARD.md` in the formai.tools sidecar).
+- The FormVFX output has one composer: `FormVFX.compose` runs against an executor, live (`Live`) or recorded (`program.Recorder`). A change to it is checked by building the same cut live and as a replayed program and comparing `project.summary` snapshots; the live output must not change.
+- The panel socket (`panel.py`) is a second listener with its own token in `panel.json`; it never shares the main app's routes, and `local_guard.py` is not edited for it. Builds through it pass the consent gate as `panel:formvfx-panel`.
+- The panel ships as one inlined `index.html` (formvfx's sandbox refuses sub-resources); `python3 setup/build_packages.py --check` must pass and two builds must hash the same.
 - After changing a tool or a built-in template, run `./formpromo agents sync`; `./formpromo agents sync --check` fails while the generated references or the `.agents/skills` mirror drift.
 
 ## Rules

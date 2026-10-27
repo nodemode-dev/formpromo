@@ -16,6 +16,8 @@ SKILLS = ("formpromo-harness", "formpromo-skillset")
 HEADER_AGENT = f"x-{APP_ID}-agent"
 HEADER_INAPP = f"x-{APP_ID}-inapp"
 HEADER_LOCAL = f"x-{APP_ID}-local"
+PANEL_SOURCE = "panel:formvfx-panel"
+PANEL_HEADER = f"x-{APP_ID}-panel"
 SESSION_COOKIE = f"{APP_ID}_session"
 
 

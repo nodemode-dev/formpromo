@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FormPromo</title>
+<link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+<main id="app" class="app" data-conn="checking" data-busy="0">
+  <header class="bar">
+    <h1 class="mark">
+      <svg class="mark-glyph" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></svg>
+      <span>FormPromo</span>
+    </h1>
+    <span id="chip" class="chip" data-tone="wait"><i class="chip-dot"></i><span id="chip-text">Looking for FormPromo</span></span>
+    <button id="refresh" class="icon-btn" type="button" aria-label="Check again" title="Check again">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+    </button>
+  </header>
+
+  <div class="deck" id="deck">
+    <section class="block" aria-labelledby="kit-label">
+      <div class="label"><span id="kit-label">Kit</span><span id="kit-note" class="note" data-tone="dim" aria-live="polite"></span><input id="kit-filter" class="field mini" type="search" placeholder="Filter" autocomplete="off" spellcheck="false" aria-label="Filter kits"></div>
+      <div class="list kits" id="kits-box">
+        <ul id="kits" class="rows"></ul>
+        <p id="kits-empty" class="empty">Looking for your kits</p>
+      </div>
+    </section>
+
+    <section class="pickers" aria-label="Build options">
+      <label class="pick"><span>Cut</span><select id="cut" class="field" disabled><option value="">Pick a kit</option></select></label>
+      <label class="pick"><span>Aspect</span><select id="aspect" class="field" disabled><option value="">Pick a template</option></select></label>
+      <label class="pick"><span>Music</span><select id="track" class="field" disabled><option value="">Default bed</option></select></label>
+      <div class="pick into"><span id="into-label">Into</span>
+        <div class="seg" role="group" aria-labelledby="into-label">
+          <button id="into-new" type="button" class="seg-btn" aria-pressed="true">New composition</button>
+          <button id="into-place" type="button" class="seg-btn" aria-pressed="false" disabled title="Open a composition in FormVFX to place the promo in it">In open comp</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="block grow" aria-labelledby="tpl-label">
+      <div class="label"><span id="tpl-label">Template</span><span id="tpl-note" class="note" data-tone="dim"></span><input id="tpl-filter" class="field mini" type="search" placeholder="Filter" autocomplete="off" spellcheck="false" aria-label="Filter templates"></div>
+      <div class="chips" id="chips" role="group" aria-label="Template filter">
+        <button type="button" class="tag" data-chip="all" aria-pressed="true">All</button>
+        <button type="button" class="tag" data-chip="fits" aria-pressed="false">Fits this kit</button>
+        <button type="button" class="tag" data-chip="builtin" aria-pressed="false">Built in</button>
+        <button type="button" class="tag" data-chip="user" aria-pressed="false">Yours</button>
+      </div>
+      <div class="list tpls" id="tpls-box">
+        <ul id="tpls" class="rows"></ul>
+        <p id="tpls-empty" class="empty">Looking for templates</p>
+      </div>
+    </section>
+
+    <button id="build" class="primary" type="button" disabled>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
+      <span>Build into FormVFX</span>
+    </button>
+
+    <div id="status" class="status" data-tone="dim" role="status" aria-live="polite">
+      <p id="status-text" class="status-text">Pick a kit and a template, then build.</p>
+      <div class="status-actions">
+        <button id="status-retry" class="ghost" type="button" hidden>Check again</button>
+        <button id="status-undo" class="ghost" type="button" hidden>Undo the partial build</button>
+      </div>
+    </div>
+
+    <div id="down" class="down" role="alert" hidden>
+      <div class="down-card">
+        <svg class="down-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <p id="down-title" class="down-title">FormPromo is not running</p>
+        <p id="down-text" class="down-text">Open the FormPromo app, or run ./formpromo serve, then check again. This panel connects on its own when it finds it.</p>
+        <button id="down-retry" class="primary slim" type="button">Check again</button>
+        <details class="folder">
+          <summary>Custom data folder</summary>
+          <input id="folder" class="field" type="text" placeholder="Folder that holds panel.json" autocomplete="off" spellcheck="false" aria-label="FormPromo data folder">
+          <p class="hint">Only needed when FormPromo runs with FORMPROMO_DATA_DIR.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot"><span id="version">FormPromo panel</span><span>Edit the kit or the template in FormPromo.</span></footer>
+</main>
+<script src="js/ns.js"></script>
+<script src="js/host.js"></script>
+<script src="js/discover.js"></script>
+<script src="js/api.js"></script>
+<script src="js/runner.js"></script>
+<script src="js/store.js"></script>
+<script src="js/view.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
