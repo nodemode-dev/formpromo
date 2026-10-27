@@ -35,6 +35,10 @@ export interface Player {
   frame(): number;
   total(): number;
   setBusy(on: boolean): void;
+  setAspect(width: number, height: number): void;
+  result(): PreviewResult | null;
+  playing(): boolean;
+  setError(message: string | null): void;
   setLoop(on: boolean): void;
   setMuted(on: boolean): void;
   dispose(): void;
@@ -209,7 +213,7 @@ export function createPlayer(host: HTMLElement, opts: PlayerOptions = {}): Playe
       } else {
         want = total - 1;
         void pump();
-        pause();
+        pause(false);
         return;
       }
     } else if (f !== want) {
@@ -219,11 +223,18 @@ export function createPlayer(host: HTMLElement, opts: PlayerOptions = {}): Playe
     raf = requestAnimationFrame(tick);
   };
 
-  function pause(): void {
+  function pause(sync = true): void {
     if (!playing) return;
     playing = false;
     cancelAnimationFrame(raf);
     audio.pause();
+    if (sync && hasBed && total > 0 && audio.readyState > 1) {
+      const stop = Math.max(0, Math.min(total - 1, Math.round(audio.currentTime * fps)));
+      if (stop !== want) {
+        want = stop;
+        void pump();
+      }
+    }
     playBtn.innerHTML = icon('play', 18);
     playBtn.setAttribute('aria-label', 'Play');
     if (state === 'playing') setState('paused');
@@ -248,7 +259,7 @@ export function createPlayer(host: HTMLElement, opts: PlayerOptions = {}): Playe
     const span = Math.max(1, r.frames - 1);
     const list: Tick[] = [
       ...r.shots.map((s) => ({ id: `s:${s.id}`, p: s.start / span, kind: 'shot' as const, label: s.id })),
-      ...Object.entries(r.markers ?? {}).map(([name, sec]) => ({ id: `m:${name}`, p: (sec * r.fps) / span, kind: 'marker' as const, label: name })),
+      ...Object.entries(r.markers ?? {}).map(([name, at]) => ({ id: `m:${name}`, p: at / span, kind: 'marker' as const, label: name })),
     ].filter((t) => t.p >= 0 && t.p <= 1);
     patchList(ticksEl, list, {
       key: (t) => t.id,
@@ -357,6 +368,15 @@ export function createPlayer(host: HTMLElement, opts: PlayerOptions = {}): Playe
         stopBusy();
         stopBusy = null;
       }
+    },
+    setAspect(width, height) {
+      if (width > 0 && height > 0) setStyleVar(host, '--pl-ar', String(width / height));
+    },
+    result: () => result,
+    playing: () => playing,
+    setError(message) {
+      errorEl.hidden = message === null;
+      if (message !== null) setText(errorEl, message);
     },
     setLoop(on) {
       loop = on;
