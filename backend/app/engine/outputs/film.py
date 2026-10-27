@@ -116,8 +116,20 @@ def _take(asset: dict, cache: Path, fps: int, link: Link | None = None) -> dict 
     vw, vh = shot.get("size") or [w, h]
     last = frames[-1]
     return {"dir": link.add(asset["id"], sub) if link else sub.as_uri(), "w": w, "h": h, "vw": vw, "vh": vh, "length": round(last["t"] + last.get("dur", 0), 4),
-            "frames": [{"t": round(f["t"], 4), "file": f["file"]} for f in frames],
+            "frames": [{"t": round(f["t"], 4), "file": f["file"]} for f in frames], "prof": _profile(sub / last["file"]),
             "events": [{k: e[k] for k in ("t", "kind", "x", "y", "label") if k in e} for e in shot.get("events", [])]}
+
+
+def _profile(path: Path) -> dict:
+    import numpy as np
+    k = 8
+    a = np.asarray(Image.open(path).convert("L"), dtype="float32")
+    e = np.zeros_like(a)
+    e[:, 1:] += np.abs(np.diff(a, axis=1))
+    e[1:, :] += np.abs(np.diff(a, axis=0))
+    h, w = (a.shape[0] // k) * k, (a.shape[1] // k) * k
+    cells = e[:h, :w].reshape(h // k, k, w // k, k).mean(axis=(1, 3))
+    return {"k": k, "ink": ["".join("1" if v > 3.0 else "0" for v in row) for row in cells]}
 
 
 def _credits(doc: dict, assets: dict) -> dict:
@@ -147,7 +159,7 @@ def stage_film(doc: dict, kit_folder: Path, out: Path, link: Link | None = None)
             first = sorted(p for p in f.rglob("*") if p.suffix.lower() in (".png", ".jpg", ".jpeg"))
             if first:
                 w, h = _size(first[0])
-                table[aid] = {"url": where(aid, first[0]), "w": w, "h": h}
+                table[aid] = {"url": where(aid, first[0]), "w": w, "h": h, "all": [{"url": where(f"{aid}.{n}", p), "w": _size(p)[0], "h": _size(p)[1]} for n, p in enumerate(first)]}
         if link and aid not in table and a["kind"] in ("image", "logo", "take", "video", "still-set"):
             link.notes.append(f"{aid} is not drawn in the preview ({'an SVG' if f.suffix.lower() == '.svg' else 'not found or not readable at ' + str(f)})")
     pal = (doc.get("style") or {}).get("palette") or {}
