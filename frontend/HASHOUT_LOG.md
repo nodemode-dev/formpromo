@@ -2,6 +2,16 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## 2026-10-27, WP-E: Outputs, Terminal, Agents, consent
+
+- Outputs mounts four fixed rows once and patches them from the `outputs`, `jobs`, `selection`, `kit`, `template` and `builds` slices. A row's job is derived from the job registry (newest active job of its kinds, else newest), so a reload shows the last result without the engine's `last` field. Contact sheet jobs belong to the FormCut or FormVFX row by `params.output`. Export buttons use `aria-disabled` and a reason in the title, not `disabled`: a click on one that cannot run writes the reason in the row's message line. The message line is a fixed 36 px box (click to open it to 144 px) so a long verbatim error never moves the rows below.
+- Detection polls `GET /api/outputs` every 5 s only while the page is shown and the tab is visible, plus on window focus; the store already refetches on `outputs` events. FormEncoder's presets are free text with a datalist of the three the engine knows (16:9, 9:16, 1:1): the window has no route that lists a running FormEncoder's presets. Options persist in `localStorage` key `formpromo.outputs`.
+- The lightbox is `Dialogs.show` with the sheet decoded first and its size read into a const before the width attribute is set (reading `naturalWidth` after setting `width` returned 0 once and made a 34 px dialog).
+- Terminal: `GET /api/terminal/status` carries no `agents` map, so the Claude Code, Codex and Cursor buttons read installed state from `GET /api/agent/workspace` (`clients.*.installed`, `claude.installed`). A not-installed button stays clickable and toasts the reason. The Claude button uses `POST /api/agent/claude/open`, with the "I am looking at kit X, template Y" prompt only on the Preview and Editor pages. Sessions owned by an agent (`terminal_open`) are listed and attached too; an `activity` event for `terminal_open` refreshes the list while the dock is open.
+- `TerminalView.fit` now ignores a stage smaller than 80 by 60 px: when the dock closes its height goes to 0 and fitting then would shrink the pty to the minimum rows. Ctrl or Cmd+J is handed back to the window so xterm does not swallow the dock shortcut. `revive(id)` clears the exited flag after a restart.
+- Consent: Decline is focused first (Enter must not grant). Buttons answer `{id, allow, remember}` as the plan says: Allow once is `{true, false}`, Allow this agent for the session is `{true, true}`. The engine reads these differently from the labels: `consent.gate` adds the client to the session set on any allow of an ordinary action, so Allow once already holds for the session, and `remember: true` writes the client to `agents.json` (it survives restarts and shows under Remembered). Always-asks actions (`terminal_open`, template replace) are really once. The engine, not this package, would have to give `remember` three values to make the labels true.
+- Not done: FormVFX export (no FormVFX in this sandbox), FormEncoder encode run. Store actions that live in the panels and could move to the shared layer: terminal open, close and restart, `claude/status`.
+
 ## 2026-10-27, WP-B: shell, engine layer, design system
 
 ### What this package is
