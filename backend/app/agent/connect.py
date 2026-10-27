@@ -7,13 +7,15 @@ import sys
 import time
 from pathlib import Path
 
+from ..engine.paths import REPO, frozen
 from . import agent_config as cfg
 
-REPO = Path(__file__).resolve().parents[3]
 SKILL = "formpromo-harness"
 
 
 def launcher() -> str:
+    if frozen():
+        return sys.executable
     return str(REPO / (f"{cfg.APP_ID}.bat" if os.name == "nt" else cfg.APP_ID))
 
 
