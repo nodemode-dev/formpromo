@@ -1,8 +1,8 @@
-out/
-out4k/
-assets/
-assets4k/
-archive/
+/out/
+/out4k/
+/assets/
+/assets4k/
+/archive/
 *.mp4
 __pycache__/
 workspace/

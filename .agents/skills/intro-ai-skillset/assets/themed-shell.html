@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>intro shell</title>
+<!--
+  DELIVERY SHELL TEMPLATE
+  =======================
+  A starting point for a browser-delivered intro. Strip what the brief does not
+  need rather than building up from nothing: the parts most often forgotten are
+  the ones already here.
+
+  What it is        one-shot intro, motion then hold then dissolve
+  Runtime           set by TIMING below, reported in seconds by the console line
+  End state         empty, and it emits sx:done on the container at the last frame
+  Theming hook      set color, or --sx-color, on #sx. Everything derives from it
+  Overrides         ?c=%23ff8800 sets the colour, ?bg=transparent clears the field
+  Teardown          window.sxTeardown() removes listeners and observers
+
+  Wire your animation in at MOUNT below. Two contracts matter:
+
+    1. Expose window.seekToFrame(f) so scripts/render_frames.py can step it and
+       scripts/qa_motion.py can gate it. An animation that cannot be stepped
+       cannot be proven. See law six.
+    2. Drive every companion element from the animation's current frame, never
+       from a timer. A timer and a player drift apart on a slow machine, and the
+       bar then finishes while the artwork is still moving.
+-->
+<style>
+:root{
+  --sx-color:#ffffff;        /* the one theming hook. A host sets this */
+  --sx-bg:#0d0d0f;
+  --sx-depth-opacity:.65;    /* heavier backing strokes */
+  --sx-core-opacity:1;       /* lighter core strokes */
+  --sx-bar-idle:.12;
+  --sx-bar-live:.80;
+  --sx-glow:.65;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--sx-bg);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;-webkit-font-smoothing:antialiased;
+  font-family:ui-monospace,"SF Mono","JetBrains Mono","IBM Plex Mono",Menlo,Consolas,monospace;
+  opacity:0;transition:opacity .16s ease;
+}
+body.sx-in{opacity:1}
+body.sx-in.sx-out{opacity:0;transition:opacity .22s ease}
+
+#sx{
+  color:var(--sx-color);
+  width:min(64vmin,420px);
+  display:flex;flex-direction:column;align-items:stretch;gap:14px;
+}
+
+/* ---------- artwork ---------- */
+#stage{width:100%;aspect-ratio:1/1}
+#stage svg{overflow:visible}
+/* gradient stops inherit the theme colour, which keeps the ramp and loses the hue */
+#stage stop{stop-color:currentColor}
+/* two-tier depth. Weight plus opacity reads as depth in any single colour */
+#stage path.sx-depth{stroke-opacity:var(--sx-depth-opacity)}
+#stage path.sx-core{stroke-opacity:var(--sx-core-opacity)}
+
+/* ---------- companion readout ---------- */
+.sx-load{display:flex;flex-direction:column;gap:12px;
+  font-size:clamp(9px,2.6vmin,12px);letter-spacing:.16em;user-select:none}
+.sx-row{display:flex;align-items:center;gap:10px;line-height:1}
+.sx-label{white-space:nowrap;font-weight:600;opacity:.92;min-width:8.6ch}
+.sx-dots{display:inline-block;width:3ch;text-align:left;opacity:.55}
+.sx-slash{opacity:.34;font-weight:600}
+.sx-pct{min-width:5.4ch;text-align:right;font-variant-numeric:tabular-nums;
+  font-weight:600;opacity:.92}
+
+.sx-bar{position:relative;flex:1;height:clamp(14px,3.4vmin,20px)}
+.sx-rail{position:absolute;left:0;right:0;height:1px;background:currentColor;opacity:.2}
+.sx-rail-t{top:-7px}
+.sx-rail-b{bottom:-7px}
+.sx-rail::before,.sx-rail::after{content:"";position:absolute;top:-2px;
+  width:1px;height:5px;background:currentColor}
+.sx-rail::before{left:0}
+.sx-rail::after{right:0}
+
+.sx-track{position:absolute;inset:0 5px;display:flex;gap:3px;pointer-events:none}
+/* the blurred underlayer mirrors the heavier backing stroke of the artwork */
+.sx-track-glow{filter:blur(4px);opacity:var(--sx-glow)}
+.sx-cell{flex:1 1 0;background:currentColor;border-radius:.5px;
+  transform:skewX(-16deg);opacity:var(--sx-bar-idle);will-change:opacity}
+.sx-track-core .sx-cell.hot{box-shadow:0 0 10px currentColor,0 0 3px currentColor}
+
+.sx-sub{display:flex;align-items:center;gap:8px;
+  font-size:clamp(8px,2.1vmin,10px);letter-spacing:.22em;opacity:.42;
+  white-space:nowrap;overflow:hidden}
+.sx-caret{display:inline-block;width:.6em;height:1em;background:currentColor;
+  animation:sx-blink 1.06s steps(1) infinite;flex:none}
+@keyframes sx-blink{0%,55%{opacity:1}56%,100%{opacity:0}}
+
+@media (prefers-reduced-motion:reduce){
+  .sx-caret{animation:none}
+}
+</style>
+</head>
+<body>
+<script>
+/* host overrides, read before anything paints */
+(function () {
+  var q = new URLSearchParams(location.search);
+  var c = q.get('c');
+  if (c) document.documentElement.style.setProperty('--sx-color', c);
+  if (q.get('bg') === 'transparent') document.body.style.background = 'transparent';
+})();
+</script>
+
+<div id="sx">
+  <div id="stage"></div>
+
+  <div class="sx-load" id="load">
+    <div class="sx-row">
+      <span class="sx-label" id="label">LOADING</span><span class="sx-dots" id="dots">...</span>
+      <span class="sx-slash">//</span>
+      <div class="sx-bar">
+        <div class="sx-rail sx-rail-t"></div>
+        <div class="sx-track sx-track-glow" data-track aria-hidden="true"></div>
+        <div class="sx-track sx-track-core" data-track></div>
+        <div class="sx-rail sx-rail-b"></div>
+      </div>
+      <span class="sx-slash">//</span>
+      <span class="sx-pct" id="pct">000%</span>
+    </div>
+    <div class="sx-sub"><span id="code"></span><span class="sx-caret"></span></div>
+  </div>
+</div>
+
+<!-- MOUNT: inline your player and animation data here, or draw into #stage directly. -->
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- timing, all in frames so nothing drifts ---------------- */
+  var TIMING = {
+    fps:    60,
+    motion: 132,   /* artwork in motion            */
+    hold:   78,    /* held pose, the beat most often omitted */
+    fade:   24,    /* dissolve to nothing          */
+    fill:   180    /* frame at which the bar reaches 100 percent */
+  };
+  var TOTAL = TIMING.motion + TIMING.hold + TIMING.fade;
+  var N = 28;      /* bar cells */
+
+  var stage = document.getElementById('stage');
+  var root  = document.getElementById('sx');
+  var REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------------- artwork ----------------
+     Replace getFrame and applyFrame with your animation. If you are using a
+     vector player, applyFrame calls its seek and getFrame reads its current
+     frame. If you are drawing by hand, applyFrame draws state from f. */
+  var current = 0;
+  function applyFrame(f) {
+    current = f;
+    if (window.anim && window.anim.goToAndStop) {
+      window.anim.goToAndStop(Math.min(f, TIMING.motion), true);
+    }
+    /* fades are frame-driven so they survive being stepped by the renderer */
+    var fadeStart = TIMING.motion + TIMING.hold;
+    var o = f <= fadeStart ? 1 : Math.max(0, 1 - (f - fadeStart) / TIMING.fade);
+    root.style.opacity = o;
+    renderReadout(f);
+  }
+
+  /* the contract the renderer and the QA gates rely on */
+  window.seekToFrame = function (f) { applyFrame(f); return true; };
+  window.__totalFrames = TOTAL;
+
+  /* ---------------- theme tagging ----------------
+     A vector player rebuilds its output, discarding classes added to its
+     elements, so tagging is re-applied on mutation as well as on load. */
+  function tagStrokes() {
+    var paths = stage.querySelectorAll('path:not([data-sx])');
+    for (var i = 0; i < paths.length; i++) {
+      var p = paths[i];
+      p.setAttribute('data-sx', '1');
+      var w = parseFloat(p.getAttribute('stroke-width') || '0');
+      p.classList.add(w >= 9 ? 'sx-depth' : 'sx-core');
+    }
+  }
+  var observer = new MutationObserver(tagStrokes);
+  observer.observe(stage, { childList: true, subtree: true });
+  tagStrokes();
+
+  /* ---------------- companion readout, frame-locked ---------------- */
+  var elLabel = document.getElementById('label');
+  var elDots  = document.getElementById('dots');
+  var elPct   = document.getElementById('pct');
+  var elCode  = document.getElementById('code');
+  var tracks  = [].slice.call(document.querySelectorAll('[data-track]'));
+  var cells = tracks.map(function (t) {
+    var row = [];
+    for (var i = 0; i < N; i++) {
+      var c = document.createElement('i');
+      c.className = 'sx-cell';
+      t.appendChild(c);
+      row.push(c);
+    }
+    return row;
+  });
+  var core = cells[cells.length - 1];
+
+  var CS = getComputedStyle(document.documentElement);
+  var IDLE = parseFloat(CS.getPropertyValue('--sx-bar-idle')) || 0.12;
+  var LIVE = parseFloat(CS.getPropertyValue('--sx-bar-live')) || 0.80;
+  var WORDS = ['LOADING', 'STARTING', 'WAKING-UP', 'CALIBRATING', 'ASSEMBLING'];
+  var word = WORDS[0];
+  var hot = -1;
+
+  /* An honest-looking progress curve: stalls and bursts, always resolving to 1
+     at the end. Seeded from the frame index so it is identical on every run and
+     can therefore be stepped and gated. */
+  function progress(f) {
+    var t = Math.min(1, f / TIMING.fill);
+    if (REDUCED) return t;
+    var e = t * t * (3 - 2 * t);
+    return Math.min(1, e + 0.06 * Math.sin(t * 11.0) * (1 - t));
+  }
+
+  function renderReadout(f) {
+    var p = progress(f);
+    var head = p * N, whole = Math.floor(head), frac = head - whole, done = p >= 1;
+    var sweep = ((f / TIMING.fps * 1.45) % 1.35) * (N + 4) - 2;
+
+    for (var t = 0; t < cells.length; t++) {
+      for (var i = 0; i < N; i++) {
+        var o;
+        if (done) o = LIVE;
+        else if (i < whole) o = LIVE;
+        else if (i === whole) o = IDLE + (LIVE - IDLE) * frac;
+        else o = IDLE;
+        if (!REDUCED) {
+          var dd = Math.abs(i - sweep);
+          if (dd < 2.6) o += (1 - dd / 2.6) * (i <= head || done ? 0.2 : 0.06);
+        }
+        cells[t][i].style.opacity = o > 1 ? 1 : o;
+      }
+    }
+    var hi = done ? -1 : Math.min(whole, N - 1);
+    if (hi !== hot) {
+      if (hot >= 0) core[hot].classList.remove('hot');
+      if (hi >= 0) core[hi].classList.add('hot');
+      hot = hi;
+    }
+    elPct.textContent = String(Math.floor(p * 100)).padStart(3, '0') + '%';
+    elLabel.textContent = done ? 'COMPLETE' : word;
+    elDots.textContent = done ? '' : '.'.repeat(1 + (Math.floor(f / 20) % 3));
+    elCode.textContent = '> READY IN ' + Math.max(0, TOTAL - f) + ' FRAMES';
+  }
+
+  /* ---------------- playback ----------------
+     A real-time loop for normal viewing. The renderer bypasses it entirely and
+     calls seekToFrame, which is why the two never disagree. */
+  var raf = 0, t0 = 0, done = false;
+  function tick(now) {
+    if (!t0) t0 = now;
+    var f = Math.min(TOTAL, Math.round((now - t0) / 1000 * TIMING.fps));
+    applyFrame(f);
+    if (f >= TOTAL) {
+      if (!done) {
+        done = true;
+        root.dispatchEvent(new CustomEvent('sx:done', { bubbles: true }));
+      }
+      return;
+    }
+    raf = requestAnimationFrame(tick);
+  }
+
+  function start() {
+    cancelAnimationFrame(raf);
+    t0 = 0; done = false;
+    word = WORDS[(Math.random() * WORDS.length) | 0];
+    document.body.classList.remove('sx-out');
+    raf = requestAnimationFrame(tick);
+  }
+
+  function onClick() { start(); }
+  document.body.addEventListener('click', onClick);
+  document.body.classList.add('sx-in');
+  start();
+
+  window.sxTeardown = function () {
+    cancelAnimationFrame(raf);
+    observer.disconnect();
+    document.body.removeEventListener('click', onClick);
+  };
+
+  console.log('intro shell: ' + TOTAL + ' frames, ' +
+              (TOTAL / TIMING.fps).toFixed(2) + ' s at ' + TIMING.fps + ' fps');
+})();
+</script>
+</body>
+</html>

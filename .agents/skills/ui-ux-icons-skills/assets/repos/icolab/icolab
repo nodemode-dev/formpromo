@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Boot the IcoLab dev server.
+set -e
+cd "$(dirname "$0")"
+npm run dev

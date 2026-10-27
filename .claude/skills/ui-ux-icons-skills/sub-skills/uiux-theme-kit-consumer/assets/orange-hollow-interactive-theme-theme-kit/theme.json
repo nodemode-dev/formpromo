@@ -1,0 +1,111 @@
+{
+  "meta": {
+    "name": "orange-hollow-interactive-theme"
+  },
+  "colors": {
+    "bg": "#000000",
+    "bloom": 0.175,
+    "text": "#f2f4f8",
+    "textMuted": "#9aa1b2",
+    "accent": "#ff9448",
+    "accent2": "#ffb06e"
+  },
+  "glass": {
+    "tint": "#101116",
+    "tintAlpha": 0.22,
+    "blur": 1,
+    "saturate": 235,
+    "brightness": 0.94,
+    "radius": 9,
+    "shape": "rounded",
+    "rimWidth": 0.5,
+    "rimTop": 0.38,
+    "rimMid": 0.11,
+    "rimBottom": 0.15,
+    "sheen": 0.085,
+    "shadowY": 14,
+    "shadowBlur": 44,
+    "shadowAlpha": 0.76,
+    "innerGlow": 0.01
+  },
+  "background": {
+    "pattern": "cells",
+    "cell": 32,
+    "inset": 2,
+    "corner": 7,
+    "lineWidth": 2.5,
+    "fillCells": false,
+    "radius": 330,
+    "shape": "circle",
+    "trail": "comet",
+    "attack": 0.08,
+    "release": 0.015,
+    "follow": 0.14,
+    "jitter": 0.75,
+    "strokeAlpha": 0.7,
+    "washAlpha": 0.055
+  },
+  "type": {
+    "family": "\"Inter\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "mono": "\"JetBrains Mono\", ui-monospace, \"SFMono-Regular\", Menlo, Consolas, monospace",
+    "baseSize": 12.5,
+    "scale": 1.04,
+    "titleWeight": 750,
+    "bodyWeight": 500,
+    "kerning": 0,
+    "titleKerning": -0.005,
+    "lineHeight": 1.25,
+    "uppercaseTitles": true,
+    "titleEffect": "glow"
+  },
+  "icons": {
+    "size": 16,
+    "stroke": 2.2,
+    "colorMode": "inherit",
+    "custom": "#8a7dff",
+    "placement": "left",
+    "gap": 7,
+    "plate": false,
+    "plateAlpha": 0.03,
+    "plateOutline": 0.08,
+    "plateRadius": 5
+  },
+  "panel": {
+    "padding": 12,
+    "rowGap": 3,
+    "headerHeight": 35,
+    "showHeader": true,
+    "showCollapse": true,
+    "showClose": true,
+    "headerDivider": true,
+    "titleAlign": "left",
+    "rowStyle": "inset",
+    "controlRadius": 13
+  },
+  "stage": {
+    "elements": [
+      {
+        "id": "specimen0",
+        "kind": "specimen",
+        "title": "Specimen panel",
+        "src": "",
+        "x": 40,
+        "y": 36,
+        "w": 371,
+        "h": 369,
+        "z": 3
+      },
+      {
+        "id": "elmro1d3kx1",
+        "kind": "image",
+        "title": "image-1143.png",
+        "src": "blob:http://localhost:5180/1674306e-032a-4ed6-8e93-77d3b98660cd",
+        "x": 448,
+        "y": -333,
+        "w": 350,
+        "h": 517,
+        "z": 2
+      }
+    ]
+  }
+}

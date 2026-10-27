@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>liquid fill boot</title>
+<!--
+  METABALL LIQUID FILL TEMPLATE
+  =============================
+  A second, deliberately unrelated pattern, present so this pack never reads as
+  one house style. Nothing here is shared with themed-shell.html.
+
+  The idea: the liquid never knows it is a logo. Blobs fly in on staggered arcs,
+  merge under a goo filter into a rising pool, and the whole physical system is
+  clipped by the mark's outline. The letters fill the way a real vessel would,
+  including trapped pockets and a choppy waterline. Animating each letter instead
+  produces a completely different and much more ordinary result.
+
+  TO USE WITH A REAL MARK
+    1. Replace the path inside #markClip with your outline, in the same
+       coordinate space as the viewBox. Outline any type first.
+    2. Set --fill-duration to the runtime you need.
+    3. Tune BLOBS below: more blobs fill more evenly, fewer read as chunkier.
+    4. Adjust the goo filter alpha multiplier for a tighter or looser neck.
+
+  THE GOO FILTER
+    A blur followed by a steep alpha ramp. Two nearby blurred shapes have
+    overlapping soft edges, and the ramp turns that overlap into a solid bridge.
+    The blur radius sets the reach; the alpha multiplier sets how tight the neck
+    is. This is the cheapest of the three routes to fusion and the only one that
+    works on arbitrary shapes with no geometry work. It does not export to a
+    vector animation format: for that you need geometry goo, described in
+    sub-skills/motion-physics/references/goo-and-metaballs.md.
+
+  REDUCED MOTION
+    The flight is replaced by a simple rise. The fill still happens, so the idea
+    survives; the individual blob arcs do not.
+-->
+<style>
+:root{
+  --fill-duration: 5.5s;
+  --accent: #ffc82f;
+  --accent-hot: #fff33b;
+  --accent-deep: #eca421;
+  --bg-top: #0b0d10;
+  --bg-bot: #15110a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 20%, rgba(255,200,47,.06) 0%, transparent 60%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2rem;overflow:hidden;
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+.stage{display:flex;flex-direction:column;align-items:center;gap:1.4rem;cursor:pointer}
+.mark{width:min(88vw,760px);
+  filter:drop-shadow(0 0 10px rgba(255,255,255,.12));
+  animation:glowWarm var(--fill-duration) ease-in forwards}
+.mark svg{display:block;width:100%;height:auto;overflow:visible}
+@keyframes glowWarm{
+  0%  {filter:drop-shadow(0 0 8px rgba(255,255,255,.10))}
+  55% {filter:drop-shadow(0 0 14px rgba(255,210,80,.30))}
+  100%{filter:drop-shadow(0 0 18px rgba(255,180,30,.45)) drop-shadow(0 0 46px rgba(255,150,20,.25))}
+}
+.tagline{color:#f2ede4;letter-spacing:.14em;font-size:clamp(.6rem,2vw,.95rem);
+  opacity:0;animation:fadeIn .5s ease calc(var(--fill-duration) * .82) forwards}
+@keyframes fadeIn{to{opacity:1}}
+
+.skip{
+  position:fixed;right:1.5rem;bottom:1.4rem;
+  display:inline-flex;align-items:center;gap:.45em;
+  padding:.55em 1.15em;font:inherit;font-size:.8rem;letter-spacing:.12em;
+  color:rgba(242,237,228,.65);background:rgba(255,255,255,.04);
+  border:1px solid rgba(242,237,228,.22);border-radius:999px;cursor:pointer;
+  opacity:0;animation:fadeIn .5s ease .9s forwards;
+  transition:color .2s ease,border-color .2s ease,background .2s ease;
+}
+.skip:hover,.skip:focus-visible{color:var(--accent);
+  border-color:rgba(255,200,47,.55);background:rgba(255,200,47,.08);outline:none}
+
+/* Each blob flies in from off-frame on its own arc with mid-flight wobble and
+   squash. Individually staggered arrivals read as a system; a group animation
+   with one timeline reads as a group animation. */
+.blob{will-change:transform}
+@keyframes flyIn{
+  0%  {transform:translate(0,0) scale(.7)}
+  42% {transform:translate(var(--mx),var(--my)) scale(1.1,.9)}
+  72% {transform:translate(var(--wx),var(--wy)) scale(.94,1.1)}
+  100%{transform:translate(var(--tx),var(--ty)) scale(1)}
+}
+@keyframes rise{
+  0%  {transform:translateY(120%)}
+  100%{transform:translateY(-8%)}
+}
+@keyframes bob{
+  0%,100%{transform:translateY(0)}
+  50%    {transform:translateY(-9px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .blob{animation:none !important}
+  #pool{animation:rise var(--fill-duration) ease-out forwards !important}
+  .mark{animation:none;filter:drop-shadow(0 0 14px rgba(255,200,47,.3))}
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" title="click to replay">
+  <div class="mark">
+    <svg id="art" viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="boot animation">
+      <defs>
+        <linearGradient id="fluid" x1="0" y1="260" x2="0" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0"   stop-color="var(--accent-deep)"/>
+          <stop offset=".45" stop-color="var(--accent)"/>
+          <stop offset=".8"  stop-color="var(--accent-hot)"/>
+          <stop offset="1"   stop-color="#ffffff"/>
+        </linearGradient>
+
+        <!-- goo: blur, then a steep alpha ramp that turns soft overlap into a bridge -->
+        <filter id="goo" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="13" result="b"/>
+          <feColorMatrix in="b" mode="matrix"
+            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -12" result="goo"/>
+        </filter>
+
+        <!-- REPLACE THIS PATH with your outlined mark, same coordinate space -->
+        <clipPath id="markClip" clipPathUnits="userSpaceOnUse">
+          <path d="M60 40 h120 v40 h-80 v40 h70 v40 h-70 v60 h-40 z
+                   M240 40 h130 a50 50 0 0 1 0 100 h-90 v80 h-40 z
+                   M300 80 v20 h70 a10 10 0 0 0 0 -20 z
+                   M460 40 h40 v140 h90 v40 h-130 z
+                   M640 40 h150 v40 h-110 v20 h100 v40 h-100 v20 h110 v40 h-150 z"/>
+        </clipPath>
+      </defs>
+
+      <!-- the whole physical system, clipped by the mark -->
+      <g clip-path="url(#markClip)">
+        <g filter="url(#goo)" fill="url(#fluid)">
+          <g id="pool"><!-- blobs injected here --></g>
+        </g>
+      </g>
+
+      <!-- the outline stays visible so the mark is legible before it fills -->
+      <use href="#markOutline"/>
+      <path id="markOutline" d="M0 0" fill="none" stroke="rgba(242,237,228,.16)" stroke-width="2"/>
+    </svg>
+  </div>
+  <p class="tagline">replace this tagline, or delete the element</p>
+</div>
+
+<button class="skip" type="button" id="skip" aria-label="Skip intro">Skip</button>
+
+<script>
+(function () {
+  'use strict';
+
+  var BLOBS = 60;          /* more fills evenly, fewer reads chunkier */
+  var W = 900, H = 260;
+  var REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var pool = document.getElementById('pool');
+  var stage = document.getElementById('stage');
+  var svgNS = 'http://www.w3.org/2000/svg';
+
+  var css = getComputedStyle(document.documentElement);
+  var DUR = parseFloat(css.getPropertyValue('--fill-duration')) || 5.5;
+
+  /* deterministic pseudo-random so two runs look the same and a render is
+     reproducible. Seeded values also let you tune without chasing randomness. */
+  var seed = 20260809;
+  function rnd() {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  }
+
+  function build() {
+    pool.textContent = '';
+    for (var i = 0; i < BLOBS; i++) {
+      var c = document.createElementNS(svgNS, 'circle');
+      var r = 26 + rnd() * 22;
+      /* landing points spread across the mark, biased low so it fills upward */
+      var tx = 30 + rnd() * (W - 60);
+      var ty = H - (rnd() * rnd()) * H * 1.15;
+      /* launch off-frame, alternating sides so two streams meet in the middle */
+      var fromLeft = i % 2 === 0;
+      var sx = fromLeft ? -140 - rnd() * 200 : W + 140 + rnd() * 200;
+      var sy = H + 120 + rnd() * 160;
+
+      c.setAttribute('class', 'blob');
+      c.setAttribute('cx', sx.toFixed(1));
+      c.setAttribute('cy', sy.toFixed(1));
+      c.setAttribute('r', r.toFixed(1));
+
+      var dx = tx - sx, dy = ty - sy;
+      c.style.setProperty('--tx', dx.toFixed(1) + 'px');
+      c.style.setProperty('--ty', dy.toFixed(1) + 'px');
+      c.style.setProperty('--mx', (dx * 0.62).toFixed(1) + 'px');
+      c.style.setProperty('--my', (dy * 0.78 - 40).toFixed(1) + 'px');
+      c.style.setProperty('--wx', (dx * 1.04).toFixed(1) + 'px');
+      c.style.setProperty('--wy', (dy * 1.06).toFixed(1) + 'px');
+
+      if (!REDUCED) {
+        var flight = DUR * 0.62;
+        var delay = (i / BLOBS) * DUR * 0.55;
+        c.style.animation =
+          'flyIn ' + flight.toFixed(2) + 's cubic-bezier(.3,.6,.4,1) ' +
+          delay.toFixed(2) + 's forwards, ' +
+          'bob ' + (2.4 + rnd() * 1.6).toFixed(2) + 's ease-in-out ' +
+          (delay + flight).toFixed(2) + 's infinite';
+      }
+      pool.appendChild(c);
+    }
+  }
+
+  function replay() {
+    build();
+    var mark = document.querySelector('.mark');
+    mark.style.animation = 'none';
+    void mark.offsetWidth;
+    mark.style.animation = '';
+  }
+
+  stage.addEventListener('click', replay);
+  document.getElementById('skip').addEventListener('click', function (e) {
+    e.stopPropagation();
+    document.body.style.transition = 'opacity .25s ease';
+    document.body.style.opacity = '0';
+    /* a host would proceed here rather than hiding the page */
+  });
+
+  build();
+})();
+</script>
+</body>
+</html>

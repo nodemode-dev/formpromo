@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Set up the IcoLab MCP server in a local virtualenv.
+set -e
+cd "$(dirname "$0")"
+python3 -m venv .venv
+. .venv/bin/activate
+pip install --upgrade pip >/dev/null
+pip install 'mcp[cli]>=1.27,<2'
+echo ""
+echo "IcoLab MCP server ready."
+echo "Run it:        .venv/bin/python server.py"
+echo "Test it:       .venv/bin/python test_client.py"
+echo "Add to Claude Code:"
+echo "  claude mcp add icolab -- \"$(pwd)/.venv/bin/python\" \"$(pwd)/server.py\""

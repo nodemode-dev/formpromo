@@ -1,0 +1,11 @@
+/* Boot fallbacks only. The live token values are written to :root inline by
+   the engine (see ui/theme/apply.ts / engine/export/tokens.ts) — these few
+   statics just guarantee a sane first paint. */
+:root {
+  color-scheme: dark;
+  --bg: #000000;
+  --text: #f2f4f8;
+  --font-ui: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur: 180ms;
+}

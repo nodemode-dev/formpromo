@@ -1,0 +1,148 @@
+// Spec -> design tokens. computeTheme() is the single source of truth used
+// BOTH by the live UI (applied to :root every change) and by the tokens.css
+// exporter, so what you see in the app is byte-for-byte what you ship.
+
+import type { ThemeSpec } from "../spec";
+import { rgba, contrastOn, luminance, round3 } from "../spec";
+
+export interface ComputedTheme {
+  vars: Record<string, string>;
+  attrs: Record<string, string>;
+}
+
+function mix(hexA: string, hexB: string, t: number): string {
+  const p = (h: string) => {
+    const n = h.replace("#", "");
+    const x = n.length === 3 ? n.split("").map((c) => c + c).join("") : n;
+    return [parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16)];
+  };
+  const a = p(hexA);
+  const b = p(hexB);
+  const c = a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  return `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function glassRadius(spec: ThemeSpec): string {
+  const r = spec.glass.radius;
+  switch (spec.glass.shape) {
+    case "pill":
+      return `${Math.min(Math.round(r * 2.4), 48)}px`;
+    case "sharp":
+      return `${Math.min(r, 3)}px`;
+    case "scoop":
+      return `${Math.round(r * 1.7)}px ${Math.max(3, Math.round(r * 0.25))}px`;
+    default:
+      return `${r}px`;
+  }
+}
+
+export function computeTheme(spec: ThemeSpec): ComputedTheme {
+  const c = spec.colors;
+  const g = spec.glass;
+  const t = spec.type;
+  const ic = spec.icons;
+  const p = spec.panel;
+  const dark = luminance(c.bg) < 0.5;
+  const rimBase = dark ? "#ffffff" : "#0a0f19";
+
+  const shadow = [
+    `0 ${g.shadowY}px ${g.shadowBlur}px rgba(0, 0, 0, ${round3(g.shadowAlpha)})`,
+    `0 2px 10px rgba(0, 0, 0, ${round3(g.shadowAlpha * 0.6)})`,
+    `inset 0 1px 0 rgba(255, 255, 255, ${round3(g.innerGlow)})`,
+    `inset 0 0 0 0.5px rgba(255, 255, 255, ${round3(g.innerGlow * 0.35)})`,
+    `inset 0 -14px 30px -18px rgba(0, 0, 0, ${round3(g.shadowAlpha * 0.85)})`,
+  ].join(",\n    ");
+
+  const iconColor =
+    ic.colorMode === "inherit" ? "currentColor" : ic.colorMode === "accent" ? c.accent : ic.custom;
+
+  const vars: Record<string, string> = {
+    "--bg": c.bg,
+    "--bg-elev": mix(c.bg, c.text, 0.04),
+    "--text": c.text,
+    "--text-muted": c.textMuted,
+    "--text-faint": mix(c.textMuted, c.bg, 0.42),
+    "--border": rgba(rimBase, dark ? 0.08 : 0.1),
+    "--border-strong": rgba(rimBase, dark ? 0.14 : 0.16),
+    "--bloom": String(round3(c.bloom)),
+
+    "--accent": c.accent,
+    "--accent-2": c.accent2,
+    "--accent-contrast": contrastOn(c.accent),
+    "--accent-glow": rgba(c.accent, 0.45),
+    "--accent-soft": rgba(c.accent, 0.14),
+
+    "--glass-bg": rgba(g.tint, g.tintAlpha),
+    "--glass-bg-2": rgba(rimBase, dark ? 0.055 : 0.6),
+    "--glass-hover": rgba(rimBase, dark ? 0.1 : 0.8),
+    "--glass-border": rgba(rimBase, dark ? 0.085 : 0.1),
+    "--glass-rim-top": rgba(rimBase, g.rimTop),
+    "--glass-rim-mid": rgba(rimBase, g.rimMid),
+    "--glass-rim-bottom": rgba(rimBase, g.rimBottom),
+    "--glass-rim-w": `${g.rimWidth}px`,
+    "--glass-sheen": rgba("#ffffff", g.sheen),
+    "--glass-shadow": shadow,
+    "--glass-blur": `${g.blur}px`,
+    "--glass-saturate": `${g.saturate}%`,
+    "--glass-brightness": String(round3(g.brightness)),
+
+    "--radius": glassRadius(spec),
+    "--radius-ctl": `${p.controlRadius}px`,
+
+    "--font-ui": t.family,
+    "--font-mono": t.mono,
+    "--fs-base": `${t.baseSize}px`,
+    "--fs-title": `${round3(t.baseSize * t.scale)}px`,
+    "--w-title": String(t.titleWeight),
+    "--w-body": String(t.bodyWeight),
+    "--ls": `${round3(t.kerning)}em`,
+    "--ls-title": `${round3(t.titleKerning)}em`,
+    "--lh": String(round3(t.lineHeight)),
+
+    "--icon-size": `${ic.size}px`,
+    "--icon-stroke": String(round3(ic.stroke)),
+    "--icon-color": iconColor,
+    "--icon-gap": `${ic.gap}px`,
+    "--icon-plate-bg": rgba(rimBase, ic.plateAlpha),
+    "--icon-plate-outline": rgba(rimBase, ic.plateOutline),
+    "--icon-plate-r": `${ic.plateRadius}px`,
+
+    "--panel-pad": `${p.padding}px`,
+    "--row-gap": `${p.rowGap}px`,
+    "--header-h": `${p.headerHeight}px`,
+
+    "--ease": "cubic-bezier(0.22, 0.61, 0.36, 1)",
+    "--dur": "180ms",
+  };
+
+  const attrs: Record<string, string> = {
+    "data-icon-placement": ic.placement,
+    "data-icon-plate": ic.plate ? "1" : "0",
+    "data-row-style": p.rowStyle,
+    "data-title-align": p.titleAlign,
+    "data-title-effect": t.titleEffect,
+    "data-tt": t.uppercaseTitles ? "up" : "none",
+    "data-hdr-divider": p.headerDivider ? "1" : "0",
+    "data-show-header": p.showHeader ? "1" : "0",
+    "data-show-collapse": p.showCollapse ? "1" : "0",
+    "data-show-close": p.showClose ? "1" : "0",
+  };
+
+  return { vars, attrs };
+}
+
+export function tokensCss(spec: ThemeSpec): string {
+  const { vars } = computeTheme(spec);
+  const lines = Object.entries(vars)
+    .map(([k, v]) => (v.includes("\n") ? `  ${k}:\n    ${v};` : `  ${k}: ${v};`))
+    .join("\n");
+  return `/* ${spec.meta.name} — design tokens generated by themeanizor.
+   Single source of truth for the theme. Components must reference these
+   variables only; retheme by overriding them, never by editing components. */
+
+:root {
+  color-scheme: ${luminance(spec.colors.bg) < 0.5 ? "dark" : "light"};
+${lines}
+}
+`;
+}

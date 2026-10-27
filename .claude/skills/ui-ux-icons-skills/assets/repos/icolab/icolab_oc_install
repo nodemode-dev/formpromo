@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Install frontend dependencies for IcoLab.
+set -e
+cd "$(dirname "$0")"
+echo "Installing IcoLab dependencies..."
+npm install
+echo "Done. Run ./icolab to start the dev server."
