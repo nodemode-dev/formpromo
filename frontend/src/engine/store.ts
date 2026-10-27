@@ -200,7 +200,10 @@ export class Store {
         if (this.state.kitId) this.later('builds', 300, () => void this.refreshBuilds());
         break;
       case 'job':
-        if (ev.job) this.jobs.upsert(ev.job as Job);
+        if (ev.job) {
+          this.jobs.upsert(ev.job as Job);
+          if ((ev.job as Job).state === 'done' && this.state.kitId) this.later('builds', 300, () => void this.refreshBuilds());
+        }
         break;
       case 'outputs':
         this.later('outputs', 100, () => void this.refreshOutputs());

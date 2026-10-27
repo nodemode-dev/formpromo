@@ -50,6 +50,23 @@ def load(ref: str) -> tuple[dict, Path]:
     return jsonfile.read(folder / TEMPLATE_FILE), folder
 
 
+def _fit_needs(t: dict) -> dict:
+    claims, copy = set(), set()
+    scenes = t.get("scenes", {})
+    for cut in t.get("cuts", []):
+        for step in cut.get("sequence", []):
+            if step.get("optional") or "scene" not in step:
+                continue
+            for slot in scenes.get(step["scene"], {}).get("slots", {}).values():
+                if not isinstance(slot, dict) or {"fallback", "fallback_from", "fallback_role"} & slot.keys():
+                    continue
+                if isinstance(slot.get("claim"), str) and "." not in slot["claim"]:
+                    claims.add(slot["claim"])
+                if str(slot.get("from", "")).startswith("info.copy."):
+                    copy.add(slot["from"][len("info.copy."):])
+    return {**t.get("needs", {}), "claims": sorted(claims), "copy": sorted(copy)}
+
+
 def listing() -> list[dict]:
     rows = []
     for origin, registry in (("builtin", builtin()), ("user", user())):
@@ -57,7 +74,7 @@ def listing() -> list[dict]:
             t = jsonfile.read(folder / TEMPLATE_FILE)
             rows.append({"id": tid, "name": t.get("name", tid), "origin": origin, "version": t.get("version", ""), "wave": t.get("wave"),
                          "cuts": [c.get("id") for c in t.get("cuts", [])], "aspects": t.get("aspects", []), "hosts": t.get("hosts", []),
-                         "description": t.get("description", ""), "tags": t.get("tags", []), "needs": t.get("needs", {}),
+                         "description": t.get("description", ""), "tags": t.get("tags", []), "needs": _fit_needs(t),
                          "scene_types": sorted({s.get("type") for s in t.get("scenes", {}).values() if s.get("type")}),
                          "poster": posters.find(tid, t.get("version", ""), folder, origin) is not None})
     return rows

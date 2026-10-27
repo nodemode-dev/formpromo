@@ -19,6 +19,8 @@ interface Needs {
   markers?: string[];
   roles?: string[];
   lists?: string[];
+  claims?: string[];
+  copy?: string[];
 }
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -54,6 +56,9 @@ export function missingFor(row: TemplateRow, kit: Kit | null): string[] {
     const list = l === 'features' ? kit.info.features : l === 'claims' ? kit.info.claims : kit.info.platforms;
     if (!list || list.length === 0) out.push(l);
   }
+  const claimIds = new Set(kit.info.claims.filter((c) => c.status !== 'cut').map((c) => c.id));
+  for (const c of needs.claims ?? []) if (!claimIds.has(c)) out.push(`claim ${c}`);
+  for (const k of needs.copy ?? []) if (!kit.info.copy?.[k]) out.push(`copy ${k}`);
   return out;
 }
 

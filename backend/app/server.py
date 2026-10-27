@@ -115,7 +115,10 @@ def main(argv: list[str] | None = None) -> int:
     watch_parent(server)
     if a.open_window:
         open_when_started(server, f"http://127.0.0.1:{port}/#k={token}")
-    server.run(sockets=[sock])
+    try:
+        server.run(sockets=[sock])
+    except KeyboardInterrupt:
+        pass
     return 0
 
 

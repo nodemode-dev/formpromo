@@ -94,13 +94,6 @@ function mountPreview(host: HTMLElement, ctx: PanelCtx): PanelHandle {
   }, 'Aspect');
   q(root, '.pv-aspects').appendChild(aspectSeg.el);
 
-  const stageEl = q(root, '.pv-stage');
-  const ro = new ResizeObserver(() => {
-    const h = stageEl.clientHeight - 12 - 28 - 12;
-    setStyleVar(q(root, '.pv-player'), '--pl-maxh', `${Math.max(160, h)}px`);
-  });
-  ro.observe(stageEl);
-
   trackSel.addEventListener('change', () => store.setSelection({ track: trackSel.value }));
   buildBtn.addEventListener('click', () => {
     builtSig = '';
@@ -138,7 +131,13 @@ function mountPreview(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     setHidden(n, !on);
   };
 
+  let gen = 0;
+  let lastR: Rich | null = null;
   const renderReport = (r: Rich | null, error: string | null): void => {
+    if (r !== lastR) {
+      lastR = r;
+      gen += 1;
+    }
     setHidden(errorEl, !error);
     setText(errorEl, error ?? '');
     const fps = r?.fps || 30;
@@ -148,7 +147,7 @@ function mountPreview(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     setText(q(root, '.pv-f-shots'), r ? String(r.shots.length) : '');
     const shots = r?.shots ?? [];
     const shotsEl = q(root, '.pv-shots');
-    rows(shotsEl, shots, (s) => `${s.id}@${s.start}`, (n, s) => {
+    rows(shotsEl, shots, (s) => `${gen}:${s.id}@${s.start}`, (n, s) => {
       const cells = n.children;
       setText(cells[0], s.id);
       setText(cells[1], s.type);
@@ -157,7 +156,7 @@ function mountPreview(host: HTMLElement, ctx: PanelCtx): PanelHandle {
       n.onclick = () => player.seek(s.start);
     }, '<button type="button" class="pv-row pv-shot-row"><span class="mono"></span><span></span><span class="mono"></span><span class="mono"></span></button>');
     const used = r?.claims ?? [];
-    rows(q(root, '.pv-claims'), used, (c) => c.id, (n, c) => {
+    rows(q(root, '.pv-claims'), used, (c) => `${gen}:${c.id}`, (n, c) => {
       setText(n.querySelector('.pv-claim-id'), c.id);
       const st = n.querySelector<HTMLElement>('.chip');
       if (st) {
@@ -281,7 +280,6 @@ function mountPreview(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     dispose() {
       offs.forEach((off) => off());
       offFrame();
-      ro.disconnect();
       player.dispose();
     },
   };

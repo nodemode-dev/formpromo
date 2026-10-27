@@ -6,7 +6,7 @@ import type { PanelDescriptor } from '../ui/panel';
 import { segmented } from '../ui/widgets';
 
 const POLICY_TEXT: Record<AgentPolicy, string> = {
-  ask: 'FormPromo asks you before an agent outside this window uses it. You can allow it once or for the session.',
+  ask: 'FormPromo asks you before an agent outside this window uses it. You can allow it once, for the session, or always.',
   allowed: 'Any agent on this computer may use FormPromo without asking. Actions that change your templates still ask every time.',
   blocked: 'No agent outside this window may use FormPromo. Agents started from the Terminal panel are not affected.',
 };

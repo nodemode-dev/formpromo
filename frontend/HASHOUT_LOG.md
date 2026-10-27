@@ -2,6 +2,18 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## 2026-10-27, the Phase 7 exit run
+
+The exit criterion was run end to end on main under 4x CPU throttle (scratch kit, window opened by `./formpromo`, FormCut and FormVFX both written, a user template saved from a build and built again). It found the Preview page shifting 0.034 when a new result arrived. Fixed:
+
+- The player's size is pure CSS now: `.pv-stage` is a size container and `.pv-player` sets `--pl-maxh` from `100cqh`. The ResizeObserver it replaced measured 0 while the page was hidden, so the stage first painted at 160 px and grew to 538 px after the first show (masked only by the click's 500 ms input window).
+- The side cards have fixed heights: shots and claims 180 px, checks, notes and credits 96 px, and the build error a reserved 64 px box (`visibility` instead of `display`, which needs `!important` against the base `[hidden]` rule).
+- Shot and claim rows are keyed by a result generation as well as their id, so a new result makes new rows rather than moving old ones inside the scroll box (a moved node counts as a shift even there).
+- Builds refresh when any job finishes, so "Files written" lists a new export without a reload.
+- Fit: the template listing's `needs` now carries the claim ids and copy keys that a template's non-optional steps bind without a fallback (derived in `engine/templates.py`), and the gallery checks them; a missing one reads `claim spotlight` or `copy meet`. Before, Feature spotlight was marked as fitting a kit with any claim and then failed to build.
+
+Measured after the fixes: four Use-and-build cycles (End card, Logo sting, Feature spotlight, Social teaser) under 4x throttle, layout shift 0 outside input windows, no console errors.
+
 ## 2026-10-27, WP-C: Kits, Style, Info and claims panels
 
 ### What this package is
