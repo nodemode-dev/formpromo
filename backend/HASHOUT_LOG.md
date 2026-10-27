@@ -2,6 +2,12 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v1.11.0 · the window put together (WP-A to WP-F merged)
+
+- Consent now gives `remember` three values, so the dialog's buttons are true to their labels: `false` lets one call through and asks again next time, `true` adds the client to the session set, `"always"` also writes it to `agents.json` (the Remembered list). Before, any allow of an ordinary action already held for the session and `remember: true` persisted across restarts (WP-E's finding). The dialog gained "Always allow this agent"; always-asks actions still show only Decline and Allow once. The router passes `"always"` through and coerces anything else to a bool.
+- `agent/workspace.py` takes `REPO` from `engine.paths.bundle_root()`, so a frozen engine copies the skills from the bundle (WP-F's seam finding; the not-done bullet under WP-A below is closed by this).
+- Shared layer fixes reported by WP-C and WP-D: `syncOptions` compares the `value` attribute, not the property, so an option whose value is the empty string keeps it; `refreshKit` commits the check before the kit, so a kit listener reads a matching check; `types.ts` gained `OutputStatus.fix` and `busy`, `TermInfo.owner`, and `claims_under_check` may be ids.
+
 ## v1.11.0 · the window's engine API (WP-A)
 
 - Phase 7 plan section 3, built as written except where noted below. New modules: `api_window.py` (boot, scene-type catalogue, kit sections and assets, thumbnails and files, builds listing, template save, validate, from-build, remove, posters), `api_preview.py` (staged film files and media), `api_jobs.py` (jobs, preview, outputs), `agent/install_router.py` (workspace and client install), `window_static.py`, `engine/jobs.py`, `engine/posters.py`, `engine/catalog.py`. Every mutating route calls `require_window`; the LocalGuard header rule is unchanged. Reads that serve files into the page (thumbnails, asset files, stages, media, job files) also need the window cookie, because a page that has no session has no business with the user's footage; the lists, the catalogue, the listing of outputs and jobs and the validate call do not.
