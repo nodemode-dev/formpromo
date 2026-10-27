@@ -37,8 +37,9 @@ The licences above are read from each installed package's own metadata (`pip sho
 
 | Tool | Licence | Used for |
 | --- | --- | --- |
-| Playwright with Chromium | Apache-2.0 (Playwright), BSD-style (Chromium) | recording takes and rendering the preview frames |
-| numpy, librosa, soundfile, pyloudnorm, matplotlib | each project's own licence, to be vetted when a build ships them | music analysis and beds |
+| Playwright with Chromium | Apache-2.0 (Playwright), BSD-style (Chromium) | recording takes, rendering the preview frames, and the film output's frames |
+| numpy | BSD-3-Clause | the film output's motion blur and synthesised sound design |
+| librosa, soundfile, pyloudnorm, matplotlib | each project's own licence, to be vetted when a build ships them | music analysis and beds |
 | FFmpeg, ffprobe | LGPL or GPL depending on the build | probing and encoding; always run as a separate program found on the computer, never bundled |
 
 ## Fonts named by kits

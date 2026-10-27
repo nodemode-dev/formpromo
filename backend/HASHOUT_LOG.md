@@ -2,7 +2,11 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
-## v1.7.3 · the film output
+## v1.7.4 · motion blur, sound design, a second feature layout
+
+- Motion blur: each frame is the average of 4 renders spread over half a frame (a 180 degree shutter), clamped inside its own shot so a cut stays hard. `blur` 1 turns it off; 4 takes the 26 s cut from about 2 to about 7.5 minutes.
+- Sound design is synthesised, never sampled, so no sound file enters the tree or needs a licence: `pipeline/film/sfx.py` makes whooshes on scene entries (peaking just before the cut), a swish when a split card slides in, a click on every take click the camera keys on, a tick per typed character of the price, a low hit on the reveal and on the end card's `hit` marker, and a soft swell under the end card. Each scene states its own cues; the page hands them over as `filmCues()`, and the mix puts them under the bed at 0.8. `sfx` false leaves the bed alone.
+- Feature beats alternate: the first, third and so on open on a type card and cut to the full product; the second, fourth and so on are a split, the title held left and the product card sliding in from the right at 60 percent of the width (in 9:16, the title above and the card below). Research had every beat sharing one layout as a fault.
 
 - The finished MP4 is now FormPromo's own (owner, 2026-10-27, on the v1.7.2 host renders: "extremely bad"; research in the sidecar's `MOTION_RESEARCH.md`). `outputs/film.py` stages `pipeline/film/film.html` with a `data.js` of the document, the kit's stills and every take as frames plus its click events; `pipeline/film/render.py` seeks the page frame by frame in headless Chromium and pipes JPEGs to ffmpeg with the bed. About 2 minutes for 26 s at 1080p on CPU, against about 20 for FormCut.
 - The page is a pure function of the frame: `seekToFrame(f)` builds the scene for that frame, sets every style from closed-form springs and eases, and waits for image decodes and fonts, so any frame renders alone and the same every time.
