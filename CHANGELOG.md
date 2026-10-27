@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.0.3 · 2026-10-27
+
+- The sample kit is captured again at 1920 by 1080 so the app's screens read in the films; its intro shows a playing preview, not an empty player
+- The film's end card no longer draws a dark slab behind the icon; headlines and typed lines fit inside the frame at every aspect; the logo sting reveals and keeps moving; films end at full brightness with a short fade; the mix holds -1.0 dBTP true peak; hard cuts into a typed line get a hit
+- All 39 gallery posters drawn from the new kit and film, with better frame choices for eleven templates
+
 ## v2.0.2 · 2026-10-27
 
 - Music beds cut for any length keep the music at full level until the end card and end on the track's own close; short cuts no longer fall silent; the film's mix stays under full scale
