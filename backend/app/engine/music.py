@@ -7,6 +7,8 @@ from . import EngineError
 from .paths import REPO
 
 ANALYSIS = ["analyze.py", "grid.py"]
+RING = 3.0
+SHORT_LEAD = 0.25
 
 
 def beds(kit: dict) -> list[dict]:
@@ -36,20 +38,28 @@ def cut_bed(ref: str, track_id: str, cut: str, seconds: float, replace: bool = F
         raise EngineError(f"track {track_id!r}: its master bed's asset is not in the kit")
     source = (folder / src["path"]).resolve()
     xf = 0.04
-    k = max(0, int((seconds - 2.5 - bar) // bar))
-    head = (marks["drop1"] - bar, marks["drop1"] - bar + k * bar + xf)
-    lead = bar if k else min(bar, 0.25)
-    tail = max(0.0, marks["hit"] - lead)
+    end_mark = marks.get("close") or marks.get("outro") or marks["hit"]
+    src_end = float(whole.get("seconds") or end_mark + RING)
+    ring = max(bar, min(src_end - end_mark, RING))
+    tail_len = bar + ring
+    body = seconds - tail_len
     out = folder / "audio" / "beds" / f"{cut}__{track_id}.wav"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fade = min(1.5, seconds / 4)
-    if k:
-        graph = (f"[0:a]atrim={head[0]:.4f}:{head[1]:.4f},asetpts=PTS-STARTPTS[a];[0:a]atrim=start={tail:.4f},asetpts=PTS-STARTPTS[b];"
+    if body >= bar:
+        k = int((body - bar) // bar)
+        h0 = max(0.0, marks["drop1"] - bar - (body - bar - k * bar))
+        t0 = end_mark - bar
+        graph = (f"[0:a]atrim={h0:.4f}:{h0 + body + xf:.4f},asetpts=PTS-STARTPTS[a];[0:a]atrim={t0:.4f}:{t0 + tail_len + 1:.4f},asetpts=PTS-STARTPTS[b];"
                  f"[a][b]acrossfade=d={xf}:c1=qsin:c2=qsin,")
+        markers = {"drop1": round(marks["drop1"] - h0, 3), "hit": round(body + bar, 3)}
+        fade = min(1.5, ring / 2)
     else:
-        graph = f"[0:a]atrim=start={tail:.4f},asetpts=PTS-STARTPTS,"
-    graph += (f"atrim=0:{seconds:.4f},afade=t=in:d=0.25,afade=t=out:st={seconds - fade:.4f}:d={fade:.4f},"
-              "loudnorm=I=-14:TP=-1:LRA=11,aresample=48000[o]")
+        start = (marks.get("launch") or marks["drop1"]) - SHORT_LEAD
+        graph = f"[0:a]atrim=start={start:.4f},asetpts=PTS-STARTPTS,"
+        markers = {"hit": SHORT_LEAD}
+        fade = min(1.5, seconds / 4)
+    graph += (f"atrim=0:{seconds:.4f},apad=whole_dur={seconds:.4f},afade=t=in:d=0.05,afade=t=out:st={seconds - fade:.4f}:d={fade:.4f},"
+              "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[o]")
     r = subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(source), "-filter_complex", graph, "-map", "[o]", "-c:a", "pcm_s24le", str(out)],
                        capture_output=True, text=True)
     if r.returncode:
@@ -62,9 +72,6 @@ def cut_bed(ref: str, track_id: str, cut: str, seconds: float, replace: bool = F
     added = kits.add(ref, [str(out)], src.get("licence") or "Owner's music", in_place=True)
     kit, folder = kits.load(ref)
     track = next(t for t in kit["music"] if t["id"] == track_id)
-    markers = {"hit": round(k * bar + lead, 3)}
-    if k:
-        markers["drop1"] = round(bar, 3)
     track.setdefault("beds", {})[cut] = {"asset": added[0]["id"], "seconds": float(seconds), "bar_seconds": bar, "markers": markers}
     kits.save(kit, folder)
     return {"track": track_id, "cut": cut, "file": str(out), **track["beds"][cut]}

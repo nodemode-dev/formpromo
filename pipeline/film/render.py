@@ -91,9 +91,9 @@ def main() -> int:
         for s in sounds:
             cmd += ["-i", s]
         if len(sounds) == 2:
-            cmd += ["-filter_complex", "[2:a]volume=0.8[fx];[1:a][fx]amix=inputs=2:normalize=0:duration=longest,apad[a]", "-map", "0:v", "-map", "[a]"]
+            cmd += ["-filter_complex", "[2:a]volume=0.8[fx];[1:a][fx]amix=inputs=2:normalize=0:duration=longest,alimiter=limit=0.84:level=false,apad[a]", "-map", "0:v", "-map", "[a]"]
         elif sounds:
-            cmd += ["-filter_complex", "[1:a]apad[a]", "-map", "0:v", "-map", "[a]"]
+            cmd += ["-filter_complex", "[1:a]alimiter=limit=0.84:level=false,apad[a]", "-map", "0:v", "-map", "[a]"]
         if sounds:
             cmd += ["-c:a", "aac", "-b:a", "256k", "-t", f"{len(frames) / fps:.4f}"]
         cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", str(a.crf), "-pix_fmt", "yuv420p", "-color_primaries", "bt709",
