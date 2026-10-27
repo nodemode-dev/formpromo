@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from .. import __version__
-from ..engine import EngineError, kits, music, resolve, schema, stage, templates
+from ..engine import EngineError, kits, music, outputs, resolve, schema, stage, templates
 from ..engine.paths import ROOTS, WORKSPACE
 from . import agent_config as cfg
 from . import consent, terminal
@@ -68,6 +68,11 @@ TOOLS = [
     _tool("build", "Resolve a kit and a template into a promo document for one cut (and track): shots with frames and filled slots. Saved beside the kit; stage also adds it to the preview's documents.",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "stage": {"type": "boolean"}}, ["kit", "template", "cut"]),
     _tool("approval_status", "Whether outside agents are asked, allowed or blocked, and which are approved for this session.", {}, read_only=True),
+    _tool("outputs", "The outputs FormPromo can realise a build as (preview, formcut), and whether each one's app is running or can be started here.", {}, read_only=True),
+    _tool("export_formcut", "Build a kit and a template for one cut, then have FormCut write it as a real .fc project: media imported, one track per layer, the music bed under it. FormCut is started headless when it is closed. out names the file or folder (default: the kit's builds folder).",
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR}, ["kit", "template", "cut"]),
+    _tool("preview_frame", "Build, stage the document for FormPromo's own timeline, and render the listed frames (default frame 0) as PNG files when the film root has its render stage. Returns the file paths to look at.",
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "frames": {"type": "array", "items": {"type": "integer", "minimum": 0}}}, ["kit", "template", "cut"]),
     _tool("terminal_open", "Open a shell in FormPromo's agent folder that this agent owns, for the command line and the pipeline scripts. Asks the person every time.",
           {"title": _STR, "cols": {"type": "integer"}, "rows": {"type": "integer"}}, destructive=True),
     _tool("terminal_send", "Type text into a terminal this agent opened; enter adds a carriage return after it.",
@@ -93,7 +98,7 @@ def _status() -> dict:
             "kits": [k["id"] for k in kits.listing()], "templates": [t["id"] for t in templates.listing()]}
 
 
-def _build(args: dict) -> dict:
+def _resolved(args: dict) -> tuple[dict, Path]:
     kit, folder = kits.load(args["kit"])
     errs = schema.errors("kit", kit)
     if errs:
@@ -102,7 +107,18 @@ def _build(args: dict) -> dict:
     errs = templates.check(tpl)
     if errs:
         raise EngineError("the template is not valid: " + "; ".join(errs[:5]))
-    doc = resolve.resolve(kit, tpl, args["cut"], args.get("track"), args.get("aspect"))
+    return resolve.resolve(kit, tpl, args["cut"], args.get("track"), args.get("aspect")), folder
+
+
+def _export(name: str, args: dict) -> dict:
+    doc, folder = _resolved(args)
+    stage.save_build(doc, folder)
+    options = {k: args[k] for k in ("out", "frames") if args.get(k)}
+    return outputs.realise(name, doc, folder, options)
+
+
+def _build(args: dict) -> dict:
+    doc, folder = _resolved(args)
     path = stage.save_build(doc, folder)
     out = {"key": stage.key(doc), "document": str(path), "frames": doc["frames"], "fps": doc["fps"],
            "shots": [{"id": s["id"], "type": s["type"], "start": s["start"], "frames": s["frames"]} for s in doc["shots"]],
@@ -155,6 +171,12 @@ def _run(name: str, args: dict, consent_state, owner: str) -> object:
         return consent_state()
     if name.startswith("terminal_"):
         return _terminal(name, args, owner)
+    if name == "outputs":
+        return {"outputs": outputs.listing()}
+    if name == "export_formcut":
+        return _export("formcut", args)
+    if name == "preview_frame":
+        return _export("preview", {**args, "frames": args.get("frames") or [0]})
     raise EngineError(f"no tool named {name}")
 
 

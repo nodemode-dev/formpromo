@@ -106,6 +106,27 @@ def build(args) -> int:
     return 0
 
 
+def export(args) -> int:
+    from .engine import outputs
+    doc, folder = _build(args)
+    stage.save_build(doc, folder)
+    options = {k: v for k, v in (("out", args.out), ("film", args.film)) if v}
+    if args.frames:
+        options["frames"] = [int(f) for f in args.frames.split(",") if f.strip()]
+    result = outputs.realise(args.output, doc, folder, options)
+    for note in result.get("notes", []):
+        print(f"note: {note}")
+    _out(args, result, f"{stage.key(doc)} -> {args.output}: {result.get('file') or result.get('staged')}")
+    return 1 if result.get("code") else 0
+
+
+def outputs_list(args) -> int:
+    from .engine import outputs
+    rows = outputs.listing()
+    _out(args, rows, "\n".join(f"{o['name']:<10} {'ready' if o['available'] else 'missing':<8} {o['makes']}" for o in rows))
+    return 0
+
+
 def film_setup(args) -> int:
     film = Path(args.film) if args.film else root("film")
     copied = stage.setup_film(film)
@@ -183,6 +204,14 @@ def parser() -> argparse.ArgumentParser:
         else:
             s.add_argument("--out"); s.add_argument("--frames", help="comma list of frames"); s.add_argument("--step", type=int)
         s.set_defaults(fn=fn)
+
+    s = sub.add_parser("export", help="build, then realise it as a host project (formcut) or a staged preview")
+    s.add_argument("output", help="preview or formcut (formpromo outputs lists them)")
+    s.add_argument("--kit", required=True); s.add_argument("--template", required=True); s.add_argument("--cut", required=True)
+    s.add_argument("--track"); s.add_argument("--aspect"); s.add_argument("--out", help="where the project file goes (default: the kit's builds folder)")
+    s.add_argument("--film"); s.add_argument("--frames", help="preview: comma list of frames to render"); s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=export)
+    s = sub.add_parser("outputs", help="the outputs and whether their apps are here"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=outputs_list)
 
     film = sub.add_parser("film", help="the render stage folder").add_subparsers(dest="cmd", required=True)
     s = film.add_parser("setup", help="copy the render scripts, timeline and data into the film folder"); s.add_argument("--film"); s.set_defaults(fn=film_setup)
