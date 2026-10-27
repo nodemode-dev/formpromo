@@ -14,8 +14,9 @@ CURSOR_JS = r"""
   root.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;z-index:2147483647;pointer-events:none';
   root.innerHTML = `
     <div id="__ring" style="position:absolute;border-radius:50%;border:2.5px solid ACCENT;opacity:0;transform:translate(-50%,-50%)"></div>
-    <svg id="__arrow" width="26" height="34" viewBox="0 0 26 34" style="position:absolute;left:-3px;top:-2px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))">
-      <path d="M3 2 L3 26 L9 20.5 L13 30 L17 28.3 L13 19 L21 19 Z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+    <svg id="__arrow" width="42" height="42" viewBox="-40 -40 676 676" style="position:absolute;left:-5.3px;top:-5.3px;transform-origin:5.3px 5.3px;overflow:visible">
+      <defs><filter id="__cs" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000" flood-opacity=".55"/></filter></defs>
+      <path filter="url(#__cs)" fill="#fff" d="M323.02,397.03l-53.46,110.66c-18.62,38.55-76.75,30.71-90.87-12.25L39.03,70.3C26.7,32.76,59.76-.3,97.3,12.03l425.14,139.66c42.96,14.11,50.8,72.25,12.25,90.87l-110.66,53.46c-44.29,21.39-79.62,56.72-101.01,101.01Z"/>
     </svg>
     <svg id="__cross" width="30" height="30" viewBox="0 0 30 30" style="position:absolute;left:-15px;top:-15px;display:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))">
       <path d="M15 2 V12 M15 18 V28 M2 15 H12 M18 15 H28" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
