@@ -62,6 +62,8 @@
                     "text": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
                     "claim": { "type": "string" },
                     "check": { "type": "boolean", "description": "The claim is under check; outputs show the film, FormPromo shows the warning" },
+                    "evidence": { "enum": ["measured", "target", "sample"], "description": "Optional. The claim's evidence kind; a sample is drawn with an illustrative label on every frame" },
+                    "data": { "type": "object", "description": "Optional. The claim's numbers as the kit gives them (see the kit schema); the chart scene draws them" },
                     "placeholder": { "type": "boolean", "description": "Optional. The words are a template stand-in or read as illustrative, not the kit's own; the build warns and lists the slot in the document's placeholders" }
                   }
                 },
@@ -116,7 +118,40 @@
           "id": { "type": "string" },
           "text": { "type": "string" },
           "source": { "type": "string" },
-          "status": { "enum": ["verified", "check"] }
+          "status": { "enum": ["verified", "check"] },
+          "evidence": { "enum": ["measured", "target", "sample"] }
+        }
+      }
+    },
+    "captions": {
+      "type": "object",
+      "description": "Optional. Present when the kit holds a transcript asset (role transcript): the caption pages the film burns in, two to four words each with every word's time in film seconds. The caption sidecar files are written from the transcript beside a film export",
+      "required": ["asset", "pages"],
+      "additionalProperties": false,
+      "properties": {
+        "asset": { "type": "string" },
+        "estimated": { "type": "boolean", "description": "Word times were spread over the cue by character count because the transcript carries none" },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["t0", "t1", "words"],
+            "additionalProperties": false,
+            "properties": {
+              "t0": { "type": "number", "minimum": 0 },
+              "t1": { "type": "number", "minimum": 0 },
+              "words": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["w", "t0", "t1"],
+                  "additionalProperties": false,
+                  "properties": { "w": { "type": "string" }, "t0": { "type": "number", "minimum": 0 }, "t1": { "type": "number", "minimum": 0 } }
+                }
+              }
+            }
+          }
         }
       }
     },

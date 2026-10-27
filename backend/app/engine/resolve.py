@@ -1,7 +1,8 @@
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 
-from . import EngineError, kits
+from . import EngineError, captions, kits
 
 ILLUSTRATIVE = re.compile(r"lorem ipsum|placeholder|\bTBD\b|\bTODO\b|\bXXX+\b|\byour [a-z ]{1,24} here\b|\b(?:example|sample|dummy) (?:text|copy|data|name)\b|\billustrative\b", re.I)
 KIT_ONLY_STYLE = ("references", "palette_origin")
@@ -230,8 +231,15 @@ class _Slots:
             if c["status"] == "cut":
                 raise EngineError(f"claim {cid!r} is cut and cannot be shown")
             if cid not in {u["id"] for u in self.used_claims}:
-                self.used_claims.append({"id": cid, "text": c["text"], "source": c["source"]["ref"], "status": c["status"]})
+                used = {"id": cid, "text": c["text"], "source": c["source"]["ref"], "status": c["status"]}
+                if c.get("evidence"):
+                    used["evidence"] = c["evidence"]
+                self.used_claims.append(used)
             slot = {"text": c["text"], "claim": cid}
+            if c.get("evidence"):
+                slot["evidence"] = c["evidence"]
+            if c.get("data"):
+                slot["data"] = c["data"]
             if c["status"] == "check":
                 slot["check"] = True
             return slot
@@ -251,7 +259,7 @@ class _Slots:
         raise EngineError(f"a slot binding FormPromo does not know: {binding}")
 
 
-def resolve(kit: dict, template: dict, cut: str, track: str | None = None, aspect: str | None = None, fps: int = 30) -> dict:
+def resolve(kit: dict, template: dict, cut: str, track: str | None = None, aspect: str | None = None, fps: int = 30, folder: Path | None = None) -> dict:
     aspect = aspect or template["aspects"][0]
     if aspect not in template["aspects"]:
         raise EngineError(f"template {template['id']} has no {aspect} layout (it has {', '.join(template['aspects'])})")
@@ -303,6 +311,14 @@ def resolve(kit: dict, template: dict, cut: str, track: str | None = None, aspec
     if not width:
         width, height = {"16:9": (1920, 1080), "9:16": (1080, 1920), "1:1": (1080, 1080), "4:5": (1080, 1350),
                          "886:1920": (886, 1920), "3:4": (1200, 1600)}[aspect]
+    caps = None
+    spoken = next((a for a in kit["assets"] if a.get("role") == "transcript" and a["kind"] == "transcript"), None)
+    if spoken and folder is not None and cut in ((spoken.get("hints") or {}).get("cuts") or [cut]):
+        file = Path(folder) / spoken["path"]
+        if not file.is_file():
+            raise EngineError(f"the transcript {spoken['id']} is not at {file}")
+        caps = {"asset": spoken["id"], **captions.build(file, target.get("fps", fps), total, float((spoken.get("hints") or {}).get("offset", 0)))}
+        slots.used_assets.add(spoken["id"])
     doc = {
         "format": "formpromo-document", "format_version": 1,
         "kit": {"id": kit["id"], "name": kit["name"]},
@@ -319,6 +335,8 @@ def resolve(kit: dict, template: dict, cut: str, track: str | None = None, aspec
         doc["track"], doc["bpm"] = music["id"], music["bpm"]
     if bed_asset:
         doc["bed"] = bed_asset
+    if caps:
+        doc["captions"] = caps
     found = placeholders(doc)
     if found:
         doc["placeholders"] = found

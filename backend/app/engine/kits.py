@@ -185,6 +185,9 @@ def check(ref: str, deep: bool = False) -> tuple[list[str], list[str]]:
     more_errors, more_notes = licence_notes(kit)
     errors += more_errors
     warnings += more_notes
+    more_errors, more_notes = evidence_notes(kit, folder)
+    errors += more_errors
+    warnings += more_notes
     for a in kit["assets"]:
         path = folder / a["path"]
         if not path.exists():
@@ -197,6 +200,38 @@ def check(ref: str, deep: bool = False) -> tuple[list[str], list[str]]:
 
 
 CREDIT_FAMILY = re.compile(r"\bCC[ -]BY\b", re.I)
+TARGET_WORDS = re.compile(r"\b(target|targets|goal|goals|aim|aims|aiming|plan|plans|planned|will|by 20\d\d)\b", re.I)
+
+
+def evidence_notes(kit: dict, folder: Path | None = None) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    for c in kit["info"]["claims"]:
+        ev, data = c.get("evidence"), c.get("data")
+        if ev == "target":
+            said = c["text"] + " " + ((data or {}).get("title") or "")
+            if data and not re.search(r"\btarget", said, re.I):
+                errors.append(f"claim {c['id']}: evidence is target and it holds chart numbers, but neither its text nor its data title says \"target\"; a goal is never drawn as a result")
+            elif not data and not TARGET_WORDS.search(c["text"]):
+                notes.append(f"claim {c['id']}: evidence is target but the sentence reads as a fact; say it is a goal (\"aims to\", \"target of\")")
+        if data:
+            labels = [p["label"] for p in data["points"]]
+            if len(set(labels)) != len(labels):
+                errors.append(f"claim {c['id']}: the data labels must be different from one another")
+    spoken = [a for a in kit["assets"] if a.get("role") == "transcript"]
+    for a in spoken:
+        if a["kind"] != "transcript":
+            errors.append(f"asset {a['id']}: role transcript is for a .srt or .vtt file (kind transcript), not {a['kind']}")
+    if len([a for a in spoken if a["kind"] == "transcript"]) > 1:
+        notes.append("the kit holds more than one transcript asset; the film burns in the first")
+    if folder is not None:
+        from . import captions
+        for a in spoken:
+            if a["kind"] == "transcript" and (Path(folder) / a["path"]).is_file():
+                try:
+                    captions.parse((Path(folder) / a["path"]).read_text(encoding="utf-8"))
+                except (EngineError, ValueError, UnicodeDecodeError) as e:
+                    errors.append(f"transcript {a['id']}: {e}")
+    return errors, notes
 
 
 def ideas_only(kit: dict) -> set[str]:

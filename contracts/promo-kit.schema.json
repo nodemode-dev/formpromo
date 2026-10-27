@@ -84,8 +84,35 @@
           }
         },
         "status": { "enum": ["verified", "check", "cut"], "description": "check: shown with a warning in FormPromo until someone verifies it; cut: kept on record, never used" },
-        "drafted": { "type": "boolean", "description": "Optional. Written by a tool or an agent from a website, a folder or a conversation rather than by the owner. A new drafted claim always enters with status check; the owner clears it by verifying the claim and removing this flag" }
-      }
+        "drafted": { "type": "boolean", "description": "Optional. Written by a tool or an agent from a website, a folder or a conversation rather than by the owner. A new drafted claim always enters with status check; the owner clears it by verifying the claim and removing this flag" },
+        "evidence": { "enum": ["measured", "target", "sample"], "description": "Optional. What kind of number or statement this is: measured (a result), target (a goal, never shown as a result) or sample (demo data, drawn with an illustrative label on every frame). Required when data is present" },
+        "data": {
+          "type": "object",
+          "required": ["points"],
+          "additionalProperties": false,
+          "description": "Optional. Numbers the chart scene draws exactly as given",
+          "properties": {
+            "title": { "type": "string" },
+            "unit": { "type": "string", "description": "Drawn after each value, for example % or ms" },
+            "points": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "required": ["label", "value"],
+                "additionalProperties": false,
+                "properties": {
+                  "label": { "type": "string", "minLength": 1 },
+                  "value": { "type": "number" },
+                  "shown": { "type": "string", "description": "Optional. The value as it is written on screen, used verbatim; otherwise the number as given" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "dependentRequired": { "data": ["evidence"] }
     },
     "feature": {
       "type": "object",
@@ -152,7 +179,21 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "character": { "enum": ["calm", "steady", "punchy"] },
+            "character": { "enum": ["calm", "steady", "punchy"], "description": "The v1 three-value character; the film reads it as calm, crisp or lively when no profile or feeling is set (steady is crisp)" },
+            "profile": { "enum": ["calm", "crisp", "lively"], "description": "Optional. The named motion profile the film reads: durations, easing tail, overshoot, stagger and travel. Wins over feeling and character" },
+            "feeling": { "enum": ["joy", "surprise", "urgency", "confidence", "trust", "calm", "elegance", "tenderness"], "description": "Optional. The feeling the film should leave; picks a profile through the feeling table when no profile is set" },
+            "signature": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Optional. Brand overrides on top of the profile: scales for duration, stagger, travel and drift, and the overshoot of a word arriving as a fraction",
+              "properties": {
+                "duration": { "type": "number", "minimum": 0.5, "maximum": 2 },
+                "stagger": { "type": "number", "minimum": 0.5, "maximum": 2 },
+                "travel": { "type": "number", "minimum": 0.3, "maximum": 2 },
+                "drift": { "type": "number", "minimum": 0, "maximum": 2 },
+                "overshoot": { "type": "number", "minimum": 0, "maximum": 0.15 }
+              }
+            },
             "max_speed": { "type": "number", "minimum": 1, "maximum": 4, "description": "The fastest a take may play; 1.4 after 2 to 5 times read as jarring" },
             "dissolve_frames": { "type": "integer", "minimum": 0, "maximum": 30 }
           }
@@ -162,7 +203,12 @@
           "additionalProperties": false,
           "properties": {
             "x": { "type": "number", "minimum": 0, "maximum": 0.25 },
-            "y": { "type": "number", "minimum": 0, "maximum": 0.25 }
+            "y": { "type": "number", "minimum": 0, "maximum": 0.25 },
+            "preset": { "enum": ["feed", "stories", "youtube", "app-store"], "description": "Optional. A named platform safe zone; its margins depend on the film's aspect (see contracts/README.md)" },
+            "top": { "type": "number", "minimum": 0, "maximum": 0.4, "description": "Optional. Overrides one edge of the preset (or of x and y), as a fraction of the height" },
+            "bottom": { "type": "number", "minimum": 0, "maximum": 0.4 },
+            "left": { "type": "number", "minimum": 0, "maximum": 0.4, "description": "Optional. A fraction of the width" },
+            "right": { "type": "number", "minimum": 0, "maximum": 0.4 }
           }
         },
         "never": {
@@ -189,7 +235,7 @@
       "additionalProperties": false,
       "properties": {
         "id": { "$ref": "#/$defs/ref" },
-        "kind": { "enum": ["image", "video", "audio", "logo", "font", "take", "still-set", "session-log"] },
+        "kind": { "enum": ["image", "video", "audio", "logo", "font", "take", "still-set", "session-log", "transcript"] },
         "path": { "type": "string", "minLength": 1, "description": "Relative to the kit's folder; a take or still-set is a folder" },
         "role": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$", "description": "What a template may ask for it by, for example intro-image, backdrop, agent-session" },
         "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "Filled when the file is ingested; an asset without it is listed but not yet checked" },

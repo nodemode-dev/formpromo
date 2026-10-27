@@ -10,6 +10,7 @@ VIDEO = {".mp4", ".mov", ".m4v", ".webm", ".mkv"}
 AUDIO = {".wav", ".aif", ".aiff", ".mp3", ".flac", ".m4a", ".ogg"}
 FONT = {".ttf", ".otf", ".woff", ".woff2"}
 LOGO = {".svg"}
+TRANSCRIPT = {".srt", ".vtt"}
 THUMB_EDGE = 320
 
 
@@ -19,7 +20,7 @@ def kind_of(path: Path) -> str | None:
     suffix = path.suffix.lower()
     if path.name == "session.json":
         return "session-log"
-    for kind, suffixes in (("image", IMAGE), ("video", VIDEO), ("audio", AUDIO), ("font", FONT), ("logo", LOGO)):
+    for kind, suffixes in (("image", IMAGE), ("video", VIDEO), ("audio", AUDIO), ("font", FONT), ("logo", LOGO), ("transcript", TRANSCRIPT)):
         if suffix in suffixes:
             return kind
     return None

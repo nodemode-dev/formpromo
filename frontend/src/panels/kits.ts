@@ -9,8 +9,8 @@ import type { PanelDescriptor } from '../ui/panel';
 import { meter, type Meter } from '../ui/widgets';
 
 const THUMB_KINDS = new Set<AssetKind>(['image', 'video', 'logo', 'take', 'still-set']);
-const KIND_ORDER: AssetKind[] = ['image', 'video', 'take', 'still-set', 'logo', 'audio', 'font', 'session-log'];
-const KIND_ICON: Record<AssetKind, string> = { image: 'image', video: 'video', audio: 'audio', logo: 'logo', font: 'font', take: 'take', 'still-set': 'stillSet', 'session-log': 'sessionLog' };
+const KIND_ORDER: AssetKind[] = ['image', 'video', 'take', 'still-set', 'logo', 'audio', 'font', 'session-log', 'transcript'];
+const KIND_ICON: Record<AssetKind, string> = { image: 'image', video: 'video', audio: 'audio', logo: 'logo', font: 'font', take: 'take', 'still-set': 'stillSet', 'session-log': 'sessionLog', transcript: 'sessionLog' };
 const ROLE = /^[a-z][a-z0-9-]{0,31}$/;
 const REF = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 const KIT_ID = /^[a-z][a-z0-9-]{0,31}$/;

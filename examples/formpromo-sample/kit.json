@@ -52,6 +52,25 @@
         "status": "verified"
       },
       {
+        "id": "results",
+        "text": "Films built per week, sample figures",
+        "source": {
+          "kind": "owner",
+          "ref": "Made-up figures for the sample kit, not measured; they exist to show the chart scene"
+        },
+        "status": "verified",
+        "evidence": "sample",
+        "data": {
+          "title": "Films built per week",
+          "points": [
+            { "label": "Week 1", "value": 4 },
+            { "label": "Week 2", "value": 7 },
+            { "label": "Week 3", "value": 12 },
+            { "label": "Week 4", "value": 18.5 }
+          ]
+        }
+      },
+      {
         "id": "spotlight",
         "text": "Every claim carries its source.",
         "source": {
