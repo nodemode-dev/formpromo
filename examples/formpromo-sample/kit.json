@@ -457,20 +457,20 @@
             "z1": 1.06
           },
           "s02": {
-            "cx": 0.4271,
-            "cy": 0.5139,
+            "cx": 0.3904,
+            "cy": 0.5208,
             "z": 1.8
           }
         },
         "canvas_rect": [
-          146,
-          176,
-          1348,
-          758
+          219,
+          264,
+          1061,
+          597
         ]
       },
-      "sha256": "2b488daadb6a8e6e0a6a7c1560611bb09d28b8ca925fdf98e6ad568456aef5a9",
-      "bytes": 146533,
+      "sha256": "5d2c7c17ce79d0028987e7bc55b8802768ba6b5af9bab5678d9e33359018f8b0",
+      "bytes": 189434,
       "width": 1920,
       "height": 1080
     },
@@ -480,8 +480,8 @@
       "role": "backdrop",
       "path": "media/stills/backdrop.jpg",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "e9964c0acb23afaaac41003317b6bbbe79028355caf5edbcf1e5c6c22628e36f",
-      "bytes": 156780,
+      "sha256": "c6d1d2aa4290b0290b2fd0dfe0744ff18dbfe9bee19c86d4f0025dd4758a145c",
+      "bytes": 184208,
       "width": 1920,
       "height": 1080
     },
@@ -491,10 +491,10 @@
       "role": "compare-a",
       "path": "media/stills/compare-a.jpg",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "41053ed2a263165ab485f2567f4b708897a2652f24e946343d7e438d790a799d",
-      "bytes": 112028,
-      "width": 1600,
-      "height": 900
+      "sha256": "4ca116376cb981fc5f16098f309598193f42b3976566b6b895e88f7049d51188",
+      "bytes": 178132,
+      "width": 1920,
+      "height": 1080
     },
     {
       "id": "compare-b",
@@ -502,10 +502,10 @@
       "role": "compare-b",
       "path": "media/stills/compare-b.jpg",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "46d9d9c37ac2462cd769bf1ccfb515aeabdf5331e1d476d2918d9a4fd4fe4839",
-      "bytes": 116113,
-      "width": 1600,
-      "height": 900
+      "sha256": "c6d1d2aa4290b0290b2fd0dfe0744ff18dbfe9bee19c86d4f0025dd4758a145c",
+      "bytes": 184208,
+      "width": 1920,
+      "height": 1080
     },
     {
       "id": "agent-exports",
@@ -513,8 +513,8 @@
       "role": "agent-exports",
       "path": "media/stills/exports",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "f13c20e814aa0163b9056892817dcfb54417d7d50a73ba3969db75cc10ffa95d",
-      "bytes": 239929
+      "sha256": "5ff7c374f60542f692a64f5fec443126713b2f2eb631785a2da0f5f1b12e30a8",
+      "bytes": 447066
     },
     {
       "id": "platform-still",
@@ -522,18 +522,18 @@
       "role": "platform-still",
       "path": "media/stills/platform.jpg",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "3fff9417371438283633a6c51925412bf22bfa8d012b995b40dc8a098f8ef225",
-      "bytes": 91377,
-      "width": 1440,
-      "height": 810
+      "sha256": "c6d1d2aa4290b0290b2fd0dfe0744ff18dbfe9bee19c86d4f0025dd4758a145c",
+      "bytes": 184208,
+      "width": 1920,
+      "height": 1080
     },
     {
       "id": "t-kits",
       "kind": "take",
       "path": "media/takes/t-kits",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "b61be2c7110a04a37a75e85d63c37b67836b93b99f8c21be88adfa41a4e224af",
-      "bytes": 494143
+      "sha256": "3af0072bd4199181f583f9c06780f19b7ffd496715e35452bea0db9ec71772e6",
+      "bytes": 880535
     },
     {
       "id": "t-info",
@@ -541,8 +541,8 @@
       "path": "media/takes/t-info",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
       "role": "spotlight-take",
-      "sha256": "0dc4ae2257bd71fdae86b1fc9aeb24e0d70de7de21fcfaf0e343be0a3059f369",
-      "bytes": 309716
+      "sha256": "bd029a7b6f5666b2209c9ac5e963136e1392ccab1a04d6f6b8717e2f456bce9c",
+      "bytes": 435583
     },
     {
       "id": "t-gallery",
@@ -550,40 +550,40 @@
       "path": "media/takes/t-gallery",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
       "role": "opener-take",
-      "sha256": "e97b3612165f663d7fe98d45410c3dc5d91c86b65a8832fc85bd498746cf16c7",
-      "bytes": 324679
+      "sha256": "a74e62343566ae5801a55bcbefd4177e87ae7831097a3abd97677eac35081222",
+      "bytes": 668966
     },
     {
       "id": "t-editor",
       "kind": "take",
       "path": "media/takes/t-editor",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "dca42105e4783f8fc66a3f9ac234d2f8fefc13f052f0d06c11f4fdcfdda76944",
-      "bytes": 446979
+      "sha256": "94aa928b1398d35c686ccfc7f8bf3ab936336c28b972b84ca9ce947774e39555",
+      "bytes": 931928
     },
     {
       "id": "t-preview",
       "kind": "take",
       "path": "media/takes/t-preview",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "62ce3e7369e63b0c854bd8c8c96666d1bbb21a0163ec20f6aa088d11d8f51843",
-      "bytes": 457965
+      "sha256": "b1cf4e294c36072aee99c6cf4f9c4240ac95bcbdb04f6677da19460f21d10300",
+      "bytes": 871786
     },
     {
       "id": "t-outputs",
       "kind": "take",
       "path": "media/takes/t-outputs",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "6e28e8ed615943e7a55e49cc2f030538104696a0140451e3b193ce8bc5040262",
-      "bytes": 236839
+      "sha256": "eecb5193b936c433007db86ebce45129f68112c3596268c9556d66bb21d61827",
+      "bytes": 487068
     },
     {
       "id": "t-agents",
       "kind": "take",
       "path": "media/takes/t-agents",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
-      "sha256": "4669d6af17bce763b0eea19a2540d6055d3238cf3bde50b7d9a3ce5ae6ad6942",
-      "bytes": 162746
+      "sha256": "55d8a8ac78faa7af07f6e40b6c0e835c0a7193c235fc0861aa35f2a575720515",
+      "bytes": 425486
     },
     {
       "id": "t-terminal",
@@ -591,8 +591,8 @@
       "path": "media/takes/t-terminal",
       "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
       "role": "agent-take",
-      "sha256": "7812ce4202a4f10ca6b4d308d4b98c72c93c24201724ddebaf83ab383faa559e",
-      "bytes": 407326
+      "sha256": "ea09f7d8e662f1696acc503fafeacbc7abd4691c4ea0b49f46d8e4b0d54c5d84",
+      "bytes": 673215
     },
     {
       "id": "sample-track",

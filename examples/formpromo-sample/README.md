@@ -5,7 +5,7 @@ A kit about FormPromo itself, made only of assets this repository owns. It is th
 | Part | What it is | Licence |
 | --- | --- | --- |
 | `media/brand/` | `formpromo_glyph.svg` (a copy of `brand/formpromo_glyph.svg`) and `formpromo_icon.webp` (`brand/formpromo_icon_macos.png` at 512 px, the kit's logo) | the brand folder, GPL-3.0-only |
-| `media/takes/t-*` | Eight takes: frames of the FormPromo window (kits, info and claims, templates, template editor, preview, outputs, agents, terminal) captured headless with Playwright, with the clicks that were made as events. The last frame of a take is the one cards, walls and fans use as its still | captures of FormPromo, GPL-3.0-only |
+| `media/takes/t-*` | Eight takes: frames of the FormPromo window (kits, info and claims, templates, template editor, preview, outputs, agents, terminal) captured headless with Playwright at 1920 x 1080, with the clicks that were made as events. The last frame of a take is the one cards, walls and fans use as its still | captures of FormPromo, GPL-3.0-only |
 | `media/stills/` | The intro picture (the Preview page, with `hints` for the camera and the canvas rectangle the cold open lands on), a backdrop (the template gallery), the two pictures `split-compare` sets side by side (the gallery without and with a kit picked), a platform still and three exports for the export fan | captures of FormPromo, GPL-3.0-only |
 | `kit.json` | Product info (FormPromo, by nodemode.ai, https://formai.tools, GPL-3.0-only), sourced claims, copy, eight features, style (the rose accent `#ff4f7a` on the dark surfaces of `frontend/src/styles/tokens.css`), the timing bed and its markers, and targets | GPL-3.0-only |
 | `make_beds.py` | Generates the bed audio, which is not in the tree | GPL-3.0-only |
@@ -38,4 +38,21 @@ The name `formpromo-sample` resolves to this folder when no kit of that name is 
 
 ## Regenerating the pictures
 
-The takes and stills are captures of the window made by driving the engine's own window with headless Chromium; nothing in them is staged. They show FormPromo at v1.11.0. After the window changes, take them again: start an engine on a scratch workspace whose `kits/formpromo-sample` is this folder, open the window with a launch token, walk the pages, save the screenshots as 1440 x 810 JPEGs in `media/takes/<id>/f/`, write each take's `shot.json` (`size`, `events` with `t`, `kind`, `x`, `y`, `label`, and `frames` with `file`, `t`, `dur`, `x`, `y`), and ingest the kit again so the hashes follow. Keep the folder under 6 MB.
+The takes and stills are captures of the window made by driving the engine's own window with headless Chromium. They show FormPromo at v2.0.2. The window is a 1280 x 720 CSS px viewport at a device scale factor of 1.5, so every frame is a 1920 x 1080 JPEG (quality 87) and the app's 11 to 13 px text lands at 16 to 20 px in a 1080p film. Each take's `shot.json` has `size` [1280, 720], the coordinate space of its `x` and `y`, which are CSS px.
+
+What is staged is only what a person would have done first: the kit is picked, Launch film is chosen with `Use`, its c26 or master cut is built with `Build` (the Preview page shows a playing film frame, not an empty player), the timing bed files from `make_beds.py` are in the audio root so Launch film builds without a marker error, and a three-frame still render has run on the Outputs page so it shows a finished row. The workspace was `/home/demo/promo` so no scratch path shows on screen.
+
+| Take | Ends on |
+| --- | --- |
+| `t-kits` | the asset table filtered to the eight takes, with thumbnails |
+| `t-info` | the Claims tab: sourced claims with their kind, reference and Verified status |
+| `t-gallery` | the Templates gallery with posters, filtered to the templates that fit the kit |
+| `t-editor` | Launch film in the editor on the master cut, a scene selected, timeline and markers |
+| `t-preview` | the built c26 cut sought to the Claims shot: the film's own frame in the player, shots and claims beside it |
+| `t-outputs` | the Film card with a finished stills row |
+| `t-agents` | Policy (Ask) and the three clients with their MCP command and agent folder |
+| `t-terminal` | the terminal dock after `formpromo kit check formpromo-sample` and `formpromo template list` |
+
+`intro.jpg` is the Preview page on the Templates shot of c26 (its `canvas_rect` and the camera hint follow the player); `backdrop`, `compare-a`, `compare-b` and `platform` are the Templates gallery without a kit, with the kit and its fit switch on, and the last frame of `t-gallery`.
+
+To take them again: start an engine on a scratch workspace whose `kits/formpromo-sample` is this folder and whose audio root holds the beds, open the window with a launch token, walk the pages as above, save the screenshots in `media/takes/<id>/f/`, write each take's `shot.json` (`size`, `events` with `t`, `kind`, `x`, `y`, `label`, and `frames` with `file`, `t`, `dur`, `x`, `y`), and write each asset's `sha256`, `bytes`, width and height into `kit.json` again so the hashes follow. The gallery pictures show the posters that were in the tree at capture time. Keep the folder under 12 MB.
