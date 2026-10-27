@@ -5,8 +5,10 @@ import shutil
 from pathlib import Path
 
 from . import EngineError, ingest, jsonfile, schema
-from .paths import root
+from .paths import REPO, root
 
+SHIPPED = ("formpromo-sample",)
+BED_ROOT = "audio"
 KIT_FILE = "kit.json"
 MEDIA = "media"
 THUMBS = ".thumbs"
@@ -26,19 +28,41 @@ def locate(ref: str) -> Path:
     named = root("kits") / ref / KIT_FILE
     if named.is_file():
         return named
+    shipped = REPO / "examples" / ref / KIT_FILE
+    if ref in SHIPPED and shipped.is_file():
+        return shipped
     raise EngineError(f"no kit {ref!r}: not a kit file, not a folder holding {KIT_FILE}, and not in {root('kits')}")
+
+
+def _expand(kit: dict) -> dict:
+    prefix = "{" + BED_ROOT + "}/"
+    for a in kit.get("assets", []):
+        if isinstance(a.get("path"), str) and a["path"].startswith(prefix):
+            a["path"] = str(Path(root(BED_ROOT)) / a["path"][len(prefix):])
+    return kit
+
+
+def _collapse(kit: dict) -> dict:
+    base = Path(root(BED_ROOT))
+    assets = []
+    for a in kit["assets"]:
+        p = Path(a["path"])
+        if p.is_absolute() and base in p.parents:
+            a = {**a, "path": "{" + BED_ROOT + "}/" + p.relative_to(base).as_posix()}
+        assets.append(a)
+    return {**kit, "assets": assets}
 
 
 def load(ref: str) -> tuple[dict, Path]:
     path = locate(ref)
-    return jsonfile.read(path), path.parent
+    return _expand(jsonfile.read(path)), path.parent
 
 
 def save(kit: dict, folder: Path) -> None:
     errs = schema.errors("kit", kit)
     if errs:
         raise EngineError("the kit would not be valid:\n  " + "\n  ".join(errs))
-    jsonfile.write(folder / KIT_FILE, kit)
+    jsonfile.write(folder / KIT_FILE, _collapse(kit))
 
 
 def new(kit_id: str, name: str, product: str | None = None, folder: Path | None = None) -> Path:
