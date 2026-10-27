@@ -1,0 +1,263 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>FormPromo film</title>
+<style>
+:root{--void:#050506;--ink:#f4f4f6;--dim:#8b8b96;--accent:#f97316;--p1:#3A7BFF;--p2:#9A5CFF;--p3:#FF4F7A;--p4:#FFAE2B}
+*{box-sizing:border-box}
+html,body{margin:0;overflow:hidden;background:var(--void);font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+#film{position:absolute;left:0;top:0;overflow:hidden;background:var(--void)}
+.scene{position:absolute;inset:0;display:none;overflow:hidden}
+.scene.on{display:block}
+.ground{position:absolute;inset:-10%}
+.glow{position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 50% 60%,rgba(255,255,255,.035),transparent 70%)}
+.fill{position:absolute;left:0;top:0;transform-origin:0 0}
+.card{position:absolute;overflow:hidden;background:#0d0d10;transform-style:preserve-3d}
+.card img{position:absolute;left:0;top:0;transform-origin:0 0;display:block}
+.stage{position:absolute;inset:0}
+.line{position:absolute;left:0;right:0;text-align:center;white-space:nowrap}
+.mask{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .02em .08em}
+.mask>span{display:inline-block;will-change:auto}
+.caret{display:inline-block;width:.07em;height:.86em;background:var(--accent);vertical-align:-.06em;margin-left:.07em}
+.label{position:absolute;white-space:nowrap;font-weight:600}
+.mono{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace}
+</style></head>
+<body><div id="film"></div>
+<script src="data.js"></script>
+<script>
+const F = window.FILM, W = F.width, H = F.height, FPS = F.fps, U = Math.min(W, H) / 1080, PORTRAIT = H > W;
+const root = document.getElementById('film');
+root.style.width = W + 'px'; root.style.height = H + 'px';
+document.documentElement.style.setProperty('--accent', F.style.accent);
+const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const lerp = (a, b, p) => a + (b - a) * p;
+const expoOut = t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+const cubicOut = t => 1 - Math.pow(1 - t, 3);
+const cubicIn = t => t * t * t;
+const inOut2 = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const inOut3 = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function spring(t, f, z) {
+  if (t <= 0) return 0;
+  const w = 2 * Math.PI * f;
+  if (z >= 1) return 1 - (1 + w * t) * Math.exp(-w * t);
+  const wd = w * Math.sqrt(1 - z * z);
+  return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t));
+}
+const tw = (t, s, d, e) => { const p = clamp01((t - s) / Math.max(1e-6, d)); return e ? e(p) : p; };
+const el = (tag, cls, css, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (css) e.style.cssText = css; if (html !== undefined) e.innerHTML = html; return e; };
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function set(e, o) { e.__s = e.__s || {}; for (const k in o) if (e.__s[k] !== o[k]) { e.__s[k] = o[k]; e.style[k] = o[k]; } }
+const pending = [];
+function src(img, s) { if (img.__src === s) return; img.__src = s; img.src = s; pending.push(img.decode().catch(() => {})); }
+const slotText = (sh, n) => { const s = sh.slots && sh.slots[n]; return s && typeof s.text === 'string' ? s.text : ''; };
+const slotAsset = (sh, n) => { const s = sh.slots && sh.slots[n]; const r = Array.isArray(s) ? s[0] : s; return r && r.asset ? F.assets[r.asset] : null; };
+const beat = 60 / (F.bpm || 120);
+
+function ground(scene, seed) {
+  const g = el('div', 'ground');
+  const a = ['20% 30%', '80% 70%', '70% 20%', '30% 80%'][seed % 4], b = ['85% 85%', '15% 20%', '20% 75%', '75% 25%'][seed % 4];
+  g.style.background = `radial-gradient(ellipse 55% 45% at ${a}, ${hex(F.style.accent, .16)}, transparent 70%),` +
+    `radial-gradient(ellipse 50% 50% at ${b}, ${hex(F.style.p1, .13)}, transparent 70%), var(--void)`;
+  scene.appendChild(g);
+  return g;
+}
+function hex(c, a) { const n = parseInt(c.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+
+function words(parent, text, sizePx, weight, opts) {
+  opts = opts || {};
+  const line = el('div', 'line', `font-size:${sizePx}px;font-weight:${weight};letter-spacing:${opts.track || '-.035em'};line-height:1.05`);
+  const parts = String(text).split(' ');
+  const spans = parts.map((w, i) => {
+    const m = el('span', 'mask'); const s = el('span', '', '', esc(w) + (i < parts.length - 1 ? '&nbsp;' : ''));
+    if (opts.accentLast && parts.length > 1 && i === parts.length - 1) s.style.color = 'var(--accent)';
+    m.appendChild(s); line.appendChild(m); return s;
+  });
+  parent.appendChild(line);
+  const ctx = (words.c = words.c || document.createElement('canvas').getContext('2d'));
+  ctx.font = `${weight} ${sizePx}px Inter`;
+  const room = W * (PORTRAIT ? .86 : .84), wide = ctx.measureText(String(text)).width * .97;
+  if (wide > room) {
+    const rows = Math.ceil(wide / room);
+    line.style.whiteSpace = 'normal'; line.style.textWrap = 'balance'; line.style.left = (W - room) / 2 + 'px'; line.style.right = (W - room) / 2 + 'px';
+    line.style.marginTop = (-(rows - 1) * sizePx * .525) + 'px';
+  }
+  return { line, spans, rise(t, start, stagger, exitAt) {
+    spans.forEach((s, i) => {
+      const p = spring(t - start - i * stagger, 2.2, .78);
+      let y = (1 - p) * 112, r = (1 - p) * 5;
+      if (exitAt !== undefined && t > exitAt) { const q = tw(t, exitAt + i * .03, .3, cubicIn); y -= q * 120; }
+      set(s, { transform: `translateY(${y.toFixed(2)}%) rotate(${r.toFixed(2)}deg)` });
+    });
+  } };
+}
+
+function takeAt(take, tt) {
+  const fr = take.frames; let lo = 0, hi = fr.length - 1;
+  if (tt <= 0) return fr[0];
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (fr[mid].t <= tt) lo = mid; else hi = mid - 1; }
+  return fr[lo];
+}
+
+function productShot(scene, take, t0, dur, opts) {
+  const cw = PORTRAIT ? W * .92 : W * .86, ch = PORTRAIT ? H * .62 : cw * take.h / take.w;
+  const card = el('div', 'card', `left:${(W - cw) / 2}px;top:${(H - ch) / 2 + (opts.dy || 0)}px;width:${cw}px;height:${ch}px;` +
+    `border-radius:${18 * U}px;box-shadow:0 ${40 * U}px ${90 * U}px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.09)`);
+  const img = el('img'); card.appendChild(img);
+  const wrap = el('div', 'stage', `perspective:${2400 * U}px`); wrap.appendChild(card); scene.appendChild(wrap);
+  const base = Math.max(cw / take.w, ch / take.h);
+  const visible = dur, len = take.length;
+  const rate = Math.min(1.6, Math.max(1, len / visible));
+  const start = Math.max(0, len - visible * rate);
+  const clicks = take.events.filter(e => e.kind === 'click' && e.t >= start && e.t <= start + visible * rate)
+    .map(e => ({ at: (e.t - start) / rate, x: e.x * take.w / take.vw, y: e.y * take.h / take.vh }));
+  const lastClick = clicks.length ? clicks[clicks.length - 1].at : null;
+  const Z = opts.zoom || 1.85;
+  const centre = { x: take.w / 2, y: take.h / 2 };
+  function focusAt(lt) {
+    if (!clicks.length) return { x: centre.x, y: centre.y, z: 1 + .1 * lt / visible };
+    const plan = [{ at: 0, x: centre.x, y: centre.y, z: 1 }];
+    clicks.forEach(c => plan.push({ at: Math.max(.15, c.at - .35), x: c.x, y: c.y, z: Z }));
+    if (lastClick !== null && lastClick + .75 < visible - .5) plan.push({ at: lastClick + .75, x: centre.x, y: centre.y, z: 1.12 });
+    let cur = plan[0];
+    for (let i = 1; i < plan.length; i++) {
+      const k = plan[i], p = inOut3(clamp01((lt - (k.at - .55)) / .55));
+      cur = { x: lerp(cur.x, k.x, p), y: lerp(cur.y, k.y, p), z: Math.exp(lerp(Math.log(cur.z), Math.log(k.z), p)) };
+    }
+    return cur;
+  }
+  return { card, update(t) {
+    const lt = t - t0;
+    const tt = Math.min(len, start + Math.max(0, lt) * rate);
+    src(img, take.dir + '/' + takeAt(take, tt).file);
+    const f = focusAt(lt), s = base * f.z;
+    const vw = cw / s, vh = ch / s;
+    const x = Math.min(Math.max(f.x - vw / 2, 0), take.w - vw), y = Math.min(Math.max(f.y - vh / 2, 0), take.h - vh);
+    set(img, { width: take.w + 'px', height: take.h + 'px', transform: `scale(${s.toFixed(5)}) translate(${(-x).toFixed(2)}px,${(-y).toFixed(2)}px)` });
+    const e = spring(lt, 1.6, .9), settle = tw(lt, 0, visible, inOut2);
+    set(card, { transform: `translateY(${((1 - e) * 60 * U).toFixed(2)}px) rotateY(${lerp(-7, -1.2, settle).toFixed(3)}deg) rotateX(${lerp(3, .5, settle).toFixed(3)}deg) scale(${lerp(.94, 1, e).toFixed(4)})` });
+  } };
+}
+
+const B = {};
+B['plate-camera'] = (sh) => {
+  const s = el('div', 'scene'); const a = slotAsset(sh, 'image');
+  const img = el('img', 'fill'); if (a) src(img, a.url); s.appendChild(img);
+  const dur = sh.frames / FPS, sc = a ? Math.max(W / a.w, H / a.h) : 1;
+  return { root: s, update(t) {
+    const p = tw(t, 0, dur, inOut2), z = sc * Math.exp(Math.log(1.34) * p), dy = -p * 0.05 * H;
+    set(img, { width: (a ? a.w : W) + 'px', height: (a ? a.h : H) + 'px',
+      transform: `translate(${((W - (a ? a.w : W) * z) / 2).toFixed(2)}px,${((H - (a ? a.h : H) * z) / 2 + dy).toFixed(2)}px) scale(${z.toFixed(5)})` });
+  } };
+};
+B['app-reveal'] = (sh) => {
+  const s = el('div', 'scene'); ground(s, 1);
+  const take = slotAsset(sh, 'take'), dur = sh.frames / FPS;
+  const shot = take && take.frames ? productShot(s, take, 0, dur, { zoom: 1.0 }) : null;
+  const shade = el('div', 'stage', 'background:linear-gradient(transparent 38%,rgba(5,5,6,.93) 72%)'); s.appendChild(shade);
+  const box = el('div', 'stage'); s.appendChild(box);
+  const lead = words(box, slotText(sh, 'lead'), 46 * U, 500, { track: '-.01em' }); lead.line.style.top = H * .64 + 'px'; lead.line.style.color = 'var(--dim)';
+  const name = words(box, slotText(sh, 'name') + ((sh.params && sh.params.name_suffix) || ''), 150 * U, 700); name.line.style.top = H * .69 + 'px';
+  return { root: s, update(t) { if (shot) shot.update(t); lead.rise(t, -.05, .06); name.rise(t, .08, .05); } };
+};
+B['feature-card'] = B['take-card'] = (sh, i) => {
+  const s = el('div', 'scene'); ground(s, i);
+  const dur = sh.frames / FPS, card = Math.min(1.0, Math.max(.6, dur * .28));
+  const title = slotText(sh, 'title') || slotText(sh, 'name');
+  const typeBox = el('div', 'stage'); s.appendChild(typeBox);
+  const big = words(typeBox, title, (PORTRAIT ? 120 : 132) * U, 700, { accentLast: true }); big.line.style.top = (H / 2 - 80 * U) + 'px';
+  const take = slotAsset(sh, 'take');
+  const prod = el('div', 'stage'); s.appendChild(prod);
+  const shot = take && take.frames ? productShot(prod, take, card, dur - card, {}) : null;
+  return { root: s, update(t) {
+    const inProduct = t >= card && shot;
+    set(typeBox, { display: inProduct ? 'none' : 'block' }); set(prod, { display: inProduct ? 'block' : 'none' });
+    if (!inProduct) big.rise(t, -.1, .07); else shot.update(t);
+  } };
+};
+B['headline'] = (sh, i) => {
+  const next = F.shots[i + 1];
+  if (next && next.type !== 'end-card') {
+    const s = el('div', 'scene'); ground(s, i + 2);
+    const box = el('div', 'stage'); s.appendChild(box);
+    const big = words(box, slotText(sh, 'title'), (PORTRAIT ? 104 : 124) * U, 700, { accentLast: true });
+    big.line.style.top = (H / 2 - 72 * U) + 'px';
+    if (PORTRAIT) { big.line.style.whiteSpace = 'normal'; big.line.style.padding = `0 ${W * .07}px`; }
+    return { root: s, update(t) { big.rise(t, -.1, .075); } };
+  }
+  const s = el('div', 'scene'); s.appendChild(el('div', 'glow'));
+  const node = el('div', 'line', `top:${(PORTRAIT ? H * .44 : 430 * U)}px;font-size:${(PORTRAIT ? 96 : 120) * U}px;font-weight:700;letter-spacing:-.035em`);
+  s.appendChild(node);
+  const text = slotText(sh, 'title');
+  return { root: s, update(t) {
+    const lf = Math.round(t * FPS), n = Math.max(0, Math.min(text.length, lf));
+    const done = lf >= text.length;
+    const blinkOn = !done || Math.floor((lf - text.length) / 15) % 2 === 0;
+    const html = esc(text.slice(0, n)) + `<span class="caret" style="opacity:${blinkOn ? 1 : 0}"></span>`;
+    if (node.__h !== html) { node.__h = html; node.innerHTML = html; }
+  } };
+};
+B['end-card'] = (sh) => {
+  const s = el('div', 'scene'); s.appendChild(el('div', 'glow'));
+  const col = el('div', '', `position:absolute;left:0;right:0;top:${PORTRAIT ? H * .3 : 250 * U}px;display:flex;flex-direction:column;align-items:center`);
+  const logoWrap = el('div', '', `position:relative;width:${190 * U}px;height:${190 * U}px`);
+  const halo = el('div', '', `position:absolute;inset:${-60 * U}px;border-radius:50%;background:radial-gradient(circle,rgba(255,120,80,.35),rgba(154,92,255,.12) 45%,transparent 70%)`);
+  const logo = el('img', '', `position:relative;width:${190 * U}px;height:${190 * U}px;display:block`);
+  const la = slotAsset(sh, 'logo'); if (la) src(logo, la.url);
+  logoWrap.append(halo, logo);
+  const name = el('div', '', `margin-top:${34 * U}px;font-weight:700;font-size:${100 * U}px;letter-spacing:-.035em`, esc(slotText(sh, 'name')));
+  const by = el('div', '', `margin-top:${4 * U}px;font-size:${26 * U}px;color:var(--dim)`, esc(slotText(sh, 'by')));
+  const url = el('div', 'mono', `margin-top:${42 * U}px;font-weight:500;font-size:${26 * U}px;letter-spacing:.08em;color:#e2e2e8`, esc(slotText(sh, 'url')));
+  const lic = el('div', '', `margin-top:${16 * U}px;font-size:${20 * U}px;color:var(--dim)`, esc(slotText(sh, 'licence')));
+  col.append(logoWrap, name, by, url, lic); s.appendChild(col);
+  const durF = sh.frames, hitAbs = F.markers && F.markers.hit !== undefined ? Math.round(F.markers.hit * FPS) - sh.start : -1;
+  const hit = hitAbs > 6 && hitAbs < durF ? hitAbs : -1;
+  const twf = (lf, a, d, e) => tw(lf, a, d, e);
+  return { root: s, update(t) {
+    const lf = t * FPS;
+    const a = twf(lf, 0, 14, cubicOut);
+    const pulse = hit >= 0 ? .07 * Math.sin(Math.PI * twf(lf, hit, 12)) : 0;
+    set(logoWrap, { opacity: a.toFixed(3), transform: `scale(${(.86 + .14 * a + pulse).toFixed(4)})` });
+    set(halo, { opacity: (hit >= 0 ? .25 + .75 * Math.sin(Math.PI * twf(lf, hit, 16)) : .35).toFixed(3) });
+    set(name, { opacity: twf(lf, 5, 12).toFixed(3) }); set(by, { opacity: twf(lf, 10, 12).toFixed(3) });
+    set(url, { opacity: twf(lf, 16, 12).toFixed(3) }); set(lic, { opacity: twf(lf, 22, 12).toFixed(3) });
+    if (sh.start + durF >= F.frames) set(col, { opacity: (1 - twf(lf, durF - 15, 15, cubicIn)).toFixed(3) });
+  } };
+};
+B['launch-burst'] = (sh) => {
+  const s = el('div', 'scene'); const a = slotAsset(sh, 'image');
+  const imgs = [0, 1, 2].map(() => { const i = el('img', 'fill'); if (a) src(i, a.url); s.appendChild(i); return i; });
+  const dur = sh.frames / FPS, sc = a ? Math.max(W / a.w, H / a.h) : 1;
+  return { root: s, update(t) {
+    imgs.forEach((im, k) => {
+      const p = ((t / dur) + k / 3) % 1, z = sc * (1 + 1.4 * expoOut(p));
+      set(im, { width: a.w + 'px', height: a.h + 'px', opacity: (k === 0 ? 1 : (1 - p) * .55).toFixed(3),
+        transform: `translate(${((W - a.w * z) / 2).toFixed(2)}px,${((H - a.h * z) / 2).toFixed(2)}px) scale(${z.toFixed(5)})`, filter: `blur(${(p * 6 * U).toFixed(2)}px)` });
+    });
+  } };
+};
+B['generic'] = (sh, i) => {
+  const take = slotAsset(sh, 'take') || slotAsset(sh, 'backdrop') || slotAsset(sh, 'image');
+  if (take && take.frames) return B['feature-card'](sh, i);
+  const s = el('div', 'scene'); ground(s, i);
+  const box = el('div', 'stage'); s.appendChild(box);
+  const t1 = words(box, slotText(sh, 'title') || slotText(sh, 'lead') || slotText(sh, 'name'), 120 * U, 700, { accentLast: true });
+  t1.line.style.top = (H / 2 - 70 * U) + 'px';
+  return { root: s, update(t) { t1.rise(t, 0, .07); } };
+};
+
+const scenes = F.shots.map((sh, i) => {
+  const b = (B[sh.type] || B.generic)(sh, i);
+  root.appendChild(b.root);
+  return { sh, b, a: sh.start, z: sh.start + sh.frames };
+});
+let current = null;
+window.seekToFrame = async (f) => {
+  const sc = scenes.find(x => f >= x.a && f < x.z) || scenes[scenes.length - 1];
+  if (current !== sc) { if (current) current.b.root.classList.remove('on'); sc.b.root.classList.add('on'); current = sc; }
+  sc.b.update((f - sc.a) / FPS);
+  const wait = pending.splice(0); await Promise.all(wait);
+  await document.fonts.ready;
+};
+window.FILM_FRAMES = F.frames;
+window.filmReady = Promise.all(pending.splice(0)).then(() => document.fonts.ready);
+</script>
+</body></html>

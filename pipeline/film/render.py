@@ -1,0 +1,61 @@
+"""Renders a staged FormPromo film (film.html + data.js) frame by frame to an MP4.
+
+usage: render.py STAGE_DIR OUT.mp4 [--audio BED.wav] [--frames 0,120,600 --stills DIR] [--crf 16]
+"""
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ARGS = ["--no-sandbox", "--force-color-profile=srgb", "--font-render-hinting=none", "--disable-lcd-text",
+        "--run-all-compositor-stages-before-draw", "--disable-threaded-animation"]
+
+
+def main() -> int:
+    p = argparse.ArgumentParser()
+    p.add_argument("stage"); p.add_argument("out")
+    p.add_argument("--audio"); p.add_argument("--frames"); p.add_argument("--stills"); p.add_argument("--crf", type=int, default=16)
+    a = p.parse_args()
+    stage = Path(a.stage).resolve()
+    data = json.loads((stage / "data.js").read_text(encoding="utf-8").split("=", 1)[1].rstrip().rstrip(";"))
+    W, H, fps, total = data["width"], data["height"], data["fps"], data["frames"]
+    frames = [int(x) for x in a.frames.split(",")] if a.frames else list(range(total))
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(args=ARGS + [f"--window-size={W},{H}"])
+        pg = b.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
+        errors = []
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        pg.goto((stage / "film.html").as_uri())
+        pg.wait_for_function("window.seekToFrame !== undefined", timeout=60000)
+        pg.evaluate("window.filmReady")
+        if a.stills:
+            out = Path(a.stills); out.mkdir(parents=True, exist_ok=True)
+            for f in frames:
+                pg.evaluate(f"window.seekToFrame({f})")
+                pg.screenshot(path=str(out / f"{f:05d}.png"), clip={"x": 0, "y": 0, "width": W, "height": H})
+            b.close()
+            print(json.dumps({"stills": str(out), "frames": frames, "errors": errors[:5]}))
+            return 1 if errors else 0
+        cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", str(fps), "-c:v", "mjpeg", "-i", "-"]
+        if a.audio:
+            cmd += ["-i", a.audio, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "256k", "-shortest"]
+        cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", str(a.crf), "-pix_fmt", "yuv420p", "-color_primaries", "bt709",
+                "-color_trc", "bt709", "-colorspace", "bt709", "-movflags", "+faststart", a.out]
+        enc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+        for f in frames:
+            pg.evaluate(f"window.seekToFrame({f})")
+            enc.stdin.write(pg.screenshot(type="jpeg", quality=95, clip={"x": 0, "y": 0, "width": W, "height": H}))
+            if f % 150 == 0:
+                print(f"frame {f}/{total}", file=sys.stderr, flush=True)
+        enc.stdin.close()
+        code = enc.wait()
+        b.close()
+    print(json.dumps({"out": a.out, "frames": len(frames), "errors": errors[:5], "ffmpeg": code}))
+    return 1 if errors or code else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
