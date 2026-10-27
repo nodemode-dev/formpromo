@@ -130,8 +130,8 @@ const descriptor: PanelDescriptor = {
         </div>
         <section class="kt-lib">
           <div class="kt-lib-bar">
-            <div class="kt-kinds"></div>
             <button type="button" class="chip kt-problems" data-act="problems">Problems <span class="kt-problems-n">0</span></button>
+            <div class="kt-kinds"></div>
             <input class="input kt-search" type="search" placeholder="Search assets" aria-label="Search assets" spellcheck="false">
             <span class="kt-lib-count mono"></span>
           </div>
@@ -205,6 +205,7 @@ const descriptor: PanelDescriptor = {
     const libCount = q(root, '.kt-lib-count');
     const libEmpty = q(root, '.kt-lib-empty');
     const tbody = q(root, '.kt-table tbody');
+    const libScroll = q(root, '.kt-lib-scroll');
     const musicBody = q(root, '.kt-music tbody');
     const musicBox = q(root, '.kt-music-box');
     const targetBody = q(root, '.kt-targets tbody');
@@ -260,12 +261,16 @@ const descriptor: PanelDescriptor = {
     let drawerKey = '';
     let hintsDirty = false;
     let status = new Map<string, Status>();
+    let settled = true;
 
     function rowError(id: string, text: string): void {
       const prev = rowErrors.get(id);
       if (prev) window.clearTimeout(prev.timer);
       if (!text) rowErrors.delete(id);
-      else rowErrors.set(id, { text, timer: window.setTimeout(() => { rowErrors.delete(id); render(); }, 9000) });
+      else {
+        libScroll.scrollLeft = 0;
+        rowErrors.set(id, { text, timer: window.setTimeout(() => { rowErrors.delete(id); render(); }, 9000) });
+      }
       render();
     }
 
@@ -285,6 +290,11 @@ const descriptor: PanelDescriptor = {
     }
 
     async function removeAsset(id: string, files: boolean): Promise<void> {
+      const held = st().kit ? usedBy(st().kit as Kit, id) : [];
+      if (held.length) {
+        rowError(id, `In use by ${held.join(', ')}. Change that first.`);
+        return;
+      }
       try {
         await ctx.store.removeAsset(id, files);
         if (selected === id) selected = null;
@@ -305,7 +315,7 @@ const descriptor: PanelDescriptor = {
       const id = a.id;
       const tr = el(`<tr class="kt-row">
   <td class="c-thumb"><div class="kt-thumb"><span class="kt-thumb-icon"></span><img alt="" decoding="async"></div></td>
-  <td class="c-id"><div class="cid-main mono"></div><div class="cid-sub"></div></td>
+  <td class="c-id"><div class="cid"><div class="cid-main mono"></div><div class="cid-sub"></div></div></td>
   <td class="c-kind"><span class="chip"></span></td>
   <td class="c-role"><input class="input" list="kt-roles" spellcheck="false" autocomplete="off" placeholder="no role" aria-label="Role"></td>
   <td class="c-meta"><div class="cm-a"></div><div class="cm-b"></div></td>
@@ -403,7 +413,7 @@ const descriptor: PanelDescriptor = {
       setText(chip, s === 'ok' ? 'ok' : s === 'missing' ? 'missing file' : 'not ingested');
       setAttr(chip, 'data-tone', s === 'ok' ? 'ok' : s === 'missing' ? 'error' : 'warn');
       const img = q<HTMLImageElement>(node, 'img');
-      const want = THUMB_KINDS.has(a.kind) && s !== 'missing' && visible ? thumbUrl(kitId, a) : '';
+      const want = settled && THUMB_KINDS.has(a.kind) && s !== 'missing' && visible ? thumbUrl(kitId, a) : '';
       if (want && img.dataset.want !== want) {
         img.dataset.want = want;
         img.src = want;
@@ -489,7 +499,7 @@ const descriptor: PanelDescriptor = {
       patchList(musicBody, rows, {
         key: (r) => r.key,
         create: (r) => {
-          const tr = el(`<tr><td class="mu-track"><span class="mu-t"></span><span class="mu-id mono"></span></td><td class="tabular mu-bpm"></td><td class="mono mu-cut"></td><td class="tabular mu-sec"></td><td class="tabular mu-bars"></td><td class="mu-markers"></td><td class="mu-act"><button type="button" class="btn btn-sm">Cut a bed</button></td></tr>`);
+          const tr = el(`<tr><td><div class="mu-track"><span class="mu-t"></span><span class="mu-id mono"></span></div></td><td class="tabular mu-bpm"></td><td class="mono mu-cut"></td><td class="tabular mu-sec"></td><td class="tabular mu-bars"></td><td><div class="mu-markers"></div></td><td class="mu-act"><button type="button" class="btn btn-sm">Cut a bed</button></td></tr>`);
           q(tr, 'button').addEventListener('click', () => {
             const t = st().kit?.music.find((x) => x.id === r.track.id);
             if (t) void cutBed(t);
@@ -531,7 +541,16 @@ const descriptor: PanelDescriptor = {
         },
       });
       setHidden(q(targetBox, '.kt-box-empty'), kit.targets.length > 0);
-      syncOptions(tgTrack, [{ value: '', label: 'No track' }, ...kit.music.map((m) => ({ value: m.id, label: m.title || m.id }))], tgTrack.value);
+      const trackOptions = [{ value: '', label: 'No track' }, ...kit.music.map((m) => ({ value: m.id, label: m.title || m.id }))];
+      patchList(tgTrack, trackOptions, {
+        key: (o) => o.value || '__empty',
+        create: () => document.createElement('option'),
+        update: (n, o) => {
+          n.setAttribute('value', o.value);
+          setText(n, o.label);
+        },
+      });
+      if (!trackOptions.some((o) => o.value === tgTrack.value)) tgTrack.value = '';
     }
 
     function renderCheck(): void {
@@ -588,7 +607,7 @@ const descriptor: PanelDescriptor = {
       const s = status.get(a.id) ?? 'ok';
       const key = `${kit.id}:${a.id}:${a.sha256 ?? ''}:${s}`;
       setText(kdTitle, a.id);
-      if (key !== drawerKey) {
+      if (key !== drawerKey && settled) {
         drawerKey = key;
         const file = s !== 'missing' ? fileUrl(kit.id, a) : '';
         const thumb = THUMB_KINDS.has(a.kind) && s !== 'missing' ? thumbUrl(kit.id, a) : '';
@@ -730,7 +749,7 @@ const descriptor: PanelDescriptor = {
           }
         } catch (e) {
           next.state = 'error';
-          next.message = errText(e);
+          next.message = errText(e).replace(/^\S*\/([^/:]+): /, '$1: ');
         }
         next.file = null;
         scheduleIncoming();
@@ -897,7 +916,14 @@ const descriptor: PanelDescriptor = {
     void ctx.catalog.load();
 
     const offs = [
-      ctx.store.events.on('kit', render),
+      ctx.store.events.on('kit', () => {
+        settled = false;
+        render();
+        queueMicrotask(() => {
+          settled = true;
+          render();
+        });
+      }),
       ctx.store.events.on('kits', render),
       ctx.store.events.on('kitCheck', render),
       ctx.catalog.events.on('change', roleOptions),

@@ -41,7 +41,19 @@ const put = <T extends object>(o: T, key: string, value: string): T => {
   return next as T;
 };
 
-const slugRef = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+function fillSelect(select: HTMLSelectElement, options: Array<{ value: string; label: string }>, value: string): void {
+  patchList(select, options, {
+    key: (o) => o.value || '__empty',
+    create: () => document.createElement('option'),
+    update: (n, o) => {
+      n.setAttribute('value', o.value);
+      setText(n, o.label);
+    },
+  });
+  if (select.value !== value && document.activeElement !== select) select.value = value;
+}
+
+const slugRef =(s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 
 function missingAssets(kit: Kit, check: KitCheck | null): Set<string> {
   const out = new Set<string>(kit.assets.filter((a) => a.missing).map((a) => a.id));
@@ -126,6 +138,7 @@ const descriptor: PanelDescriptor = {
     const msgOf = (sec: Sec): HTMLElement => q(panes.get(sec) as HTMLElement, '.in-msg');
     const cutsDl = q(root, '#in-cuts');
     let active: Sec = 'product';
+    let settled = true;
 
     const empty = el(`<div class="empty-state"><div class="es-icon">${ic('info', 22)}</div><div class="es-title">Pick a kit</div><div class="es-text">A kit carries the product, its claims with their sources, the copy and the features. Choose one to edit them.</div><div class="es-actions"><button type="button" class="btn btn-primary">Open Kits</button></div></div>`);
     emptyHost.appendChild(empty);
@@ -192,7 +205,7 @@ const descriptor: PanelDescriptor = {
       const logos = k.assets.filter((a) => a.kind === 'logo' || a.kind === 'image').map((a) => ({ value: a.id, label: `${a.id} (${a.kind})` }));
       const cur = i.product.logo ?? '';
       if (cur && !logos.some((l) => l.value === cur)) logos.push({ value: cur, label: `${cur} (not in the kit)` });
-      syncOptions(logoSel, [{ value: '', label: 'No logo' }, ...logos], cur);
+      fillSelect(logoSel, [{ value: '', label: 'No logo' }, ...logos], cur);
     });
 
     const claimsHost = q(panes.get('claims') as HTMLElement, '.in-claims');
@@ -550,7 +563,7 @@ const descriptor: PanelDescriptor = {
       setValue(q(n, 'input[name=sub]'), f.sub ?? '');
       setValue(q(n, 'input[name=retitle-text]'), f.retitle?.text ?? '');
       setValue(q(n, 'input[name=retitle-event]'), f.retitle?.at_event ?? '');
-      syncOptions(q(n, 'select[name=claim]'), [{ value: '', label: 'No claim' }, ...k.info.claims.map((c) => ({ value: c.id, label: `${c.id}${c.status === 'verified' ? '' : ` (${c.status})`}` }))], f.claim ?? '');
+      fillSelect(q(n, 'select[name=claim]'), [{ value: '', label: 'No claim' }, ...k.info.claims.map((c) => ({ value: c.id, label: `${c.id}${c.status === 'verified' ? '' : ` (${c.status})`}` }))], f.claim ?? '');
       const takes = k.assets.filter((a) => a.kind === 'take' || a.kind === 'still-set').map((a) => ({ value: a.id, label: `${a.id} (${a.kind})` }));
       if (f.take && !takes.some((t) => t.value === f.take)) takes.push({ value: f.take, label: `${f.take} (not a take in the kit)` });
       syncOptions(q(n, 'select[name=take]'), takes, f.take);
@@ -560,7 +573,7 @@ const descriptor: PanelDescriptor = {
       setDisabled(q<HTMLButtonElement>(n, '[data-act=down]'), index === count - 1);
       const asset = k.assets.find((a) => a.id === f.take);
       const img = q<HTMLImageElement>(n, '.ft-thumb img');
-      const want = asset && THUMB_KINDS.has(asset.kind) && !missing.has(asset.id) ? `/api/kits/${encodeURIComponent(k.id)}/thumb/${encodeURIComponent(asset.id)}?v=${(asset.sha256 ?? '').slice(0, 12)}` : '';
+      const want = settled && asset && THUMB_KINDS.has(asset.kind) && !missing.has(asset.id) ? `/api/kits/${encodeURIComponent(k.id)}/thumb/${encodeURIComponent(asset.id)}?v=${(asset.sha256 ?? '').slice(0, 12)}` : '';
       if (want && img.dataset.want !== want) {
         img.dataset.want = want;
         img.src = want;
@@ -707,7 +720,14 @@ const descriptor: PanelDescriptor = {
 
     show(active);
     const offs = [
-      ctx.store.events.on('kit', render),
+      ctx.store.events.on('kit', () => {
+        settled = false;
+        render();
+        queueMicrotask(() => {
+          settled = true;
+          renderFeatures();
+        });
+      }),
       ctx.store.events.on('kitCheck', () => {
         if (kit()) renderFeatures();
       }),
