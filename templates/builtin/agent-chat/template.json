@@ -3,7 +3,7 @@
   "format_version": 1,
   "id": "agent-chat",
   "name": "Agent chat",
-  "description": "Ask and it happens: a chat panel where the request types in, the agent thinks and answers, and beside it the recorded session doing the work with the camera on each click. Request and reply from the kit's copy (agent_prompt, agent_reply); the take from the role agent-take.",
+  "description": "Ask and it happens: the promise in a line, then a chat panel where the request types in, the agent thinks and answers, and beside it the recorded session doing the work with the camera on each click. Request and reply from the kit's copy (agent_prompt, agent_reply); the take from the role agent-take.",
   "origin": "builtin",
   "version": "1.0.0",
   "wave": 4,
@@ -32,6 +32,17 @@
     ]
   },
   "scenes": {
+    "lead": {
+      "type": "headline",
+      "act": "Open",
+      "label": "What the agent is for",
+      "slots": {
+        "title": {
+          "from": "info.copy.agents_title",
+          "fallback": "Ask, and it is done."
+        }
+      }
+    },
     "chat": {
       "type": "agent-chat",
       "act": "Chat",
@@ -89,6 +100,12 @@
       "label": "20-second cut",
       "seconds": 20,
       "sequence": [
+        {
+          "scene": "lead",
+          "timing": {
+            "bars": 1
+          }
+        },
         {
           "scene": "chat",
           "timing": {

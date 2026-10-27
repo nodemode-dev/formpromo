@@ -3,7 +3,7 @@
   "format_version": 1,
   "id": "youtube-pair",
   "name": "YouTube intro and outro pair",
-  "description": "A channel's bookends: a 6 s intro (results sliding in as strips, then the series and title on the hit) and a 20 s outro that holds a calm frame with the logo, name and address, and leaves two empty video regions and room for the subscribe element where YouTube places its end screen.",
+  "description": "A channel's bookends: a 5 s intro (results sliding in as strips, then the logo on the hit at 0.8 s with one white flash, the series and the title) and a 20 s outro that holds a calm frame with the logo, name and address, and leaves two empty video regions and room for the subscribe element where YouTube places its end screen.",
   "origin": "builtin",
   "version": "1.0.0",
   "wave": 3,
@@ -40,6 +40,9 @@
           "role": "features.take",
           "many": true
         },
+        "logo": {
+          "role": "logo"
+        },
         "series": {
           "from": "info.copy.series",
           "fallback_from": "info.product.name"
@@ -72,9 +75,9 @@
   },
   "cuts": [
     {
-      "id": "y6",
-      "label": "6-second intro",
-      "seconds": 6,
+      "id": "y5",
+      "label": "5-second intro",
+      "seconds": 5,
       "sequence": [
         {
           "scene": "intro",
