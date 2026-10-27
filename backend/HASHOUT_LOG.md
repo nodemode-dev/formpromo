@@ -2,6 +2,14 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v2.0.5 · F7, the window layer
+
+- `frontend/tests/window/test_window.py` is `family_test_templates/window/test_window.py` (v0.2.0) with only its config block changed (plan section 3 puts window checks in `frontend/tests/window/`). It had not been added with F1 to F5 and F9 because the template folder was not found then; DEV_PLAN names it under Tests, with Phase 7.
+- Config: `APP_ID` formpromo; the engine command is the template's uvicorn on `app.main:app` from `backend/`, the same as `backend/tests/conftest.py`'s boot; env `FORMPROMO_DATA_DIR`, `FORMPROMO_PORT` (a free port, which the own-origin check compares with the Host), `FORMPROMO_WORKSPACE` and `FORMPROMO_KITS` under the sandbox data folder (so no kit of the person's is read and the shipped sample kit, if asked for, is copied inside the sandbox), and `FORMPROMO_LAUNCH_TOKEN` fixed; `CLEAR_ENV_PREFIX` `FORMPROMO_`. The template's `FORMDECK_DIST` entry is gone: `window_static.dist()` serves `frontend/dist` and has no override. The ports 5350, 5351 and 8350 are not used, so it runs beside a dev engine.
+- The launch token handshake: the one page is `/#k=<token>`. `main.ts` reads the fragment, posts it to open the window session (cookie), and removes it from the address. With a wrong token the same test fails with `/api/agent/session 403` and `/api/terminal 403`, so the test does depend on the handshake. Only the first page is visited: the window keeps its page in localStorage, not in the address, and the template drives pages by URL only.
+- CI: the `window` job in `checks.yml` follows `ci/test-job-window.yml` (build, pip install of the engine with pytest 9.1.1 and Playwright 1.63.0, `playwright install --with-deps chromium`, run), with the actions pinned to the SHAs the file already uses and Node 22 as the frontend job. Playwright is Apache-2.0 and already in LICENSES.md; pytest was added with F1 to F5.
+- Run here with a scratch venv that sees the system python's Playwright 1.63.0 (the pre-installed Chromium matches that build; the repo venv carries 1.64.1, whose browser is not installed here).
+
 ## v2.0.5 · the sample kit, configured
 
 - A critic read the kit's screens as an unconfigured product: the status bar said v2.0.2, Outputs said "FormCut is not running and was not found on this computer" with a Not found badge, Agents showed amber Not installed, MCP not set up and Skill missing chips, and the export fan's three panels were tiny and unreadable. All eight takes and the stills were captured again against this worktree's engine (status bar v2.0.4), 1280 x 720 CSS at device scale 1.5, JPEG quality 87, the same method as v2.0.3. The kit is 7.2 MB (was 6.7).

@@ -56,3 +56,27 @@ jobs:
       - name: Build
         working-directory: frontend
         run: npm run build
+
+  window:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build the window
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+      - name: Engine, pytest and Playwright
+        run: |
+          pip install -r backend/requirements.txt pytest==9.1.1 playwright==1.63.0
+          python -m playwright install --with-deps chromium
+      - name: Window smoke (F7)
+        run: python -m pytest frontend/tests/window -q -p no:cacheprovider

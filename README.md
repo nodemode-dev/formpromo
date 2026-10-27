@@ -114,6 +114,14 @@ cd backend && venv/bin/pip install -r requirements-test.txt && venv/bin/python -
 
 `backend/tests` holds the family test layers this app takes (F1 guard, F2 consent, F3 MCP, F4 versions, F5 boot, F9 strip profiles), copied from the family templates with only `conftest.py`'s config block changed. `checks.yml` runs them on main, on `compile_v*` branches and on pull requests into main.
 
+`frontend/tests/window` holds F7, the window smoke, copied from the family template with only its config block changed. It serves the built window (`npm run build` first) from an engine on a free port with empty data, kits and workspace folders and a fixed launch token, opens it in Chromium at 4x CPU slowdown and a slow network, and fails on a missing title, a refused or failed request, a console or page error, or any layout shift. It needs Playwright and its Chromium, and the `window` job in `checks.yml` installs both:
+
+```bash
+cd frontend && npm ci && npm run build && cd ..
+pip install -r backend/requirements.txt pytest==9.1.1 playwright==1.63.0 && python -m playwright install chromium
+python -m pytest frontend/tests/window -q -p no:cacheprovider
+```
+
 In this repository `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` already run `./formpromo mcp`. Read-only tools never ask. A changing tool asks once per agent per session in the FormPromo window, and replacing a template asks every time. With no window open and the policy at ask, an outside agent is told to open FormPromo to approve. The engine answers only this computer's own window and agents: other hosts, other origins and cross-site requests from web pages are refused.
 
 ## Ports
