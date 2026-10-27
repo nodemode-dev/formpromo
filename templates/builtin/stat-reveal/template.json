@@ -3,9 +3,9 @@
   "format_version": 1,
   "id": "stat-reveal",
   "name": "Stat and number reveal",
-  "description": "One number that matters, counting up to its value and landing on the hit, its label rising under it, then the end card. The kit's claim `stat` carries the number and its source.",
+  "description": "One number that matters, counting up to its value and landing on the hit, its label rising under it, then the end card. The kit's claim `stat` carries the number and its source. The cut r12 draws the kit's claim `results` as a chart instead: bars growing with their numbers counting up, then turning into a line; sample figures wear an illustrative label on every frame.",
   "origin": "builtin",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "wave": 2,
   "tags": [
     "stat",
@@ -42,6 +42,20 @@
         },
         "label": {
           "from": "info.copy.stat_label",
+          "fallback": ""
+        }
+      }
+    },
+    "chart": {
+      "type": "chart",
+      "act": "Results",
+      "label": "The claim's numbers as bars that become a line, counting up",
+      "slots": {
+        "claim": {
+          "claim": "results"
+        },
+        "label": {
+          "from": "info.copy.chart_label",
           "fallback": ""
         }
       }
@@ -96,6 +110,25 @@
       "sequence": [
         {
           "scene": "stat",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "r12",
+      "label": "12-second results chart",
+      "seconds": 12,
+      "sequence": [
+        {
+          "scene": "chart",
           "timing": {
             "fill": 1
           }

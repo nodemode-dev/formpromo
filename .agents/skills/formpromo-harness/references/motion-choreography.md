@@ -58,6 +58,12 @@ A held card with no ambient layer looks pasted. The scene types with moving hold
 
 An important move has four beats: a brief anticipation (a small counter-move or dim; skip it for very short moves), the main move, the reaction (shadows and siblings settling a few frames later) and a short stillness before the next motion. Proportions shrink with the length of the move. If a card arrives and stops dead, the reaction is missing.
 
+## Profiles and text effects
+
+Motion is chosen once for the kit, as data. `style.motion.profile` is `calm` (slow arrivals, no overshoot, short travel: editorial, tender), `crisp` (the film's own timing: confident, clean) or `lively` (quick arrivals, tight stagger, about 7 percent overshoot on a word: playful, urgent). `style.motion.feeling` picks one from a word (joy, surprise and urgency are lively; confidence and trust crisp; calm, elegance and tenderness calm) and `signature` scales duration, stagger, travel, drift and overshoot for a brand. An old `character` still works. One profile per film: the lint reports `profile-mixed` when scenes differ and `final-hold` when the closing shot does not rest long enough for the profile.
+
+Two text effects, as scene params on `headline`, `statement`, `quote` and `end-card`: `highlight` sweeps an accent bar behind a phrase of the line, and `cycle` rotates a word (the line's `{}` is where it sits). Use one effect per line, and keep a rotating line to three or four words so each can be read.
+
 ## Hard lessons
 
 - A group with a stagger over half a second feels like a loading screen.

@@ -316,13 +316,13 @@ Scenes: `split` (split-screen), `price` (headline), `end` (end-card).
 
 ## stat-reveal · Stat and number reveal
 
-One number that matters, counting up to its value and landing on the hit, its label rising under it, then the end card. The kit's claim `stat` carries the number and its source.
+One number that matters, counting up to its value and landing on the hit, its label rising under it, then the end card. The kit's claim `stat` carries the number and its source. The cut r12 draws the kit's claim `results` as a chart instead: bars growing with their numbers counting up, then turning into a line; sample figures wear an illustrative label on every frame.
 
-Cuts: x10 (10-second cut, 10 s), x6 (6-second cut, 6 s). Aspects: 16:9, 9:16, 1:1. Outputs: preview, formcut, formvfx.
+Cuts: x10 (10-second cut, 10 s), x6 (6-second cut, 6 s), r12 (12-second results chart, 12 s). Aspects: 16:9, 9:16, 1:1. Outputs: preview, formcut, formvfx.
 
 Needs: markers none; roles logo; lists claims.
 
-Scenes: `stat` (stat), `end` (end-card).
+Scenes: `stat` (stat), `chart` (chart), `end` (end-card).
 
 ## story-sequence · Story sequence
 
