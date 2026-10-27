@@ -23,6 +23,7 @@
     "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
     "ref": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$" },
     "colour": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$" },
+    "channel": { "enum": ["social", "web-ad", "store", "broadcast", "client", "template"], "description": "Where a film is published: social posts, a web ad, a store listing, broadcast, client work, a template for others" },
     "info": {
       "type": "object",
       "required": ["product", "claims"],
@@ -82,7 +83,8 @@
             "note": { "type": "string" }
           }
         },
-        "status": { "enum": ["verified", "check", "cut"], "description": "check: shown with a warning in FormPromo until someone verifies it; cut: kept on record, never used" }
+        "status": { "enum": ["verified", "check", "cut"], "description": "check: shown with a warning in FormPromo until someone verifies it; cut: kept on record, never used" },
+        "drafted": { "type": "boolean", "description": "Optional. Written by a tool or an agent from a website, a folder or a conversation rather than by the owner. A new drafted claim always enters with status check; the owner clears it by verifying the claim and removing this flag" }
       }
     },
     "feature": {
@@ -162,6 +164,22 @@
             "x": { "type": "number", "minimum": 0, "maximum": 0.25 },
             "y": { "type": "number", "minimum": 0, "maximum": 0.25 }
           }
+        },
+        "never": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Optional. Things the brand's motion and look must never do, in the owner's words (for example \"no glow\", \"nothing bounces\"). Read by agents and by checks; no scene reads it"
+        },
+        "references": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ref" },
+          "description": "Optional. Ids of assets the owner admires, used for ideas only: pace, moves, structure. They are never drawn, exported or credited, and a kit_check error stops any use of one as a take, logo or track"
+        },
+        "palette_origin": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9-]{0,31}$" },
+          "additionalProperties": { "enum": ["sampled", "default"] },
+          "description": "Optional. Palette names whose colour was not typed by the owner: default (the new-kit value) or sampled (read from a picture or a page). A name not listed here was typed and a sampled colour never replaces it"
         }
       }
     },
@@ -181,6 +199,8 @@
         "duration": { "type": "number", "minimum": 0 },
         "fps": { "type": "number", "minimum": 1 },
         "licence": { "type": "string", "minLength": 1 },
+        "licence_class": { "enum": ["own", "public-domain", "attribution", "limited", "restricted", "unknown"], "description": "Optional. What kind of licence it is: own (the owner's), public-domain, attribution (a credit is required), limited (free with usage limits), restricted, unknown. Absent is not the same as own; kit_check never reads an absent class as fine for music" },
+        "not_for": { "type": "array", "items": { "$ref": "#/$defs/channel" }, "description": "Optional. Channels the licence terms exclude" },
         "credit": { "type": "string" },
         "source_url": { "type": "string" },
         "hints": { "type": "object", "description": "Facts about this one file that a scene type may read: a camera framing for a picture, moments (in the take's own seconds) for a take or session log" }
@@ -226,6 +246,7 @@
         "cut": { "$ref": "#/$defs/ref" },
         "aspect": { "enum": ["16:9", "9:16", "1:1", "4:5", "886:1920", "3:4"] },
         "track": { "$ref": "#/$defs/ref" },
+        "channels": { "type": "array", "items": { "$ref": "#/$defs/channel" }, "description": "Optional. Where the film will be published; kit_check compares it with each asset's licence class and not_for" },
         "fps": { "type": "integer", "minimum": 1, "maximum": 120 },
         "width": { "type": "integer", "minimum": 16 },
         "height": { "type": "integer", "minimum": 16 }

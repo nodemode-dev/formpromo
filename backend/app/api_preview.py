@@ -55,7 +55,8 @@ def run_preview(params: dict, job: jobs.Job) -> dict:
             "height": doc["height"], "markers": doc["markers"], "bed_url": bed_url, "track": doc.get("track"),
             "shots": [{"id": s["id"], "scene": s["scene"], "type": s["type"], "start": s["start"], "frames": s["frames"]} for s in doc["shots"]],
             "claims": doc["claims"], "claims_under_check": [c["id"] for c in doc["claims"] if c["status"] == "check"],
-            "assets": [{k: a[k] for k in ("id", "kind", "licence", "credit") if k in a} for a in doc.get("assets", [])], "notes": link.notes}
+            "assets": [{k: a[k] for k in ("id", "kind", "licence", "credit") if k in a} for a in doc.get("assets", [])], "notes": link.notes,
+            "placeholders": doc.get("placeholders", [])}
 
 
 def _stage(kit_id: str, key: str) -> Path:

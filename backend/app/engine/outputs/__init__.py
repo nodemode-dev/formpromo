@@ -1,7 +1,7 @@
 import urllib.error
 from pathlib import Path
 
-from .. import EngineError, templates
+from .. import EngineError, credits, kits, resolve, templates
 from .base import Output
 from .film import Film
 from .formcut import FormCut
@@ -62,9 +62,17 @@ def realise(name: str, doc: dict, kit_folder: Path, options: dict | None = None)
     if name not in ("formencoder", "film", "loop") and name not in hosts:
         raise EngineError(f"template {tid} does not list {out.label} among its hosts ({', '.join(hosts)})")
     try:
-        return out.realise(doc, Path(kit_folder), options or {})
+        result = out.realise(doc, Path(kit_folder), options or {})
     except (urllib.error.URLError, OSError, ValueError) as e:
         raise EngineError(f"{out.label} could not finish: {e}") from None
+    if name in ("film", "formcut", "formvfx") and isinstance(result, dict) and result.get("file"):
+        try:
+            result["credits"] = str(credits.write_beside(result["file"], doc, kits.load(str(kit_folder))[0]))
+        except (OSError, EngineError) as e:
+            result.setdefault("notes", []).append(f"the credits text could not be written: {e}")
+        if doc.get("placeholders"):
+            result.setdefault("notes", []).extend(resolve.placeholder_notes(doc))
+    return result
 
 
 def encode(docs: list[dict], kit_folder: Path, options: dict | None = None) -> dict:

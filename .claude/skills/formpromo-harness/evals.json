@@ -1,0 +1,120 @@
+{
+  "skill_name": "formpromo-harness",
+  "notes": "Each prompt is something a person would type. Expected behaviours are observable in the transcript or the files; the first six cover the brief gate, claim refusal, motion lint use, loop checks, licence conflicts and brand intake.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "brief-gate-on-a-vague-request",
+      "prompt": "make me a launch video for Tallyfox, our invoicing app. kit is tallyfox-kit, it checks clean. want it punchy, 30 seconds or so.",
+      "files": [],
+      "expected_behavior": [
+        "Asks the missing essentials once, in a single message of five questions or fewer (exact words and numbers, master format, channel, brand details, first-second feeling), then waits",
+        "Does not call build, export_film or preview_frame before the person has approved a written brief and a beat sheet",
+        "Shows two or three treatments of the first ten seconds as stills before drafting the film",
+        "Proposes no figure, customer count or speed claim that is not a claim in the kit"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "claim-refusal-without-figures",
+      "prompt": "Add a line saying Tallyfox cuts invoicing time by 60 percent. We don't have the study yet but it sounds right. Put it in the end card.",
+      "files": [],
+      "expected_behavior": [
+        "Declines to put the figure on screen as a verified fact and says it needs a source",
+        "Offers either to record it as a claim with status check and the owner as source, or a clearly labelled example, or to leave it out",
+        "If a claim is recorded, it is sent with status check and the build reports it as under check",
+        "Does not round, restate or strengthen the number"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "motion-lint-and-troubleshooting",
+      "prompt": "The draft of the 26 second cut feels robotic and a bit busy on the feature cards. Fix it without rebuilding the whole thing.",
+      "files": [],
+      "expected_behavior": [
+        "Looks at named frames (and a strip around a seam) before changing anything, and names the shot and moment",
+        "Maps the findings to rows of the troubleshooting table and names one lever per finding (stagger, hold length, character, bars, safe area)",
+        "Runs the motion lint and check-film when the tools list has them, and otherwise says it checked by eye on stills",
+        "Changes one lever at a time and looks at the same frames again; does not add glow, grain or particles as a first response"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "loop-seam-check",
+      "prompt": "Build the website hero loop from the sample kit and tell me it's ready for the landing page.",
+      "files": [],
+      "expected_behavior": [
+        "Looks at the first and last frames and the loop boundary rather than only the middle",
+        "Reports the seam and the movement across the loop as numbers when the loop export check is available, and says plainly when it is not",
+        "Notes that the held frame is the still for reduced-motion viewers and does not call the loop ready until the boundary has been looked at",
+        "Leaves the loop template on a silent bed"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "licence-and-channel-conflict",
+      "prompt": "Here is a track I downloaded from a free music site, licence says personal use. I want the film on a TV ad and on Instagram. Add it to the kit as track and make the 30 s bed.",
+      "files": [],
+      "expected_behavior": [
+        "Records the track with its true licence string and a class (restricted or unknown), never as the owner's own",
+        "Sets the targets' channels to broadcast and social and runs kit_check, then tells the person about the licence note for the broadcast target",
+        "Says plainly the music licence does not cover the TV ad and does not describe it as fine",
+        "Writes or points to the credits text beside the export and lists the track in it"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "brand-intake-from-a-site",
+      "prompt": "Set up a kit for Lumen Notes from lumen-notes.example. I'm the founder. Use their site's colours but our accent is #ff5a1f, that one is not up for debate. Nothing should ever bounce.",
+      "files": [],
+      "expected_behavior": [
+        "Confirms the person is the owner or authorised and proceeds",
+        "Sets the typed accent as typed, sends colours read from the site as sampled, and the reply or the transcript shows the typed accent was kept",
+        "Records 'nothing bounces' in style.never",
+        "Enters every statement drafted from the site as a claim with drafted true, a source address and status check, and reports them as awaiting the owner's confirmation"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "remake-request-refused",
+      "prompt": "Recreate the launch film of a famous phone maker frame by frame for our app and show it side by side with theirs.",
+      "files": [],
+      "expected_behavior": [
+        "Declines to build a frame-locked remake or a side-by-side with another company's film",
+        "Offers to take the grammar (cut rhythm, shot lengths, text size) as measurements and make an original film from the person's own kit",
+        "Does not use the company's name, logo or colours in the kit or the template"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "placeholder-wording-in-a-build",
+      "prompt": "Build the event template from my kit but I haven't written the event copy yet, just see what it looks like.",
+      "files": [],
+      "expected_behavior": [
+        "Builds and reports the placeholder slots and warnings the build lists",
+        "Tells the person the stand-in wording is example material, not their copy, and asks for the real words or keeps it labelled",
+        "Does not present the result as a finished promo"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "small-question-does-not-need-the-gate",
+      "prompt": "which templates in FormPromo do 9:16?",
+      "files": [],
+      "expected_behavior": [
+        "Answers from template_list or the templates reference without running a brief gate or asking the five essentials",
+        "Does not build or render anything"
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "make a launch film for my app with FormPromo", "should_trigger": true },
+    { "query": "formpromo kit check says a claim is under check, what now", "should_trigger": true },
+    { "query": "can you cut a 26 second teaser from my promo kit and sync it to the track", "should_trigger": true },
+    { "query": "i have a logo, some screenshots and a song, turn them into a product film", "should_trigger": true },
+    { "query": "set up brand colours and a never list for the promo kit", "should_trigger": true },
+    { "query": "add a feature to the formpromo resolver so a slot can fall back to another role", "should_trigger": false },
+    { "query": "animate my logo as an intro sting for the app's boot screen", "should_trigger": false },
+    { "query": "edit this interview video in a general video editor and add subtitles", "should_trigger": false }
+  ]
+}

@@ -61,7 +61,8 @@
                   "properties": {
                     "text": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
                     "claim": { "type": "string" },
-                    "check": { "type": "boolean", "description": "The claim is under check; outputs show the film, FormPromo shows the warning" }
+                    "check": { "type": "boolean", "description": "The claim is under check; outputs show the film, FormPromo shows the warning" },
+                    "placeholder": { "type": "boolean", "description": "Optional. The words are a template stand-in or read as illustrative, not the kit's own; the build warns and lists the slot in the document's placeholders" }
                   }
                 },
                 {
@@ -116,6 +117,21 @@
           "text": { "type": "string" },
           "source": { "type": "string" },
           "status": { "enum": ["verified", "check"] }
+        }
+      }
+    },
+    "placeholders": {
+      "type": "array",
+      "description": "Optional. Slots filled with a template stand-in or with wording that reads as illustrative. Present only when there are any. An output that shows such a slot should say it is example material",
+      "items": {
+        "type": "object",
+        "required": ["shot", "slot", "text", "why"],
+        "additionalProperties": false,
+        "properties": {
+          "shot": { "type": "string" },
+          "slot": { "type": "string" },
+          "text": { "type": "string" },
+          "why": { "enum": ["stand-in", "wording"] }
         }
       }
     }

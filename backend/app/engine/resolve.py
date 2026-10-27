@@ -1,7 +1,10 @@
+import re
 from dataclasses import dataclass, field
 
-from . import EngineError
+from . import EngineError, kits
 
+ILLUSTRATIVE = re.compile(r"lorem ipsum|placeholder|\bTBD\b|\bTODO\b|\bXXX+\b|\byour [a-z ]{1,24} here\b|\b(?:example|sample|dummy) (?:text|copy|data|name)\b|\billustrative\b", re.I)
+KIT_ONLY_STYLE = ("references", "palette_origin")
 LISTS = {"info.features": "features", "info.claims": "claims", "info.platforms": "platforms"}
 SILENT_BAR = 2.0
 
@@ -43,8 +46,9 @@ def _track_of(kit: dict, cut: str, track: str | None) -> dict | None:
 
 def _roles(kit: dict) -> dict[str, list[str]]:
     roles: dict[str, list[str]] = {}
+    hidden = kits.ideas_only(kit)
     for a in kit["assets"]:
-        if a.get("role"):
+        if a.get("role") and a["id"] not in hidden:
             roles.setdefault(a["role"], []).append(a["id"])
     return roles
 
@@ -210,7 +214,11 @@ class _Slots:
                 head2, *rest2 = binding["fallback_from"].split(".")
                 value = _dig(item, rest2) if head2 == "item" else _dig(self.kit[head2], rest2)
             if value is None:
-                return {"text": binding["fallback"]} if "fallback" in binding else None
+                if "fallback" not in binding:
+                    return None
+                if isinstance(binding["fallback"], str) and binding["fallback"].strip():
+                    return {"text": binding["fallback"], "placeholder": True}
+                return {"text": binding["fallback"]}
             return {"text": value}
         if "claim" in binding:
             cid = item.get("claim") if binding["claim"] == "item.claim" else item.get("id") if binding["claim"] == "item.id" else binding["claim"]
@@ -302,7 +310,7 @@ def resolve(kit: dict, template: dict, cut: str, track: str | None = None, aspec
         "cut": cut, "aspect": aspect, "fps": target.get("fps", fps), "width": width, "height": height,
         "frames": total,
         "markers": {k: round(s * fps) for k, s in bed["markers"].items()},
-        "style": kit["style"],
+        "style": {k: v for k, v in kit["style"].items() if k not in KIT_ONLY_STYLE},
         "shots": shots,
         "assets": [{k: assets[i][k] for k in ("id", "kind", "path", "sha256", "licence", "credit") if k in assets[i]} for i in sorted(slots.used_assets) if i in assets],
         "claims": slots.used_claims,
@@ -311,4 +319,27 @@ def resolve(kit: dict, template: dict, cut: str, track: str | None = None, aspec
         doc["track"], doc["bpm"] = music["id"], music["bpm"]
     if bed_asset:
         doc["bed"] = bed_asset
+    found = placeholders(doc)
+    if found:
+        doc["placeholders"] = found
     return doc
+
+
+def placeholders(doc: dict) -> list[dict]:
+    found = []
+    for shot in doc["shots"]:
+        for name, slot in shot["slots"].items():
+            text = slot.get("text")
+            if text is None:
+                continue
+            joined = " ".join(text) if isinstance(text, list) else text
+            if slot.get("placeholder"):
+                found.append({"shot": shot["id"], "slot": name, "text": joined, "why": "stand-in"})
+            elif ILLUSTRATIVE.search(joined):
+                slot["placeholder"] = True
+                found.append({"shot": shot["id"], "slot": name, "text": joined, "why": "wording"})
+    return found
+
+
+def placeholder_notes(doc: dict) -> list[str]:
+    return [f"shot {p['shot']} slot {p['slot']} reads as {'a template stand-in' if p['why'] == 'stand-in' else 'illustrative wording'}: {p['text'][:60]!r}; give it real copy or keep it labelled as example material" for p in doc.get("placeholders", [])]

@@ -18,3 +18,17 @@ Owns the brief and the plan. Output is `plan/plan_vN.md` in the shape of `plan/p
 ## Copy rules
 
 On-screen copy is short and verifiable. No invented numbers, no customer names, agent names as text labels unless the user supplies logo files.
+
+## Direction
+
+Choose motion on purpose, from these pages: `references/motion-semantics.md` (what a direction or property means), `references/motion-choreography.md` (hero first, stagger orders, one origin, counter-motion, three layers), `references/pacing.md` (hook, body, payoff, call to action, stillness), `references/typography.md` (size, figures, emphasis, colour). Pick one motion character and one entrance direction for the whole film and say them in the plan. Read the never list in the kit's style before choosing anything.
+
+## Cutaways over existing footage
+
+Before building graphics over a talking head or a recorded demo, make the plan table from `references/brief-and-ladder.md` (in, out, the line it covers, what moves on which words, treatment, why), choose the density first, and wait for the owner's yes. A cutaway lasts as long as its idea, three to ten seconds; leave about two seconds of the speaker between cutaways; none in the first second or on a personal or emotional line; one idea each.
+
+## Hard lessons
+
+- Plans that end on a question about the edit never get edited: make the film.
+- A beat with two ideas is two beats.
+- Wait for the beat sheet's yes: a rebuilt film is far dearer than a rewritten table.

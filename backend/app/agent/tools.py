@@ -48,11 +48,13 @@ TOOLS = [
     _tool("kit_create", "Create an empty kit in the kits root.", {"id": _STR, "name": _STR, "product": _STR}, ["id"]),
     _tool("kit_add_assets", "Ingest files or take folders into a kit: copied in, hashed, probed and thumbnailed. A file already in the kit is reported, not added twice.",
           {"kit": _STR, "paths": {"type": "array", "items": _STR, "minItems": 1}, "licence": _STR, "role": _STR, "credit": _STR,
+           "licence_class": {"enum": list(kits.LICENCE_CLASSES), "description": "own, public-domain, attribution, limited, restricted or unknown; leave out when it is not known"},
+           "not_for": {"type": "array", "items": {"enum": list(kits.CHANNELS)}, "description": "Channels the licence terms exclude"},
            "in_place": {"type": "boolean", "description": "Record the files where they are instead of copying them in"}}, ["kit", "paths", "licence"]),
-    _tool("kit_set_info", "Merge fields into a kit's info (product, claims, copy, features, platforms, cta). A list you send replaces that list.",
+    _tool("kit_set_info", "Merge fields into a kit's info (product, claims, copy, features, platforms, cta). A list you send replaces that list. A new claim marked drafted: true (written from a site, a folder or a conversation) always enters with status check.",
           {"kit": _STR, "info": {"type": "object"}}, ["kit", "info"]),
-    _tool("kit_set_style", "Merge fields into a kit's style (palette, type, motion, safe_area).", {"kit": _STR, "style": {"type": "object"}}, ["kit", "style"]),
-    _tool("kit_check", "Validate a kit: errors stop a build, notes are warnings (files not in place, claims under check).",
+    _tool("kit_set_style", "Merge fields into a kit's style (palette, type, motion, safe_area, and the optional never list and ideas-only references). Send a colour read from a picture or a page with palette_origin {name: \"sampled\"}: a colour the person typed is never replaced by a sampled one (the reply lists kept_typed).", {"kit": _STR, "style": {"type": "object"}}, ["kit", "style"]),
+    _tool("kit_check", "Validate a kit: errors stop a build, notes are warnings (files not in place, claims under check or drafted, unconfirmed music licences, a credit a licence asks for, and licences that clash with a target's channels).",
           {"kit": _STR, "deep": {"type": "boolean"}}, ["kit"], read_only=True),
     _tool("music_beds", "A kit's music beds per cut, with their bars and markers in seconds.", {"kit": _STR}, ["kit"], read_only=True),
     _tool("template_list", "Built-in and user templates, with their cuts, aspects and outputs.", {}, read_only=True),
@@ -174,6 +176,9 @@ def _build(args: dict) -> dict:
            "width": doc["width"], "height": doc["height"], "markers": doc["markers"], "bed": doc.get("bed"), "track": doc.get("track"),
            "shots": [{"id": s["id"], "type": s["type"], "start": s["start"], "frames": s["frames"]} for s in doc["shots"]],
            "claims_under_check": [c["id"] for c in doc["claims"] if c["status"] == "check"]}
+    if doc.get("placeholders"):
+        out["placeholders"] = doc["placeholders"]
+        out["warnings"] = resolve.placeholder_notes(doc)
     if args.get("stage") and not dry:
         out["staged"] = str(stage.stage_document(doc))
     return out
@@ -189,11 +194,12 @@ def _run(name: str, args: dict, consent_state, owner: str) -> object:
     if name == "kit_create":
         return {"created": str(kits.new(args["id"], args.get("name") or args["id"], args.get("product")))}
     if name == "kit_add_assets":
-        return {"added": kits.add(args["kit"], args["paths"], args["licence"], args.get("role"), args.get("credit"), bool(args.get("in_place")))}
+        return {"added": kits.add(args["kit"], args["paths"], args["licence"], args.get("role"), args.get("credit"), bool(args.get("in_place")), args.get("licence_class"), args.get("not_for"))}
     if name == "kit_set_info":
         return {"info": kits.update(args["kit"], "info", args["info"])["info"]}
     if name == "kit_set_style":
-        return {"style": kits.update(args["kit"], "style", args["style"])["style"]}
+        kit, kept = kits.set_style(args["kit"], args["style"])
+        return {"style": kit["style"], **({"kept_typed": kept} if kept else {})}
     if name == "kit_check":
         errors, notes = kits.check(args["kit"], bool(args.get("deep")))
         return {"valid": not errors, "errors": errors, "notes": notes}
