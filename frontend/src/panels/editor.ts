@@ -3,7 +3,7 @@ import { barSeconds, rulerTicks } from '../engine/timing';
 import type { State } from '../engine/store';
 import type { Aspect, Cut, PreviewResult, Scene, Step, Template } from '../engine/types';
 import { ASPECTS } from '../engine/types';
-import { el, escapeHtml, patchList, q, qa, setAttr, setClass, setDisabled, setHidden, setStyleVar, setText, setTitle, setValue, syncOptions } from '../ui/dom';
+import { el, escapeHtml, patchList, q, qa, setAttr, setClass, setDisabled, setHidden, setStyleVar, setText, setTitle, setValue } from '../ui/dom';
 import type { PanelCtx, PanelDescriptor, PanelHandle } from '../ui/panel';
 import { createPlayer } from '../ui/player';
 import { segmented, switchControl } from '../ui/widgets';
@@ -54,6 +54,18 @@ const KINDS = [
 ];
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+
+function syncOptions(select: HTMLSelectElement, options: Array<{ value: string; label: string }>, value: string): void {
+  patchList(select, options, {
+    key: (o) => o.value || '__empty',
+    create: (o) => new Option(o.label, o.value),
+    update: (n, o) => {
+      if (n.getAttribute('value') !== o.value) n.setAttribute('value', o.value);
+      setText(n, o.label);
+    },
+  });
+  if (select.value !== value && document.activeElement !== select) select.value = value;
+}
 
 function actHue(act: string): number {
   let h = 0;
@@ -855,11 +867,17 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
   };
 
   const gutter = 132;
+  let trackW = 600;
+  const px = (f: number, total: number): string => `${((f / Math.max(1, total)) * trackW).toFixed(2)}px`;
   const lanesEl = q(root, '.ed-tl-lanes');
   const bodyEl = q(root, '.ed-tl-body');
   const playhead = q(root, '.ed-tl-playhead');
   const totalFrames = (): number => tl.dry?.frames ?? Math.round((curCut()?.seconds ?? 15) * 30);
   const fpsNow = (): number => tl.dry?.fps ?? 30;
+  const effTrack = (st: State): string | undefined => {
+    const track = st.kit?.music.find((m) => m.id === st.selection.track);
+    return track && st.selection.cut && track.beds?.[st.selection.cut] ? track.id : undefined;
+  };
   const barFrames = (): number => {
     const kit = store.state.kit;
     const cid = cutId();
@@ -903,7 +921,7 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
       const move = (m: PointerEvent): void => {
         delta = ((m.clientX - x0) / track.width) * total;
         const nf = Math.max(1, len + delta);
-        setStyleVar(lane, '--drag-end', `${(((ln.start + nf) / total) * 100).toFixed(3)}%`);
+        setStyleVar(lane, '--drag-end', px(ln.start + nf, total));
         setAttr(lane, 'data-tip', 'bars' in timing ? `${Math.max(1, Math.round(timing.bars + (delta / Math.max(1, ln.spans.length)) / barFrames()))} bars` : `weight ${Math.max(0.1, Math.round(timing.fill * (nf / len) * 10) / 10)}`);
       };
       const up = (): void => {
@@ -945,15 +963,15 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
       key: (s) => s.id,
       create: () => el('<div class="ed-bar"><span></span></div>'),
       update: (b, s) => {
-        setStyleVar(b, '--l', `${((s.start / total) * 100).toFixed(3)}%`);
-        setStyleVar(b, '--w', `${((s.frames / total) * 100).toFixed(3)}%`);
+        setStyleVar(b, '--l', px(s.start, total));
+        setStyleVar(b, '--w', px(s.frames, total));
         b.dataset.act = String(act);
         setText(b.firstElementChild, s.id);
         setTitle(b, `${s.id}  ${s.frames} frames`);
       },
     });
     const h = q(node, '.ed-lane-handle');
-    setStyleVar(h, '--l', `${((ln.end / total) * 100).toFixed(3)}%`);
+    setStyleVar(h, '--l', px(ln.end, total));
     setHidden(h, ln.spans.length === 0);
   };
 
@@ -963,22 +981,32 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
   const drawRuler = (): void => {
     const total = totalFrames();
     const fps = fpsNow();
-    const width = Math.max(200, bodyEl.clientWidth - gutter);
+    const width = trackW;
     const ticks = rulerTicks(total, fps, (width / total) * fps, 64);
     patchList(rticks, ticks, {
       key: (t) => String(t.frame),
       create: () => el('<i class="ed-tick"><b></b></i>'),
       update: (n, t) => {
-        setStyleVar(n, '--p', `${((t.frame / total) * 100).toFixed(3)}%`);
+        setStyleVar(n, '--p', px(t.frame, total));
         setText(n.firstElementChild, t.label);
       },
     });
-    const markers = Object.entries(tl.dry?.markers ?? {});
+    const markers = Object.entries(tl.dry?.markers ?? {}).sort((a, b) => a[1] - b[1]);
+    const rowOf = new Map<string, number>();
+    let lastAt = -1e9;
+    let lastRow = 1;
+    for (const [name, at] of markers) {
+      const row = (at - lastAt) / total < 0.07 ? 1 - lastRow : 0;
+      rowOf.set(name, row);
+      lastAt = at;
+      lastRow = row;
+    }
     patchList(pins, markers, {
       key: ([name]) => name,
       create: () => el(`<i class="ed-pin"><span>${icon('pin', 12)}</span><b></b></i>`),
       update: (n, [name, at]) => {
-        setStyleVar(n, '--p', `${((at / total) * 100).toFixed(3)}%`);
+        setStyleVar(n, '--p', px(at, total));
+        setStyleVar(n, '--row', String(rowOf.get(name) ?? 0));
         setText(n.querySelector('b'), name);
       },
     });
@@ -990,21 +1018,21 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
       key: (b) => b.id,
       create: () => el('<i class="ed-line"></i>'),
       update: (n, b) => {
-        setStyleVar(n, '--p', `${((b.f / total) * 100).toFixed(3)}%`);
+        setStyleVar(n, '--p', px(b.f, total));
         n.dataset.kind = b.kind;
       },
     });
   };
 
   const drawTimeline = (): void => {
+    trackW = Math.max(200, bodyEl.clientWidth - gutter - 10);
     const t = draft();
     lanes = t ? mapLanes(curCut(), t.scenes, tl.dry?.shots ?? []) : [];
     patchList(lanesEl, lanes, { key: (l) => l.key, create: laneCreate, update: laneUpdate });
     drawRuler();
     setText(q(root, '.ed-tl-status'), tl.error ? tl.error : tl.dry ? `${(tl.dry.frames / tl.dry.fps).toFixed(1)} s, ${tl.dry.frames} frames` : store.state.kit ? 'Measuring' : 'Pick a kit to measure the steps');
     setClass(q(root, '.ed-tl-status'), 'is-error', !!tl.error);
-    const f = player.frame();
-    setStyleVar(playhead, '--p', `${((f / totalFrames()) * 100).toFixed(3)}%`);
+    setStyleVar(playhead, '--p', px(player.frame(), totalFrames()));
   };
 
   const ruler = q(root, '.ed-tl-ruler');
@@ -1020,9 +1048,9 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
   });
-  const roBody = new ResizeObserver(() => drawRuler());
+  const roBody = new ResizeObserver(() => drawTimeline());
   roBody.observe(bodyEl);
-  const offFrame = player.events.on('frame', ({ frame }) => setStyleVar(playhead, '--p', `${((frame / Math.max(1, totalFrames())) * 100).toFixed(3)}%`));
+  const offFrame = player.events.on('frame', ({ frame }) => setStyleVar(playhead, '--p', px(frame, totalFrames())));
 
   let tlTimer = 0;
   const measure = (): void => {
@@ -1032,10 +1060,12 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
   const runMeasure = async (): Promise<void> => {
     const st = store.state;
     const d = st.templateDraft;
-    if (!active || !st.kitId || !d || !st.selection.cut || !d.cuts.some((c) => c.id === st.selection.cut)) return;
-    const body = { kit: st.kitId, document: d, cut: st.selection.cut, aspect: st.selection.aspect ?? d.aspects[0], track: st.selection.track || undefined, dry: true };
+    if (!active || !st.kitId || !d || st.validation.length > 0 || !st.selection.cut || !d.cuts.some((c) => c.id === st.selection.cut)) return;
+    const body = { kit: st.kitId, document: d, cut: st.selection.cut, aspect: st.selection.aspect ?? d.aspects[0], track: effTrack(st), dry: true };
     const sig = JSON.stringify(body) + JSON.stringify(st.kit?.music);
     if (sig === tl.sig) return;
+    if ((await store.validateDraft()).length > 0) return;
+    if (store.state.templateDraft !== d) return;
     const seq = ++tl.seq;
     try {
       const r = await ctx.client.post<DryBuild>('/api/builds', body);
@@ -1056,10 +1086,15 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
   const runPreview = async (): Promise<void> => {
     const st = store.state;
     const d = st.templateDraft;
-    if (!active || !st.kitId || !d || !st.selection.cut) return;
-    const body = { kit: st.kitId, document: d, cut: st.selection.cut, aspect: st.selection.aspect ?? d.aspects[0], track: st.selection.track || undefined };
+    if (!active || !st.kitId || !d || st.validation.length > 0 || !st.selection.cut || !d.cuts.some((c) => c.id === st.selection.cut)) return;
+    const body = { kit: st.kitId, document: d, cut: st.selection.cut, aspect: st.selection.aspect ?? d.aspects[0], track: effTrack(st) };
     const sig = JSON.stringify(body) + JSON.stringify(st.kit?.assets) + JSON.stringify(st.kit?.info);
     if (sig === previewSig) return;
+    if ((await store.validateDraft()).length > 0) return;
+    if (store.state.templateDraft !== d) {
+      schedulePreview();
+      return;
+    }
     previewSig = sig;
     const seq = ++previewSeq;
     player.setBusy(true);
@@ -1153,6 +1188,10 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     syncOptions(cutSel, d.cuts.map((c) => ({ value: c.id, label: `${c.id}, ${c.seconds}s` })), st.selection.cut ?? '');
     aspectSeg.set(st.selection.aspect);
     aspectSeg.enable(d.aspects);
+    if (st.selection.aspect) {
+      const [aw, ah] = st.selection.aspect.split(':').map(Number);
+      player.setAspect(aw, ah);
+    }
     tabs.set(tab);
     for (const name of ['template', 'cut', 'scene', 'step'] as const) setHidden(paneOf(name), tab !== name);
     const kit = st.kit;

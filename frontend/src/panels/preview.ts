@@ -2,7 +2,7 @@ import '../styles/p-preview.css';
 import type { State } from '../engine/store';
 import type { Aspect, PreviewResult } from '../engine/types';
 import { ASPECTS } from '../engine/types';
-import { el, patchList, q, setClass, setDisabled, setHidden, setStyleVar, setText, setTitle, syncOptions } from '../ui/dom';
+import { el, patchList, q, setClass, setDisabled, setHidden, setStyleVar, setText, setTitle } from '../ui/dom';
 import type { PanelCtx, PanelDescriptor, PanelHandle } from '../ui/panel';
 import { createPlayer } from '../ui/player';
 import { segmented } from '../ui/widgets';
@@ -19,6 +19,18 @@ interface Rich extends Omit<PreviewResult, 'claims_under_check'> {
   claims_under_check?: Array<string | ClaimRow>;
   assets?: Array<{ id: string; kind: string; licence: string; credit?: string }>;
   track?: string | null;
+}
+
+function syncOptions(select: HTMLSelectElement, options: Array<{ value: string; label: string }>, value: string): void {
+  patchList(select, options, {
+    key: (o) => o.value || '__empty',
+    create: (o) => new Option(o.label, o.value),
+    update: (n, o) => {
+      if (n.getAttribute('value') !== o.value) n.setAttribute('value', o.value);
+      setText(n, o.label);
+    },
+  });
+  if (select.value !== value && document.activeElement !== select) select.value = value;
 }
 
 function hue(type: string): number {
@@ -223,6 +235,10 @@ function mountPreview(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     });
     aspectSeg.set(st.selection.aspect);
     aspectSeg.enable(t?.aspects ?? []);
+    if (st.selection.aspect) {
+      const [aw, ah] = st.selection.aspect.split(':').map(Number);
+      player.setAspect(aw, ah);
+    }
     const tracks = st.kit?.music ?? [];
     syncOptions(trackSel, [{ value: '', label: tracks.length ? 'Silent' : 'No music' }, ...tracks.map((m) => ({ value: m.id, label: m.title || m.id }))], st.selection.track ?? '');
     setDisabled(buildBtn, noKit || noTpl || pv.state === 'building');

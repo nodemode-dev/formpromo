@@ -377,6 +377,7 @@ export function createPlayer(host: HTMLElement, opts: PlayerOptions = {}): Playe
     setError(message) {
       errorEl.hidden = message === null;
       if (message !== null) setText(errorEl, message);
+      setHidden(emptyEl, message !== null || state !== 'empty');
     },
     setLoop(on) {
       loop = on;

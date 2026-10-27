@@ -126,7 +126,7 @@ function mountGallery(host: HTMLElement, ctx: PanelCtx): PanelHandle {
 <label class="tg-fit"><span class="tg-fit-sw"></span><span class="tg-fit-text">Fits the kit</span></label>
 <span class="tg-spacer"></span>
 <button type="button" class="btn tg-import">${icon('import', 14)}<span>Import</span></button>
-<button type="button" class="btn tg-posters" hidden>${icon('image', 14)}<span class="tg-posters-text">Make posters</span></button>
+<button type="button" class="btn tg-posters is-invisible">${icon('image', 14)}<span class="tg-posters-text">Make posters</span></button>
 <button type="button" class="btn btn-primary tg-new">${icon('plus', 14)}<span>New blank</span></button>
 <input class="tg-file" type="file" accept=".fptemplate,.zip" hidden>
 </div>
@@ -299,7 +299,7 @@ function mountGallery(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     setText(fitText, st.kit ? `Fits ${st.kit.name}` : 'Fits the kit');
     fitLabel.classList.toggle('is-off', !st.kit);
     const lacking = rows.filter((r) => !r.poster).length;
-    setHidden(postersBtn, lacking === 0 && !posterJob);
+    setClass(postersBtn, 'is-invisible', lacking === 0 && !posterJob);
     setDisabled(postersBtn, !!posterJob);
     if (!posterJob) setText(postersText, `Make posters (${lacking})`);
   };

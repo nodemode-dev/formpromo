@@ -5,12 +5,15 @@
 .tg-search .input { padding-left: 30px; }
 .tg-search-icon { position: absolute; left: var(--space-2); top: 50%; display: grid; color: var(--text-3); transform: translateY(-50%); pointer-events: none; }
 .tg-aspect, .tg-host { width: 132px; }
-.tg-fit { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 150px; color: var(--text-2); font-size: var(--fs-12); }
+.tg-fit { display: inline-flex; align-items: center; gap: var(--space-2); width: 190px; color: var(--text-2); font-size: var(--fs-12); }
+.tg-fit-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tg-fit.is-off { opacity: 0.5; }
 .tg-fit-sw { display: inline-flex; }
 .tg-spacer { flex: 1; }
 .tg-bar .btn { min-width: 0; }
-.tg-posters { min-width: 150px; }
+.tg-posters { width: 210px; justify-content: flex-start; }
+.tg-posters.is-invisible { visibility: hidden; }
+.tg-posters-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tg-tags { display: flex; gap: var(--space-1); height: 28px; flex: none; align-items: center; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .tg-tags::-webkit-scrollbar { display: none; }
 .tg-tag { flex: none; cursor: pointer; }
