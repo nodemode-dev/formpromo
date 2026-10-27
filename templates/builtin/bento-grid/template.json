@@ -5,7 +5,7 @@
   "name": "Bento feature grid",
   "description": "Everything at a glance in a bento grid: tiles of different sizes, each a feature's result with its name in a chip, assembling with a stagger, then lighting one at a time; the price and the end card.",
   "origin": "builtin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "wave": 4,
   "tags": [
     "bento",
@@ -37,6 +37,14 @@
       "type": "bento",
       "act": "Grid",
       "label": "Feature tiles of different sizes",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      },
       "slots": {
         "title": {
           "from": "info.copy.bento_title",
@@ -55,6 +63,14 @@
       "type": "headline",
       "act": "Close",
       "label": "The price, typed with the caret",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "row"
+        }
+      },
       "slots": {
         "title": {
           "claim": "free"

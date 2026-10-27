@@ -5,7 +5,7 @@
   "name": "Feature card wall",
   "description": "Everything else the product does, at once: every feature's result on a tilted wall of cards that rises out of the floor and drifts, its line above, then the end card.",
   "origin": "builtin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "wave": 1,
   "tags": [
     "feature",
@@ -37,6 +37,14 @@
       "type": "card-wall",
       "act": "Features",
       "label": "Every feature's result on a wall of cards",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      },
       "slots": {
         "title": {
           "from": "info.copy.wall_title",

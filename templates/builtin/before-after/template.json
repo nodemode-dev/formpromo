@@ -5,7 +5,7 @@
   "name": "Before and after",
   "description": "What a feature changes, shown as a wipe: each feature's take before and after, side by side under one moving line, its name above. Then the price, typed, and the end card. Builds from any kit's features, on any bed or on silence.",
   "origin": "builtin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "wave": 1,
   "tags": [
     "feature",
@@ -38,6 +38,14 @@
       "type": "headline",
       "act": "Open",
       "label": "The idea, rising word by word",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "row"
+        }
+      },
       "slots": {
         "title": {
           "from": "info.copy.before_after_title",
@@ -49,6 +57,14 @@
       "type": "before-after",
       "act": "Features",
       "label": "One feature's take, its first frame wiped to its last",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      },
       "slots": {
         "title": {
           "from": "item.title"
@@ -68,6 +84,14 @@
       "type": "headline",
       "act": "Close",
       "label": "The price, typed with the caret",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "row"
+        }
+      },
       "slots": {
         "title": {
           "claim": "free"

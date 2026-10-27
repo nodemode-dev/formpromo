@@ -275,6 +275,7 @@ def resolve(kit: dict, template: dict, cut: str, track: str | None = None, aspec
             if r is not None:
                 filled[name] = r
         params = dict(scene.get("params", {}))
+        params.update(scene.get("layouts", {}).get(aspect, {}))
         for key in ("wide", "retitle"):
             if item and key in item:
                 params[key] = item[key]

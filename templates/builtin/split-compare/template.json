@@ -5,7 +5,7 @@
   "name": "Split-screen comparison",
   "description": "Two recordings side by side (or stacked in 9:16), each labelled, playing together under one line, then the price and the end card. The kit's roles compare-a and compare-b are the two takes.",
   "origin": "builtin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "wave": 2,
   "tags": [
     "comparison",
@@ -38,6 +38,14 @@
       "type": "split-screen",
       "act": "Compare",
       "label": "Two takes side by side, labelled",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      },
       "slots": {
         "title": {
           "from": "info.copy.compare_title",
@@ -63,6 +71,14 @@
       "type": "headline",
       "act": "Close",
       "label": "The price, typed with the caret",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "row"
+        }
+      },
       "slots": {
         "title": {
           "claim": "free"

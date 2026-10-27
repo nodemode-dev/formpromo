@@ -102,6 +102,9 @@ def check(tpl: dict) -> list[str]:
             if "scene_for" in step and step.get("each") != "info.features":
                 errs.append(f"{where}: scene_for needs each: info.features")
     for sid, scene in scenes.items():
+        for asp in scene.get("layouts", {}):
+            if asp not in tpl["aspects"]:
+                errs.append(f"scenes/{sid}/layouts/{asp}: the template does not list the aspect {asp}")
         for name, binding in scene.get("slots", {}).items():
             uses_item = any(isinstance(v, str) and v.startswith("item.") for v in binding.values())
             if uses_item and not any(s["scene"] == sid or sid in s.get("scene_for", {}).values()
