@@ -36,8 +36,8 @@ def sample_kit(ref: str) -> tuple[dict, Path]:
     try:
         return kits.load(ref)
     except EngineError:
-        raise EngineError(f"posters are drawn from the sample kit, and the kit {ref!r} is not in the kits folder ({root('kits')}); the sample kit "
-                          f"is not shipped yet, so name another kit to draw them from") from None
+        raise EngineError(f"posters are drawn from a kit, and the kit {ref!r} is not in the kits folder ({root('kits')})"
+                          + ("; the sample kit is not shipped yet, so name another kit to draw them from" if ref == SAMPLE else "")) from None
 
 
 def render(tid: str, kit_ref: str = SAMPLE, cut: str | None = None, aspect: str | None = None,

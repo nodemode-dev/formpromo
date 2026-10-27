@@ -1,5 +1,7 @@
 import asyncio
 import itertools
+import os
+import signal
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -16,6 +18,16 @@ _lock = threading.Lock()
 _pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="formpromo-job")
 _ids = itertools.count(1)
 _loop: asyncio.AbstractEventLoop | None = None
+
+
+def stop(proc) -> None:
+    try:
+        if os.name == "nt":
+            proc.terminate()
+        else:
+            os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+    except (OSError, ProcessLookupError):
+        pass
 
 
 class Busy(EngineError):
@@ -58,7 +70,7 @@ class Job:
     def register(self, proc) -> None:
         self.proc = proc
         if self.cancel_requested:
-            proc.terminate()
+            stop(proc)
 
     def check(self) -> None:
         if self.cancel_requested:
@@ -137,7 +149,7 @@ def cancel(job_id: str) -> Job:
     if job.state in ("queued", "running") and not job.cancel_requested:
         job.cancel_requested = True
         if job.proc is not None:
-            job.proc.terminate()
+            stop(job.proc)
         if job.state == "queued":
             job.state, job.ended = "cancelled", round(time.time(), 3)
         _emit(job, True)
@@ -155,6 +167,13 @@ def last(kinds: tuple[str, ...]) -> dict | None:
 def file_of(job: Job) -> str | None:
     result = job.result if isinstance(job.result, dict) else {}
     return result.get("file") or result.get("sheet")
+
+
+def shutdown() -> None:
+    for job in list(_jobs.values()):
+        job.cancel_requested = True
+        if job.proc is not None:
+            stop(job.proc)
 
 
 def running(kind: str) -> bool:

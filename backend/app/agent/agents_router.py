@@ -55,6 +55,7 @@ def forget(request: Request) -> dict:
     return consent.state()
 
 
+@router.websocket("/stream")
 @router.websocket("/agents/stream")
 async def stream(ws: WebSocket) -> None:
     if not session.is_window(ws.headers):

@@ -27,6 +27,7 @@ async def lifespan(app: FastAPI):
     except OSError:
         pass
     yield
+    jobs.shutdown()
     terminal.close_all()
     discovery.withdraw()
 

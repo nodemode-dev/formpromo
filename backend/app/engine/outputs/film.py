@@ -65,7 +65,7 @@ def _dependencies() -> tuple[bool, str]:
 
 
 def run(cmd: list[str], progress: Callable[[int, int], None] | None = None, register: Callable | None = None) -> tuple[int, dict, str]:
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=os.name != "nt")
     if register:
         register(proc)
     out: list[str] = []
