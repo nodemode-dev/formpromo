@@ -4,7 +4,7 @@ import shutil
 import zipfile
 from pathlib import Path, PurePosixPath
 
-from . import EngineError, jsonfile, schema
+from . import EngineError, jsonfile, posters, schema
 from .paths import BUILTIN_TEMPLATES, root
 
 TEMPLATE_FILE = "template.json"
@@ -56,7 +56,10 @@ def listing() -> list[dict]:
         for tid, folder in registry.items():
             t = jsonfile.read(folder / TEMPLATE_FILE)
             rows.append({"id": tid, "name": t.get("name", tid), "origin": origin, "version": t.get("version", ""), "wave": t.get("wave"),
-                         "cuts": [c.get("id") for c in t.get("cuts", [])], "aspects": t.get("aspects", []), "hosts": t.get("hosts", [])})
+                         "cuts": [c.get("id") for c in t.get("cuts", [])], "aspects": t.get("aspects", []), "hosts": t.get("hosts", []),
+                         "description": t.get("description", ""), "tags": t.get("tags", []), "needs": t.get("needs", {}),
+                         "scene_types": sorted({s.get("type") for s in t.get("scenes", {}).values() if s.get("type")}),
+                         "poster": posters.find(tid, t.get("version", ""), folder, origin) is not None})
     return rows
 
 
@@ -165,7 +168,13 @@ def _safe(name: str) -> bool:
     return not p.is_absolute() and ".." not in p.parts and (name in (TEMPLATE_FILE, "poster.webp") or (p.parts[0] == "media" and len(p.parts) > 1))
 
 
-def import_(file: Path, replace: bool = False) -> Path:
+def summary(tpl: dict) -> dict:
+    return {"id": tpl.get("id"), "name": tpl.get("name"), "version": tpl.get("version"), "origin": tpl.get("origin"), "hosts": tpl.get("hosts", []),
+            "aspects": tpl.get("aspects", []), "cuts": [c.get("id") for c in tpl.get("cuts", [])], "scenes": len(tpl.get("scenes", {})),
+            "description": tpl.get("description", ""), "tags": tpl.get("tags", [])}
+
+
+def import_(file: Path, replace: bool = False, dry: bool = False) -> Path | dict:
     try:
         z = zipfile.ZipFile(file)
     except (OSError, zipfile.BadZipFile) as e:
@@ -191,6 +200,11 @@ def import_(file: Path, replace: bool = False) -> Path:
         errs = check(tpl)
         if errs:
             raise EngineError(f"{file} holds a template that is not valid:\n  " + "\n  ".join(errs))
+        if dry:
+            exists = tid in user() and tid not in builtin()
+            if not exists:
+                _taken(tid)
+            return {"valid": True, "template": summary(tpl), "errors": [], "exists": exists, "files": [n for n in names if n != TEMPLATE_FILE]}
         if replace and tid in user() and tid not in builtin():
             shutil.rmtree(user()[tid])
         _taken(tid)
@@ -211,3 +225,52 @@ def update(tid: str, tpl: dict) -> Path:
     if not isinstance(tpl, dict) or tpl.get("id") != tid or tpl.get("origin") != "user":
         raise EngineError(f"the new document must keep id {tid!r} and origin user")
     return _save_user(tpl)
+
+
+def remove(tid: str) -> None:
+    if tid in builtin():
+        raise EngineError(f"{tid!r} is built in and cannot be removed")
+    if tid not in user():
+        raise EngineError(f"no user template {tid!r}")
+    shutil.rmtree(user()[tid])
+
+
+def _needed(needs: dict, body: dict) -> dict:
+    text = json.dumps(body)
+    kept = {}
+    for key, names in needs.items():
+        if key == "lists":
+            keep = [n for n in names if f"info.{n}" in text or f'"{n}.' in text]
+        else:
+            keep = [n for n in names if f'"{n}"' in text]
+        if keep:
+            kept[key] = keep
+    return kept
+
+
+def from_document(doc: dict, tid: str, name: str | None = None) -> Path:
+    source = (doc.get("template") or {}).get("id") or ""
+    tpl, folder = load(source)
+    _taken(tid)
+    cut = next((c for c in tpl["cuts"] if c["id"] == doc.get("cut")), None)
+    if cut is None:
+        raise EngineError(f"template {source} has no cut {doc.get('cut')!r} any more, so this build cannot be made into a template")
+    if doc.get("aspect") not in tpl["aspects"]:
+        raise EngineError(f"template {source} has no {doc.get('aspect')} layout any more")
+    used = {s["scene"] for s in cut["sequence"]} | {sid for s in cut["sequence"] for sid in s.get("scene_for", {}).values()}
+    scenes = {sid: scene for sid, scene in tpl["scenes"].items() if sid in used}
+    title = name or f"{tpl['name']} ({cut.get('label') or cut['id']})"
+    kept = {**tpl, "id": tid, "name": title, "origin": "user", "version": "1.0.0", "based_on": f"{tpl['id']}@{tpl['version']}",
+            "aspects": [doc["aspect"]], "scenes": scenes, "cuts": [{**cut, "label": title}]}
+    for dropped in ("wave", "poster", "needs"):
+        kept.pop(dropped, None)
+    needs = _needed(tpl.get("needs", {}), {"scenes": scenes, "cut": cut})
+    if needs:
+        kept["needs"] = needs
+    dest = _save_user(kept)
+    for extra in sorted(folder.rglob("*")):
+        rel = extra.relative_to(folder)
+        if extra.is_file() and rel.parts[0] == "media":
+            (dest / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(extra, dest / rel)
+    return dest

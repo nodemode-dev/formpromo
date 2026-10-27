@@ -73,12 +73,47 @@ def probe(path: Path, kind: str) -> dict:
     return facts
 
 
+def _first_picture(folder: Path) -> Path | None:
+    sub = folder / "f" if (folder / "f").is_dir() else folder
+    found = sorted(p for p in sub.rglob("*") if p.is_file() and p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"))
+    return found[0] if found else None
+
+
+def _video_frame(src: Path) -> bytes | None:
+    if not shutil.which("ffmpeg"):
+        return None
+    seek = "0.5"
+    if shutil.which("ffprobe"):
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(src)], capture_output=True, text=True, timeout=60)
+        try:
+            seek = f"{min(1.0, float(r.stdout.strip()) / 10):.3f}"
+        except ValueError:
+            pass
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", seek, "-i", str(src), "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-"],
+                       capture_output=True, timeout=120)
+    return r.stdout if r.returncode == 0 and r.stdout else None
+
+
 def thumbnail(src: Path, dest: Path, kind: str) -> bool:
-    if kind != "image":
-        return False
     try:
+        import io
+
         from PIL import Image
-        with Image.open(src) as im:
+        if kind == "image":
+            opened = Image.open(src)
+        elif kind == "video":
+            data = _video_frame(src)
+            if data is None:
+                return False
+            opened = Image.open(io.BytesIO(data))
+        elif kind in ("take", "still-set") and src.is_dir():
+            first = _first_picture(src)
+            if first is None:
+                return False
+            opened = Image.open(first)
+        else:
+            return False
+        with opened as im:
             im.thumbnail((THUMB_EDGE, THUMB_EDGE))
             dest.parent.mkdir(parents=True, exist_ok=True)
             im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB").save(dest, "WEBP", quality=80)

@@ -116,23 +116,24 @@ def _resolved(args: dict) -> tuple[dict, Path]:
     errs = schema.errors("kit", kit)
     if errs:
         raise EngineError("the kit is not valid: " + "; ".join(errs[:5]))
-    tpl, _ = templates.load(args["template"])
+    tpl = args["document"] if isinstance(args.get("document"), dict) else templates.load(args["template"])[0]
     errs = templates.check(tpl)
     if errs:
         raise EngineError("the template is not valid: " + "; ".join(errs[:5]))
     return resolve.resolve(kit, tpl, args["cut"], args.get("track"), args.get("aspect")), folder
 
 
-def _export(name: str, args: dict) -> dict:
+def _export(name: str, args: dict, extra: dict | None = None) -> dict:
     doc, folder = _resolved(args)
     stage.save_build(doc, folder)
     options = {k: args[k] for k in ("out", "frames", "blur") if args.get(k)}
     if args.get("sfx") is False:
         options["sfx"] = False
+    options.update(extra or {})
     return outputs.realise(name, doc, folder, options)
 
 
-def _encode(args: dict) -> dict:
+def _encode(args: dict, extra: dict | None = None) -> dict:
     kit, _ = kits.load(args["kit"])
     aspects = args.get("aspects") or sorted({t["aspect"] for t in kit.get("targets", []) if t.get("cut") == args["cut"]}) or ["16:9"]
     docs, folder = [], None
@@ -141,16 +142,19 @@ def _encode(args: dict) -> dict:
         stage.save_build(doc, folder)
         docs.append(doc)
     options = {k: args[k] for k in ("out", "presets", "timeout") if args.get(k)}
+    options.update(extra or {})
     return outputs.encode(docs, folder, options)
 
 
 def _build(args: dict) -> dict:
     doc, folder = _resolved(args)
-    path = stage.save_build(doc, folder)
-    out = {"key": stage.key(doc), "document": str(path), "frames": doc["frames"], "fps": doc["fps"],
+    dry = bool(args.get("dry") or args.get("document"))
+    path = None if dry else stage.save_build(doc, folder)
+    out = {"key": stage.key(doc), "document": str(path) if path else None, "frames": doc["frames"], "fps": doc["fps"],
+           "width": doc["width"], "height": doc["height"], "markers": doc["markers"], "bed": doc.get("bed"), "track": doc.get("track"),
            "shots": [{"id": s["id"], "type": s["type"], "start": s["start"], "frames": s["frames"]} for s in doc["shots"]],
            "claims_under_check": [c["id"] for c in doc["claims"] if c["status"] == "check"]}
-    if args.get("stage"):
+    if args.get("stage") and not dry:
         out["staged"] = str(stage.stage_document(doc))
     return out
 

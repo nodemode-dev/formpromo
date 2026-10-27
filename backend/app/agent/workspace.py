@@ -2,9 +2,11 @@ import json
 import os
 import shutil
 import stat
+import sys
 from pathlib import Path
 
 from .. import __version__
+from ..engine.paths import frozen
 from . import agent_config as cfg
 
 REPO = Path(__file__).resolve().parents[3]
@@ -19,6 +21,8 @@ def root() -> Path:
 
 
 def launcher() -> list[str]:
+    if frozen():
+        return [sys.executable]
     return [str(REPO / (f"{cfg.APP_ID}.bat" if os.name == "nt" else cfg.APP_ID))]
 
 

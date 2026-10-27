@@ -1,9 +1,19 @@
 import importlib.util
+import sys
 from pathlib import Path
 
 from . import EngineError
 
-REPO = Path(__file__).resolve().parents[3]
+
+def frozen() -> bool:
+    return bool(getattr(sys, "frozen", False)) and hasattr(sys, "_MEIPASS")
+
+
+def bundle_root() -> Path:
+    return Path(sys._MEIPASS) if frozen() else Path(__file__).resolve().parents[3]
+
+
+REPO = bundle_root()
 CONTRACTS = REPO / "contracts"
 BUILTIN_TEMPLATES = REPO / "templates" / "builtin"
 DATA = REPO / "data"

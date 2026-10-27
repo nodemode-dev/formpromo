@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .engine import EngineError, kits, music, resolve, schema, stage, templates
+from .engine import EngineError, kits, music, posters, resolve, schema, stage, templates
 from .engine.paths import REPO, root
 
 
@@ -73,6 +73,18 @@ def template_export(args) -> int:
 def template_import(args) -> int:
     print(f"imported: {templates.import_(Path(args.file), args.replace)}")
     return 0
+
+
+def template_posters(args) -> int:
+    ids = args.ids or [t["id"] for t in templates.listing() if args.force or not t["poster"]]
+    failed = 0
+    for tid in ids:
+        try:
+            print(f"{tid}: {posters.render(tid, args.kit, args.cut, args.aspect)}")
+        except EngineError as e:
+            failed += 1
+            print(f"{tid}: {e}")
+    return 1 if failed else 0
 
 
 def _build(args) -> tuple[dict, Path]:
@@ -220,6 +232,9 @@ def parser() -> argparse.ArgumentParser:
     s = tpl.add_parser("export", help="write a .fptemplate file"); s.add_argument("template"); s.add_argument("--out"); s.set_defaults(fn=template_export)
     s = tpl.add_parser("import", help="add a .fptemplate file as a user template"); s.add_argument("file"); s.add_argument("--replace", action="store_true")
     s.set_defaults(fn=template_import)
+    s = tpl.add_parser("posters", help="draw gallery posters from a kit (the sample kit by default); with no ids, every template that has none")
+    s.add_argument("ids", nargs="*"); s.add_argument("--kit", default=posters.SAMPLE); s.add_argument("--cut"); s.add_argument("--aspect"); s.add_argument("--force", action="store_true")
+    s.set_defaults(fn=template_posters)
 
     for name, fn, text in (("build", build, "resolve a kit and a template into a promo document"), ("render", render, "build, then render the preview frames")):
         s = sub.add_parser(name, help=text)
