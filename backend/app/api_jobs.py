@@ -164,6 +164,11 @@ def _detect() -> list[dict]:
     return outputs.listing()
 
 
+@router.get("/outputs/formencoder/presets")
+async def formencoder_presets() -> dict:
+    return await asyncio.get_running_loop().run_in_executor(None, outputs.OUTPUTS["formencoder"].presets)
+
+
 @router.get("/outputs")
 async def outputs_listing() -> dict:
     if time.monotonic() - _listing["at"] > 3:
