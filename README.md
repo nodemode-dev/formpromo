@@ -17,6 +17,9 @@ Load the skill first: `skills/promo-lab-kit/SKILL.md`.
 | `skills/promo-lab-kit/` | The skill: director plus six sub-skills, one per stage |
 | `formpromo.config.json` | The workspace and every root the pipeline reads (see Paths) |
 | `pipeline/config.py` | Loads the config; `python3 pipeline/config.py <root>` prints one root. Each pipeline folder has an `fpconfig.py` that imports it |
+| `contracts/` | The kit, template and promo document schemas, and their rules (`contracts/README.md`) |
+| `templates/builtin/` | The built-in templates, one folder each: `launch-film/` so far |
+| `examples/formvis-launch/` | The formvis launch films as a kit, and the expected document for the 26 s cut |
 | `pipeline/capture/` | Playwright drivers that record the app: `lib.py` (stepped 4K capture, cursor, film clock), `shots/*.py` (one per take), `run_cc.py` + `pilot_*.py` (real Claude Code agent session), `start_servers.sh`, `record_all.sh` |
 | `pipeline/audio/` | Track analysis (`analyze.py`, `grid.py`, `bars.py`), bed building and splicing (`beds.py`, `conform.py`), per-version EDLs |
 | `pipeline/timeline/timeline.html` | The film: one page, `seekToFrame(f)`, every scene a pure function of the frame |
