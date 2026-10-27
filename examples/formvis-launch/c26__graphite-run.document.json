@@ -90,7 +90,7 @@
           "text": "formvis"
         },
         "by": {
-          "text": "by NodeMode",
+          "text": "by nodemode.ai",
           "claim": "by-maker"
         }
       },
@@ -239,7 +239,7 @@
           "text": "formvis"
         },
         "by": {
-          "text": "by NodeMode",
+          "text": "by nodemode.ai",
           "claim": "by-maker"
         },
         "url": {
@@ -311,7 +311,7 @@
     {
       "id": "intro",
       "kind": "image",
-      "path": "src/assets/promo-assets_/MAIN-OPENER_/photon-studio-is-dead_v3.png",
+      "path": "src/assets/promo-assets_/MAIN-OPENER_/own-your-process_v3.3.png",
       "licence": "Owner's image"
     },
     {
@@ -331,8 +331,8 @@
   "claims": [
     {
       "id": "by-maker",
-      "text": "by NodeMode",
-      "source": "The app's home screen reads \"formvis by NodeMode\"",
+      "text": "by nodemode.ai",
+      "source": "The app's home screen reads \"formvis by nodemode.ai\" (formvis 1.97.8)",
       "status": "verified"
     },
     {

@@ -8,7 +8,7 @@
   "info": {
     "product": {
       "name": "formvis",
-      "by": "NodeMode",
+      "by": "nodemode.ai",
       "url": "github.com/nodemode-ai/formvis",
       "repository": "https://github.com/nodemode-ai/formvis",
       "licence": "GPL-3.0-only",
@@ -17,10 +17,10 @@
     "claims": [
       {
         "id": "by-maker",
-        "text": "by NodeMode",
+        "text": "by nodemode.ai",
         "source": {
           "kind": "recording",
-          "ref": "The app's home screen reads \"formvis by NodeMode\""
+          "ref": "The app's home screen reads \"formvis by nodemode.ai\" (formvis 1.97.8)"
         },
         "status": "verified"
       },
@@ -430,7 +430,7 @@
       "id": "intro",
       "kind": "image",
       "role": "intro-image",
-      "path": "src/assets/promo-assets_/MAIN-OPENER_/photon-studio-is-dead_v3.png",
+      "path": "src/assets/promo-assets_/MAIN-OPENER_/own-your-process_v3.3.png",
       "licence": "Owner's image",
       "hints": {
         "camera": {
