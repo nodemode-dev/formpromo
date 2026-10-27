@@ -1,8 +1,3 @@
-"""S01 to S03, one continuous take in formvis's Full Screen Mode on the layered opener document.
-S01: the neon flickers on (Neon opacity keys on formvis's video timeline, stepped one film frame at a time) under a
-slow 4% push-in. S02: the view pans right and in onto the FORM VIS mural. S03: the view pulls back to the whole
-picture, then Full Screen Mode is left and the window appears (the edit floats it into the void).
-The camera moves are formvis's own viewport, stepped per frame."""
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lib2 import *
@@ -10,11 +5,11 @@ from docs import build_opener
 
 SCALE = int(sys.argv[1]) if len(sys.argv) > 1 else 2
 NAME = sys.argv[2] if len(sys.argv) > 2 else "S01-S03_opener"
-LIMIT = float(sys.argv[3]) if len(sys.argv) > 3 else 99   # seconds to record (rehearsals)
+LIMIT = float(sys.argv[3]) if len(sys.argv) > 3 else 99
 
 S01, S02, S03_PULL, S03_HOLD, S03_UI = 8.0, 6.0, 2.6, 0.6, 3.0
-SIGN = (3300, 1760, 3300)    # centre x, centre y, width of doc shown (S01 start)
-MURAL = (5520, 3375, 2400)   # S02 end
+SIGN = (3300, 1760, 3300)
+MURAL = (5520, 3375, 2400)
 W, H = 1920, 1080
 
 
@@ -30,8 +25,8 @@ def set_view(pg, cx, cy, z):
 with sync_playwright() as p:
     b, ctx, pg = boot2(p, scale=SCALE)
     ids = build_opener(pg, timeline=True, seconds=20)
-    run(pg, "panel-timeline")          # the timeline stays closed until C11
-    pg.keyboard.press("h")             # the Hand tool: no transform handles on the canvas
+    run(pg, "panel-timeline")
+    pg.keyboard.press("h")
     run(pg, "screen-full"); pg.wait_for_timeout(1200)
     clear_toasts(pg)
     s = Shot(pg, NAME)

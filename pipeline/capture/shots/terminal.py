@@ -1,6 +1,3 @@
-"""The terminal panel for the agent act, drawn from the real session log: one transparent 2x still per state (the brief
-typing in, then each tool call and its real result as they arrived), each stamped with its session time, so the
-edit can lay it beside the window footage at any speed. usage: terminal.py SESSION_JSON OUT_NAME [a2]"""
 import base64, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from playwright.sync_api import sync_playwright
@@ -54,7 +51,7 @@ def result_text(c):
     return t if len(t) < 96 else t[:93] + "..."
 
 
-states = []   # (session time, items)
+states = []
 if MODE == "a2":
     lines = open(SRC).read().rstrip("\n").split("\n")
     items, t = [], 0.0

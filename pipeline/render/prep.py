@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""Footage prep for the formvis films.
-
-For every recorded take: a display-size copy of each frame (the floating window), and a zoom-panel crop of each
-frame taken from the 4K original, centred on a smoothed cursor path that settles on the take's result at the end.
-Also the static plates: blurred light trails, the agent's exports, the wall stills, the E1 still, fonts, logo.
-
-Writes assets/ and data/takes.js. Scale 1 = 1080p film, scale 2 = 4K film.
-"""
 import json, math, os, shutil, sys
 from multiprocessing import Pool
 from PIL import Image, ImageFilter, ImageEnhance
@@ -18,11 +10,9 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SCALE = int(sys.argv[1]) if len(sys.argv) > 1 else 1
 A = os.path.join(ROOT, 'assets' if SCALE == 1 else 'assets4k')
 
-# panel crop in CSS px of the 1920x1080 capture, and its display size in the film (at scale 1)
 CROP_W, CROP_H = 300, 375
 PANEL_W, PANEL_H = 470, 588
 
-# where each take's zoom panel settles once the action is done (CSS px), and when (take seconds; None = after last event)
 TAKES = {
     'S01-S03_opener': dict(win=1920, panel=False),
     'C1':  dict(result=(1775, 640), settle=None),
@@ -40,11 +30,10 @@ TAKES = {
     'C13': dict(panel=False),
     'A3-A6_agent': dict(result=(1780, 980), extra={'d': ((740, 425, 440, 230), (880, 460), range(0, 47))}),
 }
-WIN_W = 1440  # window frames are shown at most ~1400 px wide
+WIN_W = 1440
 
 
 def smooth_path(frames, result, settle):
-    """Zero-phase exponential smoothing of the cursor path over source time; ends on the result centre."""
     ts = [f['t'] for f in frames]
     last_x, last_y = 960, 540
     tgt = []
@@ -80,12 +69,10 @@ def smooth_path(frames, result, settle):
     return res
 
 
-MENU_Y = 40          # clicks above this are the menu bar
+MENU_Y = 40
 
 
 def edit_plan(d):
-    """What the edit may do with a take: skip menu navigation (replaced by a dissolve), play typing faster,
-    keep app-clock runs at real speed."""
     ev = d['events']
     skips, fast, keep = [], [], []
     clicks = [e for e in ev if e['kind'] == 'click']
@@ -107,8 +94,6 @@ def in_ranges(t, rr):
 
 
 def camera_path(frames, events, plan, result, settle):
-    """A calm virtual camera for the zoom panel: it rests on each action (click, drag, field being typed in)
-    and moves to the next one in an eased half second, then settles on the result."""
     targets = []
     last = None
     for e in events:
@@ -213,7 +198,7 @@ def main():
     jobs = []
     for take, opt in TAKES.items():
         if take == 'S01-S03_opener' and SCALE > 1:
-            continue                         # the opener is now the intro picture, not this take
+            continue
         d = json.load(open(f'{REC}/{take}/shot.json'))
         frames = d['frames']
         panel = opt.get('panel', True)
@@ -243,7 +228,6 @@ def main():
         )
         if take == 'A3-A6_agent':
             data[take]['t0_wall'] = d['session_t0_wall']
-    # terminal state stills (already transparent 2x renders); timing comes from shot.json
     for take in ('A5_terminal', 'A2_terminal'):
         d = json.load(open(f'{REC}/{take}/shot.json'))
         data[take] = dict(st=[f['session_t'] for f in d['frames']], n=len(d['frames']), size=d['size'])
@@ -288,7 +272,6 @@ def main():
     for f in ('Inter-Regular.otf', 'Inter-Medium.otf', 'Inter-SemiBold.otf', 'Inter-Bold.otf'):
         shutil.copy(f'/usr/share/fonts/opentype/inter/{f}', f'{S}/{f}')
 
-    # agent session: tool calls for the step chips
     s = json.load(open(f'{REC}/A3-A6_agent/session.json'))
     calls = []
     for e in s:

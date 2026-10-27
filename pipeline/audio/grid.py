@@ -1,5 +1,3 @@
-"""Fit an exact fixed-tempo beat grid to each track from its kick/low-end onsets, then find the bar phase.
-Prints tempo, grid offset, and where the big structural moments fall in bars."""
 import json, sys, os
 import numpy as np, librosa
 import fpconfig
@@ -8,7 +6,6 @@ for path in sys.argv[1:]:
     name = os.path.splitext(os.path.basename(path))[0]
     y, sr = librosa.load(path, sr=22050, mono=True)
     hop = 128
-    # low-band onset envelope (kick) and full-band
     S = np.abs(librosa.stft(y, n_fft=2048, hop_length=hop))
     f = librosa.fft_frequencies(sr=sr, n_fft=2048)
     lowS = S[(f > 30) & (f < 160)]
@@ -31,10 +28,8 @@ for path in sys.argv[1:]:
     sc, bpm, ph = best
     T = 60 / bpm
     beats = ph + np.arange(int((dur - ph) / T) + 1) * T
-    # bar phase: kick energy on beat 1 vs others, and drops landing on beat 1
     idx = lambda t: min(len(low_on) - 1, int(t * fps))
     kick = [np.mean([low_on[idx(b)] for b in beats[k::4]]) for k in range(4)]
-    # loudness jumps: RMS rise over 1 bar windows
     rms = librosa.feature.rms(y=y, hop_length=hop)[0]
     rdb = librosa.amplitude_to_db(rms + 1e-6)
     def lvl(t0, t1): return float(np.mean(rdb[idx(t0):idx(t1)])) if t1 > t0 else -99

@@ -1,10 +1,3 @@
-"""Build the 12 music beds (3 cuts x 4 tracks) from bar-aligned segments of each track.
-
-Every segment boundary sits on a downbeat. Splices use a short equal-power crossfade. Each bed is
-exactly the cut's length (2:19 = 139 s, 67 s, 26 s at 30 fps), loudness-normalised to -14 LUFS,
-and comes with a JSON of film-time markers (drop, break, launch, close...) that the picture edit
-is conformed to.
-"""
 import json, os
 import numpy as np, soundfile as sf, pyloudnorm as pyln, librosa
 import fpconfig
@@ -13,10 +6,9 @@ SRC = f"{fpconfig.SRC}/music/soundtracks_"
 OUT = f"{fpconfig.AUDIO}/beds"
 os.makedirs(OUT, exist_ok=True)
 SR = 48000
-XF = 0.040          # crossfade at each splice, seconds
+XF = 0.040
 FPS = 30
 
-# Bar grids and structural moments, in track seconds (from analyze.py, grid.py, phase.py, bars.py)
 TRACKS = {
     "graphite-run": dict(bpm=120.0, bar=2.0, db=lambda k: 1.975 + 2.0 * k, m=dict(
         drop1=15.975, lift=79.975, brk=93.975, launch=95.975, outro=127.975, hit=135.975, end=140.086)),
@@ -29,26 +21,22 @@ TRACKS = {
 }
 
 def B(name, k_from_marker, marker):
-    """A downbeat k bars from a marker (marker itself is a downbeat)."""
     t = TRACKS[name]
     return TRACKS[name]["m"][marker] + k_from_marker * t["bar"]
 
-# Segment plans: list of (track_start, track_end). The last segment is trimmed to the exact length.
 def plans(name):
     t = TRACKS[name]; m = t["m"]; bar = t["bar"]
     P = {}
-    # ---- master, 139 s
     if name == "graphite-run":
         P["master"] = [(0.0, m["end"])]
     elif name == "open-horizon":
         P["master"] = [(B(name, -4, "drop1"), m["end"])]
     elif name == "precision-velocity":
-        a_half = B(name, 8, "drop1")                       # second half of groove A, looped once
+        a_half = B(name, 8, "drop1")
         P["master"] = [(B(name, -7, "drop1"), m["b"]), (a_half, m["b"]),
                        (m["b"], B(name, 16, "launch")), (B(name, 24, "launch"), m["end"])]
     elif name == "the-snap-point":
         P["master"] = [(m["end"] - 139.0, m["end"])]
-    # ---- 67 s: intro tail + drop1 groove, pre-break into the biggest drop, the ending
     if name == "graphite-run":
         P["c67"] = [(B(name, -2, "drop1"), B(name, 14, "drop1")), (B(name, -3, "brk"), B(name, 8, "launch")), (m["outro"], m["end"])]
     elif name == "open-horizon":
@@ -57,7 +45,6 @@ def plans(name):
         P["c67"] = [(B(name, -2, "drop1"), B(name, 13, "drop1")), (B(name, -3, "brk"), B(name, 10, "launch")), (m["hit"] - 4 * bar, m["end"])]
     elif name == "the-snap-point":
         P["c67"] = [(B(name, -2, "drop1"), B(name, 14, "drop1")), (B(name, -3, "brk"), B(name, 9, "launch")), (m["outro"], m["end"])]
-    # ---- 26 s: one bar into drop1, the break into the biggest drop, the last bars
     if name == "graphite-run":
         P["c26"] = [(B(name, -1, "drop1"), B(name, 4, "drop1")), (m["brk"], B(name, 4, "launch")), (m["hit"] - 2 * bar, m["end"])]
     elif name == "open-horizon":
@@ -71,7 +58,6 @@ def plans(name):
 LEN = {"master": 139.0, "c67": 67.0, "c26": 26.0}
 
 def film_markers(name, segs):
-    """Where each structural moment of the track lands in film time, for these segments."""
     out, t0 = {}, 0.0
     for a, b in segs:
         for k, v in TRACKS[name]["m"].items():
@@ -91,7 +77,7 @@ def build(name, cut, segs):
         sa, sb = int(round(a * SR)), int(round(b * SR))
         piece = y[:, max(0, sa - (xf if i else 0)):sb + xf].copy()
         L = piece.shape[1]
-        if i:  # equal-power fade-in over the crossfade, overlapping the previous tail
+        if i:
             ramp = np.sin(np.linspace(0, np.pi / 2, xf)) ** 1
             piece[:, :xf] *= ramp
             start = pos - xf
@@ -106,7 +92,6 @@ def build(name, cut, segs):
         pos = start + (sb - sa) + (xf if i else 0)
         if pos >= n_total: break
     out = out[:, :n_total]
-    # fades: 0.25 s in when the bed starts mid-phrase, 1.5 s out unless the track already ends there
     fi = int(0.25 * SR); out[:, :fi] *= np.linspace(0, 1, fi)
     fo = int(1.5 * SR); out[:, -fo:] *= np.linspace(1, 0, fo) ** 2
     meter = pyln.Meter(SR)

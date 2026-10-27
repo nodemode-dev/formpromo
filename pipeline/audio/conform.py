@@ -1,6 +1,3 @@
-"""Conform the shot list of each cut to each music bed: every shot boundary lands on a bar line of that bed,
-act changes land on the bed's structural moments (drop, break, launch, close). Writes edl/<cut>__<track>.json
-and a CSV of all 12, and prints a summary."""
 import json, glob, csv, os
 import fpconfig
 FPS = 30
@@ -8,18 +5,16 @@ BEDS = f"{fpconfig.AUDIO}/beds"
 OUT = f"{fpconfig.AUDIO}/edl"
 os.makedirs(OUT, exist_ok=True)
 
-# Act II feature cards, in film order: (id, title, ideal bars, min bars, drop priority: lower drops first; None = never drop)
 CARDS = [("C1", "Layers", 2, 2, None), ("C2", "Remove background", 3, 2, None), ("C3", "Adjustment layers", 2, 2, 5),
          ("C4", "Type", 2, 2, 3), ("C5", "Remove anything", 2, 2, 6), ("C6", "Generative Fill", 4, 3, None),
          ("C7", "Layer effects", 2, 2, 7), ("C8", "Film looks", 2, 2, None), ("C9", "Liquify", 2, 2, 2),
          ("C10", "Neural filters", 2, 2, 4), ("C11", "Keyframes", 2, 2, None), ("C12", "PSD in. PSD out.", 1, 1, 1),
          ("C13", "600 megapixels", 1, 1, 0), ("C14", "And everything else", 3, 2, None)]
-GROW = ["C6", "C2", "C14", "C8", "C7", "C11", "C3", "C10"]   # who gets an extra bar when Act II is long
+GROW = ["C6", "C2", "C14", "C8", "C7", "C11", "C3", "C10"]
 
 def fit_cards(n_bars):
     cards = [[c[0], c[1], c[2]] for c in CARDS]
     total = lambda: sum(c[2] for c in cards)
-    # shrink: drop by priority, then trim to minimums
     order = sorted([c for c in CARDS if c[4] is not None], key=lambda c: c[4])
     while total() > n_bars:
         shrinkable = [c for c in cards if c[2] > dict((x[0], x[3]) for x in CARDS)[c[0]]]
@@ -46,18 +41,15 @@ def shots_master(bed):
     close = {"graphite-run": lambda: m["outro"], "open-horizon": lambda: m["loud_end"] - 2 * bar,
              "precision-velocity": lambda: round(launch + 21 * bar, 3), "the-snap-point": lambda: m["outro"]}[tr]()
     S = []
-    # Act I
-    pre = int(round((drop1 - bar) / bar))           # whole bars before the pull-back bar
+    pre = int(round((drop1 - bar) / bar))
     s01 = max(1, round(pre * 0.6))
     S += [("S01", "Neon: PHOTON STUDIO IS DEAD", 0, s01 * bar), ("S02", "Pan to the FORM VIS mural", s01 * bar, drop1 - bar),
           ("S03", "Pull back; Meet formvis. lands on the drop", drop1 - bar, drop1 + 2 * bar)]
-    # Act II
     t = drop1 + 2 * bar
     n = int(round((turn - t) / bar))
     for cid, title, bars in fit_cards(n):
         S.append((cid, title, t, t + bars * bar)); t += bars * bar
     t = turn
-    # Act III before the launch: A1 2 bars, A2 the rest but 4, A3 the last 4 bars (the click lands in the break)
     pre_bars = round((launch - turn) / bar, 2)
     a3 = launch - 4 * bar if pre_bars >= 8 else launch - 3 * bar
     S += [("A1", "formvis works with your AI agents", turn, turn + 2 * bar), ("A2", "Connect: one line, 50 tools", turn + 2 * bar, a3),
@@ -67,7 +59,6 @@ def shots_master(bed):
     a5_end = launch + (post - 2 - tail) * bar
     S += [("A5", "The agent at work (real Claude Code session)", launch + bar, a5_end), ("A6", "Every edit is a step you can undo", a5_end, a5_end + 2 * bar),
           ("A7", "Exports fan out: 1:1, 16:9, 9:16", a5_end + 2 * bar, close)]
-    # Act IV
     if tr == "open-horizon":
         S += [("E1", "Runs where you work", close, close + bar), ("E2", "Free. Open source.", close + bar, m["loud_end"]), ("E3", "End card", m["loud_end"], T)]
     elif tr == "precision-velocity":

@@ -1,18 +1,6 @@
-"""Frame-stepped 4K capture of the real formvis app.
-
-A Shot captures CDP screenshots of the page and gives each one a duration on the film's own clock, so motion lands
-at an exact frame rate however slow the machine is:
-- snap(dur) captures one frame that holds for dur seconds (one frame at the shot's fps by default);
-- move/click/drag/type step the real mouse and keyboard one film frame at a time and capture after each step;
-- realtime(sec) captures as fast as it can for sec of wall time, each frame holding for the real time it covered
-  (used where the app's own clock matters, such as C6's 3-second run);
-- cut(label) marks a processing wait that the film cuts straight through.
-The cursor is a DOM overlay drawn into the page (headless screenshots draw none), so it is baked into the frames.
-save() writes shot.json (frames, durations, events, cursor path) and an ffmpeg concat list; encode() makes the clip.
-"""
 import base64, json, math, os, subprocess, time
 from pathlib import Path
-from lib import sync_playwright, boot, open_file, A  # noqa: F401  (re-exported for shot scripts)
+from lib import sync_playwright, boot, open_file, A  # noqa: F401
 import fpconfig
 
 REC = Path(fpconfig.REC)
@@ -55,10 +43,6 @@ CURSOR_JS = r"""
 """.replace("%ACCENT%", ACCENT)
 
 
-# A film clock for the page's timers and CSS animations. Off, everything runs in real time. On, intervals and timeouts of
-# 16 ms or more, and every CSS animation and transition, follow a manual clock that tick(ms) advances, so the app's own
-# animations (marching ants, the Working spinner, dialog fades) land at exactly the film's rate while capture is slow.
-# Zero-delay timeouts, rAF, workers and the network stay real, so the app's work carries on underneath.
 CLOCK_JS = r"""
 (() => {
   const RS = window.setTimeout.bind(window), RC = window.clearTimeout.bind(window), RSI = window.setInterval.bind(window), RCI = window.clearInterval.bind(window);
@@ -90,7 +74,7 @@ CLOCK_JS = r"""
       for (const r of [...recs.values()]) if (!r.repeat && !r.always && r.late) { recs.delete(r.id); run(r); } },
     tick(ms) {
       const end = now + ms;
-      for (;;) {   // fire what falls due, in order
+      for (;;) {
         let first = null;
         for (const r of recs.values()) if (!r.always && r.due <= end && (!first || r.due < first.due)) first = r;
         if (!first) break;
@@ -108,7 +92,6 @@ RAF2 = "new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() =>
 
 
 def ease(u):
-    """Ease in-out (smoothstep of smoothstep), so moves start and land softly."""
     u = max(0.0, min(1.0, u))
     s = u * u * (3 - 2 * u)
     return s * s * (3 - 2 * s) * 0.35 + s * 0.65
@@ -129,16 +112,15 @@ class Shot:
         self.nfile = 0
         self.t = 0.0
         self.x, self.y, self.kind, self.size = 960.0, 600.0, "arrow", 20
-        self.ring = None   # (start frame index) of the click ring
+        self.ring = None
         self.pressed = False
         pg.evaluate(CURSOR_JS)
         self._cursor()
 
-    # ---- low level -------------------------------------------------------------------------------------------
     def _cursor(self):
         r, a = 0, 0
         if self.ring is not None:
-            k = len(self.frames) - self.ring   # frames since the click
+            k = len(self.frames) - self.ring
             if 0 <= k < 10:
                 u = k / 9
                 r, a = 7 + 22 * (1 - (1 - u) ** 2), 0.95 * (1 - u)
@@ -164,7 +146,6 @@ class Shot:
         return f
 
     def snap(self, dur=None):
-        """One frame, held for dur seconds (one film frame by default)."""
         dur = (1 / self.fps) if dur is None else dur
         self._cursor()
         f = self._grab()
@@ -173,7 +154,6 @@ class Shot:
         return self
 
     def hold(self, sec):
-        """Hold the current picture for sec more seconds; the click ring keeps animating if one is running."""
         n = round(sec * self.fps)
         if self.ring is not None and len(self.frames) - self.ring < 10:
             k = min(n, 10 - (len(self.frames) - self.ring))
@@ -193,7 +173,6 @@ class Shot:
         return self
 
     def cut(self, label, js=None, timeout=600_000, settle=300):
-        """A processing wait the film cuts through: no frames while it runs."""
         t0 = time.time()
         if js:
             self.pg.wait_for_function(js, timeout=timeout, polling=250)
@@ -207,13 +186,10 @@ class Shot:
         if x is not None: self.x, self.y = x, y
         return self
 
-    # ---- mouse ---------------------------------------------------------------------------------------------
     def move(self, x, y, sec=0.45, real=True, arc=0.08):
-        """Glide the cursor to (x, y) over sec seconds; the real mouse follows, so hovers show."""
         n = max(1, round(sec * self.fps))
         x0, y0 = self.x, self.y
         dx, dy = x - x0, y - y0
-        # a slight arc, as a hand moves
         nx, ny = -dy * arc, dx * arc
         for i in range(1, n + 1):
             u = ease(i / n)
@@ -242,7 +218,6 @@ class Shot:
         return self
 
     def at(self, sel, dx=0.5, dy=0.5):
-        """Page coordinates inside the first visible match of sel (fractions of its box)."""
         loc = self.pg.locator(f"{sel} >> visible=true").first
         b = loc.bounding_box()
         if not b:
@@ -254,8 +229,6 @@ class Shot:
         return self.click(x, y, sec, after, label=label or sel)
 
     def drag(self, pts, sec, modifiers=(), label=None):
-        """Press at pts[0], follow the polyline pts over sec seconds, release at the end."""
-        # resample the polyline at equal arc length, one point per film frame
         seg = [math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
         total = sum(seg) or 1
         n = max(2, round(sec * self.fps))
@@ -286,7 +259,6 @@ class Shot:
         self.snap()
         return self
 
-    # ---- keyboard ------------------------------------------------------------------------------------------
     def type(self, text, frames_per_char=3, label=None):
         self.mark("type", text=text, label=label)
         for ch in text:
@@ -295,7 +267,6 @@ class Shot:
         return self
 
     def key(self, combo, cap=None, after=0.2):
-        """Press a shortcut; cap is the keycap text the edit shows (e.g. 'Cmd G')."""
         self.mark("key", combo=combo, cap=cap or combo)
         self.pg.keyboard.press(combo)
         self.snap()
@@ -303,9 +274,7 @@ class Shot:
             self.hold(after)
         return self
 
-    # ---- real time -----------------------------------------------------------------------------------------
     def realtime(self, sec, label=None, done=None):
-        """Capture as fast as possible for sec seconds of wall time; each frame holds for the time it covered."""
         self.mark("realtime", label=label, sec=sec)
         t0 = time.time()
         stamps = []
@@ -327,9 +296,6 @@ class Shot:
         return self
 
     def app_clock(self, sec, label=None, keep=False):
-        """Step the page's film clock (timers and CSS animations) one film frame at a time, capturing after each, so
-        the app's own animations land at exactly the film's rate. The clock goes back to real time afterwards unless
-        keep is set."""
         n = round(sec * self.fps)
         self.mark("app_clock", label=label, sec=sec)
         self.pg.evaluate("window.__clock.on()")
@@ -344,7 +310,6 @@ class Shot:
         self.pg.evaluate("window.__clock.off()")
         return self
 
-    # ---- output --------------------------------------------------------------------------------------------
     def save(self, **meta):
         info = {"name": self.name, "fps": self.fps, "length_s": round(self.t, 4), "size": [round(self.clip["width"] * self.dpr), round(self.clip["height"] * self.dpr)],
                 "frames": self.frames, "events": self.events, "cursor_path": self.path, **meta}
@@ -366,13 +331,10 @@ class Shot:
         return out
 
 
-# ---- page helpers ----
 MAC_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
 
 
 def boot2(p, scale=2, w=1920, h=1080, mac=True):
-    """Boot formvis with the film clock installed before the app's own scripts. mac: the page sees a Mac, so menus
-    show the Command-key shortcuts the film's keycaps use (formvis reads navigator.platform)."""
     from lib import ARGS
     b = p.chromium.launch(args=ARGS)
     kw = {"viewport": {"width": w, "height": h}, "device_scale_factor": scale}
@@ -391,14 +353,12 @@ def boot2(p, scale=2, w=1920, h=1080, mac=True):
 
 
 def doc_to_page(pg, x, y):
-    """Document pixel (x, y) to page CSS pixels, through the current view."""
     return pg.evaluate("""([x,y]) => { const e = window.formvis.engine, v = e.current.viewport;
       const c = document.querySelector('.cv-overlay-canvas'); const r = c.getBoundingClientRect();
       const s = v.toScreen(x, y); return [r.left + s.x * r.width / c.clientWidth, r.top + s.y * r.height / c.clientHeight]; }""", [x, y])
 
 
 def view_region(pg, x0, y0, x1, y1, margin=0.06):
-    """Zoom and pan so the document region fills the canvas area, centred."""
     pg.evaluate("""([x0,y0,x1,y1,m]) => { const e = window.formvis.engine, v = e.current.viewport;
       const w = v.width - (v.constructor.insetRight || 0);
       const z = Math.min(w / ((x1 - x0) * (1 + 2*m)), v.height / ((y1 - y0) * (1 + 2*m)));
@@ -415,13 +375,11 @@ def clear_toasts(pg):
     pg.evaluate("document.querySelectorAll('.cv-toast, [class*=toast]').forEach(t => t.remove())")
 
 
-# ---- menus and panels on camera -------------------------------------------------------------------------------
 def _q(label):
     return json.dumps(label)
 
 
 def menu(s, path, sec=0.45, after=0.3):
-    """Open the menu bar's path on camera: click the top menu, glide through submenus, click the item."""
     s.click_on(f"button.cv-menu-btn:text-is({_q(path[0])})", sec=sec, after=0.18, label=path[0])
     for label in path[1:-1]:
         x, y = s.at(f"[role=menuitem]:has(.cv-menu-label:text-is({_q(label)}))", 0.6, 0.5)
@@ -429,7 +387,7 @@ def menu(s, path, sec=0.45, after=0.3):
         s.hold(0.2)
     x, y = s.at(f"[role=menuitem]:has(.cv-menu-label:text-is({_q(path[-1])}))", 0.3, 0.5)
     if len(path) > 2:
-        s.move(x, s.y, sec=0.22, arc=0)   # straight across into the submenu first
+        s.move(x, s.y, sec=0.22, arc=0)
     s.click(x, y, sec=0.3, after=after, label=path[-1])
     return s
 
@@ -447,7 +405,6 @@ def wait_visible(pg, sel, timeout=120_000):
 
 
 def prep(pg, path, name=None, tool="v"):
-    """Open a picture, name its layer, pick a tool, clear notices: the state a card starts from."""
     open_file(pg, path)
     if name:
         pg.evaluate("([n]) => { const e = window.formvis.engine; e.renameLayer(e.current.activeLayer.id, n); }", [name])
