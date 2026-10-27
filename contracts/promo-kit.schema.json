@@ -115,6 +115,7 @@
             "additionalProperties": false,
             "properties": {
               "bars": { "type": "integer", "minimum": 1, "description": "The bars it runs when it does not flex" },
+              "order": { "type": "integer", "minimum": 0, "description": "Its place in this cut when the cut orders features differently from the kit; features without it keep kit order after those with it" },
               "ideal": { "type": "integer", "minimum": 1 },
               "min": { "type": "integer", "minimum": 1 },
               "drop": { "type": ["integer", "null"], "description": "Drop order when the span is short: lower drops first, null never drops" },
