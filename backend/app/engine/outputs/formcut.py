@@ -92,3 +92,9 @@ class FormCut(Output):
         out.write_bytes(data)
         return {"output": self.name, "project": saved["id"], "file": str(out), "bytes": len(data), "engine": url, "started": bool(where.get("started")),
                 "clips": sum(len(c) for c in tracks.values()), "notes": notes}
+
+    def frames(self, project_id: str, times: list[float], width: int, logs: Path) -> list[bytes]:
+        url = PEER.need(logs)["url"]
+        project = self.rpc(url, "project.get", {"id": project_id})
+        session = PEER.request("POST", f"{url}/api/render/sessions", {"project": project, "width": width}, 120)
+        return [PEER.request("GET", f"{url}/api/render/sessions/{session['id']}/frame?time={t:.4f}", timeout=300, raw=True) for t in times]
