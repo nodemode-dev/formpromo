@@ -2,6 +2,11 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## 2026-10-27, FormEncoder presets and the throttled run
+
+- The Outputs preset fields keep their free text and their datalist; the datalist is now filled from `GET /api/outputs/formencoder/presets` whenever the FormEncoder row reports it is running (and refilled when its address changes or it stops, which puts back the three defaults). Options are keyed by preset id with `patchList`, and the three static options carry the same `data-key`, so the live list replaces them instead of adding to them (the first version showed 96 options, not 93). A datalist is not in the layout, so nothing moves; the field's `title` names the chosen preset. When FormEncoder is not running nothing is fetched and the three defaults stay.
+- The 4x CPU and 562.5 kbps, 150 ms run (window, pick the kit, Use Logo sting, Preview builds and plays, Outputs) found one shift of 0.0000378 on `.kt-check-sum`, the right-aligned Check summary changing width when its text went from empty to "N errors, N notes". It has a fixed width now. Rerun: sum 0, no console errors or warnings.
+
 ## 2026-10-27, the Phase 7 exit run
 
 The exit criterion was run end to end on main under 4x CPU throttle (scratch kit, window opened by `./formpromo`, FormCut and FormVFX both written, a user template saved from a build and built again). It found the Preview page shifting 0.034 when a new result arrived. Fixed:

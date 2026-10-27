@@ -249,6 +249,24 @@ export interface OutputStatus {
   last: { job: string; state: JobState; file?: string; at: number } | null;
 }
 
+export interface EncoderPreset {
+  id: string;
+  name: string;
+  category?: string;
+  format?: string;
+  frameSize?: string;
+  frameRate?: string;
+  system?: boolean;
+}
+
+export interface EncoderPresets {
+  running: boolean;
+  url: string | null;
+  presets: EncoderPreset[];
+  defaults: Record<string, string>;
+  reason?: string;
+}
+
 export interface BuildDocument {
   key: string;
   cut: string;

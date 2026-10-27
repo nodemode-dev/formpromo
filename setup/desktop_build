@@ -1,8 +1,27 @@
 #!/usr/bin/env bash
 set -e
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ARGS=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -h|--help)
+      printf 'usage: ./formpromo desktop build [--config FILE] [--target TRIPLE]\n\nbuilds the window, freezes the engine into src-tauri/binaries, then runs tauri build.\n--config FILE is merged into tauri.conf.json; --target TRIPLE builds the sidecar and the app for that Rust target.\nbundles end up in src-tauri/target/release/bundle (or target/TRIPLE/release/bundle).\n'
+      exit 0 ;;
+    --config) [ $# -ge 2 ] || { printf '[formpromo] error: --config needs a file\n' >&2; exit 2; }
+      case "$2" in /*) cfg="$2" ;; *) cfg="$PWD/$2" ;; esac
+      [ -f "$cfg" ] || { printf '[formpromo] error: config file not found: %s\n' "$2" >&2; exit 2; }
+      ARGS+=(--config "$cfg"); shift 2 ;;
+    --config=*) cfg="${1#--config=}"; case "$cfg" in /*) ;; *) cfg="$PWD/$cfg" ;; esac
+      [ -f "$cfg" ] || { printf '[formpromo] error: config file not found: %s\n' "${1#--config=}" >&2; exit 2; }
+      ARGS+=(--config "$cfg"); shift ;;
+    --target) [ $# -ge 2 ] || { printf '[formpromo] error: --target needs a triple\n' >&2; exit 2; }
+      export FORMPROMO_TARGET="$2"; ARGS+=(--target "$2"); shift 2 ;;
+    --target=*) export FORMPROMO_TARGET="${1#--target=}"; ARGS+=(--target "$FORMPROMO_TARGET"); shift ;;
+    *) ARGS+=("$1"); shift ;;
+  esac
+done
 "$ROOT/setup/build_frontend"
 "$ROOT/setup/freeze_backend"
 cd "$ROOT"
-frontend/node_modules/.bin/tauri build "$@"
-printf '[formpromo] bundles are in src-tauri/target/release/bundle\n'
+frontend/node_modules/.bin/tauri build "${ARGS[@]}"
+printf '[formpromo] bundles are in src-tauri/target/%srelease/bundle\n' "${FORMPROMO_TARGET:+$FORMPROMO_TARGET/}"

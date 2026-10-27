@@ -20,6 +20,19 @@ class FormEncoder(Output):
         where = PEER.locate()
         return {"available": where["running"] or bool(where.get("canStart")), **where}
 
+    def presets(self) -> dict:
+        where = PEER.locate()
+        if not where["running"]:
+            return {"running": False, "url": None, "presets": [], "defaults": PRESETS}
+        try:
+            listed = self.rpc(where["url"], "command.execute", {"command": "preset.list", "params": {}}, 15.0)
+        except (EngineError, OSError, ValueError) as e:
+            return {"running": True, "url": where["url"], "presets": [], "defaults": PRESETS, "reason": str(e)}
+        rows = listed.get("presets") if isinstance(listed, dict) else None
+        keep = ("id", "name", "category", "format", "frameSize", "frameRate", "system")
+        found = [{k: p.get(k) for k in keep} for p in rows or [] if isinstance(p, dict) and p.get("id") and p.get("kind", "encode") == "encode"]
+        return {"running": True, "url": where["url"], "presets": found, "defaults": PRESETS}
+
     def rpc(self, url: str, method: str, params: dict, timeout: float = 600.0):
         reply = PEER.request("POST", f"{url}/api/rpc", {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}, timeout)
         if isinstance(reply, dict) and reply.get("error"):

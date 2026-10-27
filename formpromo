@@ -5,7 +5,17 @@ if [ -x "$ROOT/backend/venv/bin/python" ]; then PY="$ROOT/backend/venv/bin/pytho
 export PYTHONPATH="$ROOT/backend${PYTHONPATH:+:$PYTHONPATH}"
 case "${1:-}" in
   ""|dev) exec "$PY" -m app.launch "$@" ;;
-  install) exec "$ROOT/formpromo_oc_install" ;;
+  install) shift; exec "$ROOT/formpromo_oc_install" "$@" ;;
+  install-desktop) shift; exec "$ROOT/setup/install_desktop" "$@" ;;
+  desktop)
+    sub="${2:-}"
+    [ $# -gt 0 ] && shift
+    [ $# -gt 0 ] && shift
+    case "$sub" in
+      build) exec "$ROOT/setup/desktop_build" "$@" ;;
+      dev) exec "$ROOT/setup/desktop_dev" "$@" ;;
+      *) printf 'usage: ./formpromo desktop build [--config FILE] [--target TRIPLE]\n       ./formpromo desktop dev\n' >&2; exit 2 ;;
+    esac ;;
   serve) shift; exec "$PY" -m app.server "$@" ;;
   mcp) shift; exec "$PY" "$ROOT/setup/mcp_stdio.py" "$@" ;;
   agents) shift; exec "$PY" "$ROOT/setup/agents.py" "$@" ;;
