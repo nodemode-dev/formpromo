@@ -2,6 +2,10 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v2.0.5 · the shipped sample kit is copied before it is used
+
+- Building from `formpromo-sample` used to write `builds/` inside the repo's (or the app bundle's) `examples/formpromo-sample`, which is read-only in an installed app (found while building the template view). `kits.locate` now copies the shipped kit into the kits root the first time it is asked for by name (without `builds` and `.thumbs`) and returns the copy, so builds, thumbnails and edits land in the person's own kits folder and the kit shows in the Kits list. If the copy fails it falls back to the shipped folder as before.
+
 ## v2.0.3 · the sample kit captured to be read
 
 - A critic found the kit's captures unreadable in the films: 1440 x 810 frames of a window whose text is 11 to 13 px, so at 1080p the screens were grey smudges; the intro still and the preview take showed the app's own player empty and black under a red "template needs marker" bar; the gallery captures showed flat colour storyboards. All eight takes and the stills were taken again, 1280 x 720 CSS px at device scale factor 1.5, so frames are 1920 x 1080 JPEGs (quality 87) and the UI text is 16 to 20 px at film size. `shot.json` `size` is [1280, 720], the coordinate space of the event and frame x, y. The kit is 6.7 MB (was 3.9 MB).

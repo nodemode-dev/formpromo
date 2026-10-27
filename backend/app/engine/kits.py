@@ -30,7 +30,11 @@ def locate(ref: str) -> Path:
         return named
     shipped = REPO / "examples" / ref / KIT_FILE
     if ref in SHIPPED and shipped.is_file():
-        return shipped
+        try:
+            shutil.copytree(shipped.parent, named.parent, ignore=shutil.ignore_patterns("builds", ".thumbs"))
+            return named
+        except OSError:
+            return shipped
     raise EngineError(f"no kit {ref!r}: not a kit file, not a folder holding {KIT_FILE}, and not in {root('kits')}")
 
 
