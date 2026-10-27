@@ -146,3 +146,32 @@ def check(ref: str, deep: bool = False) -> tuple[list[str], list[str]]:
         elif deep and ingest.sha256(path) != a["sha256"]:
             errors.append(f"asset {a['id']}: {a['path']} changed since it was ingested")
     return errors, warnings
+
+
+def listing() -> list[dict]:
+    rows = []
+    base = root("kits")
+    if base.is_dir():
+        for f in sorted(base.glob(f"*/{KIT_FILE}")):
+            try:
+                kit = jsonfile.read(f)
+            except EngineError:
+                continue
+            rows.append({"id": kit.get("id", f.parent.name), "name": kit.get("name", ""), "product": (kit.get("info") or {}).get("product", {}).get("name", ""),
+                         "assets": len(kit.get("assets", [])), "claims": len((kit.get("info") or {}).get("claims", [])), "path": str(f.parent)})
+    return rows
+
+
+SECTIONS = ("info", "style", "music", "targets")
+
+
+def update(ref: str, section: str, value, merge: bool = True) -> dict:
+    if section not in SECTIONS:
+        raise EngineError(f"a kit's {section!r} is not changed this way; the sections are {', '.join(SECTIONS)} (assets come in through add)")
+    kit, folder = load(ref)
+    if merge and isinstance(value, dict) and isinstance(kit.get(section), dict):
+        kit[section] = {**kit[section], **value}
+    else:
+        kit[section] = value
+    save(kit, folder)
+    return kit

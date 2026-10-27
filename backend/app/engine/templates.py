@@ -201,3 +201,13 @@ def import_(file: Path, replace: bool = False) -> Path:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(z.read(n))
     return dest
+
+
+def update(tid: str, tpl: dict) -> Path:
+    if tid in builtin():
+        raise EngineError(f"{tid!r} is built in and cannot be changed; duplicate it first")
+    if tid not in user():
+        raise EngineError(f"no user template {tid!r}")
+    if not isinstance(tpl, dict) or tpl.get("id") != tid or tpl.get("origin") != "user":
+        raise EngineError(f"the new document must keep id {tid!r} and origin user")
+    return _save_user(tpl)
