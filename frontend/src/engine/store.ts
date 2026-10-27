@@ -288,8 +288,8 @@ export class Store {
       if (seq !== this.kitSeq || id !== this.state.kitId) return;
       let next = kit;
       for (const p of this.patches.values()) if (p.kit === id) next = { ...next, [p.section]: p.value } as Kit;
-      this.commit('kit', next);
       this.commit('kitCheck', check);
+      this.commit('kit', next);
       this.normaliseSelection();
       void this.refreshBuilds();
     } catch (e) {
@@ -630,7 +630,7 @@ export class Store {
     await this.refreshAgents();
   }
 
-  async answerConsent(id: number, allow: boolean, remember = false): Promise<void> {
+  async answerConsent(id: number, allow: boolean, remember: boolean | 'always' = false): Promise<void> {
     this.commit('asks', this.state.asks.filter((a) => a.id !== id));
     try {
       await this.client.post('/api/agent/agents/consent', { id, allow, remember });

@@ -6,10 +6,10 @@ import sys
 from pathlib import Path
 
 from .. import __version__
-from ..engine.paths import frozen
+from ..engine.paths import bundle_root, frozen
 from . import agent_config as cfg
 
-REPO = Path(__file__).resolve().parents[3]
+REPO = bundle_root()
 BACKEND = REPO / "backend"
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 MANAGED = ("CLAUDE.md", "AGENTS.md", ".mcp.json", ".claude/settings.json", ".codex/config.toml", ".cursor/mcp.json")

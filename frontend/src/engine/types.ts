@@ -213,7 +213,7 @@ export interface PreviewResult {
   markers: Record<string, number>;
   bed_url: string | null;
   shots: Shot[];
-  claims_under_check: Array<{ id: string; text: string; source?: unknown }>;
+  claims_under_check: Array<string | { id: string; text: string; source?: unknown }>;
   notes: string[];
 }
 
@@ -244,6 +244,8 @@ export interface OutputStatus {
   canStart?: boolean;
   frames?: number;
   reason?: string;
+  fix?: string;
+  busy?: boolean;
   last: { job: string; state: JobState; file?: string; at: number } | null;
 }
 
@@ -330,6 +332,7 @@ export interface TermInfo {
   alive?: boolean;
   cols?: number;
   rows?: number;
+  owner?: string;
 }
 
 export interface TermStatus {

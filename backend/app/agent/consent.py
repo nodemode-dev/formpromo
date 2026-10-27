@@ -93,9 +93,9 @@ async def gate(source: str, inapp: bool, tool: str, args: dict, read_only: bool)
     if not reply:
         return f"Nobody answered in the {cfg.APP_NAME} window within {ASK_SECONDS} s. Ask the person to allow the agent there, then retry."
     if reply.get("allow"):
-        if not gated:
+        if not gated and reply.get("remember"):
             _session.add(key)
-            if reply.get("remember"):
+            if reply.get("remember") == "always":
                 data = _read()
                 data["remembered"] = sorted(_remembered() | {key})
                 _write(data)

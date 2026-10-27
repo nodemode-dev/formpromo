@@ -165,7 +165,7 @@ export function syncOptions(select: HTMLSelectElement, options: Array<{ value: s
     create: () => document.createElement('option'),
     update: (node, o) => {
       const opt = node as HTMLOptionElement;
-      if (opt.value !== o.value) opt.value = o.value;
+      if (opt.getAttribute('value') !== o.value) opt.value = o.value;
       setText(opt, o.label);
     },
   });

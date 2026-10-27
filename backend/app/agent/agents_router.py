@@ -43,7 +43,7 @@ async def set_policy(request: Request) -> dict:
 async def answer(request: Request) -> dict:
     require_window(request)
     body = await request.json()
-    if not bus.answer(int(body.get("id", 0)), {"allow": bool(body.get("allow")), "remember": bool(body.get("remember"))}):
+    if not bus.answer(int(body.get("id", 0)), {"allow": bool(body.get("allow")), "remember": "always" if body.get("remember") == "always" else bool(body.get("remember"))}):
         raise HTTPException(404, "no such question is open")
     return {"answered": True}
 

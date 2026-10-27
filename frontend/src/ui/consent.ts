@@ -6,7 +6,7 @@ export function mountConsent(store: Store): void {
   const scrim = el(`<div class="scrim" hidden><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="consent-title" tabindex="-1">
 <div class="dialog-head"><span class="dialog-title" id="consent-title">An agent wants to use FormPromo</span><span class="badge consent-count" hidden></span></div>
 <div class="dialog-body"><div class="consent-who"><span class="consent-icon">${icon('policyAsk', 20)}</span><div><div class="consent-client"></div><div class="consent-tool muted"></div></div></div><p class="consent-detail"></p><p class="consent-note"></p></div>
-<div class="dialog-foot consent-foot"><button type="button" class="btn" data-act="decline">Decline</button><button type="button" class="btn" data-act="session">Allow this agent for the session</button><button type="button" class="btn btn-primary" data-act="once">Allow once</button></div>
+<div class="dialog-foot consent-foot"><button type="button" class="btn" data-act="decline">Decline</button><button type="button" class="btn" data-act="always">Always allow this agent</button><button type="button" class="btn" data-act="session">Allow this agent for the session</button><button type="button" class="btn btn-primary" data-act="once">Allow once</button></div>
 </div></div>`);
   document.getElementById('overlay-root')?.appendChild(scrim);
   const count = q(scrim, '.consent-count');
@@ -15,6 +15,7 @@ export function mountConsent(store: Store): void {
   const detail = q(scrim, '.consent-detail');
   const note = q(scrim, '.consent-note');
   const sessionBtn = q<HTMLButtonElement>(scrim, '[data-act=session]');
+  const alwaysBtn = q<HTMLButtonElement>(scrim, '[data-act=always]');
   let currentId: number | null = null;
   let returnFocus: HTMLElement | null = null;
 
@@ -38,6 +39,7 @@ export function mountConsent(store: Store): void {
     setHidden(count, asks.length < 2);
     setText(count, `${asks.length} waiting`);
     setHidden(sessionBtn, !!ask.always_asks);
+    setHidden(alwaysBtn, !!ask.always_asks);
     if (scrim.hidden) {
       returnFocus = document.activeElement as HTMLElement | null;
       setHidden(scrim, false);
@@ -48,7 +50,7 @@ export function mountConsent(store: Store): void {
   scrim.addEventListener('click', (e) => {
     const act = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;
     if (!act || currentId === null) return;
-    void store.answerConsent(currentId, act !== 'decline', act === 'session');
+    void store.answerConsent(currentId, act !== 'decline', act === 'always' ? 'always' : act === 'session');
   });
   scrim.addEventListener('keydown', (e) => {
     e.stopPropagation();
