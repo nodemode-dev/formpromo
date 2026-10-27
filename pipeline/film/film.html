@@ -763,7 +763,7 @@ B['statement'] = (sh, i) => {
     const line = el('div', '', `position:absolute;left:${W * .08}px;right:${W * .08}px;bottom:${H * .14}px;text-align:center;font-size:${30 * U}px;color:var(--dim);line-height:1.4`, esc(text));
     s.appendChild(line);
     return { root: s, cues: parts.map((_, j) => ({ t: j * per, k: 'tick' })), update(t) {
-      const j = Math.min(parts.length - 1, Math.floor(t / per)), lt = t - j * per;
+      const j = Math.max(0, Math.min(parts.length - 1, Math.floor(t / per))), lt = t - j * per;
       const html = esc(parts[j]);
       if (big.__h !== html) { big.__h = html; big.innerHTML = html; }
       const p = spring(lt, 3, .6);
@@ -867,7 +867,7 @@ B['audiogram'] = (sh, i) => {
       const v = N && f >= 0 ? (at(f - 1, j) + 2 * at(f, j) + at(f + 1, j)) / 4 : .3;
       set(b, { height: (6 + 88 * Math.min(1, v * (.5 + .7 * lvl))).toFixed(1) + '%', opacity: (.4 + .6 * v).toFixed(3) }); });
     if (lines.length) {
-      const j = Math.min(lines.length - 1, Math.floor(t / per)), lt = t - j * per, ws = lines[j].split(' ');
+      const j = Math.max(0, Math.min(lines.length - 1, Math.floor(t / per))), lt = t - j * per, ws = lines[j].split(' ');
       const lit = Math.floor(ws.length * clamp01(lt / (per * .85)));
       const html = ws.map((w, q) => `<span style="color:${q < lit ? 'var(--ink)' : 'rgba(244,244,246,.32)'}">${esc(w)}</span>`).join(' ');
       if (cap.__h !== html) { cap.__h = html; cap.innerHTML = html; }
