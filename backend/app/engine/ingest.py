@@ -99,7 +99,7 @@ def thumbnail(src: Path, dest: Path, kind: str) -> bool:
         import io
 
         from PIL import Image
-        if kind == "image":
+        if kind in ("image", "logo") and src.is_file():
             opened = Image.open(src)
         elif kind == "video":
             data = _video_frame(src)

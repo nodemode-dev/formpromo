@@ -2,6 +2,14 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v2.0.1 · fixes from the independent audit of v2.0.0
+
+- The window chose the kit's first track for any cut, so Use on the sample kit (whose one track has beds only for the Launch film's cuts) ended in "track 'sample-bed' has no bed for cut 's30'" on 38 of 39 templates. `normaliseSelection` now offers only tracks with a bed for the chosen cut and falls back to Silent; changing the cut renormalises the track.
+- Logo assets drew no thumbnail (ingest only thumbnailed `image`), so every kit with a logo logged two 404s. `thumbnail()` takes `logo` like `image`, and the thumb route serves an SVG as itself (`image/svg+xml`; an `img` never runs its script).
+- The engine imported the agent package in two places. `jobs` now gets its broadcaster handed in (`jobs.bind(loop, bus.broadcast)` in `main.lifespan`); `posters` keeps `agent_config` (the identity and data folder, a leaf module), and the skillset's invariant says so.
+- `.fpkit` is gone from the desktop file associations and the open-file argument: no such format exists (PHASE89 Part D 6).
+- `./formpromo --help` lists the dispatcher's own words in its epilog; README and CLAUDE.md no longer describe the app as unfinished; the harness says `FORMPROMO_MCP_URL` is the full `/mcp` address; LICENSES.md gives librosa, soundfile, pyloudnorm, matplotlib and Markdown their real licences from their metadata.
+
 ## v2.0.0 · released through formcompiler (Phase 9)
 
 - formcompiler v0.5.0 carries `apps/formpromo.json` in contract mode: its runners call `./formpromo install`, `./formpromo install-desktop` and `./formpromo desktop build --config <file>` (`call formpromo.bat ...` on Windows), read the version from `src-tauri/tauri.conf.json`, run `python3 setup/build_packages.py --out builds/packages` as the release's `assets` step and stage `builds/packages/*.formpkg` byte for byte. The panel package's version follows `VERSION`, and the extension index entry follows the package manifest, so a release must not be cut before the bump.

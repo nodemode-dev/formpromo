@@ -43,7 +43,7 @@ fn launch_token() -> String {
 fn open_argument() -> Option<String> {
     std::env::args().skip(1).find(|arg| {
         let lower = arg.to_lowercase();
-        (lower.ends_with(".fptemplate") || lower.ends_with(".fpkit")) && std::path::Path::new(arg).exists()
+        lower.ends_with(".fptemplate") && std::path::Path::new(arg).exists()
     })
 }
 

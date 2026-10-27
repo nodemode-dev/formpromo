@@ -64,7 +64,7 @@ The licences above are read from each installed package's own `package.json` (`n
 | rand | MIT OR Apache-2.0 | the launch token | yes |
 | objc2, objc2-app-kit, objc2-foundation | MIT | the macOS title bar inset (macOS builds only) | yes, macOS builds |
 
-Licences are as each crate declares them; the full lock file is `src-tauri/Cargo.lock` once it is generated.
+Licences are as each crate declares them; the full set with versions is in `src-tauri/Cargo.lock`.
 
 ## Pipeline tools (not part of a distributed build)
 
@@ -72,14 +72,18 @@ Licences are as each crate declares them; the full lock file is `src-tauri/Cargo
 | --- | --- | --- |
 | Playwright with Chromium | Apache-2.0 (Playwright), BSD-style (Chromium) | recording takes, rendering the preview frames, and the film output's frames |
 | numpy | BSD-3-Clause | the film output's motion blur, synthesised sound design and the audiogram's spectrum |
+| librosa 1.0.0 | ISC | music analysis (`pipeline/audio/analyze.py`, `./formpromo music analyze`) |
+| soundfile 0.14.0 | BSD-3-Clause | reading and writing beds for analysis |
+| pyloudnorm 0.2.0 | MIT | loudness of beds |
+| matplotlib 3.11.2 | Matplotlib licence (PSF-based, BSD-compatible) | the analysis plots |
+| Markdown 3.11 | BSD-3-Clause | `plan/doc2html.py`, the plan's HTML copies |
+| FFmpeg, ffprobe | LGPL or GPL depending on the build | probing and encoding; always run as a separate program found on the computer, never bundled |
 
 ## Data in the tree
 
 | Data | Licence | Used for |
 | --- | --- | --- |
 | `pipeline/film/world.js`, a 180 by 84 dot mask of the land, rasterised from Natural Earth's 1:110m land polygons (`ne_110m_land`, nvkelso/natural-earth-vector) | Public domain ("All versions of Natural Earth raster + vector map data found on this website are in the public domain", naturalearthdata.com terms of use); credit optional: Made with Natural Earth | the map scene |
-| librosa, soundfile, pyloudnorm, matplotlib | each project's own licence, to be vetted when a build ships them | music analysis and beds |
-| FFmpeg, ffprobe | LGPL or GPL depending on the build | probing and encoding; always run as a separate program found on the computer, never bundled |
 
 ## Fonts named by kits
 

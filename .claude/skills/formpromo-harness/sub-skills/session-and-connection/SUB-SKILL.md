@@ -7,7 +7,7 @@ description: Connecting to the FormPromo engine, consent and approval, and what 
 
 ## The engine
 
-`./formpromo mcp` finds the engine through `FORMPROMO_MCP_URL`, then the `engine.json` it publishes in its data folder, then port 8350, and starts it headless when nothing answers (`FORMPROMO_MCP_AUTOSTART=0` turns that off). It answers only this computer: requests from web pages, other hosts and foreign origins are refused. `./formpromo doctor` reports what is installed and whether the engine answers.
+`./formpromo mcp` finds the engine through `FORMPROMO_MCP_URL` (the full address ending in `/mcp`, such as `http://127.0.0.1:8350/mcp`), then the `engine.json` it publishes in its data folder, then port 8350, and starts it headless when nothing answers (`FORMPROMO_MCP_AUTOSTART=0` turns that off). It answers only this computer: requests from web pages, other hosts and foreign origins are refused. `./formpromo doctor` reports what is installed and whether the engine answers.
 
 ## Consent
 

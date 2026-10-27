@@ -48,8 +48,7 @@
       "entitlements": "entitlements.plist"
     },
     "fileAssociations": [
-      { "ext": ["fptemplate"], "name": "FormPromo Template", "description": "FormPromo template", "role": "Editor", "mimeType": "application/x-formpromo-template" },
-      { "ext": ["fpkit"], "name": "FormPromo Kit", "description": "FormPromo promo kit", "role": "Editor", "mimeType": "application/x-formpromo-kit" }
+      { "ext": ["fptemplate"], "name": "FormPromo Template", "description": "FormPromo template", "role": "Editor", "mimeType": "application/x-formpromo-template" }
     ],
     "createUpdaterArtifacts": false
   }

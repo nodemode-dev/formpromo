@@ -18,6 +18,7 @@ _lock = threading.Lock()
 _pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="formpromo-job")
 _ids = itertools.count(1)
 _loop: asyncio.AbstractEventLoop | None = None
+_broadcast: Callable | None = None
 
 
 def stop(proc) -> None:
@@ -77,15 +78,14 @@ class Job:
             raise Cancelled("cancelled")
 
 
-def bind(loop: asyncio.AbstractEventLoop) -> None:
-    global _loop
-    _loop = loop
+def bind(loop: asyncio.AbstractEventLoop, broadcast: Callable) -> None:
+    global _loop, _broadcast
+    _loop, _broadcast = loop, broadcast
 
 
 def notify(event: dict) -> None:
-    from ..agent.bus import bus
-    if _loop is not None and not _loop.is_closed():
-        asyncio.run_coroutine_threadsafe(bus.broadcast(event), _loop)
+    if _broadcast is not None and _loop is not None and not _loop.is_closed():
+        asyncio.run_coroutine_threadsafe(_broadcast(event), _loop)
 
 
 def _emit(job: Job, force: bool) -> None:

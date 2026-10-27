@@ -130,6 +130,8 @@ def _thumb(kit_id: str, asset_id: str) -> Path:
     asset = _found(kit, asset_id)
     thumb = folder / kits.THUMBS / f"{asset_id}.webp"
     src = (folder / asset["path"]).resolve()
+    if src.is_file() and src.suffix.lower() == ".svg":
+        return src
     if src.exists() and (not thumb.is_file() or (src.is_file() and thumb.stat().st_mtime < src.stat().st_mtime)):
         ingest.thumbnail(src, thumb, asset["kind"])
     if not thumb.is_file():
@@ -142,7 +144,7 @@ async def kit_thumb(request: Request, kit_id: str, asset_id: str) -> FileRespons
     require_window(request)
     kit_folder(kit_id)
     thumb = await asyncio.get_running_loop().run_in_executor(None, _thumb, kit_id, asset_id)
-    return FileResponse(thumb, media_type="image/webp", headers={"cache-control": "private, no-cache"})
+    return FileResponse(thumb, media_type="image/svg+xml" if thumb.suffix.lower() == ".svg" else "image/webp", headers={"cache-control": "private, no-cache"})
 
 
 @router.get("/kits/{kit_id}/asset/{asset_id}/file")

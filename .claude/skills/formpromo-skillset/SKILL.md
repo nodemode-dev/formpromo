@@ -25,7 +25,7 @@ Specialists: `sub-skills/engine-and-contracts/SUB-SKILL.md`, `sub-skills/agent-s
 ## Invariants that break silently
 
 - The resolver's 26 s build on Graphite Run must equal `examples/formvis-launch/c26__graphite-run.document.json`. Any change to resolve.py, the Launch film template or the formvis kit is checked against it.
-- The engine imports neither FastAPI nor the agent package; the service and the agent stack call the engine, never the reverse.
+- The engine imports neither FastAPI nor the agent package, with one exception: `agent/agent_config.py`, the app's identity and data folder, a leaf module that imports nothing from the app. The service and the agent stack call the engine, never the reverse; the job registry gets its broadcaster handed in by `main.lifespan` (`jobs.bind(loop, bus.broadcast)`).
 - Every request reaches a router only through LocalGuard. A new route under `/api/` that changes anything also requires the window session (`require_window`); agents change things only through MCP tools, which pass the consent gate.
 - `backend/app/agent/agent_config.py` is the only file of the agent stack that should differ from the family standard (`AGENT_STACK_STANDARD.md` in the formai.tools sidecar).
 - The FormVFX output has one composer: `FormVFX.compose` runs against an executor, live (`Live`) or recorded (`program.Recorder`). A change to it is checked by building the same cut live and as a replayed program and comparing `project.summary` snapshots; the live output must not change.

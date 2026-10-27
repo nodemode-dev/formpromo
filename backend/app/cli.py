@@ -207,7 +207,9 @@ def music_analyze(args) -> int:
 
 
 def parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="formpromo", description="FormPromo: kits and templates in, promo documents and previews out.")
+    p = argparse.ArgumentParser(prog="formpromo", description="FormPromo: kits and templates in, promo documents and previews out.",
+                                epilog="The dispatcher also takes: (no word) or dev to open the window, serve, mcp, agents, doctor, packages, claude, "
+                                       "install, install-desktop, desktop build|dev. Each answers --help.")
     p.add_argument("--version", action="version", version=f"formpromo {__version__}")
     sub = p.add_subparsers(dest="group", required=True)
 

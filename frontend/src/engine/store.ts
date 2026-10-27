@@ -411,21 +411,23 @@ export class Store {
     const cur = this.state.selection;
     const cuts = t?.cuts.map((c) => c.id) ?? [];
     const aspects = t?.aspects ?? [];
-    const tracks = kit?.music.map((m) => m.id) ?? [];
     const pick = <T>(candidates: Array<T | null | undefined>, allowed: T[]): T | null => {
       for (const c of candidates) if (c !== null && c !== undefined && allowed.includes(c)) return c;
       return allowed[0] ?? null;
     };
+    const cut = pick([cur.cut, want.cut], cuts);
+    const tracks = (kit?.music ?? []).filter((m) => !cut || (m.beds ?? {})[cut]).map((m) => m.id);
     const next: Selection = {
-      cut: pick([cur.cut, want.cut], cuts),
+      cut,
       aspect: pick<Aspect>([cur.aspect, want.aspect], aspects),
-      track: cur.track === '' ? '' : pick([cur.track, want.track], tracks),
+      track: cur.track === '' ? '' : (pick([cur.track, want.track], tracks) ?? ''),
     };
     this.commit('selection', next);
   }
 
   setSelection(patch: Partial<Selection>): void {
     this.commit('selection', { ...this.state.selection, ...patch });
+    if (patch.cut !== undefined && patch.track === undefined) this.normaliseSelection();
     this.prefs.set({ selection: this.state.selection });
   }
 
