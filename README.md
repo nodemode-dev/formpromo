@@ -16,7 +16,7 @@ Agents load `.claude/skills/formpromo-harness/SKILL.md` to make promos and `.cla
 | --- | --- |
 | `.claude/skills/` | `formpromo-harness` (making promos, with the capture, music, timeline and render stages of the film method) and `formpromo-skillset` (changing the code), mirrored to `.agents/skills` |
 | `backend/app/agent/` | The agent stack: request guard, tokens, consent, the MCP server, the stdio relay, client install, terminals, the Claude Code bridge, the agent folder |
-| `backend/tests/` | The family test layers (F1 to F5, F9), run in CI by `.github/workflows/ci.yml` |
+| `backend/tests/` | The family test layers (F1 to F5, F9), run in CI by `.github/workflows/checks.yml` (with the panel package and the window's build) |
 | `setup/` | `agents.py` (sync, install, status, policy), `mcp_stdio.py`, `doctor.py` |
 | `formpromo.config.json` | The workspace and every root the pipeline reads (see Paths) |
 | `pipeline/config.py` | Loads the config; `python3 pipeline/config.py <root>` prints one root. Each pipeline folder has an `fpconfig.py` that imports it |
