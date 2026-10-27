@@ -1,0 +1,28 @@
+.style-root { min-height: 100%; }
+.st-empty { min-height: 240px; }
+.st-grid { display: grid; grid-template-columns: minmax(0, 620px) 440px; gap: var(--space-8); align-items: start; }
+.st-form { display: grid; gap: var(--space-4); min-width: 0; }
+.st-server { height: 16px; min-height: 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.st-sec { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg-2); }
+.st-h { color: var(--text-2); font-size: var(--fs-12); font-weight: 600; letter-spacing: 0.02em; }
+.st-palette { height: 252px; overflow-y: auto; padding-right: var(--space-1); }
+.st-prow { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr) 64px 28px; align-items: center; gap: var(--space-3); height: 36px; }
+.st-pkey { color: var(--text); font-size: var(--fs-12); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-preq { color: var(--text-3); font-size: var(--fs-11); }
+.st-add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 190px) auto; gap: var(--space-3); align-items: center; }
+.st-err, .st-type-err { height: 16px; min-height: 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.st-type { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.st-motion, .st-safe { display: grid; gap: var(--space-4); }
+.st-safe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.st-unset { color: var(--text-disabled); font-weight: 400; }
+.st-seg { height: var(--ctl); }
+
+.st-side { position: sticky; top: 0; display: grid; gap: var(--space-3); }
+.st-card { position: relative; width: 100%; aspect-ratio: 16 / 9; padding: 7% 8%; border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--c-void, var(--film-void)); color: var(--c-text, var(--text)); overflow: hidden; container-type: inline-size; }
+.stc-title { font-family: var(--f-display); font-size: 9cqw; font-weight: 600; line-height: 1.05; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stc-body { margin-top: 3cqw; font-family: var(--f-body); font-size: 3.4cqw; line-height: 1.35; color: var(--c-dim); max-height: 9cqw; overflow: hidden; }
+.stc-mono { position: absolute; left: 8%; bottom: 20%; font-family: var(--f-mono); font-size: 2.8cqw; color: var(--c-accent); }
+.stc-rule { position: absolute; left: 8%; bottom: 29%; width: 18cqw; height: 0.7cqw; border-radius: var(--r-pill); background: var(--c-accent); }
+.stc-strip { position: absolute; left: 0; right: 0; bottom: 0; display: flex; height: 12%; }
+.stc-sw { flex: 1; background: var(--sw); }
+.st-caption { color: var(--text-3); font-size: var(--fs-11); line-height: 1.5; }
