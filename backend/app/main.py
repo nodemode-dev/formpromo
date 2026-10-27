@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from . import __version__
+from . import __version__, panel
 from .agent import agent_config as cfg
 from .agent import agents_router, claude_router, discovery, install_router, mcp_router, terminal, terminal_router
 from .agent.local_guard import LocalGuard
@@ -26,7 +26,9 @@ async def lifespan(app: FastAPI):
         discovery.publish(cfg.engine_port(), __version__)
     except OSError:
         pass
+    await panel.start()
     yield
+    await panel.stop()
     jobs.shutdown()
     terminal.close_all()
     discovery.withdraw()
