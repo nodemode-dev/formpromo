@@ -69,6 +69,9 @@ TOOLS = [
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "stage": {"type": "boolean"}}, ["kit", "template", "cut"]),
     _tool("approval_status", "Whether outside agents are asked, allowed or blocked, and which are approved for this session.", {}, read_only=True),
     _tool("outputs", "The outputs FormPromo can realise a build as (preview, formcut), and whether each one's app is running or can be started here.", {}, read_only=True),
+    _tool("export_film", "Build, then render the finished MP4 with FormPromo's own film renderer: the takes with the camera punching in on each click, word-by-word type, the formvis ending, the bed under it. About 2 minutes per 30 s at 1080p. out names the .mp4 or a folder (default: the kit's builds folder); frames renders those frames as PNG stills to look at instead.",
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR,
+           "frames": {"type": "array", "items": {"type": "integer", "minimum": 0}}}, ["kit", "template", "cut"]),
     _tool("export_formcut", "Build a kit and a template for one cut, then have FormCut write it as a real .fc project: media imported, one track per layer, the music bed under it. FormCut is started headless when it is closed. out names the file or folder (default: the kit's builds folder).",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR}, ["kit", "template", "cut"]),
     _tool("preview_frame", "Build, stage the document for FormPromo's own timeline, and render the listed frames (default frame 0) as PNG files when the film root has its render stage. Returns the file paths to look at.",
@@ -194,6 +197,8 @@ def _run(name: str, args: dict, consent_state, owner: str) -> object:
         return _terminal(name, args, owner)
     if name == "outputs":
         return {"outputs": outputs.listing()}
+    if name == "export_film":
+        return _export("film", args)
     if name == "export_formcut":
         return _export("formcut", args)
     if name == "preview_frame":
