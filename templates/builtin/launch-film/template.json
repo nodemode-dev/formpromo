@@ -1,0 +1,228 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "launch-film",
+  "name": "Launch film",
+  "description": "A product launch in four acts on one music bed: a cold open that reveals the app on the first drop, a run of feature cards, an AI agent driving the app, and a close with the price and an end card. A 2:19 master with 67 s and 26 s cutdowns. Every shot is a recording of the real app.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 1,
+  "tags": ["launch", "product", "music-synced", "agent"],
+  "hosts": ["preview", "formcut", "formvfx"],
+  "aspects": ["16:9"],
+  "poster": "poster.webp",
+  "needs": {
+    "markers": ["drop1", "turn", "launch", "close"],
+    "roles": ["intro-image", "opener-take", "logo"],
+    "lists": ["features", "claims"]
+  },
+  "scenes": {
+    "open-hold": {
+      "type": "plate-camera",
+      "act": "Cold open",
+      "label": "The intro picture under a slow push-in",
+      "slots": { "image": { "role": "intro-image" } },
+      "params": { "move": "push", "camera": "s01" },
+      "transition": { "in": 12 }
+    },
+    "open-pan": {
+      "type": "plate-camera",
+      "act": "Cold open",
+      "label": "The camera pans onto the detail the picture is about",
+      "slots": { "image": { "role": "intro-image" } },
+      "params": { "move": "pan", "camera": "s02", "ease_share": 0.82 }
+    },
+    "reveal": {
+      "type": "app-reveal",
+      "act": "Cold open",
+      "label": "Pull back to the whole picture, which lands on the app's canvas; the window floats out on the drop",
+      "slots": {
+        "image": { "role": "intro-image" },
+        "take": { "role": "opener-take" },
+        "lead": { "from": "info.copy.meet" },
+        "name": { "from": "info.product.name" },
+        "by": { "claim": "by-maker" }
+      },
+      "params": { "name_suffix": ".", "land_on": "drop1" }
+    },
+    "feature": {
+      "type": "feature-card",
+      "act": "Features",
+      "label": "One feature, recorded: the window, a zoom panel on the result, the title typed in",
+      "slots": {
+        "title": { "from": "item.title" },
+        "sub": { "from": "item.sub", "fallback": "" },
+        "backs": { "claim": "item.claim" },
+        "take": { "role": "item.take" }
+      }
+    },
+    "wall": {
+      "type": "card-wall",
+      "act": "Features",
+      "label": "A tilted wall of stills of everything the cards did not show",
+      "slots": {
+        "title": { "from": "item.title" },
+        "stills": { "role": "item.take" }
+      }
+    },
+    "agents-turn": {
+      "type": "headline-pills",
+      "act": "Agents",
+      "label": "The turn: which agents drive the app",
+      "slots": {
+        "lead": { "from": "info.copy.agents_lead" },
+        "title": { "from": "info.copy.agents_title" },
+        "pills": { "from": "info.copy.agent_names" },
+        "backs": { "claim": "agents" }
+      }
+    },
+    "agents-setup": {
+      "type": "terminal-type",
+      "act": "Agents",
+      "label": "The one-line setup typed in a terminal, then the tool count",
+      "slots": {
+        "terminal": { "role": "agent-setup" },
+        "title": { "claim": "tools-50" }
+      }
+    },
+    "consent": {
+      "type": "consent",
+      "act": "Agents",
+      "label": "The app asks before an agent changes anything; the click on Allow lands in the music's break",
+      "slots": {
+        "backdrop": { "role": "backdrop" },
+        "take": { "role": "agent-session" },
+        "title": { "from": "info.copy.control_title" },
+        "title_short": { "from": "info.copy.control_title_short" },
+        "sub": { "claim": "consent" }
+      },
+      "params": { "click_on": "brk", "short_below_frames": 100 }
+    },
+    "launch": {
+      "type": "launch-burst",
+      "act": "Agents",
+      "label": "The backdrop rushes past on the biggest drop",
+      "slots": { "image": { "role": "backdrop" } }
+    },
+    "agent-at-work": {
+      "type": "agent-session",
+      "act": "Agents",
+      "label": "The real agent session, sped up: the terminal on one side, the app on the other, the steps lighting up below",
+      "slots": {
+        "backdrop": { "role": "backdrop" },
+        "take": { "role": "agent-session" },
+        "terminal": { "role": "agent-terminal" },
+        "log": { "role": "agent-log" },
+        "tag": { "from": "info.copy.session_tag" }
+      },
+      "params": { "camera_switch_bars": 2 }
+    },
+    "undo": {
+      "type": "take-card",
+      "act": "Agents",
+      "label": "History and undo on the agent's own take",
+      "slots": {
+        "title": { "claim": "undo" },
+        "backdrop": { "role": "backdrop" },
+        "take": { "role": "agent-session" }
+      },
+      "params": { "span_hint": "undo_span" }
+    },
+    "exports": {
+      "type": "export-fan",
+      "act": "Agents",
+      "label": "What the agent exported fans out, one per aspect",
+      "slots": {
+        "backdrop": { "role": "backdrop" },
+        "stills": { "role": "agent-exports" },
+        "labels": { "from": "info.copy.export_labels" }
+      }
+    },
+    "platforms": {
+      "type": "platform-windows",
+      "act": "Close",
+      "label": "The app in a window per platform it runs on",
+      "slots": {
+        "title": { "claim": "platforms" },
+        "sub": { "claim": "browser" },
+        "still": { "role": "platform-still" },
+        "names": { "from": "info.platforms" }
+      },
+      "transition": { "in": 9 }
+    },
+    "price": {
+      "type": "headline",
+      "act": "Close",
+      "label": "One line, typed: the price",
+      "slots": { "title": { "claim": "free" } },
+      "transition": { "in": 9 }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence; the logo pulses on the last hit",
+      "slots": {
+        "logo": { "role": "logo" },
+        "name": { "from": "info.product.name" },
+        "by": { "claim": "by-maker" },
+        "url": { "from": "info.product.url" },
+        "licence": { "claim": "licence-line" }
+      },
+      "params": { "pulse_on": "hit" },
+      "transition": { "in": 9, "out": 14 }
+    }
+  },
+  "cuts": [
+    {
+      "id": "master",
+      "label": "2:19 master",
+      "seconds": 139,
+      "sequence": [
+        { "scene": "open-hold", "timing": { "fill": 0.6 } },
+        { "scene": "open-pan", "timing": { "fill": 0.4 } },
+        { "scene": "reveal", "timing": { "bars": 3 }, "start_at": { "marker": "drop1", "offset_bars": -1 } },
+        { "scene": "feature", "each": "info.features", "scene_for": { "wall": "wall" }, "timing": { "fit": "item" } },
+        { "scene": "agents-turn", "timing": { "bars": 2 }, "start_at": { "marker": "turn" }, "optional": true, "requires": "agent-session" },
+        { "scene": "agents-setup", "timing": { "fill": 1 }, "optional": true, "requires": "agent-setup" },
+        { "scene": "consent", "timing": { "bars": 4 }, "start_at": { "marker": "launch", "offset_bars": -4 }, "optional": true, "requires": "agent-session" },
+        { "scene": "launch", "timing": { "bars": 1 }, "start_at": { "marker": "launch" } },
+        { "scene": "agent-at-work", "timing": { "fill": 1 }, "optional": true, "requires": "agent-session" },
+        { "scene": "undo", "timing": { "bars": 2 }, "optional": true, "requires": "agent-session" },
+        { "scene": "exports", "timing": { "bars": 2 }, "optional": true, "requires": "agent-exports" },
+        { "scene": "platforms", "timing": { "bars": 2 }, "start_at": { "marker": "close" }, "optional": true, "requires": "platform-still" },
+        { "scene": "price", "timing": { "bars": 1 } },
+        { "scene": "end", "timing": { "fill": 1 } }
+      ]
+    },
+    {
+      "id": "c67",
+      "label": "67-second cut",
+      "seconds": 67,
+      "sequence": [
+        { "scene": "open-hold", "timing": { "bars": 1 } },
+        { "scene": "reveal", "timing": { "fill": 1 } },
+        { "scene": "feature", "each": "info.features", "scene_for": { "wall": "wall" }, "timing": { "fit": "item" }, "start_at": { "marker": "drop1", "offset_bars": 1 } },
+        { "scene": "agents-turn", "timing": { "bars": 1 }, "start_at": { "marker": "turn" }, "optional": true, "requires": "agent-session" },
+        { "scene": "consent", "timing": { "fill": 1 }, "optional": true, "requires": "agent-session" },
+        { "scene": "agent-at-work", "timing": { "fill": 1 }, "start_at": { "marker": "launch" }, "optional": true, "requires": "agent-session" },
+        { "scene": "exports", "timing": { "bars": 2 }, "optional": true, "requires": "agent-exports" },
+        { "scene": "price", "timing": { "bars": 2 }, "start_at": { "marker": "close" } },
+        { "scene": "end", "timing": { "fill": 1 } }
+      ]
+    },
+    {
+      "id": "c26",
+      "label": "26-second cut",
+      "seconds": 26,
+      "sequence": [
+        { "scene": "open-hold", "timing": { "fill": 1 } },
+        { "scene": "reveal", "timing": { "bars": 1 }, "start_at": { "marker": "drop1" } },
+        { "scene": "feature", "each": "info.features", "scene_for": { "wall": "wall" }, "timing": { "fit": "item" } },
+        { "scene": "consent", "timing": { "fill": 1 }, "start_at": { "marker": "turn" }, "optional": true, "requires": "agent-session" },
+        { "scene": "agent-at-work", "timing": { "fill": 1 }, "start_at": { "marker": "launch" }, "optional": true, "requires": "agent-session" },
+        { "scene": "price", "timing": { "bars": 1 }, "start_at": { "marker": "close" } },
+        { "scene": "end", "timing": { "fill": 1 } }
+      ]
+    }
+  ]
+}

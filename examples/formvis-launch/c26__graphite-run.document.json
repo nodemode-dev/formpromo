@@ -1,0 +1,357 @@
+{
+  "format": "formpromo-document",
+  "format_version": 1,
+  "kit": {
+    "id": "formvis-launch",
+    "name": "formvis launch"
+  },
+  "template": {
+    "id": "launch-film",
+    "version": "1.0.0",
+    "origin": "builtin"
+  },
+  "cut": "c26",
+  "track": "graphite-run",
+  "aspect": "16:9",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "frames": 780,
+  "bpm": 120.0,
+  "bed": "bed-c26-graphite-run",
+  "markers": {
+    "brk": 300,
+    "close": 600,
+    "drop1": 60,
+    "hit": 720,
+    "launch": 360,
+    "turn": 300
+  },
+  "style": {
+    "palette": {
+      "void": "#050506",
+      "surface": "#17171c",
+      "text": "#f4f4f6",
+      "dim": "#8b8b96",
+      "accent": "#f97316",
+      "paint-1": "#3A7BFF",
+      "paint-2": "#9A5CFF",
+      "paint-3": "#FF4F7A",
+      "paint-4": "#FFAE2B"
+    },
+    "type": {
+      "display": "Inter",
+      "body": "Inter",
+      "mono": "JetBrains Mono"
+    },
+    "motion": {
+      "character": "steady",
+      "max_speed": 1.4,
+      "dissolve_frames": 7
+    }
+  },
+  "shots": [
+    {
+      "id": "S01",
+      "scene": "open-hold",
+      "type": "plate-camera",
+      "start": 0,
+      "frames": 60,
+      "slots": {
+        "image": {
+          "asset": "intro"
+        }
+      },
+      "params": {
+        "move": "push",
+        "camera": "s01"
+      },
+      "transition": {
+        "in": 12
+      }
+    },
+    {
+      "id": "S03",
+      "scene": "reveal",
+      "type": "app-reveal",
+      "start": 60,
+      "frames": 60,
+      "slots": {
+        "image": {
+          "asset": "intro"
+        },
+        "take": {
+          "asset": "S01-S03_opener"
+        },
+        "lead": {
+          "text": "Meet"
+        },
+        "name": {
+          "text": "formvis"
+        },
+        "by": {
+          "text": "by NodeMode",
+          "claim": "by-maker"
+        }
+      },
+      "params": {
+        "name_suffix": ".",
+        "land_on": "drop1"
+      }
+    },
+    {
+      "id": "C2",
+      "scene": "feature",
+      "type": "feature-card",
+      "start": 120,
+      "frames": 60,
+      "slots": {
+        "title": {
+          "text": "Remove background."
+        },
+        "sub": {
+          "text": ""
+        },
+        "take": {
+          "asset": "C2"
+        }
+      }
+    },
+    {
+      "id": "C6",
+      "scene": "feature",
+      "type": "feature-card",
+      "start": 180,
+      "frames": 60,
+      "slots": {
+        "title": {
+          "text": "Generative Fill."
+        },
+        "sub": {
+          "text": ""
+        },
+        "take": {
+          "asset": "C6"
+        }
+      }
+    },
+    {
+      "id": "C8",
+      "scene": "feature",
+      "type": "feature-card",
+      "start": 240,
+      "frames": 60,
+      "slots": {
+        "title": {
+          "text": "Film looks."
+        },
+        "sub": {
+          "text": ""
+        },
+        "take": {
+          "asset": "C8"
+        }
+      }
+    },
+    {
+      "id": "A3",
+      "scene": "consent",
+      "type": "consent",
+      "start": 300,
+      "frames": 60,
+      "slots": {
+        "backdrop": {
+          "asset": "trails"
+        },
+        "take": {
+          "asset": "A3-A6_agent"
+        },
+        "title": {
+          "text": "You stay in control."
+        },
+        "title_short": {
+          "text": "Your AI agent edits it."
+        },
+        "sub": {
+          "text": "Every agent edit is one undoable step. Anything that costs money asks first.",
+          "claim": "consent"
+        }
+      },
+      "params": {
+        "click_on": "brk",
+        "short_below_frames": 100
+      }
+    },
+    {
+      "id": "A5",
+      "scene": "agent-at-work",
+      "type": "agent-session",
+      "start": 360,
+      "frames": 240,
+      "slots": {
+        "backdrop": {
+          "asset": "trails"
+        },
+        "take": {
+          "asset": "A3-A6_agent"
+        },
+        "terminal": {
+          "asset": "A5_terminal"
+        },
+        "log": {
+          "asset": "agent-log"
+        },
+        "tag": {
+          "text": "Real session, sped up"
+        }
+      },
+      "params": {
+        "camera_switch_bars": 2
+      }
+    },
+    {
+      "id": "E2",
+      "scene": "price",
+      "type": "headline",
+      "start": 600,
+      "frames": 60,
+      "slots": {
+        "title": {
+          "text": "Free. Open source.",
+          "claim": "free"
+        }
+      },
+      "transition": {
+        "in": 9
+      }
+    },
+    {
+      "id": "E3",
+      "scene": "end",
+      "type": "end-card",
+      "start": 660,
+      "frames": 120,
+      "slots": {
+        "logo": {
+          "asset": "logo"
+        },
+        "name": {
+          "text": "formvis"
+        },
+        "by": {
+          "text": "by NodeMode",
+          "claim": "by-maker"
+        },
+        "url": {
+          "text": "github.com/nodemode-ai/formvis"
+        },
+        "licence": {
+          "text": "Free and open source · GPL-3.0",
+          "claim": "licence-line"
+        }
+      },
+      "params": {
+        "pulse_on": "hit"
+      },
+      "transition": {
+        "in": 9,
+        "out": 14
+      }
+    }
+  ],
+  "assets": [
+    {
+      "id": "A3-A6_agent",
+      "kind": "take",
+      "path": "rec/A3-A6_agent",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture"
+    },
+    {
+      "id": "A5_terminal",
+      "kind": "still-set",
+      "path": "rec/A5_terminal",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture"
+    },
+    {
+      "id": "C2",
+      "kind": "take",
+      "path": "rec/C2",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture"
+    },
+    {
+      "id": "C6",
+      "kind": "take",
+      "path": "rec/C6",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture"
+    },
+    {
+      "id": "C8",
+      "kind": "take",
+      "path": "rec/C8",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture"
+    },
+    {
+      "id": "S01-S03_opener",
+      "kind": "take",
+      "path": "rec/S01-S03_opener",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture"
+    },
+    {
+      "id": "agent-log",
+      "kind": "session-log",
+      "path": "rec/A3-A6_agent/session.json",
+      "licence": "Owner's Claude Code session log"
+    },
+    {
+      "id": "bed-c26-graphite-run",
+      "kind": "audio",
+      "path": "audio/beds/c26__graphite-run.wav",
+      "licence": "Owner's music (bed cut from the track)"
+    },
+    {
+      "id": "intro",
+      "kind": "image",
+      "path": "src/assets/promo-assets_/MAIN-OPENER_/photon-studio-is-dead_v3.png",
+      "licence": "Owner's image"
+    },
+    {
+      "id": "logo",
+      "kind": "logo",
+      "path": "patchwork/frontend/public/favicon.svg",
+      "licence": "GPL-3.0-only (formvis)"
+    },
+    {
+      "id": "trails",
+      "kind": "image",
+      "path": "src/assets/promo-assets_/remove-bkgd_/pexels-markusspiske-1679719.jpg",
+      "licence": "Pexels License",
+      "credit": "Markus Spiske, Pexels"
+    }
+  ],
+  "claims": [
+    {
+      "id": "by-maker",
+      "text": "by NodeMode",
+      "source": "The app's home screen reads \"formvis by NodeMode\"",
+      "status": "verified"
+    },
+    {
+      "id": "consent",
+      "text": "Every agent edit is one undoable step. Anything that costs money asks first.",
+      "source": "The consent dialog's own wording",
+      "status": "verified"
+    },
+    {
+      "id": "free",
+      "text": "Free. Open source.",
+      "source": "formvis LICENSE, GPL-3.0",
+      "status": "verified"
+    },
+    {
+      "id": "licence-line",
+      "text": "Free and open source · GPL-3.0",
+      "source": "formvis LICENSE",
+      "status": "verified"
+    }
+  ]
+}

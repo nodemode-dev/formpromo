@@ -1,0 +1,1058 @@
+{
+  "format": "formpromo-kit",
+  "format_version": 1,
+  "id": "formvis-launch",
+  "name": "formvis launch",
+  "description": "The kit behind the formvis promo films of v1.0.0 (2:19, 67 s and 26 s on four tracks), written out as data. Paths are relative to the workspace root, so this file belongs there.",
+  "created": "2026-10-27",
+  "info": {
+    "product": {
+      "name": "formvis",
+      "by": "NodeMode",
+      "url": "github.com/nodemode-ai/formvis",
+      "repository": "https://github.com/nodemode-ai/formvis",
+      "licence": "GPL-3.0-only",
+      "logo": "logo"
+    },
+    "claims": [
+      {
+        "id": "by-maker",
+        "text": "by NodeMode",
+        "source": {
+          "kind": "recording",
+          "ref": "The app's home screen reads \"formvis by NodeMode\""
+        },
+        "status": "verified"
+      },
+      {
+        "id": "tools-50",
+        "text": "50 tools.",
+        "source": {
+          "kind": "code",
+          "ref": "tools/list returns 50 in formvis 1.63.0; the docs agree (patch 0005)"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "agents",
+        "text": "Claude Code, Codex and Cursor",
+        "source": {
+          "kind": "doc",
+          "ref": "formvis README",
+          "note": "Claude Code ran the whole brief; Codex and Cursor were not tested"
+        },
+        "status": "check"
+      },
+      {
+        "id": "consent",
+        "text": "Every agent edit is one undoable step. Anything that costs money asks first.",
+        "source": {
+          "kind": "recording",
+          "ref": "The consent dialog's own wording"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "undo",
+        "text": "Every edit is a step you can undo.",
+        "source": {
+          "kind": "recording",
+          "ref": "A3-A6_agent take: Window > History, Cmd Z and Cmd Shift Z"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "local-free",
+        "text": "On your computer. No key, no cost.",
+        "source": {
+          "kind": "doc",
+          "ref": "formvis README, local generation; LaMa ran here on the CPU"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "local-models",
+        "text": "On your machine.",
+        "source": {
+          "kind": "recording",
+          "ref": "The neural filter models ran here on the CPU"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "psd",
+        "text": "PSD in. PSD out.",
+        "source": {
+          "kind": "recording",
+          "ref": "C12 take: exported and reopened with its layers"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "big-documents",
+        "text": "600 megapixels. 4 GB of memory.",
+        "source": {
+          "kind": "doc",
+          "ref": "formvis CHANGELOG 1.63.0",
+          "note": "Opened here at once; painting it was too slow on this machine to film. The plan suggests cutting C13"
+        },
+        "status": "check"
+      },
+      {
+        "id": "platforms",
+        "text": "Runs where you work.",
+        "source": {
+          "kind": "doc",
+          "ref": "formvis README: desktop app on macOS, Windows and Linux",
+          "note": "The README calls the desktop bundles untested; the owner confirmed they can be named"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "browser",
+        "text": "Also in your browser and inside NodeMode.",
+        "source": {
+          "kind": "doc",
+          "ref": "formvis README"
+        },
+        "status": "check"
+      },
+      {
+        "id": "free",
+        "text": "Free. Open source.",
+        "source": {
+          "kind": "doc",
+          "ref": "formvis LICENSE, GPL-3.0"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "licence-line",
+        "text": "Free and open source · GPL-3.0",
+        "source": {
+          "kind": "doc",
+          "ref": "formvis LICENSE"
+        },
+        "status": "verified"
+      }
+    ],
+    "copy": {
+      "meet": "Meet",
+      "agents_lead": "formvis works with",
+      "agents_title": "your AI agents.",
+      "agent_names": [
+        "Claude Code",
+        "Codex",
+        "Cursor"
+      ],
+      "control_title": "You stay in control.",
+      "control_title_short": "Your AI agent edits it.",
+      "session_tag": "Real session, sped up",
+      "export_labels": [
+        "1:1, Instagram",
+        "16:9, X",
+        "9:16, Stories"
+      ],
+      "wall_title": "And everything else."
+    },
+    "features": [
+      {
+        "id": "C1",
+        "title": "Layers.",
+        "take": "C1",
+        "cuts": {
+          "master": {
+            "ideal": 2,
+            "min": 2,
+            "drop": null
+          }
+        }
+      },
+      {
+        "id": "C2",
+        "title": "Remove background.",
+        "take": "C2",
+        "cuts": {
+          "master": {
+            "ideal": 3,
+            "min": 2,
+            "drop": null,
+            "grow": 1
+          },
+          "c67": {
+            "bars": 2
+          },
+          "c26": {
+            "bars": 1
+          }
+        }
+      },
+      {
+        "id": "C3",
+        "title": "Adjustment layers.",
+        "take": "C3",
+        "cuts": {
+          "master": {
+            "ideal": 2,
+            "min": 2,
+            "drop": 5,
+            "grow": 6
+          },
+          "c67": {
+            "bars": 1
+          }
+        }
+      },
+      {
+        "id": "C4",
+        "title": "Type.",
+        "take": "C4",
+        "retitle": {
+          "text": "Warp.",
+          "at_event": "warped"
+        },
+        "cuts": {
+          "master": {
+            "ideal": 2,
+            "min": 2,
+            "drop": 3
+          },
+          "c67": {
+            "bars": 1,
+            "drop": 1
+          }
+        }
+      },
+      {
+        "id": "C5",
+        "title": "Remove anything.",
+        "sub": "On your computer. No key, no cost.",
+        "claim": "local-free",
+        "take": "C5",
+        "cuts": {
+          "master": {
+            "ideal": 2,
+            "min": 2,
+            "drop": 6
+          }
+        }
+      },
+      {
+        "id": "C6",
+        "title": "Generative Fill.",
+        "take": "C6",
+        "cuts": {
+          "master": {
+            "ideal": 4,
+            "min": 3,
+            "drop": null,
+            "grow": 0
+          },
+          "c67": {
+            "bars": 3
+          },
+          "c26": {
+            "bars": 1
+          }
+        }
+      },
+      {
+        "id": "C7",
+        "title": "Layer effects.",
+        "take": "C7",
+        "cuts": {
+          "master": {
+            "ideal": 2,
+            "min": 2,
+            "drop": 7,
+            "grow": 4
+          }
+        }
+      },
+      {
+        "id": "C8",
+        "title": "Film looks.",
+        "take": "C8",
+        "cuts": {
+          "master": {
+            "ideal": 2,
+            "min": 2,
+            "drop": null,
+            "grow": 3
+          },
+          "c67": {
+            "bars": 1
+          },
+          "c26": {
+            "bars": 1,
+            "grow": 0
+          }
+        }
+      },
+      {
+        "id": "C9",
+        "title": "Liquify.",
+        "take": "C9",
+        "wide": true,
+        "cuts": {
+          "master": {
+            "ideal": 2,
+            "min": 2,
+            "drop": 2
+          },
+          "c67": {
+            "bars": 1,
+            "drop": 0
+          }
+        }
+      },
+      {
+        "id": "C10",
+        "title": "Neural filters.",
+        "sub": "On your machine.",
+        "claim": "local-models",
+        "take": "C10",
+        "wide": true,
+        "cuts": {
+          "master": {
+            "ideal": 2,
+            "min": 2,
+            "drop": 4,
+            "grow": 7
+          },
+          "c67": {
+            "bars": 1
+          }
+        }
+      },
+      {
+        "id": "C11",
+        "title": "Keyframes. Video out.",
+        "take": "C11",
+        "cuts": {
+          "master": {
+            "ideal": 2,
+            "min": 2,
+            "drop": null,
+            "grow": 5
+          },
+          "c67": {
+            "bars": 1
+          }
+        }
+      },
+      {
+        "id": "C12",
+        "title": "PSD in. PSD out.",
+        "claim": "psd",
+        "take": "C12",
+        "cuts": {
+          "master": {
+            "ideal": 1,
+            "min": 1,
+            "drop": 1
+          }
+        }
+      },
+      {
+        "id": "C13",
+        "title": "600 megapixels. 4 GB of memory.",
+        "claim": "big-documents",
+        "take": "C13",
+        "wide": true,
+        "cuts": {
+          "master": {
+            "ideal": 1,
+            "min": 1,
+            "drop": 0
+          }
+        }
+      },
+      {
+        "id": "C14",
+        "kind": "wall",
+        "title": "And everything else.",
+        "take": "C14_wall",
+        "cuts": {
+          "master": {
+            "ideal": 3,
+            "min": 2,
+            "drop": null,
+            "grow": 2
+          },
+          "c67": {
+            "bars": 2,
+            "grow": 0
+          }
+        }
+      }
+    ],
+    "platforms": [
+      "macOS",
+      "Windows",
+      "Linux"
+    ]
+  },
+  "style": {
+    "palette": {
+      "void": "#050506",
+      "surface": "#17171c",
+      "text": "#f4f4f6",
+      "dim": "#8b8b96",
+      "accent": "#f97316",
+      "paint-1": "#3A7BFF",
+      "paint-2": "#9A5CFF",
+      "paint-3": "#FF4F7A",
+      "paint-4": "#FFAE2B"
+    },
+    "type": {
+      "display": "Inter",
+      "body": "Inter",
+      "mono": "JetBrains Mono"
+    },
+    "motion": {
+      "character": "steady",
+      "max_speed": 1.4,
+      "dissolve_frames": 7
+    }
+  },
+  "assets": [
+    {
+      "id": "intro",
+      "kind": "image",
+      "role": "intro-image",
+      "path": "src/assets/promo-assets_/MAIN-OPENER_/photon-studio-is-dead_v3.png",
+      "licence": "Owner's image",
+      "hints": {
+        "camera": {
+          "s01": {
+            "cx": 0.5,
+            "cy": 0.45,
+            "z0": 1.0,
+            "z1": 1.06
+          },
+          "s02": {
+            "cx": 0.72,
+            "cy": 0.56,
+            "z": 1.8
+          }
+        },
+        "canvas_rect": [
+          84,
+          174,
+          1227,
+          818
+        ]
+      }
+    },
+    {
+      "id": "trails",
+      "kind": "image",
+      "role": "backdrop",
+      "path": "src/assets/promo-assets_/remove-bkgd_/pexels-markusspiske-1679719.jpg",
+      "licence": "Pexels License",
+      "credit": "Markus Spiske, Pexels"
+    },
+    {
+      "id": "logo",
+      "kind": "logo",
+      "role": "logo",
+      "path": "patchwork/frontend/public/favicon.svg",
+      "licence": "GPL-3.0-only (formvis)"
+    },
+    {
+      "id": "S01-S03_opener",
+      "kind": "take",
+      "path": "rec/S01-S03_opener",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture",
+      "role": "opener-take"
+    },
+    {
+      "id": "C1",
+      "kind": "take",
+      "path": "rec/C1",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture"
+    },
+    {
+      "id": "C2",
+      "kind": "take",
+      "path": "rec/C2",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture"
+    },
+    {
+      "id": "C3",
+      "kind": "take",
+      "path": "rec/C3",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture"
+    },
+    {
+      "id": "C4",
+      "kind": "take",
+      "path": "rec/C4",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture"
+    },
+    {
+      "id": "C5",
+      "kind": "take",
+      "path": "rec/C5",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture"
+    },
+    {
+      "id": "C6",
+      "kind": "take",
+      "path": "rec/C6",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture"
+    },
+    {
+      "id": "C7",
+      "kind": "take",
+      "path": "rec/C7",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture"
+    },
+    {
+      "id": "C8",
+      "kind": "take",
+      "path": "rec/C8",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture"
+    },
+    {
+      "id": "C9",
+      "kind": "take",
+      "path": "rec/C9",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture"
+    },
+    {
+      "id": "C10",
+      "kind": "take",
+      "path": "rec/C10",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture"
+    },
+    {
+      "id": "C11",
+      "kind": "take",
+      "path": "rec/C11",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture"
+    },
+    {
+      "id": "C12",
+      "kind": "take",
+      "path": "rec/C12",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture"
+    },
+    {
+      "id": "C13",
+      "kind": "take",
+      "path": "rec/C13",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture"
+    },
+    {
+      "id": "C14_wall",
+      "kind": "still-set",
+      "path": "rec/C14_wall",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture",
+      "role": "wall-stills"
+    },
+    {
+      "id": "A2_terminal",
+      "kind": "still-set",
+      "path": "rec/A2_terminal",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture",
+      "role": "agent-setup"
+    },
+    {
+      "id": "A3-A6_agent",
+      "kind": "take",
+      "path": "rec/A3-A6_agent",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture",
+      "role": "agent-session",
+      "hints": {
+        "consent_click": "Allow",
+        "undo_span": [
+          98.9,
+          106
+        ],
+        "session_start": 61.09,
+        "session_end": 154.95
+      }
+    },
+    {
+      "id": "A5_terminal",
+      "kind": "still-set",
+      "path": "rec/A5_terminal",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture",
+      "role": "agent-terminal"
+    },
+    {
+      "id": "agent-log",
+      "kind": "session-log",
+      "role": "agent-log",
+      "path": "rec/A3-A6_agent/session.json",
+      "licence": "Owner's Claude Code session log",
+      "hints": {
+        "steps": [
+          [
+            "New backdrop",
+            61.2
+          ],
+          [
+            "Cut out",
+            63.0
+          ],
+          [
+            "Light matched",
+            77.0
+          ],
+          [
+            "Light leak",
+            87.2
+          ],
+          [
+            "Headline",
+            87.8
+          ],
+          [
+            "Fade-in",
+            106.8
+          ],
+          [
+            "Exported",
+            127.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "A7_exports",
+      "kind": "still-set",
+      "path": "rec/A7_exports",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture",
+      "role": "agent-exports"
+    },
+    {
+      "id": "E1_still",
+      "kind": "still-set",
+      "path": "rec/E1_still",
+      "licence": "Recording of formvis (GPL-3.0-only), owner's capture",
+      "role": "platform-still"
+    },
+    {
+      "id": "font-display",
+      "kind": "font",
+      "path": "fonts/Inter",
+      "licence": "SIL Open Font License 1.1"
+    },
+    {
+      "id": "font-mono",
+      "kind": "font",
+      "path": "fonts/JetBrainsMono",
+      "licence": "SIL Open Font License 1.1"
+    },
+    {
+      "id": "track-graphite-run",
+      "kind": "audio",
+      "path": "src/music/soundtracks_/graphite-run.wav",
+      "licence": "Owner's music"
+    },
+    {
+      "id": "bed-master-graphite-run",
+      "kind": "audio",
+      "path": "audio/beds/master__graphite-run.wav",
+      "licence": "Owner's music (bed cut from the track)"
+    },
+    {
+      "id": "bed-c67-graphite-run",
+      "kind": "audio",
+      "path": "audio/beds/c67__graphite-run.wav",
+      "licence": "Owner's music (bed cut from the track)"
+    },
+    {
+      "id": "bed-c26-graphite-run",
+      "kind": "audio",
+      "path": "audio/beds/c26__graphite-run.wav",
+      "licence": "Owner's music (bed cut from the track)"
+    },
+    {
+      "id": "track-open-horizon",
+      "kind": "audio",
+      "path": "src/music/soundtracks_/open-horizon.wav",
+      "licence": "Owner's music"
+    },
+    {
+      "id": "bed-master-open-horizon",
+      "kind": "audio",
+      "path": "audio/beds/master__open-horizon.wav",
+      "licence": "Owner's music (bed cut from the track)"
+    },
+    {
+      "id": "bed-c67-open-horizon",
+      "kind": "audio",
+      "path": "audio/beds/c67__open-horizon.wav",
+      "licence": "Owner's music (bed cut from the track)"
+    },
+    {
+      "id": "bed-c26-open-horizon",
+      "kind": "audio",
+      "path": "audio/beds/c26__open-horizon.wav",
+      "licence": "Owner's music (bed cut from the track)"
+    },
+    {
+      "id": "track-precision-velocity",
+      "kind": "audio",
+      "path": "src/music/soundtracks_/precision-velocity.wav",
+      "licence": "Owner's music"
+    },
+    {
+      "id": "bed-master-precision-velocity",
+      "kind": "audio",
+      "path": "audio/beds/master__precision-velocity.wav",
+      "licence": "Owner's music (bed cut from the track)"
+    },
+    {
+      "id": "bed-c67-precision-velocity",
+      "kind": "audio",
+      "path": "audio/beds/c67__precision-velocity.wav",
+      "licence": "Owner's music (bed cut from the track)"
+    },
+    {
+      "id": "bed-c26-precision-velocity",
+      "kind": "audio",
+      "path": "audio/beds/c26__precision-velocity.wav",
+      "licence": "Owner's music (bed cut from the track)"
+    },
+    {
+      "id": "track-the-snap-point",
+      "kind": "audio",
+      "path": "src/music/soundtracks_/the-snap-point.wav",
+      "licence": "Owner's music"
+    },
+    {
+      "id": "bed-master-the-snap-point",
+      "kind": "audio",
+      "path": "audio/beds/master__the-snap-point.wav",
+      "licence": "Owner's music (bed cut from the track)"
+    },
+    {
+      "id": "bed-c67-the-snap-point",
+      "kind": "audio",
+      "path": "audio/beds/c67__the-snap-point.wav",
+      "licence": "Owner's music (bed cut from the track)"
+    },
+    {
+      "id": "bed-c26-the-snap-point",
+      "kind": "audio",
+      "path": "audio/beds/c26__the-snap-point.wav",
+      "licence": "Owner's music (bed cut from the track)"
+    }
+  ],
+  "music": [
+    {
+      "id": "graphite-run",
+      "asset": "track-graphite-run",
+      "title": "Graphite Run",
+      "bpm": 120.0,
+      "beds": {
+        "master": {
+          "asset": "bed-master-graphite-run",
+          "seconds": 139.0,
+          "bar_seconds": 2.0,
+          "markers": {
+            "brk": 93.967,
+            "close": 127.967,
+            "drop1": 15.967,
+            "hit": 135.967,
+            "launch": 95.967,
+            "lift": 79.967,
+            "outro": 127.967,
+            "turn": 79.967
+          }
+        },
+        "c67": {
+          "asset": "bed-c67-graphite-run",
+          "seconds": 67.0,
+          "bar_seconds": 2.0,
+          "markers": {
+            "brk": 38.0,
+            "close": 56.0,
+            "drop1": 4.0,
+            "hit": 64.0,
+            "launch": 40.0,
+            "outro": 56.0,
+            "turn": 32.0
+          }
+        },
+        "c26": {
+          "asset": "bed-c26-graphite-run",
+          "seconds": 26.0,
+          "bar_seconds": 2.0,
+          "markers": {
+            "brk": 10.0,
+            "close": 20.0,
+            "drop1": 2.0,
+            "hit": 24.0,
+            "launch": 12.0,
+            "turn": 10.0
+          }
+        }
+      }
+    },
+    {
+      "id": "open-horizon",
+      "asset": "track-open-horizon",
+      "title": "Open Horizon",
+      "bpm": 120.0,
+      "beds": {
+        "master": {
+          "asset": "bed-master-open-horizon",
+          "seconds": 139.0,
+          "bar_seconds": 2.0,
+          "markers": {
+            "brk": 102.0,
+            "brk1": 54.0,
+            "close": 130.0,
+            "drop1": 8.0,
+            "drop2": 56.0,
+            "launch": 104.0,
+            "loud_end": 134.0,
+            "soft": 86.0,
+            "turn": 86.0
+          }
+        },
+        "c67": {
+          "asset": "bed-c67-open-horizon",
+          "seconds": 67.0,
+          "bar_seconds": 2.0,
+          "markers": {
+            "brk": 38.0,
+            "close": 54.0,
+            "drop1": 4.0,
+            "launch": 40.0,
+            "loud_end": 62.0,
+            "turn": 32.0
+          }
+        },
+        "c26": {
+          "asset": "bed-c26-open-horizon",
+          "seconds": 26.0,
+          "bar_seconds": 2.0,
+          "markers": {
+            "brk": 10.0,
+            "close": 20.0,
+            "drop1": 2.0,
+            "launch": 12.0,
+            "loud_end": 22.0,
+            "turn": 10.0
+          }
+        }
+      }
+    },
+    {
+      "id": "precision-velocity",
+      "asset": "track-precision-velocity",
+      "title": "Precision Velocity",
+      "bpm": 124.0,
+      "beds": {
+        "master": {
+          "asset": "bed-master-precision-velocity",
+          "seconds": 139.0,
+          "bar_seconds": 1.9355,
+          "markers": {
+            "b": 60.0,
+            "brk": 73.533,
+            "close": 116.133,
+            "d": 110.333,
+            "drop1": 13.533,
+            "hit": 137.433,
+            "launch": 75.5,
+            "outro": 121.933,
+            "turn": 60.0
+          }
+        },
+        "c67": {
+          "asset": "bed-c67-precision-velocity",
+          "seconds": 67.0,
+          "bar_seconds": 1.9355,
+          "markers": {
+            "brk": 34.833,
+            "close": 56.133,
+            "drop1": 3.867,
+            "hit": 63.867,
+            "launch": 36.767,
+            "turn": 29.033
+          }
+        },
+        "c26": {
+          "asset": "bed-c26-precision-velocity",
+          "seconds": 26.0,
+          "bar_seconds": 1.9355,
+          "markers": {
+            "brk": 9.667,
+            "close": 19.367,
+            "drop1": 1.933,
+            "hit": 23.233,
+            "launch": 11.6,
+            "turn": 9.667
+          }
+        }
+      }
+    },
+    {
+      "id": "the-snap-point",
+      "asset": "track-the-snap-point",
+      "title": "The Snap Point",
+      "bpm": 124.0,
+      "beds": {
+        "master": {
+          "asset": "bed-master-the-snap-point",
+          "seconds": 139.0,
+          "bar_seconds": 1.9355,
+          "markers": {
+            "brk": 95.233,
+            "brk1": 46.867,
+            "close": 127.667,
+            "drop1": 15.9,
+            "drop2": 48.8,
+            "launch": 96.7,
+            "outro": 127.667,
+            "swell": 0.433,
+            "turn": 83.633
+          }
+        },
+        "c67": {
+          "asset": "bed-c67-the-snap-point",
+          "seconds": 67.0,
+          "bar_seconds": 1.9355,
+          "markers": {
+            "brk": 36.767,
+            "close": 55.667,
+            "drop1": 3.867,
+            "launch": 38.267,
+            "outro": 55.667,
+            "turn": 30.967
+          }
+        },
+        "c26": {
+          "asset": "bed-c26-the-snap-point",
+          "seconds": 26.0,
+          "bar_seconds": 1.9355,
+          "markers": {
+            "brk": 9.667,
+            "close": 18.9,
+            "drop1": 1.933,
+            "launch": 11.167,
+            "turn": 9.667
+          }
+        }
+      }
+    }
+  ],
+  "targets": [
+    {
+      "id": "master-graphite-run",
+      "cut": "master",
+      "aspect": "16:9",
+      "track": "graphite-run",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "master-open-horizon",
+      "cut": "master",
+      "aspect": "16:9",
+      "track": "open-horizon",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "master-precision-velocity",
+      "cut": "master",
+      "aspect": "16:9",
+      "track": "precision-velocity",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "master-the-snap-point",
+      "cut": "master",
+      "aspect": "16:9",
+      "track": "the-snap-point",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "c67-graphite-run",
+      "cut": "c67",
+      "aspect": "16:9",
+      "track": "graphite-run",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "c67-open-horizon",
+      "cut": "c67",
+      "aspect": "16:9",
+      "track": "open-horizon",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "c67-precision-velocity",
+      "cut": "c67",
+      "aspect": "16:9",
+      "track": "precision-velocity",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "c67-the-snap-point",
+      "cut": "c67",
+      "aspect": "16:9",
+      "track": "the-snap-point",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "c26-graphite-run",
+      "cut": "c26",
+      "aspect": "16:9",
+      "track": "graphite-run",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "c26-open-horizon",
+      "cut": "c26",
+      "aspect": "16:9",
+      "track": "open-horizon",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "c26-precision-velocity",
+      "cut": "c26",
+      "aspect": "16:9",
+      "track": "precision-velocity",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "c26-the-snap-point",
+      "cut": "c26",
+      "aspect": "16:9",
+      "track": "the-snap-point",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080
+    }
+  ]
+}
