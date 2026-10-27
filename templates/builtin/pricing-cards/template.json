@@ -5,7 +5,7 @@
   "name": "Pricing or plan cards",
   "description": "The plan as a card: its name, the price from the kit's claim, everything included ticked off one line at a time, a button, then the end card.",
   "origin": "builtin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "wave": 2,
   "tags": [
     "pricing",
@@ -37,6 +37,14 @@
       "type": "plan-card",
       "act": "Plan",
       "label": "The plan card with everything included",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      },
       "slots": {
         "plan": {
           "from": "info.copy.plan_name",

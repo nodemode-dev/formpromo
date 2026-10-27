@@ -54,6 +54,7 @@ const slotAsset = (sh, n) => { const s = sh.slots && sh.slots[n]; const r = Arra
 const beat = 60 / (F.bpm || 120);
 const slotAssets = (sh, n) => { const s = sh.slots && sh.slots[n]; return (Array.isArray(s) ? s : s ? [s] : []).flatMap(r => !r || !r.asset ? [] : Array.isArray(r.asset) ? r.asset : [r.asset]).map(id => F.assets[id]).filter(Boolean); };
 const stillOf = (a, end) => !a ? null : a.frames ? { url: a.dir + '/' + a.frames[end === false ? 0 : a.frames.length - 1].file, w: a.w, h: a.h } : a;
+const lay = sh => (sh.params && sh.params.layout) || (PORTRAIT ? 'stack' : 'row');
 const ordinal = (i, types) => F.shots.slice(0, i).filter(x => types.includes(x.type)).length;
 function cover(img, a, w, h, z, fx, fy) {
   const s = Math.max(w / a.w, h / a.h) * (z || 1), x = (w - a.w * s) * (fx === undefined ? .5 : fx), y = (h - a.h * s) * (fy === undefined ? .5 : fy);
@@ -120,7 +121,8 @@ function takeAt(take, tt) {
 }
 
 function productShot(scene, take, t0, dur, opts) {
-  const cw = opts.w || (PORTRAIT ? W * .92 : W * .86), ch = opts.h || (PORTRAIT ? Math.min(H * .62, cw * .9) : cw * take.h / take.w);
+  const stk = opts.stack === undefined ? PORTRAIT : opts.stack;
+  const cw = opts.w || (stk ? W * .92 : W * .86), ch = opts.h || (stk ? Math.min(H * .62, cw * .9) : cw * take.h / take.w);
   const cx = opts.x !== undefined ? opts.x : (W - cw) / 2, cy = opts.y !== undefined ? opts.y : (H - ch) / 2 + (opts.dy || 0);
   const card = el('div', 'card', `left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;` +
     `border-radius:${18 * U}px;box-shadow:0 ${40 * U}px ${90 * U}px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.09)`);
@@ -190,10 +192,11 @@ B['feature-card'] = B['take-card'] = (sh, i) => {
   const title = slotText(sh, 'title') || slotText(sh, 'name');
   const dur = sh.frames / FPS, card = Math.min(dur * .45, Math.max(.8, Math.min(1.6, .5 + .3 * title.split(' ').length)));
   const typeBox = el('div', 'stage'); s.appendChild(typeBox);
-  const big = words(typeBox, title, (PORTRAIT ? 120 : 132) * U, 700, { accentLast: true, style: ord % 4 === 2 ? 'blur' : 'rise' }); big.line.style.top = (H / 2 - 80 * U) + 'px';
+  const stack = lay(sh) === 'stack';
+  const big = words(typeBox, title, (stack ? 120 : 132) * U, 700, { accentLast: true, style: ord % 4 === 2 ? 'blur' : 'rise' }); big.line.style.top = (H / 2 - 80 * U) + 'px';
   const take = slotAsset(sh, 'take');
   const prod = el('div', 'stage'); s.appendChild(prod);
-  const shot = take && take.frames ? productShot(prod, take, card, dur - card, {}) : null;
+  const shot = take && take.frames ? productShot(prod, take, card, dur - card, { stack }) : null;
   return { root: s, cues: [{ t: 0, k: 'whoosh' }].concat(shot ? [{ t: card, k: 'cut' }] : [], shot ? shot.clicks.map(c => ({ t: c, k: 'click' })) : []), update(t) {
     const inProduct = t >= card && shot;
     set(typeBox, { display: inProduct ? 'none' : 'block' }); set(prod, { display: inProduct ? 'block' : 'none' });
@@ -205,12 +208,17 @@ B['feature-split'] = (sh, i, take) => {
   const dur = sh.frames / FPS, enter = .14;
   const title = slotText(sh, 'title') || slotText(sh, 'name');
   const box = el('div', 'stage'); s.appendChild(box);
-  const big = words(box, title, (PORTRAIT ? 96 : 92) * U, 700, { accentLast: true });
+  const L = lay(sh), stack = L === 'stack';
+  const big = words(box, title, (stack ? 96 : 92) * U, 700, { accentLast: true });
   const st = big.line.style; st.whiteSpace = 'normal'; st.textWrap = 'balance'; st.marginTop = '0';
   let geo;
-  if (PORTRAIT) {
+  if (stack) {
     st.left = W * .07 + 'px'; st.right = W * .07 + 'px'; st.top = H * .13 + 'px';
     geo = { w: W * .92, h: H * .5, x: W * .04, y: H * .33, from: 0 };
+  } else if (L === 'square') {
+    st.left = W * .07 + 'px'; st.right = W * .07 + 'px'; st.top = H * .08 + 'px';
+    const w = W * .88, h = Math.min(H * .62, w * take.h / take.w);
+    geo = { w, h, x: W * .06, y: H * .3 + (H * .62 - h) / 2, from: 0 };
   } else {
     st.left = W * .055 + 'px'; st.right = 'auto'; st.width = W * .29 + 'px'; st.textAlign = 'left';
     const w = W * .6, h = w * take.h / take.w;
@@ -223,17 +231,17 @@ B['feature-split'] = (sh, i, take) => {
   } };
 };
 B['headline'] = (sh, i) => {
-  const next = F.shots[i + 1];
+  const next = F.shots[i + 1], stack = lay(sh) === 'stack';
   if (next && next.type !== 'end-card') {
     const s = el('div', 'scene'); ground(s, i + 2);
     const box = el('div', 'stage'); s.appendChild(box);
-    const big = words(box, slotText(sh, 'title'), (PORTRAIT ? 104 : 124) * U, 700, { accentLast: true });
+    const big = words(box, slotText(sh, 'title'), (stack ? 104 : 124) * U, 700, { accentLast: true });
     big.line.style.top = (H / 2 - 72 * U) + 'px';
-    if (PORTRAIT) { big.line.style.whiteSpace = 'normal'; big.line.style.padding = `0 ${W * .07}px`; }
+    if (stack) { big.line.style.whiteSpace = 'normal'; big.line.style.padding = `0 ${W * .07}px`; }
     return { root: s, cues: [{ t: 0, k: 'whoosh' }], update(t) { big.rise(t, -.1, .075); } };
   }
   const s = el('div', 'scene'); s.appendChild(el('div', 'glow'));
-  const node = el('div', 'line', `top:${(PORTRAIT ? H * .44 : 430 * U)}px;font-size:${(PORTRAIT ? 96 : 120) * U}px;font-weight:700;letter-spacing:-.035em`);
+  const node = el('div', 'line', `top:${(stack ? H * .44 : 430 * U)}px;font-size:${(stack ? 96 : 120) * U}px;font-weight:700;letter-spacing:-.035em`);
   s.appendChild(node);
   const text = slotText(sh, 'title');
   const ticks = [...text].map((c, k) => c === ' ' ? null : { t: k / FPS, k: 'tick' }).filter(Boolean);
@@ -294,11 +302,12 @@ B['before-after'] = (sh, i) => {
   const dur = sh.frames / FPS, take = slotAsset(sh, 'take');
   const before = stillOf(slotAsset(sh, 'before') || take, false), after = stillOf(slotAsset(sh, 'after') || take, true);
   const box = el('div', 'stage'); s.appendChild(box);
-  const head = words(box, slotText(sh, 'title'), (PORTRAIT ? 84 : 76) * U, 700, { accentLast: true });
-  head.line.style.top = (PORTRAIT ? H * .1 : H * .075) + 'px';
-  const cw = PORTRAIT ? W * .9 : W * .74, ch = PORTRAIT ? H * .62 : Math.min(H * .7, cw * (after ? after.h / after.w : .5625));
+  const L = lay(sh), stack = L === 'stack', sq = L === 'square';
+  const head = words(box, slotText(sh, 'title'), (stack ? 84 : 76) * U, 700, { accentLast: true });
+  head.line.style.top = (stack ? H * .1 : sq ? H * .09 : H * .075) + 'px';
+  const cw = stack || sq ? W * .9 : W * .74, ch = stack ? H * .62 : sq ? H * .58 : Math.min(H * .7, cw * (after ? after.h / after.w : .5625));
   const wrap = el('div', 'stage', `perspective:${2400 * U}px`); s.appendChild(wrap);
-  const card = el('div', 'card', `left:${(W - cw) / 2}px;top:${PORTRAIT ? H * .27 : H * .22}px;width:${cw}px;height:${ch}px;border-radius:${22 * U}px;` +
+  const card = el('div', 'card', `left:${(W - cw) / 2}px;top:${stack ? H * .27 : sq ? H * .25 : H * .22}px;width:${cw}px;height:${ch}px;border-radius:${22 * U}px;` +
     `box-shadow:0 ${40 * U}px ${90 * U}px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.09)`);
   wrap.appendChild(card);
   const ib = el('img'), ia = el('img'); card.append(ib);
@@ -326,11 +335,12 @@ B['card-wall'] = (sh, i) => {
   const dur = sh.frames / FPS;
   const stills = slotAssets(sh, 'stills').map(a => stillOf(a)).filter(Boolean);
   const box = el('div', 'stage'); s.appendChild(box);
-  const head = words(box, slotText(sh, 'title'), (PORTRAIT ? 96 : 104) * U, 700, { accentLast: true });
-  head.line.style.top = (PORTRAIT ? H * .12 : H * .1) + 'px';
+  const L = lay(sh), stack = L === 'stack', sq = L === 'square';
+  const head = words(box, slotText(sh, 'title'), (stack ? 96 : 104) * U, 700, { accentLast: true });
+  head.line.style.top = (stack ? H * .12 : H * .1) + 'px';
   const floor = el('div', 'stage', `perspective:${1600 * U}px;perspective-origin:50% 20%`); s.appendChild(floor);
-  const plane = el('div', '', `position:absolute;left:50%;top:${PORTRAIT ? H * .36 : H * .34}px;transform-style:preserve-3d`); floor.appendChild(plane);
-  const cols = PORTRAIT ? 3 : 5, rows = 4, cw = (PORTRAIT ? W * .3 : W * .21), chh = cw * .5625, gap = 26 * U;
+  const plane = el('div', '', `position:absolute;left:50%;top:${stack ? H * .36 : sq ? H * .38 : H * .34}px;transform-style:preserve-3d`); floor.appendChild(plane);
+  const cols = stack ? 3 : sq ? 4 : 5, rows = 4, cw = (stack ? W * .3 : sq ? W * .26 : W * .21), chh = cw * .5625, gap = 26 * U;
   const tiles = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const a = stills.length ? stills[(r * cols + c + r) % stills.length] : null;
@@ -539,12 +549,13 @@ B['stat'] = (sh, i) => {
 B['split-screen'] = (sh, i) => {
   const s = el('div', 'scene'); ground(s, i);
   const dur = sh.frames / FPS, a = slotAsset(sh, 'left'), b = slotAsset(sh, 'right');
-  const gap = 24 * U, cw = PORTRAIT ? W * .9 : (W * .9 - gap) / 2, ch = PORTRAIT ? (H * .66 - gap) / 2 : cw * .5625 * 1.15;
-  const x0 = (W - (PORTRAIT ? cw : cw * 2 + gap)) / 2, y0 = PORTRAIT ? H * .24 : (H - ch) / 2 + 40 * U;
+  const L = lay(sh), stack = L === 'stack', col = stack || L === 'square';
+  const gap = 24 * U, cw = stack ? W * .9 : L === 'square' ? W * .64 : (W * .9 - gap) / 2, ch = stack ? (H * .66 - gap) / 2 : L === 'square' ? cw * .5625 : cw * .5625 * 1.15;
+  const x0 = (W - (col ? cw : cw * 2 + gap)) / 2, y0 = stack ? H * .24 : L === 'square' ? H * .22 : (H - ch) / 2 + 40 * U;
   const box = el('div', 'stage'); s.appendChild(box);
-  const head = bigLine(box, slotText(sh, 'title'), (PORTRAIT ? 80 : 76) * U, PORTRAIT ? H * .1 : y0 - 140 * U);
+  const head = bigLine(box, slotText(sh, 'title'), (stack ? 80 : 76) * U, stack ? H * .1 : L === 'square' ? H * .08 : y0 - 140 * U);
   const panes = [[a, slotText(sh, 'left_label')], [b, slotText(sh, 'right_label')]].map(([asset, lab], k) => {
-    const c = el('div', 'card', `left:${PORTRAIT ? x0 : x0 + k * (cw + gap)}px;top:${PORTRAIT ? y0 + k * (ch + gap) : y0}px;width:${cw}px;height:${ch}px;border-radius:${20 * U}px;` +
+    const c = el('div', 'card', `left:${col ? x0 : x0 + k * (cw + gap)}px;top:${col ? y0 + k * (ch + gap) : y0}px;width:${cw}px;height:${ch}px;border-radius:${20 * U}px;` +
       `box-shadow:0 ${30 * U}px ${70 * U}px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.09)`);
     const img = el('img'); c.appendChild(img);
     const p = el('div', 'label', `left:${18 * U}px;bottom:${18 * U}px;padding:${8 * U}px ${16 * U}px;border-radius:99px;font-size:${24 * U}px;background:rgba(5,5,6,.75);border:1px solid ${k ? hex(F.style.accent, .6) : 'rgba(255,255,255,.16)'};color:${k ? 'var(--accent)' : 'var(--ink)'}`, esc(lab || ''));
@@ -557,7 +568,7 @@ B['split-screen'] = (sh, i) => {
       const e = spring(t - .08 - k * .12, 1.7, .85);
       if (o.asset && o.asset.frames) { src(o.img, o.asset.dir + '/' + takeAt(o.asset, Math.min(o.asset.length, t * Math.max(1, o.asset.length / dur))).file); cover(o.img, o.asset, cw, ch); }
       else if (o.asset) { src(o.img, o.asset.url); cover(o.img, o.asset, cw, ch, 1 + .05 * tw(t, 0, dur)); }
-      set(o.c, { transform: PORTRAIT ? `translateX(${((1 - e) * (k ? 1 : -1) * 160 * U).toFixed(2)}px)` : `translateY(${((1 - e) * 120 * U).toFixed(2)}px)`, opacity: clamp01(e * 2).toFixed(3) });
+      set(o.c, { transform: col ? `translateX(${((1 - e) * (k ? 1 : -1) * 160 * U).toFixed(2)}px)` : `translateY(${((1 - e) * 120 * U).toFixed(2)}px)`, opacity: clamp01(e * 2).toFixed(3) });
     });
   } };
 };
@@ -611,14 +622,15 @@ B['slide'] = (sh, i) => {
   const s = el('div', 'scene'); ground(s, 1);
   const dur = sh.frames / FPS, idx = ordinal(i, ['slide']), count = F.shots.filter(x => x.type === 'slide').length;
   const a = stillOf(slotAsset(sh, 'take')) || slotAsset(sh, 'image');
-  const cw = W * (PORTRAIT ? .86 : .62), ch = PORTRAIT ? H * .5 : H * .58;
-  const card = el('div', 'card', `left:${(W - cw) / 2}px;top:${PORTRAIT ? H * .22 : H * .12}px;width:${cw}px;height:${ch}px;border-radius:${26 * U}px;` +
+  const stack = lay(sh) === 'stack';
+  const cw = W * (stack ? .86 : .62), ch = stack ? H * .5 : H * .58;
+  const card = el('div', 'card', `left:${(W - cw) / 2}px;top:${stack ? H * .22 : H * .12}px;width:${cw}px;height:${ch}px;border-radius:${26 * U}px;` +
     `box-shadow:0 ${40 * U}px ${90 * U}px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.1)`);
   const img = el('img'); card.appendChild(img); if (a) src(img, a.url); s.appendChild(card);
-  const prev = idx > 0 ? el('div', 'card', `left:${(W - cw) / 2 - cw - 40 * U}px;top:${PORTRAIT ? H * .22 : H * .12}px;width:${cw}px;height:${ch}px;border-radius:${26 * U}px;opacity:.35`) : null;
+  const prev = idx > 0 ? el('div', 'card', `left:${(W - cw) / 2 - cw - 40 * U}px;top:${stack ? H * .22 : H * .12}px;width:${cw}px;height:${ch}px;border-radius:${26 * U}px;opacity:.35`) : null;
   if (prev) s.appendChild(prev);
   const box = el('div', 'stage'); s.appendChild(box);
-  const head = bigLine(box, slotText(sh, 'title'), (PORTRAIT ? 72 : 66) * U, (PORTRAIT ? H * .22 + ch : H * .12 + ch) + 50 * U);
+  const head = bigLine(box, slotText(sh, 'title'), (stack ? 72 : 66) * U, (stack ? H * .22 + ch : H * .12 + ch) + 50 * U);
   const dots = el('div', '', `position:absolute;left:0;right:0;bottom:${H * .06}px;display:flex;justify-content:center;gap:${12 * U}px`);
   const ds = Array.from({ length: count }, (_, k) => { const d = el('div', '', `height:${10 * U}px;border-radius:99px;background:${k === idx ? 'var(--accent)' : 'rgba(255,255,255,.25)'}`); dots.appendChild(d); return d; });
   s.appendChild(dots);
@@ -695,14 +707,15 @@ B['changelog'] = (sh, i) => {
 B['plan-card'] = (sh, i) => {
   const s = el('div', 'scene'); ground(s, i + 1);
   const dur = sh.frames / FPS, items = slotList(sh, 'lines').slice(0, 6);
-  const cw = PORTRAIT ? W * .86 : Math.min(W * .46, H * .9), x = (W - cw) / 2, y = PORTRAIT ? H * .14 : H * .06;
+  const L = lay(sh), stack = L === 'stack', sq = L === 'square', rowPx = sq ? 31 : 38;
+  const cw = stack ? W * .86 : sq ? W * .8 : Math.min(W * .46, H * .9), x = (W - cw) / 2, y = stack ? H * .14 : sq ? H * .05 : H * .06;
   const card = el('div', '', `position:absolute;left:${x}px;top:${y}px;width:${cw}px;border-radius:${30 * U}px;padding:${48 * U}px ${46 * U}px;background:linear-gradient(180deg,#141418,#0c0c0f);` +
     `box-shadow:0 0 0 ${2 * U}px ${hex(F.style.accent, .55)},0 ${50 * U}px ${110 * U}px rgba(0,0,0,.7),0 0 ${120 * U}px ${hex(F.style.accent, .18)}`);
   const name = el('div', '', `font-size:${30 * U}px;color:var(--dim);font-weight:600;letter-spacing:.02em`, esc(slotText(sh, 'plan')));
-  const price = el('div', '', `margin-top:${10 * U}px;font-size:${(PORTRAIT ? 120 : 104) * U}px;font-weight:800;letter-spacing:-.04em;line-height:1.02`, esc(slotText(sh, 'price')));
-  const rule = el('div', '', `margin:${30 * U}px 0 ${18 * U}px;height:1px;background:rgba(255,255,255,.1)`);
+  const price = el('div', '', `margin-top:${10 * U}px;font-size:${(stack ? 120 : sq ? 92 : 104) * U}px;font-weight:800;letter-spacing:-.04em;line-height:1.02`, esc(slotText(sh, 'price')));
+  const rule = el('div', '', `margin:${(sq ? 20 : 30) * U}px 0 ${(sq ? 10 : 18) * U}px;height:1px;background:rgba(255,255,255,.1)`);
   card.append(name, price, rule);
-  const rows = items.map(txt => { const r = el('div', '', `display:flex;gap:${16 * U}px;align-items:center;font-size:${38 * U}px;line-height:1.75;color:#dcdce3`);
+  const rows = items.map(txt => { const r = el('div', '', `display:flex;gap:${16 * U}px;align-items:center;font-size:${rowPx * U}px;line-height:${sq ? 1.6 : 1.75};color:#dcdce3`);
     r.innerHTML = `<svg width="${30 * U}" height="${30 * U}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" style="color:var(--accent);flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${esc(txt)}</span>`;
     card.appendChild(r); return r; });
   const btn = el('div', '', `margin-top:${34 * U}px;padding:${18 * U}px;text-align:center;border-radius:99px;background:var(--accent);color:#0b0b0e;font-size:${30 * U}px;font-weight:700`, esc(slotText(sh, 'cta')));
@@ -995,8 +1008,9 @@ B['app-capture'] = (sh, i) => {
   if (!take || !take.frames) return B['generic'](sh, i);
   const img = el('img', 'fill'); s.appendChild(img);
   const rate = Math.min(1.4, Math.max(1, take.length / dur)), start = Math.max(0, take.length - dur * rate);
-  const band = el('div', '', `position:absolute;left:0;right:0;bottom:0;height:${H * (PORTRAIT ? .2 : .2)}px;background:linear-gradient(180deg,transparent,rgba(5,5,6,.9) 55%)`); s.appendChild(band);
-  const cap = leftLine(s, slotText(sh, 'title'), (PORTRAIT ? 76 : 64) * U, 800, W * .06, H * (PORTRAIT ? .86 : .84), W * .88);
+  const band = el('div', '', `position:absolute;left:0;right:0;bottom:0;height:${H * .2}px;background:linear-gradient(180deg,transparent,rgba(5,5,6,.9) 55%)`); s.appendChild(band);
+  const stack = lay(sh) === 'stack';
+  const cap = leftLine(s, slotText(sh, 'title'), (stack ? 76 : 64) * U, 800, W * .06, H * (stack ? .86 : .84), W * .88);
   const clicks = take.events.filter(e => e.kind === 'click').map(e => ({ at: (e.t - start) / rate, x: e.x / take.vw, y: e.y / take.vh })).filter(c => c.at >= 0 && c.at <= dur);
   const tap = el('div', '', `position:absolute;left:0;top:0;width:${70 * U}px;height:${70 * U}px;margin:${-35 * U}px 0 0 ${-35 * U}px;border-radius:50%;border:${4 * U}px solid #fff;box-shadow:0 0 ${20 * U}px rgba(255,255,255,.6)`);
   s.appendChild(tap);
@@ -1100,10 +1114,11 @@ B['credits'] = (sh, i) => {
 B['bento'] = (sh, i) => {
   const s = el('div', 'scene'); ground(s, i + 2);
   const dur = sh.frames / FPS, stills = slotAssets(sh, 'stills').map(a => stillOf(a)).filter(Boolean), names = slotList(sh, 'names');
-  const head = bigLine(s, slotText(sh, 'title'), (PORTRAIT ? 80 : 72) * U, PORTRAIT ? H * .06 : H * .05);
-  const gw = W * (PORTRAIT ? .92 : .88), gh = H * (PORTRAIT ? .78 : .74), gx = (W - gw) / 2, gy = H * (PORTRAIT ? .17 : .19), g = 22 * U;
-  const layout = PORTRAIT ? [[0, 0, 2, 2], [0, 2, 1, 1], [1, 2, 1, 2], [0, 3, 1, 1], [0, 4, 2, 1]] : [[0, 0, 2, 2], [2, 0, 2, 1], [2, 1, 1, 1], [3, 1, 1, 1], [0, 2, 1, 1], [1, 2, 3, 1]];
-  const cols = PORTRAIT ? 2 : 4, rows = PORTRAIT ? 5 : 3, cw = (gw - g * (cols - 1)) / cols, rh = (gh - g * (rows - 1)) / rows;
+  const L = lay(sh), stack = L === 'stack', sq = L === 'square';
+  const head = bigLine(s, slotText(sh, 'title'), (stack ? 80 : 72) * U, stack ? H * .06 : H * .05);
+  const gw = W * (stack ? .92 : sq ? .9 : .88), gh = H * (stack ? .78 : sq ? .75 : .74), gx = (W - gw) / 2, gy = H * (stack ? .17 : sq ? .19 : .19), g = 22 * U;
+  const layout = stack ? [[0, 0, 2, 2], [0, 2, 1, 1], [1, 2, 1, 2], [0, 3, 1, 1], [0, 4, 2, 1]] : sq ? [[0, 0, 2, 2], [2, 0, 1, 1], [2, 1, 1, 1], [0, 2, 1, 1], [1, 2, 1, 1], [2, 2, 1, 1]] : [[0, 0, 2, 2], [2, 0, 2, 1], [2, 1, 1, 1], [3, 1, 1, 1], [0, 2, 1, 1], [1, 2, 3, 1]];
+  const cols = stack ? 2 : sq ? 3 : 4, rows = stack ? 5 : 3, cw = (gw - g * (cols - 1)) / cols, rh = (gh - g * (rows - 1)) / rows;
   const tiles = layout.slice(0, Math.max(1, stills.length)).map(([c, r, w, h], k) => {
     const a = stills[k % stills.length], x = gx + c * (cw + g), y = gy + r * (rh + g), tw0 = w * cw + (w - 1) * g, th0 = h * rh + (h - 1) * g;
     const o = stillCard(s, a, x, y, tw0, th0, 24);

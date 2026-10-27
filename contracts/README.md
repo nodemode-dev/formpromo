@@ -111,6 +111,12 @@ From v1.8.0 the film output also draws `card-wall` (a floor of cards rising and 
 
 Each type's own numbers (camera framings, moments in a take, which event retitles a card) come from the asset's `hints` or the item's fields, never from the template, because they belong to that one recording.
 
+## Layouts per aspect
+
+A scene may carry `layouts`, an object keyed by aspect (`16:9`, `9:16`, `1:1`, `4:5`, `886:1920`, `3:4`; each key must be one of the template's `aspects`). Each value is a partial `params` object that the resolver merges over the scene's `params` when it builds for that aspect, so the promo document's shot carries plain `params` and an output never sees `layouts`. The key `layout` names the arrangement a scene type draws: `stack` (one column, for tall frames), `row` (side by side, for wide frames) and `square`. A scene type reads the names it knows and treats any other as `row`. With no `layout` the preview picks `stack` for a tall frame and `row` for every other, which is what v2.0.0 drew, so a template without `layouts` builds the same document as before. Merge order is the scene's `params`, then `layouts[aspect]`, then the item's own `wide` and `retitle`.
+
+The preview reads `layout` in `feature-card` and `take-card`, `headline`, `before-after`, `card-wall`, `split-screen`, `slide`, `plan-card`, `app-capture` and `bento`; `square` has its own drawing in `feature-card` (its split form), `before-after`, `card-wall`, `split-screen`, `plan-card` and `bento`, and is drawn as `row` elsewhere. FormCut and FormVFX read only the shot's frames and slots, and size by the document's width and height, so they need no layout.
+
 ## User templates
 
 A user template is the same document with `"origin": "user"` and, when it was duplicated, `based_on`. FormPromo keeps them apart from the built-in set, under `templates/user/<id>/` in its data folder. One is shared as a `.fptemplate` file: a zip with `template.json` at its root, its `poster.webp`, and a `media/` folder for graphics the template itself owns (never a kit's assets), stored with one fixed date and sorted keys so the same template always makes the same file.

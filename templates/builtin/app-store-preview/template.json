@@ -5,7 +5,7 @@
   "name": "App-store preview",
   "description": "An App Store preview built to Apple's rules: only the app's own screen, full frame at its native size, a ring where each click lands, a short caption for muted playback, no price, and 15 to 30 s. Mac 1920x1080, iPhone 886x1920, iPad 1200x1600. Name the kit's copy store_disclosure if the app needs a purchase, subscription or sign-in.",
   "origin": "builtin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "wave": 3,
   "tags": [
     "store",
@@ -37,6 +37,14 @@
       "type": "app-capture",
       "act": "Preview",
       "label": "The app's screen full frame, a caption under it",
+      "layouts": {
+        "886:1920": {
+          "layout": "stack"
+        },
+        "3:4": {
+          "layout": "stack"
+        }
+      },
       "slots": {
         "take": {
           "role": "item.take"

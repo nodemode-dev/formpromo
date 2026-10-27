@@ -58,6 +58,15 @@
           "additionalProperties": { "$ref": "#/$defs/binding" }
         },
         "params": { "type": "object" },
+        "layouts": {
+          "type": "object",
+          "description": "Per-aspect layout: the keys are aspects, each value is a partial params object merged over params when the document is built for that aspect. The key layout names the scene type's arrangement (for example stack, row or square). An aspect without an entry keeps params as they are.",
+          "propertyNames": { "$ref": "#/$defs/aspect" },
+          "additionalProperties": {
+            "type": "object",
+            "properties": { "layout": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" } }
+          }
+        },
         "transition": {
           "type": "object",
           "additionalProperties": false,

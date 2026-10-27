@@ -5,7 +5,7 @@
   "name": "Carousel slideshow",
   "description": "A swipeable carousel as a film, square first: each feature's result slides in as a card with its name under it and the page dots stretching to show where you are, then the end card.",
   "origin": "builtin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "wave": 2,
   "tags": [
     "carousel",
@@ -37,6 +37,14 @@
       "type": "slide",
       "act": "Slides",
       "label": "One feature's result as a sliding card",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "row"
+        }
+      },
       "slots": {
         "take": {
           "role": "item.take"
