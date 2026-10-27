@@ -2,6 +2,10 @@
 
 Context for the pipeline scripts, kept here instead of in code comments. Newest first.
 
+## v2.0.6 · whats-new n15 back to fixed feature bars
+
+- The v2.0.5 `grow: 1` on whats-new's 15 s cut made it fail to build: 7.5 bars at 120 BPM, 4 of them fixed, so the fit step's target rounds 3.5 up to 4 and growing features fill it, 16 s against 15. Without `grow` the three features keep 1 bar each and the last piece takes the half bar, as before v2.0.5. The 30 s cut keeps `grow`. The full build sweep (80 cuts from the shipped sample kit) is clean again.
+
 ## v2.0.6 · profiles, captions, charts and safe zones
 
 - Source: SPEC_A (G17, G16) and SPEC_B (G1, G7, G9, G10, G16) only; no repository opened. Every number is this repo's own choice, tuned on stills of the sample kit.

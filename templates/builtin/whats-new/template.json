@@ -146,8 +146,7 @@
           "limit": 3,
           "per_item": {
             "ideal": 1,
-            "min": 1,
-            "grow": 1
+            "min": 1
           },
           "timing": {
             "fit": "item"
