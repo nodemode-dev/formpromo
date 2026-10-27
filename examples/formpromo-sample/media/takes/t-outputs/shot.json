@@ -1,0 +1,35 @@
+{
+ "name": "t-outputs",
+ "size": [
+  1600,
+  900
+ ],
+ "length_s": 4.6,
+ "events": [],
+ "frames": [
+  {
+   "file": "00000.jpg",
+   "t": 0,
+   "dur": 1.4,
+   "x": 800,
+   "y": 450,
+   "kind": "arrow"
+  },
+  {
+   "file": "00001.jpg",
+   "t": 1.4,
+   "dur": 1.4,
+   "x": 800,
+   "y": 450,
+   "kind": "arrow"
+  },
+  {
+   "file": "00002.jpg",
+   "t": 2.8,
+   "dur": 1.8,
+   "x": 800,
+   "y": 450,
+   "kind": "arrow"
+  }
+ ]
+}

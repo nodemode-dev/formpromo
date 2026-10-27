@@ -1,0 +1,80 @@
+{
+ "name": "t-info",
+ "size": [
+  1600,
+  900
+ ],
+ "length_s": 6.6,
+ "events": [
+  {
+   "t": 1.1,
+   "kind": "click",
+   "x": 164,
+   "y": 179,
+   "label": "Claims"
+  },
+  {
+   "t": 2.3,
+   "kind": "click",
+   "x": 936,
+   "y": 680,
+   "label": "a claim"
+  },
+  {
+   "t": 3.5,
+   "kind": "click",
+   "x": 164,
+   "y": 217,
+   "label": "Copy"
+  },
+  {
+   "t": 4.7,
+   "kind": "click",
+   "x": 164,
+   "y": 255,
+   "label": "Features"
+  }
+ ],
+ "frames": [
+  {
+   "file": "00000.jpg",
+   "t": 0,
+   "dur": 1.2,
+   "x": 800,
+   "y": 450,
+   "kind": "arrow"
+  },
+  {
+   "file": "00001.jpg",
+   "t": 1.2,
+   "dur": 1.2,
+   "x": 164,
+   "y": 179,
+   "kind": "arrow"
+  },
+  {
+   "file": "00002.jpg",
+   "t": 2.4,
+   "dur": 1.2,
+   "x": 936,
+   "y": 680,
+   "kind": "arrow"
+  },
+  {
+   "file": "00003.jpg",
+   "t": 3.6,
+   "dur": 1.2,
+   "x": 164,
+   "y": 217,
+   "kind": "arrow"
+  },
+  {
+   "file": "00004.jpg",
+   "t": 4.8,
+   "dur": 1.8,
+   "x": 164,
+   "y": 255,
+   "kind": "arrow"
+  }
+ ]
+}

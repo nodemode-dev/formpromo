@@ -1,0 +1,50 @@
+{
+ "name": "t-agents",
+ "size": [
+  1600,
+  900
+ ],
+ "length_s": 4.6,
+ "events": [
+  {
+   "t": 1.1,
+   "kind": "click",
+   "x": 1100,
+   "y": 370,
+   "label": "What will change"
+  },
+  {
+   "t": 2.7,
+   "kind": "click",
+   "x": 1100,
+   "y": 370,
+   "label": "What will change"
+  }
+ ],
+ "frames": [
+  {
+   "file": "00000.jpg",
+   "t": 0,
+   "dur": 1.2,
+   "x": 800,
+   "y": 450,
+   "kind": "arrow"
+  },
+  {
+   "file": "00001.jpg",
+   "t": 1.2,
+   "dur": 1.6,
+   "x": 1100,
+   "y": 370,
+   "kind": "arrow"
+  },
+  {
+   "file": "00002.jpg",
+   "t": 2.8,
+   "dur": 1.8,
+   "x": 1100,
+   "y": 370,
+   "kind": "arrow"
+  }
+ ]
+}

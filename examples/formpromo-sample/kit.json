@@ -1,0 +1,732 @@
+{
+  "format": "formpromo-kit",
+  "format_version": 1,
+  "id": "formpromo-sample",
+  "name": "FormPromo sample kit",
+  "description": "A kit about FormPromo itself, made only of assets this repository owns: the brand folder and captures of the FormPromo window. The gallery posters and the template checks are made from it.",
+  "created": "2026-10-27",
+  "info": {
+    "product": {
+      "name": "FormPromo",
+      "by": "nodemode.ai",
+      "tagline": "Promos from your own files.",
+      "url": "https://formai.tools",
+      "licence": "GPL-3.0-only",
+      "logo": "logo"
+    },
+    "claims": [
+      {
+        "id": "by-maker",
+        "text": "by nodemode.ai",
+        "source": {
+          "kind": "doc",
+          "ref": "README.md, Licence section, and the package identifier ai.nodemode.formpromo in src-tauri/tauri.conf.json"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "free",
+        "text": "Free. Open source.",
+        "source": {
+          "kind": "doc",
+          "ref": "README.md, License section: GPL-3.0; LICENSE; LICENSES.md line 3: FormPromo is GPL-3.0-only"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "licence-line",
+        "text": "Free and open source · GPL-3.0",
+        "source": {
+          "kind": "doc",
+          "ref": "README.md, Licence section; LICENSES.md line 3"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "stat",
+        "text": "39 built-in templates",
+        "source": {
+          "kind": "measurement",
+          "ref": "Count of templates/builtin/*/template.json in this repo at v1.11.0: 39"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "spotlight",
+        "text": "Every claim carries its source.",
+        "source": {
+          "kind": "code",
+          "ref": "contracts/promo-kit.schema.json: a claim requires id, text, source and status"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "quote",
+        "text": "A claim with no source cannot be used.",
+        "source": {
+          "kind": "doc",
+          "ref": "contracts/promo-kit.schema.json, the description of a claim"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "agents",
+        "text": "Claude Code, Codex and Cursor",
+        "source": {
+          "kind": "doc",
+          "ref": "README.md, Agents: ./formpromo agents install adds the server and skill to Claude Code, Codex and Cursor"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "consent",
+        "text": "A changing tool asks first.",
+        "source": {
+          "kind": "doc",
+          "ref": "README.md, Agents: a changing tool asks once per agent per session in the FormPromo window",
+          "note": "backend/app/agent/consent.py is the gate"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "tools-30",
+        "text": "30 tools for your agent.",
+        "source": {
+          "kind": "measurement",
+          "ref": "len(TOOLS) in backend/app/agent/tools.py at v1.11.0: 30"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "local",
+        "text": "On your computer. Nothing is uploaded.",
+        "source": {
+          "kind": "doc",
+          "ref": "README.md, Agents: the engine answers only this computer's own window and agents (loopback)"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "hosts",
+        "text": "Writes real FormCut and FormVFX projects.",
+        "source": {
+          "kind": "doc",
+          "ref": "README.md, Command line: export formcut writes a .fc project, export formvfx a .fvxproj"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "platforms",
+        "text": "Desktop builds for macOS, Windows and Linux.",
+        "source": {
+          "kind": "code",
+          "ref": "setup/desktop_build, setup/desktop_build.bat and src-tauri/tauri.conf.json (bundle targets: all)"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "browser",
+        "text": "Also in your browser.",
+        "source": {
+          "kind": "doc",
+          "ref": "README.md, Quick start: with no installed app the window opens in a Chromium-family browser, else your default browser"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "film",
+        "text": "Renders a finished MP4 itself.",
+        "source": {
+          "kind": "doc",
+          "ref": "README.md, Command line: export film renders the MP4 with FormPromo's own film renderer"
+        },
+        "status": "verified"
+      }
+    ],
+    "copy": {
+      "meet": "Meet",
+      "agents_lead": "FormPromo works with",
+      "agents_title": "your AI agents.",
+      "agent_names": [
+        "Claude Code",
+        "Codex",
+        "Cursor"
+      ],
+      "control_title": "You stay in control.",
+      "control_title_short": "Your agent asks first.",
+      "session_tag": "Real session, sped up",
+      "export_labels": [
+        "1:1, Instagram",
+        "16:9, X",
+        "9:16, Stories"
+      ],
+      "wall_title": "And everything else.",
+      "agent_log": "> kit_list\n> template_describe launch-film\n> build --cut c26\n> export_formcut",
+      "agent_prompt": "Make a 15 second teaser from my FormPromo kit.",
+      "agent_reply": "Built it. Every claim in it has a source.",
+      "before_after_title": "Your files. Your promo.",
+      "bento_title": "Everything in one window.",
+      "changelog_title": "What FormPromo does.",
+      "countdown_title": "Almost here.",
+      "cta": "Get FormPromo",
+      "compare_title": "Side by side.",
+      "compare_a_label": "No kit yet",
+      "compare_b_label": "Kit picked",
+      "event_title": "Make a promo from your own files",
+      "event_when": "Any time",
+      "event_where": "On your computer",
+      "family_title": "One family.",
+      "how_title": "How it works.",
+      "location_name": "Anywhere",
+      "location_sub": "FormPromo runs on your computer.",
+      "location_coords": "0, 0",
+      "maker_name": "nodemode.ai",
+      "maker_role": "Maker of FormPromo",
+      "maker_line": "Promos from your own files, every claim sourced.",
+      "manifesto_close": "Your files. Your claims. Your promo.",
+      "milestones_title": "How FormPromo got here.",
+      "milestones": [
+        "2026-10-22 · v1.0.0 The formvis promo pipeline",
+        "2026-10-27 · v1.4.0 The engine",
+        "2026-10-27 · v1.5.0 The service and the agent stack",
+        "2026-10-27 · v1.7.0 Outputs, preview and FormCut",
+        "2026-10-27 · v1.8.0 Template wave 1",
+        "2026-10-27 · v1.11.0 The window"
+      ],
+      "montage_title": "FormPromo",
+      "plan_name": "Everything included",
+      "podcast_show": "FormPromo",
+      "podcast_title": "How a promo kit works",
+      "podcast_lines": "A kit holds your images, takes, music and style.\nEvery claim in it carries a source.\nA template turns the kit into a promo.",
+      "quote_by": "FormPromo's own schema",
+      "series": "FormPromo",
+      "episode_title": "Making a promo from a kit",
+      "spotlight_title": "Sourced claims.",
+      "spotlight_line": "Every sentence a promo says, with its source.",
+      "stat_label": "built-in templates",
+      "teaser_hook": "Make a promo from your own files.",
+      "whats_new_title": "What FormPromo does."
+    },
+    "features": [
+      {
+        "id": "kits",
+        "title": "Kits.",
+        "sub": "Your images, takes, music and style in one folder.",
+        "take": "t-kits",
+        "cuts": {
+          "master": {
+            "ideal": 4,
+            "min": 2,
+            "drop": null,
+            "grow": 0
+          },
+          "c67": {
+            "ideal": 3,
+            "min": 2,
+            "drop": null,
+            "grow": 0
+          },
+          "c26": {
+            "ideal": 2,
+            "min": 1,
+            "drop": null,
+            "grow": 0
+          }
+        }
+      },
+      {
+        "id": "claims",
+        "title": "Claims with sources.",
+        "sub": "Every claim carries its source.",
+        "claim": "spotlight",
+        "take": "t-info",
+        "cuts": {
+          "master": {
+            "ideal": 4,
+            "min": 2,
+            "drop": null,
+            "grow": 1
+          },
+          "c67": {
+            "ideal": 3,
+            "min": 2,
+            "drop": null,
+            "grow": 1
+          },
+          "c26": {
+            "ideal": 2,
+            "min": 1,
+            "drop": null,
+            "grow": 1
+          }
+        }
+      },
+      {
+        "id": "templates",
+        "title": "39 templates.",
+        "take": "t-gallery",
+        "claim": "stat",
+        "cuts": {
+          "master": {
+            "ideal": 4,
+            "min": 2,
+            "drop": null,
+            "grow": 2
+          },
+          "c67": {
+            "ideal": 3,
+            "min": 2,
+            "drop": null,
+            "grow": 2
+          },
+          "c26": {
+            "ideal": 2,
+            "min": 1,
+            "drop": null,
+            "grow": 2
+          }
+        }
+      },
+      {
+        "id": "editor",
+        "title": "Edit a template.",
+        "sub": "Scenes, slots and timing.",
+        "take": "t-editor",
+        "cuts": {
+          "master": {
+            "ideal": 3,
+            "min": 2,
+            "drop": 3,
+            "grow": 3
+          },
+          "c67": {
+            "ideal": 2,
+            "min": 1,
+            "drop": 3,
+            "grow": 3
+          }
+        }
+      },
+      {
+        "id": "preview",
+        "title": "Preview it.",
+        "sub": "Every cut, every frame.",
+        "take": "t-preview",
+        "cuts": {
+          "master": {
+            "ideal": 3,
+            "min": 2,
+            "drop": 2,
+            "grow": 4
+          },
+          "c67": {
+            "ideal": 2,
+            "min": 1,
+            "drop": 2
+          },
+          "c26": {
+            "ideal": 2,
+            "min": 1,
+            "drop": null,
+            "grow": 3
+          }
+        }
+      },
+      {
+        "id": "outputs",
+        "title": "FormCut. FormVFX. MP4.",
+        "claim": "hosts",
+        "take": "t-outputs",
+        "cuts": {
+          "master": {
+            "ideal": 3,
+            "min": 2,
+            "drop": 1,
+            "grow": 5
+          },
+          "c67": {
+            "ideal": 2,
+            "min": 1,
+            "drop": 1
+          }
+        }
+      },
+      {
+        "id": "agents",
+        "title": "Your agent can drive it.",
+        "claim": "tools-30",
+        "take": "t-agents",
+        "cuts": {
+          "master": {
+            "ideal": 3,
+            "min": 2,
+            "drop": 0,
+            "grow": 6
+          },
+          "c67": {
+            "ideal": 2,
+            "min": 1,
+            "drop": 0
+          }
+        }
+      },
+      {
+        "id": "terminal",
+        "title": "A terminal inside.",
+        "sub": "Claude Code, Codex or Cursor in a tab.",
+        "take": "t-terminal",
+        "cuts": {
+          "master": {
+            "ideal": 2,
+            "min": 1,
+            "drop": 4,
+            "grow": 7
+          },
+          "c67": {
+            "ideal": 2,
+            "min": 1,
+            "drop": 4
+          }
+        }
+      }
+    ],
+    "platforms": [
+      "macOS",
+      "Windows",
+      "Linux"
+    ],
+    "cta": {
+      "text": "Get FormPromo",
+      "url": "https://formai.tools"
+    }
+  },
+  "style": {
+    "palette": {
+      "void": "#0b090d",
+      "surface": "#19151d",
+      "text": "#f4f1f6",
+      "dim": "#80778b",
+      "accent": "#ff4f7a",
+      "paint-1": "#6aa8ff",
+      "paint-2": "#9a5cff",
+      "paint-3": "#ff4f7a",
+      "paint-4": "#ffae2b"
+    },
+    "type": {
+      "display": "Inter",
+      "body": "Inter",
+      "mono": "JetBrains Mono"
+    },
+    "motion": {
+      "character": "steady",
+      "max_speed": 1.4,
+      "dissolve_frames": 7
+    }
+  },
+  "assets": [
+    {
+      "id": "logo",
+      "kind": "logo",
+      "role": "logo",
+      "path": "media/brand/formpromo_icon.webp",
+      "licence": "FormPromo brand folder (GPL-3.0-only)",
+      "sha256": "9d3f1ae2266230e9588b8f0a59ebeb6c7913155d988e84f1ff9722e67fc9e0fe",
+      "bytes": 14254
+    },
+    {
+      "id": "glyph",
+      "kind": "logo",
+      "role": "glyph",
+      "path": "media/brand/formpromo_glyph.svg",
+      "licence": "FormPromo brand folder (GPL-3.0-only)",
+      "sha256": "f73e9e3fe6881e65c83301a1816a8fc87b81808f1e01d9cf1a63019c0275fdf3",
+      "bytes": 7232
+    },
+    {
+      "id": "intro",
+      "kind": "image",
+      "role": "intro-image",
+      "path": "media/stills/intro.jpg",
+      "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
+      "hints": {
+        "camera": {
+          "s01": {
+            "cx": 0.5,
+            "cy": 0.45,
+            "z0": 1.0,
+            "z1": 1.06
+          },
+          "s02": {
+            "cx": 0.4271,
+            "cy": 0.5139,
+            "z": 1.8
+          }
+        },
+        "canvas_rect": [
+          146,
+          176,
+          1348,
+          758
+        ]
+      },
+      "sha256": "2b488daadb6a8e6e0a6a7c1560611bb09d28b8ca925fdf98e6ad568456aef5a9",
+      "bytes": 146533,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "backdrop",
+      "kind": "image",
+      "role": "backdrop",
+      "path": "media/stills/backdrop.jpg",
+      "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
+      "sha256": "e9964c0acb23afaaac41003317b6bbbe79028355caf5edbcf1e5c6c22628e36f",
+      "bytes": 156780,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "compare-a",
+      "kind": "image",
+      "role": "compare-a",
+      "path": "media/stills/compare-a.jpg",
+      "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
+      "sha256": "41053ed2a263165ab485f2567f4b708897a2652f24e946343d7e438d790a799d",
+      "bytes": 112028,
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "id": "compare-b",
+      "kind": "image",
+      "role": "compare-b",
+      "path": "media/stills/compare-b.jpg",
+      "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
+      "sha256": "46d9d9c37ac2462cd769bf1ccfb515aeabdf5331e1d476d2918d9a4fd4fe4839",
+      "bytes": 116113,
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "id": "agent-exports",
+      "kind": "still-set",
+      "role": "agent-exports",
+      "path": "media/stills/exports",
+      "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
+      "sha256": "f13c20e814aa0163b9056892817dcfb54417d7d50a73ba3969db75cc10ffa95d",
+      "bytes": 239929
+    },
+    {
+      "id": "platform-still",
+      "kind": "image",
+      "role": "platform-still",
+      "path": "media/stills/platform.jpg",
+      "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
+      "sha256": "3fff9417371438283633a6c51925412bf22bfa8d012b995b40dc8a098f8ef225",
+      "bytes": 91377,
+      "width": 1440,
+      "height": 810
+    },
+    {
+      "id": "t-kits",
+      "kind": "take",
+      "path": "media/takes/t-kits",
+      "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
+      "sha256": "b61be2c7110a04a37a75e85d63c37b67836b93b99f8c21be88adfa41a4e224af",
+      "bytes": 494143
+    },
+    {
+      "id": "t-info",
+      "kind": "take",
+      "path": "media/takes/t-info",
+      "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
+      "role": "spotlight-take",
+      "sha256": "0dc4ae2257bd71fdae86b1fc9aeb24e0d70de7de21fcfaf0e343be0a3059f369",
+      "bytes": 309716
+    },
+    {
+      "id": "t-gallery",
+      "kind": "take",
+      "path": "media/takes/t-gallery",
+      "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
+      "role": "opener-take",
+      "sha256": "e97b3612165f663d7fe98d45410c3dc5d91c86b65a8832fc85bd498746cf16c7",
+      "bytes": 324679
+    },
+    {
+      "id": "t-editor",
+      "kind": "take",
+      "path": "media/takes/t-editor",
+      "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
+      "sha256": "dca42105e4783f8fc66a3f9ac234d2f8fefc13f052f0d06c11f4fdcfdda76944",
+      "bytes": 446979
+    },
+    {
+      "id": "t-preview",
+      "kind": "take",
+      "path": "media/takes/t-preview",
+      "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
+      "sha256": "62ce3e7369e63b0c854bd8c8c96666d1bbb21a0163ec20f6aa088d11d8f51843",
+      "bytes": 457965
+    },
+    {
+      "id": "t-outputs",
+      "kind": "take",
+      "path": "media/takes/t-outputs",
+      "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
+      "sha256": "6e28e8ed615943e7a55e49cc2f030538104696a0140451e3b193ce8bc5040262",
+      "bytes": 236839
+    },
+    {
+      "id": "t-agents",
+      "kind": "take",
+      "path": "media/takes/t-agents",
+      "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
+      "sha256": "4669d6af17bce763b0eea19a2540d6055d3238cf3bde50b7d9a3ce5ae6ad6942",
+      "bytes": 162746
+    },
+    {
+      "id": "t-terminal",
+      "kind": "take",
+      "path": "media/takes/t-terminal",
+      "licence": "Capture of FormPromo (GPL-3.0-only), made for this kit",
+      "role": "agent-take",
+      "sha256": "7812ce4202a4f10ca6b4d308d4b98c72c93c24201724ddebaf83ab383faa559e",
+      "bytes": 407326
+    },
+    {
+      "id": "sample-track",
+      "kind": "audio",
+      "path": "{audio}/formpromo-sample/formpromo-sample-master.wav",
+      "licence": "Generated by make_beds.py in this kit (original, synthesised, no samples), GPL-3.0-only",
+      "sha256": "2d599a23aa6122aa75d0139a035ff276536c80423fd593b669456a814c5ce3e1",
+      "bytes": 12259844,
+      "duration": 139.0
+    },
+    {
+      "id": "sample-bed-c67",
+      "kind": "audio",
+      "path": "{audio}/formpromo-sample/formpromo-sample-c67.wav",
+      "licence": "Generated by make_beds.py in this kit (original, synthesised, no samples), GPL-3.0-only",
+      "sha256": "aa32dfaeac8d1a9f1b460bd7c50be9162a6dcc31624d16a1b8bbf1d747baf175",
+      "bytes": 5909444,
+      "duration": 67.0
+    },
+    {
+      "id": "sample-bed-c26",
+      "kind": "audio",
+      "path": "{audio}/formpromo-sample/formpromo-sample-c26.wav",
+      "licence": "Generated by make_beds.py in this kit (original, synthesised, no samples), GPL-3.0-only",
+      "sha256": "794b661b170229be69d5a770b2f3b566c1d0a2db8fb1716b5844c4ec8aabfe93",
+      "bytes": 2293244,
+      "duration": 26.0
+    }
+  ],
+  "music": [
+    {
+      "id": "sample-bed",
+      "asset": "sample-track",
+      "title": "Sample timing bed",
+      "bpm": 120.0,
+      "beds": {
+        "master": {
+          "asset": "sample-track",
+          "seconds": 139.0,
+          "bar_seconds": 2.0,
+          "markers": {
+            "drop1": 16.0,
+            "turn": 80.0,
+            "brk": 118.0,
+            "launch": 120.0,
+            "close": 126.0,
+            "outro": 126.0,
+            "hit": 136.0
+          }
+        },
+        "c67": {
+          "asset": "sample-bed-c67",
+          "seconds": 67.0,
+          "bar_seconds": 2.0,
+          "markers": {
+            "drop1": 4.0,
+            "turn": 32.0,
+            "brk": 38.0,
+            "launch": 40.0,
+            "close": 56.0,
+            "outro": 56.0,
+            "hit": 64.0
+          }
+        },
+        "c26": {
+          "asset": "sample-bed-c26",
+          "seconds": 26.0,
+          "bar_seconds": 2.0,
+          "markers": {
+            "drop1": 2.0,
+            "turn": 10.0,
+            "brk": 10.0,
+            "launch": 12.0,
+            "close": 20.0,
+            "outro": 20.0,
+            "hit": 24.0
+          }
+        }
+      }
+    }
+  ],
+  "targets": [
+    {
+      "id": "launch-master",
+      "cut": "master",
+      "aspect": "16:9",
+      "track": "sample-bed"
+    },
+    {
+      "id": "launch-67",
+      "cut": "c67",
+      "aspect": "16:9",
+      "track": "sample-bed"
+    },
+    {
+      "id": "launch-26",
+      "cut": "c26",
+      "aspect": "16:9",
+      "track": "sample-bed"
+    },
+    {
+      "id": "spotlight-30",
+      "cut": "s30",
+      "aspect": "16:9"
+    },
+    {
+      "id": "spotlight-30-tall",
+      "cut": "s30",
+      "aspect": "9:16"
+    },
+    {
+      "id": "teaser-15",
+      "cut": "v15",
+      "aspect": "9:16"
+    },
+    {
+      "id": "story-15",
+      "cut": "y15",
+      "aspect": "9:16"
+    },
+    {
+      "id": "store-30-mac",
+      "cut": "q30",
+      "aspect": "16:9"
+    },
+    {
+      "id": "store-30-iphone",
+      "cut": "q30",
+      "aspect": "886:1920"
+    },
+    {
+      "id": "store-30-ipad",
+      "cut": "q30",
+      "aspect": "3:4"
+    }
+  ]
+}

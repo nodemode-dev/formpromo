@@ -1,0 +1,65 @@
+{
+ "name": "t-gallery",
+ "size": [
+  1600,
+  900
+ ],
+ "length_s": 5.8,
+ "events": [
+  {
+   "t": 1.0999999999999999,
+   "kind": "click",
+   "x": 196,
+   "y": 144,
+   "label": "Search templates"
+  },
+  {
+   "t": 2.5,
+   "kind": "click",
+   "x": 803,
+   "y": 144,
+   "label": "Fits the kit"
+  },
+  {
+   "t": 3.9,
+   "kind": "click",
+   "x": 803,
+   "y": 144,
+   "label": "Fits the kit"
+  }
+ ],
+ "frames": [
+  {
+   "file": "00000.jpg",
+   "t": 0,
+   "dur": 1.2,
+   "x": 800,
+   "y": 450,
+   "kind": "arrow"
+  },
+  {
+   "file": "00001.jpg",
+   "t": 1.2,
+   "dur": 1.4,
+   "x": 196,
+   "y": 144,
+   "kind": "arrow"
+  },
+  {
+   "file": "00002.jpg",
+   "t": 2.6,
+   "dur": 1.4,
+   "x": 803,
+   "y": 144,
+   "kind": "arrow"
+  },
+  {
+   "file": "00003.jpg",
+   "t": 4,
+   "dur": 1.8,
+   "x": 803,
+   "y": 144,
+   "kind": "arrow"
+  }
+ ]
+}
