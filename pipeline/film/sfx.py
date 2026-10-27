@@ -72,6 +72,15 @@ def boom(gain=.55):
     return x * gain / (np.abs(x).max() + 1e-9)
 
 
+def hit(gain=.5):
+    n = int(SR * .26)
+    t = np.arange(n) / SR
+    body = np.sin(2 * np.pi * np.cumsum(52 + 110 * np.exp(-t / .03)) / SR) * _env(n, .001, .09)
+    snap = _band(RNG.standard_normal(n), 400, 3200) * _env(n, .0005, .012)
+    x = body + snap * .5
+    return x * gain / (np.abs(x).max() + 1e-9)
+
+
 def swell(d=1.4, gain=.18):
     n = int(SR * d)
     t = np.linspace(0, 1, n)
@@ -79,7 +88,7 @@ def swell(d=1.4, gain=.18):
     return x * np.sin(np.pi * t) ** 1.5 * gain / (np.abs(x).max() + 1e-9)
 
 
-SOUNDS = {"whoosh": whoosh, "swish": swish, "click": click, "tick": tick, "cut": cut, "boom": boom, "swell": swell}
+SOUNDS = {"whoosh": whoosh, "swish": swish, "click": click, "tick": tick, "cut": cut, "boom": boom, "hit": hit, "swell": swell}
 
 
 def render(cues, seconds):

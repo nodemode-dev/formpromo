@@ -83,7 +83,10 @@ function words(parent, text, sizePx, weight, opts) {
   parent.appendChild(line);
   const ctx = (words.c = words.c || document.createElement('canvas').getContext('2d'));
   ctx.font = `${weight} ${sizePx}px Inter`;
-  const room = W * (PORTRAIT ? .86 : .84), wide = ctx.measureText(String(text)).width * .97;
+  const room = W * (PORTRAIT ? .86 : .84), cap = Math.min(opts.width || room, room);
+  const longest = Math.max(1, ...parts.map(p => ctx.measureText(p).width * .97));
+  if (longest > cap) { sizePx *= cap / longest; line.style.fontSize = sizePx + 'px'; ctx.font = `${weight} ${sizePx}px Inter`; }
+  const wide = ctx.measureText(String(text)).width * .97;
   if (wide > room) {
     const rows = Math.ceil(wide / room);
     line.style.whiteSpace = 'normal'; line.style.textWrap = 'balance'; line.style.left = (W - room) / 2 + 'px'; line.style.right = (W - room) / 2 + 'px';
@@ -312,9 +315,12 @@ B['headline'] = (sh, i) => {
     } };
   }
   const s = el('div', 'scene'); s.appendChild(el('div', 'glow'));
-  const node = el('div', 'line', `top:${(stack ? H * .44 : 430 * U)}px;font-size:${(stack ? 96 : 120) * U}px;font-weight:700;letter-spacing:-.035em`);
-  s.appendChild(node);
   const text = slotText(sh, 'title');
+  const fitCtx = document.createElement('canvas').getContext('2d'), size0 = (stack ? 96 : 120) * U;
+  fitCtx.font = `700 ${size0}px Inter`;
+  const fitSize = Math.min(size0, size0 * W * .8 / Math.max(1, fitCtx.measureText(text).width * 1.03 + size0 * .16));
+  const node = el('div', 'line', `top:${(stack ? H * .44 : 430 * U)}px;font-size:${fitSize}px;font-weight:700;letter-spacing:-.035em`);
+  s.appendChild(node);
   const ticks = [...text].map((c, k) => c === ' ' ? null : { t: k / FPS, k: 'tick' }).filter(Boolean);
   const bar = el('div', '', `position:absolute;left:0;right:0;top:${(stack ? H * .44 : 430 * U) - 90 * U}px;height:${260 * U}px;overflow:hidden;pointer-events:none`);
   const beam = el('div', '', 'position:absolute;top:0;bottom:0;left:0;width:30%;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.1),transparent 100%)');
@@ -339,10 +345,7 @@ B['end-card'] = (sh) => {
   const halo = el('div', '', `position:absolute;inset:${-60 * U}px;border-radius:50%;background:radial-gradient(circle,rgba(255,120,80,.35),rgba(154,92,255,.12) 45%,transparent 70%)`);
   const logo = el('img', '', `position:relative;width:${190 * U}px;height:${190 * U}px;display:block`);
   const la = slotAsset(sh, 'logo'); if (la) src(logo, la.url);
-  const glint = el('div', '', `position:absolute;inset:0;border-radius:${42 * U}px;overflow:hidden;pointer-events:none`);
-  const glintBar = el('div', '', 'position:absolute;top:-20%;bottom:-20%;left:0;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),transparent);mix-blend-mode:soft-light');
-  glint.appendChild(glintBar);
-  logoWrap.append(halo, logo, glint);
+  logoWrap.append(halo, logo);
   const name = el('div', '', `margin-top:${34 * U}px;font-weight:700;font-size:${100 * U}px;letter-spacing:-.035em`, esc(slotText(sh, 'name')));
   const by = el('div', '', `margin-top:${4 * U}px;font-size:${26 * U}px;color:var(--dim)`, esc(slotText(sh, 'by')));
   const url = el('div', 'mono', `margin-top:${42 * U}px;font-weight:500;font-size:${26 * U}px;letter-spacing:.08em;color:#e2e2e8`, esc(slotText(sh, 'url')));
@@ -363,12 +366,11 @@ B['end-card'] = (sh) => {
     const breath = Math.sin(t * 1.6);
     set(logoWrap, { opacity: a.toFixed(3), transform: `translateY(${(breath * -5 * U).toFixed(2)}px) scale(${(.86 + .14 * a + pulse + .012 * breath).toFixed(4)})` });
     set(halo, { opacity: ((hit >= 0 ? .25 + .75 * Math.sin(Math.PI * twf(lf, hit, 16)) : .35) + .1 * breath).toFixed(3) });
-    set(glintBar, { transform: `translateX(${((-60 + 260 * ((t * .42 + .1) % 1)) * 1).toFixed(2)}%)` });
     const rn = rise(8, 16), rb = rise(22, 16), ru = rise(48, 18), rl = rise(72, 18);
     set(name, { opacity: rn.o.toFixed(3), transform: `translateY(${rn.y.toFixed(2)}px)` }); set(by, { opacity: rb.o.toFixed(3), transform: `translateY(${rb.y.toFixed(2)}px)` });
     set(url, { opacity: ru.o.toFixed(3), transform: `translateY(${ru.y.toFixed(2)}px)` }); set(lic, { opacity: rl.o.toFixed(3), transform: `translateY(${rl.y.toFixed(2)}px)` });
     if (cta) { const c = spring(t - 96 * k / FPS, 2, .7); set(cta, { opacity: clamp01(c * 1.5).toFixed(3), transform: `translateY(${((1 - c) * 30 * U).toFixed(2)}px) scale(${lerp(.9, 1, c).toFixed(4)})` }); }
-    if (sh.start + durF >= F.frames) set(col, { opacity: (1 - twf(lf, durF - 15, 15, cubicIn)).toFixed(3) });
+    if (sh.start + durF >= F.frames) set(col, { opacity: (1 - twf(lf, durF - 9, 9)).toFixed(3) });
   } };
 };
 B['launch-burst'] = (sh) => {
@@ -490,19 +492,33 @@ B['logo-sting'] = (sh, i) => {
     `background:radial-gradient(circle,${hex(F.style.accent, .32)},${hex(F.style.p1, .1)} 45%,transparent 70%)`);
   const logo = el('img', '', `position:absolute;left:50%;top:${H * .42}px;width:${L}px;height:${L}px;margin:${-L / 2}px 0 0 ${-L / 2}px`);
   if (la) src(logo, la.url);
-  c.append(halo, ring, logo);
+  const ring2 = el('div', '', `position:absolute;left:50%;top:${H * .42}px;width:${L}px;height:${L}px;margin:${-L / 2}px 0 0 ${-L / 2}px;border-radius:50%;border:${2 * U}px solid var(--accent)`);
+  c.append(halo, ring, ring2, logo);
+  const wf = words.first; words.first = false;
   const name = words(c, slotText(sh, 'name'), 110 * U, 700, {}); name.line.style.top = (H * .42 + L * .62) + 'px';
   const by = words(c, slotText(sh, 'by'), 30 * U, 500, { track: '0' }); by.line.style.top = (H * .42 + L * .62 + 140 * U) + 'px'; by.line.style.color = 'var(--dim)';
-  const out = Math.max(1.2, dur - .35);
+  words.first = wf;
+  const rw = 260 * U, ruleY = H * .42 + L * .62 + 118 * U;
+  const rule = el('div', '', `position:absolute;left:${W / 2 - rw / 2}px;top:${ruleY}px;width:${rw}px;height:${3 * U}px;border-radius:99px;background:var(--accent);transform-origin:50% 50%`);
+  const sw = Math.min(W * .84, 640 * U);
+  const edge = 'linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)';
+  const sweep = el('div', '', `position:absolute;left:${(W - sw) / 2}px;width:${sw}px;top:${H * .42 + L * .62 + 6 * U}px;height:${120 * U}px;overflow:hidden;pointer-events:none;-webkit-mask-image:${edge};mask-image:${edge}`);
+  const sweepBar = el('div', '', 'position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.2),transparent)');
+  sweep.appendChild(sweepBar); c.append(rule, sweep);
+  const out = Math.max(1.2, dur - .35), tail = Math.max(1, out - 1.1);
   return { root: s, cues: [{ t: .02, k: 'boom' }, { t: 0, k: 'swell' }], update(t) {
-    const k = spring(t, 1.9, .62);
-    set(logo, { transform: `scale(${lerp(.55, 1, k).toFixed(4)}) rotate(${((1 - k) * -14).toFixed(3)}deg)`, opacity: clamp01(t * 8).toFixed(3) });
+    const k = spring(t, 1.9, .62), breath = Math.sin(t * 1.3);
+    set(logo, { transform: `translateY(${(breath * -7 * U).toFixed(2)}px) scale(${(lerp(.55, 1, k) + .014 * breath).toFixed(4)}) rotate(${((1 - k) * -14 + Math.sin(t * .9) * 1.2).toFixed(3)}deg)`, opacity: clamp01(t * 8).toFixed(3) });
     const r = tw(t, 0, .9, expoOut);
     set(ring, { transform: `scale(${lerp(.9, 2.4, r).toFixed(4)})`, opacity: ((1 - r) * .9).toFixed(3) });
-    set(halo, { opacity: (.35 + .65 * Math.exp(-t * 2.2)).toFixed(3), transform: `scale(${lerp(.7, 1, k).toFixed(4)})` });
-    name.rise(t, .28, .06, out); by.rise(t, .5, .05, out);
-    const x = tw(t, out, dur - out, cubicIn);
-    set(c, { opacity: (1 - x).toFixed(3), transform: `scale(${(1 + .04 * x).toFixed(4)})` });
+    const q = ((t - 1.1) / 2.2) % 1, rq = t >= 1.1 ? cubicOut(q < 0 ? q + 1 : q) : 1;
+    set(ring2, { transform: `scale(${lerp(.95, 2.1, rq).toFixed(4)})`, opacity: (t >= 1.1 ? (1 - rq) * .4 : 0).toFixed(3) });
+    set(halo, { opacity: (.5 + .5 * Math.exp(-t * 2.2) + .1 * breath).toFixed(3), transform: `scale(${(lerp(.7, 1, k) + .05 * breath).toFixed(4)})` });
+    name.rise(t, .28, .06, out); by.rise(t, 1.0, .05, out);
+    set(rule, { transform: `scaleX(${(tw(t, .75, .6, expoOut) * (1 - tw(t, out, .3, cubicIn))).toFixed(4)})` });
+    set(sweepBar, { transform: `translateX(${(-100 + 420 * clamp01((t - .9) / tail)).toFixed(2)}%)`, opacity: (tw(t, .9, .3) * (1 - tw(t, out - .3, .3))).toFixed(3) });
+    const x = tw(t, out, dur - out, cubicIn), push = tw(t, 0, dur, inOut2);
+    set(c, { opacity: (1 - x).toFixed(3), transform: `scale(${(1 + .07 * push + .04 * x).toFixed(4)})` });
   } };
 };
 B['lower-third'] = (sh, i) => {
@@ -828,7 +844,7 @@ B['bumper'] = (sh, i) => {
   } };
 };
 const leftLine = (parent, text, size, weight, x, y, width, opts) => {
-  const w = words(parent, text, size, weight, opts || { accentLast: true });
+  const w = words(parent, text, size, weight, { ...(opts || { accentLast: true }), width });
   Object.assign(w.line.style, { top: y + 'px', left: x + 'px', right: 'auto', width: width + 'px', textAlign: 'left', whiteSpace: 'normal', marginTop: '0', textWrap: 'balance' });
   return w;
 };
@@ -866,7 +882,7 @@ B['statement'] = (sh, i) => {
       const html = esc(parts[j]);
       if (big.__h !== html) { big.__h = html; big.innerHTML = html; }
       const p = spring(lt, 3, .6);
-      const fit = Math.min(1, (W * .9) / Math.max(1, parts[j].length * (PORTRAIT ? 110 : 125) * U));
+      const fit = Math.min(1, (W * .82) / Math.max(1, parts[j].length * (PORTRAIT ? 110 : 125) * U));
       set(big, { transform: `scale(${(lerp(1.35, 1, p) * fit).toFixed(4)})`, opacity: clamp01(p * 3).toFixed(3), color: j === parts.length - 1 ? 'var(--accent)' : 'var(--ink)' });
       set(line, { opacity: tw(t, dur * .55, .4).toFixed(3) });
     } };
@@ -1128,11 +1144,19 @@ B['yt-intro'] = (sh, i) => {
   const split = Math.min(.8, dur * .3);
   const la = slotAsset(sh, 'logo'), L = 150 * U;
   const logo = el('img', '', `position:absolute;left:${W / 2 - L / 2}px;top:${H / 2 - 310 * U}px;width:${L}px;height:${L}px`); if (la) src(logo, la.url); box.appendChild(logo);
-  const flash = el('div', 'stage', 'background:#fff;opacity:0'); s.appendChild(flash);
+  const flash = el('div', 'stage', `background:radial-gradient(circle ${L * 3.6}px at ${W / 2}px ${H / 2 - 310 * U + L / 2}px,rgba(255,255,255,.95),rgba(255,255,255,.4) 40%,transparent 100%);opacity:0`); s.appendChild(flash);
+  const ripple = el('div', '', `position:absolute;left:${W / 2 - L / 2}px;top:${H / 2 - 310 * U}px;width:${L}px;height:${L}px;border-radius:${L * .24}px;border:${2 * U}px solid var(--accent)`); box.appendChild(ripple);
+  const sweep = el('div', '', `position:absolute;left:0;right:0;top:${H / 2 - 130 * U}px;height:${240 * U}px;overflow:hidden`);
+  const sweepBar = el('div', '', 'position:absolute;top:0;bottom:0;left:0;width:30%;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.1),transparent 100%)');
+  sweep.appendChild(sweepBar); box.appendChild(sweep);
   return { root: s, cues: cols.map((_, k) => ({ t: k * .09, k: 'tick' })).concat([{ t: split, k: 'boom' }]), update(t) {
-    const k = spring(t - split, 2.4, .6);
-    set(logo, { opacity: clamp01(k * 3).toFixed(3), transform: `scale(${lerp(1.18, 1, clamp01(k)).toFixed(4)})` });
-    set(flash, { opacity: (t >= split ? .9 * (1 - tw(t, split, 6 / FPS)) : 0).toFixed(3) });
+    const k = spring(t - split, 2.4, .6), after = Math.max(0, t - split);
+    set(logo, { opacity: clamp01(k * 3).toFixed(3), transform: `translateY(${(Math.sin(after * 1.7) * -6 * U).toFixed(2)}px) scale(${(lerp(1.18, 1, clamp01(k)) + .012 * Math.sin(after * 1.7)).toFixed(4)})` });
+    set(flash, { opacity: (t >= split ? .85 * (1 - tw(t, split, 4 / FPS)) : 0).toFixed(3) });
+    const rp = (after * .6) % 1;
+    set(ripple, { opacity: (t >= split + .3 ? (1 - rp) * .5 : 0).toFixed(3), transform: `scale(${lerp(1, 2.2, cubicOut(rp)).toFixed(4)})` });
+    set(sweepBar, { transform: `translateX(${(-100 + 480 * ((after * .3 + .1) % 1)).toFixed(2)}%)`, opacity: tw(t, split + .6, .6).toFixed(3) });
+    set(box, { transform: `scale(${(1 + .03 * tw(t, split, Math.max(1, dur - split), inOut2)).toFixed(4)})` });
     const cw = W / Math.max(1, cols.length);
     cols.forEach((o, k) => { const out = tw(t, split, .45, cubicIn), e = tw(t, k * .05, .6, expoOut);
       set(o.c, { transform: `translateY(${(out * (k % 2 ? 1 : -1) * H).toFixed(2)}px)`, opacity: lerp(.85, 1, e).toFixed(3) });
@@ -1551,8 +1575,11 @@ window.seekToFrame = async (f) => {
 window.FILM_FRAMES = F.frames;
 window.filmCuts = [0].concat(seams.filter(s => s.kind === 'hard' || s.kind === 'dip').map(s => s.at));
 window.filmCues = () => {
-  const raw = scenes.flatMap(x => (x.b.cues || []).map(c => ({ t: +(x.a / FPS + c.t).toFixed(4), k: c.k })))
-    .concat(seams.filter(s => s.kind === 'whip' || s.kind === 'zoom').map(s => ({ t: +(s.at / FPS).toFixed(4), k: s.kind === 'whip' ? 'whoosh' : 'swish' })))
+  const base = scenes.flatMap(x => (x.b.cues || []).map(c => ({ t: +(x.a / FPS + c.t).toFixed(4), k: c.k })))
+    .concat(seams.filter(s => s.kind === 'whip' || s.kind === 'zoom').map(s => ({ t: +(s.at / FPS).toFixed(4), k: s.kind === 'whip' ? 'whoosh' : 'swish' })));
+  const heavy = new Set(['boom', 'hit', 'cut', 'click', 'whoosh', 'swell']);
+  const hits = seams.filter(s => s.kind === 'hard' && !base.some(c => heavy.has(c.k) && Math.abs(c.t - s.at / FPS) < .08)).map(s => ({ t: +(s.at / FPS).toFixed(4), k: 'hit' }));
+  const raw = base.concat(hits)
     .filter(c => c.t >= 0 && c.t < F.frames / FPS).sort((p, q) => p.t - q.t);
   return raw.filter((c, i) => !raw.slice(0, i).some(d => d.k === c.k && Math.abs(d.t - c.t) < .15));
 };
