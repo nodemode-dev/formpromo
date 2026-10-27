@@ -21,6 +21,12 @@ FROZEN_EPS = 0.04
 FROZEN_WARN_S = 1.0
 FROZEN_HIGH_S = 2.5
 SEAM_PAD = 1
+BLANK_SPREAD = 1.5
+BLANK_EDGE = 4
+BLANK_RUN = 3
+ENDING_FLOOR = 1.0
+ENDING_RATIO = 3.0
+REGISTER = {"calm": (0.1, 5.0), "crisp": (0.1, 5.0), "lively": (5.0, 20.0)}
 LOOP_MAX_FRAMES = 1500
 LOOP_SEAM_RATIO = 1.6
 LOOP_EXCURSION_FLOOR = 1.0
@@ -227,9 +233,22 @@ def scan(frames, fps: float, seams: dict | None) -> dict:
             if length / fps >= FROZEN_WARN_S:
                 runs.append({"from": start, "to": i - 1, "seconds": round(length / fps, 2), "at": round(start / fps, 2), "severity": "high" if length / fps >= FROZEN_HIGH_S else "medium"})
             start = None
-    return {"frames": n, "typical_diff": round(base, 3), "pop_threshold": round(pop_floor, 2), "jump_threshold": round(jump_floor, 2), "seams_known": known,
+    spread = f.std(axis=(1, 2))
+    blanks, start = [], None
+    for i in range(BLANK_EDGE, max(BLANK_EDGE, n - BLANK_EDGE) + 1):
+        empty = i < n - BLANK_EDGE and float(spread[i]) < BLANK_SPREAD
+        if empty and start is None:
+            start = i
+        elif not empty and start is not None:
+            if i - start >= BLANK_RUN:
+                blanks.append({"from": start, "to": i - 1, "seconds": round((i - start) / fps, 2), "at": round(start / fps, 2), "severity": "high"})
+            start = None
+    last = float(spread[-1]) if n else 0.0
+    tail = float(d[-1]) if n > 1 else 0.0
+    ending = "empty" if last < BLANK_SPREAD else ("moving" if tail >= max(ENDING_FLOOR, ENDING_RATIO * base) else "held")
+    return {"frames": n, "typical_diff": round(base, 3), "energy": round(float(d[1:].mean()), 3) if n > 1 else 0.0, "pop_threshold": round(pop_floor, 2), "jump_threshold": round(jump_floor, 2), "seams_known": known,
             "pops": [p for p in pops if p["severity"] != "expected"], "pops_expected": [p for p in pops if p["severity"] == "expected"], "jumps": jumps,
-            "expected_seams": expected, "frozen": runs}
+            "expected_seams": expected, "frozen": runs, "blank": blanks, "ending": {"state": ending, "last_step": round(tail, 3)}}
 
 
 def loop_metrics(frames, fps: float) -> dict:
@@ -282,10 +301,11 @@ def check_film(path: Path, stage: Path | None = None, target: str = "social", lo
         raise EngineError(f"target is one of {', '.join(TARGETS)}")
     info = probe(path)
     stage = _stage_for(path, stage)
-    doc = None
+    doc = profile = None
     if stage and (stage / "data.js").is_file():
         data = json.loads((stage / "data.js").read_text(encoding="utf-8").split("=", 1)[1].rstrip().rstrip(";"))
         doc = {"width": data["width"], "height": data["height"], "frames": data["frames"], "shots": data["shots"]}
+        profile = ((data.get("motion") or {}).get("profile") or {}).get("name")
     comp = compliance(path, info, doc)
     report = {"file": str(path), "stage": str(stage) if stage else None, "compliance": comp, "mix": mix(path, info, target)}
     if loop is None:
@@ -298,6 +318,10 @@ def check_film(path: Path, stage: Path | None = None, target: str = "social", lo
             report["seams_error"] = seams["error"]
             seams = None
         report["scan"] = scan(frames, video["fps"], seams)
+        band = REGISTER.get(profile)
+        if band:
+            e = report["scan"]["energy"]
+            report["scan"]["register"] = {"profile": profile, "energy": e, "band": list(band), "within": band[0] <= e <= band[1]}
         if loop:
             report["loop"] = loop_metrics(frames, video["fps"])
     problems = [r["id"] for r in comp["checks"] if r["status"] == "fail"]
@@ -307,6 +331,7 @@ def check_film(path: Path, stage: Path | None = None, target: str = "social", lo
     if sc:
         problems += [f"pop@{p['frame']}" for p in sc["pops"] if p["severity"] in ("critical", "high")]
         problems += [f"jump@{j['frame']}" for j in sc["jumps"] if j["severity"] == "high"]
+        problems += [f"blank@{b['from']}" for b in sc["blank"]]
     if report.get("loop", {}).get("status") == "fail":
         problems.append("loop-seam")
     report["problems"] = problems
@@ -336,6 +361,11 @@ def text(rep: dict) -> str:
                      f"{len(sc['frozen'])} frozen stretches; {len(sc['expected_seams'])} listed seams set aside ({len(sc['pops_expected'])} pops inside them)")
         lines += [f"  POP    frame {p['frame']} ({p['seconds']} s) {p['severity']}: step {p['diff']}, luminance {p['luminance_jump']}" for p in sc["pops"]]
         lines += [f"  JUMP   frame {j['frame']} ({j['seconds']} s) {j['severity']}: step {j['diff']} {j['note']}".rstrip() for j in sc["jumps"][:40]]
+        lines += [f"  BLANK  {b['seconds']} s from {b['at']} s (frames {b['from']} to {b['to']}) with nothing on screen inside the film" for b in sc["blank"]]
+        lines.append(f"  ending: the last frame is {sc['ending']['state']} (last step {sc['ending']['last_step']})" + ("; the film stops mid-motion, so the mark never registers" if sc["ending"]["state"] == "moving" else ""))
+        if sc.get("register"):
+            r = sc["register"]
+            lines.append(f"  energy {r['energy']} against the {r['profile']} profile's band {r['band'][0]:g} to {r['band'][1]:g}: " + ("within" if r["within"] else "outside, so the picture moves more or less than the brief's feeling asks"))
         lines += [f"  FROZEN {r['seconds']} s from {r['at']} s (frames {r['from']} to {r['to']}) {r['severity']}" for r in sc["frozen"]]
     lp = rep.get("loop")
     if lp:
