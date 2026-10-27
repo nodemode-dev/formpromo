@@ -1,0 +1,85 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "podcast-audiogram",
+  "name": "Podcast or audiogram card",
+  "description": "An episode as a shareable card: the cover, the show and the episode title, a waveform that moves with the real audio of the bed, captions lighting word by word, and a progress bar with the time. Square first.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 3,
+  "tags": [
+    "podcast",
+    "audio",
+    "social"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "1:1",
+    "9:16",
+    "16:9"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": []
+  },
+  "scenes": {
+    "card": {
+      "type": "audiogram",
+      "act": "Audiogram",
+      "label": "Cover, titles, live waveform, captions",
+      "slots": {
+        "cover": {
+          "role": "podcast-cover",
+          "fallback_role": "logo"
+        },
+        "show": {
+          "from": "info.copy.podcast_show",
+          "fallback_from": "info.product.name"
+        },
+        "title": {
+          "from": "info.copy.podcast_title",
+          "fallback": "Episode title"
+        },
+        "lines": {
+          "from": "info.copy.podcast_lines",
+          "fallback": ""
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "pc30",
+      "label": "30-second clip",
+      "seconds": 30,
+      "sequence": [
+        {
+          "scene": "card",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "pc15",
+      "label": "15-second clip",
+      "seconds": 15,
+      "sequence": [
+        {
+          "scene": "card",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    }
+  ]
+}

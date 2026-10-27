@@ -1,0 +1,74 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "website-hero-loop",
+  "name": "Loop for a website hero",
+  "description": "A full-bleed ambient loop for behind a website's headline: soft colour fields drifting and the product's results floating on an orbit, everything periodic in the loop's length so the last frame meets the first. No words, silent.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 3,
+  "tags": [
+    "loop",
+    "web",
+    "ambient",
+    "silent"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [],
+    "lists": [
+      "features"
+    ]
+  },
+  "scenes": {
+    "loop": {
+      "type": "ambient-loop",
+      "act": "Loop",
+      "label": "Colour fields and floating results",
+      "slots": {
+        "stills": {
+          "role": "features.take",
+          "many": true
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "w10",
+      "label": "10-second loop",
+      "seconds": 10,
+      "sequence": [
+        {
+          "scene": "loop",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "w20",
+      "label": "20-second loop",
+      "seconds": 20,
+      "sequence": [
+        {
+          "scene": "loop",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    }
+  ]
+}

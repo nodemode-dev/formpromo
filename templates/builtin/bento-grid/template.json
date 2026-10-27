@@ -1,0 +1,133 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "bento-grid",
+  "name": "Bento feature grid",
+  "description": "Everything at a glance in a bento grid: tiles of different sizes, each a feature's result with its name in a chip, assembling with a stagger, then lighting one at a time; the price and the end card.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 4,
+  "tags": [
+    "bento",
+    "overview",
+    "feature"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "grid": {
+      "type": "bento",
+      "act": "Grid",
+      "label": "Feature tiles of different sizes",
+      "slots": {
+        "title": {
+          "from": "info.copy.bento_title",
+          "fallback": "All in one place."
+        },
+        "stills": {
+          "role": "features.take",
+          "many": true
+        },
+        "names": {
+          "from": "info.features.title"
+        }
+      }
+    },
+    "price": {
+      "type": "headline",
+      "act": "Close",
+      "label": "The price, typed with the caret",
+      "slots": {
+        "title": {
+          "claim": "free"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "b15",
+      "label": "15-second grid",
+      "seconds": 15,
+      "sequence": [
+        {
+          "scene": "grid",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "price",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "b10",
+      "label": "10-second grid",
+      "seconds": 10,
+      "sequence": [
+        {
+          "scene": "grid",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    }
+  ]
+}

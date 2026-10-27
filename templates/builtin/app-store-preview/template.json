@@ -1,0 +1,122 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "app-store-preview",
+  "name": "App-store preview",
+  "description": "An App Store preview built to Apple's rules: only the app's own screen, full frame at its native size, a ring where each click lands, a short caption for muted playback, no price, and 15 to 30 s. Mac 1920x1080, iPhone 886x1920, iPad 1200x1600. Name the kit's copy store_disclosure if the app needs a purchase, subscription or sign-in.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 3,
+  "tags": [
+    "store",
+    "app-store",
+    "preview"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "886:1920",
+    "3:4"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "capture": {
+      "type": "app-capture",
+      "act": "Preview",
+      "label": "The app's screen full frame, a caption under it",
+      "slots": {
+        "take": {
+          "role": "item.take"
+        },
+        "title": {
+          "from": "item.title"
+        }
+      }
+    },
+    "close": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Name, maker and the disclosure line",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.copy.store_disclosure",
+          "fallback": ""
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "q30",
+      "label": "30-second preview",
+      "seconds": 30,
+      "sequence": [
+        {
+          "scene": "capture",
+          "each": "info.features",
+          "limit": 5,
+          "per_item": {
+            "ideal": 3,
+            "min": 2
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "close",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "q15",
+      "label": "15-second preview",
+      "seconds": 15,
+      "sequence": [
+        {
+          "scene": "capture",
+          "each": "info.features",
+          "limit": 3,
+          "per_item": {
+            "ideal": 2,
+            "min": 1
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "close",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

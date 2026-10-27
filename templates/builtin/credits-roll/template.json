@@ -1,0 +1,86 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "credits-roll",
+  "name": "Thank-you and credits roll",
+  "description": "The honest close: a roll of who made it, every picture, recording and track used with its licence, every claim with its source, then thank you and the logo. Built from the promo's own document, so it is always complete.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 3,
+  "tags": [
+    "credits",
+    "close",
+    "brand"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "roll": {
+      "type": "credits",
+      "act": "Credits",
+      "label": "Makers, licences and sources, then thank you",
+      "slots": {
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "made_label": {
+          "text": "Made by"
+        },
+        "thanks": {
+          "text": "Thank you."
+        },
+        "logo": {
+          "role": "logo"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "cr20",
+      "label": "20-second roll",
+      "seconds": 20,
+      "sequence": [
+        {
+          "scene": "roll",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "cr12",
+      "label": "12-second roll",
+      "seconds": 12,
+      "sequence": [
+        {
+          "scene": "roll",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    }
+  ]
+}

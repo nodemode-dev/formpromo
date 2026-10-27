@@ -1,0 +1,132 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "agent-chat",
+  "name": "Agent chat",
+  "description": "Ask and it happens: a chat panel where the request types in, the agent thinks and answers, and beside it the recorded session doing the work with the camera on each click. Request and reply from the kit's copy (agent_prompt, agent_reply); the take from the role agent-take.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 4,
+  "tags": [
+    "agents",
+    "ai",
+    "feature"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "agent-take",
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "chat": {
+      "type": "agent-chat",
+      "act": "Chat",
+      "label": "Request, answer and the session at work",
+      "slots": {
+        "take": {
+          "role": "agent-take"
+        },
+        "prompt": {
+          "from": "info.copy.agent_prompt",
+          "fallback": "Show me."
+        },
+        "reply": {
+          "from": "info.copy.agent_reply",
+          "fallback": "On it."
+        }
+      }
+    },
+    "price": {
+      "type": "headline",
+      "act": "Close",
+      "label": "The price, typed with the caret",
+      "slots": {
+        "title": {
+          "claim": "free"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "ac20",
+      "label": "20-second cut",
+      "seconds": 20,
+      "sequence": [
+        {
+          "scene": "chat",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "price",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ac12",
+      "label": "12-second cut",
+      "seconds": 12,
+      "sequence": [
+        {
+          "scene": "chat",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    }
+  ]
+}

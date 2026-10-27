@@ -1,0 +1,101 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "youtube-pair",
+  "name": "YouTube intro and outro pair",
+  "description": "A channel's bookends: a 6 s intro (results sliding in as strips, then the series and title on the hit) and a 20 s outro that holds a calm frame with the logo, name and address, and leaves two empty video regions and room for the subscribe element where YouTube places its end screen.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 3,
+  "tags": [
+    "youtube",
+    "intro",
+    "outro"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "intro": {
+      "type": "yt-intro",
+      "act": "Intro",
+      "label": "Strips, then series and title",
+      "slots": {
+        "stills": {
+          "role": "features.take",
+          "many": true
+        },
+        "series": {
+          "from": "info.copy.series",
+          "fallback_from": "info.product.name"
+        },
+        "title": {
+          "from": "info.copy.episode_title",
+          "fallback": "Episode title"
+        }
+      }
+    },
+    "outro": {
+      "type": "end-screen",
+      "act": "Outro",
+      "label": "A calm 20 s frame with room for the end screen",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "label": {
+          "text": "Watch next"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "y6",
+      "label": "6-second intro",
+      "seconds": 6,
+      "sequence": [
+        {
+          "scene": "intro",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "y20",
+      "label": "20-second outro",
+      "seconds": 20,
+      "sequence": [
+        {
+          "scene": "outro",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    }
+  ]
+}

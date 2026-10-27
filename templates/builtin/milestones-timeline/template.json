@@ -1,0 +1,114 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "milestones-timeline",
+  "name": "Timeline of milestones",
+  "description": "A product's story on a line that draws itself: each milestone's date and name popping in as the line reaches it, the camera following. Milestones from the kit's copy as \"date · name\" lines; without them, the features in order.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 3,
+  "tags": [
+    "timeline",
+    "history",
+    "brand"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "line": {
+      "type": "milestones",
+      "act": "Timeline",
+      "label": "Milestones along a drawn line",
+      "slots": {
+        "title": {
+          "from": "info.copy.milestones_title",
+          "fallback": "How we got here."
+        },
+        "items": {
+          "from": "info.copy.milestones",
+          "fallback_from": "info.features.title"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "ml20",
+      "label": "20-second timeline",
+      "seconds": 20,
+      "sequence": [
+        {
+          "scene": "line",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml12",
+      "label": "12-second timeline",
+      "seconds": 12,
+      "sequence": [
+        {
+          "scene": "line",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    }
+  ]
+}

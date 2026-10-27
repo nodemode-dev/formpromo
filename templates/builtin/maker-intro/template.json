@@ -1,0 +1,150 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "maker-intro",
+  "name": "Team or maker intro",
+  "description": "Who made it: the maker's portrait (or the logo) in a ringed disc, their name, role and one line rising beside it, a feature or two of their work, and the end card. Portrait from the role maker-portrait; name, role and line from the kit's copy.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 3,
+  "tags": [
+    "team",
+    "maker",
+    "brand"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "maker": {
+      "type": "maker-card",
+      "act": "Maker",
+      "label": "Portrait, name, role and line",
+      "slots": {
+        "portrait": {
+          "role": "maker-portrait",
+          "fallback_role": "logo"
+        },
+        "kicker": {
+          "text": "Made by"
+        },
+        "name": {
+          "from": "info.copy.maker_name",
+          "fallback_from": "info.product.by"
+        },
+        "role": {
+          "from": "info.copy.maker_role",
+          "fallback": ""
+        },
+        "line": {
+          "from": "info.copy.maker_line",
+          "fallback": ""
+        }
+      }
+    },
+    "feature": {
+      "type": "feature-card",
+      "act": "Work",
+      "label": "One feature of their work",
+      "slots": {
+        "title": {
+          "from": "item.title"
+        },
+        "take": {
+          "role": "item.take"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "i20",
+      "label": "20-second intro",
+      "seconds": 20,
+      "sequence": [
+        {
+          "scene": "maker",
+          "timing": {
+            "bars": 3
+          }
+        },
+        {
+          "scene": "feature",
+          "each": "info.features",
+          "limit": 2,
+          "per_item": {
+            "ideal": 2,
+            "min": 2
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "i10",
+      "label": "10-second intro",
+      "seconds": 10,
+      "sequence": [
+        {
+          "scene": "maker",
+          "timing": {
+            "bars": 3
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    }
+  ]
+}

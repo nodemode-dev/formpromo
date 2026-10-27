@@ -1,0 +1,112 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "type-poster",
+  "name": "Typographic poster",
+  "description": "The feature list as a Swiss poster in motion: one feature per row in huge type, weights and outlines alternating, colour blocks spinning in, rows drifting in opposite directions, the name at the foot. Pure type, no screens.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 4,
+  "tags": [
+    "type",
+    "poster",
+    "brand"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "poster": {
+      "type": "type-poster",
+      "act": "Poster",
+      "label": "Feature names as a moving type poster",
+      "slots": {
+        "lines": {
+          "from": "info.features.title"
+        },
+        "title": {
+          "from": "info.product.name"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "x12",
+      "label": "12-second poster",
+      "seconds": 12,
+      "sequence": [
+        {
+          "scene": "poster",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "x8",
+      "label": "8-second poster",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "poster",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

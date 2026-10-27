@@ -1,0 +1,184 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "brand-manifesto",
+  "name": "Brand manifesto",
+  "description": "What the product stands for, in its own sourced words: the name, then each verified claim set big in turn (a full statement, a split with a picture, one word at a time on the beat), a montage of results on the beat, and the end card. 60 s and 30 s.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 3,
+  "tags": [
+    "brand",
+    "manifesto",
+    "long"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "open": {
+      "type": "headline",
+      "act": "Open",
+      "label": "The name",
+      "slots": {
+        "title": {
+          "from": "info.product.name"
+        }
+      }
+    },
+    "line": {
+      "type": "statement",
+      "act": "Manifesto",
+      "label": "One verified claim, set big",
+      "slots": {
+        "text": {
+          "claim": "item.id"
+        },
+        "stills": {
+          "role": "features.take",
+          "many": true
+        }
+      }
+    },
+    "montage": {
+      "type": "montage",
+      "act": "Montage",
+      "label": "Results cut on the beat",
+      "slots": {
+        "stills": {
+          "role": "features.take",
+          "many": true
+        },
+        "title": {
+          "from": "info.copy.manifesto_close",
+          "fallback_from": "info.product.name"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "m60",
+      "label": "60-second manifesto",
+      "seconds": 60,
+      "sequence": [
+        {
+          "scene": "open",
+          "timing": {
+            "bars": 2
+          }
+        },
+        {
+          "scene": "line",
+          "each": "info.claims",
+          "limit": 6,
+          "per_item": {
+            "ideal": 3,
+            "min": 2
+          },
+          "timing": {
+            "fit": "item"
+          },
+          "skip": [
+            "by-maker",
+            "licence-line",
+            "free"
+          ]
+        },
+        {
+          "scene": "montage",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "m30",
+      "label": "30-second manifesto",
+      "seconds": 30,
+      "sequence": [
+        {
+          "scene": "open",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "line",
+          "each": "info.claims",
+          "limit": 4,
+          "per_item": {
+            "ideal": 2,
+            "min": 2
+          },
+          "timing": {
+            "fit": "item"
+          },
+          "skip": [
+            "by-maker",
+            "licence-line",
+            "free"
+          ]
+        },
+        {
+          "scene": "montage",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    }
+  ]
+}

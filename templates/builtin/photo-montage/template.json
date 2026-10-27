@@ -1,0 +1,115 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "photo-montage",
+  "name": "Photo montage on the beat",
+  "description": "Every picture the kit has, one per beat with alternating pushes and drifts, a flash on each bar, a counter in the corner, the line on the last bar, and the end card.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 3,
+  "tags": [
+    "montage",
+    "music",
+    "social"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "montage": {
+      "type": "montage",
+      "act": "Montage",
+      "label": "One picture per beat",
+      "slots": {
+        "stills": {
+          "role": "montage",
+          "many": true,
+          "fallback_role": "features.take"
+        },
+        "title": {
+          "from": "info.copy.montage_title",
+          "fallback_from": "info.product.name"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "p20",
+      "label": "20-second montage",
+      "seconds": 20,
+      "sequence": [
+        {
+          "scene": "montage",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "p10",
+      "label": "10-second montage",
+      "seconds": 10,
+      "sequence": [
+        {
+          "scene": "montage",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

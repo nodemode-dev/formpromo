@@ -1,0 +1,118 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "family-showcase",
+  "name": "Family showcase",
+  "description": "Several apps of one family in one film: a grid of each app's picture, one lit at a time with its name, then a feature from each and the end card. Pictures from the role family-app, names from the kit's copy (family_names).",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 3,
+  "tags": [
+    "family",
+    "suite",
+    "brand"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "grid": {
+      "type": "family-grid",
+      "act": "Family",
+      "label": "Every app in a grid, one lit at a time",
+      "slots": {
+        "title": {
+          "from": "info.copy.family_title",
+          "fallback": "One family."
+        },
+        "apps": {
+          "role": "family-app",
+          "many": true,
+          "fallback_role": "features.take"
+        },
+        "names": {
+          "from": "info.copy.family_names",
+          "fallback_from": "info.features.title"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "f15",
+      "label": "15-second showcase",
+      "seconds": 15,
+      "sequence": [
+        {
+          "scene": "grid",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "f10",
+      "label": "10-second showcase",
+      "seconds": 10,
+      "sequence": [
+        {
+          "scene": "grid",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

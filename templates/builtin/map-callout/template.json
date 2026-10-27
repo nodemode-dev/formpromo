@@ -1,0 +1,117 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "map-callout",
+  "name": "Map and location callout",
+  "description": "Where: a dotted world map (Natural Earth, public domain) flying in to a place, a pin dropping on the hit with ripples, and a card with the place's name and a line. Coordinates and names come from the kit's copy (location_coords as lat,lon; location_name; location_sub).",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 3,
+  "tags": [
+    "map",
+    "location",
+    "event"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "map": {
+      "type": "map",
+      "act": "Map",
+      "label": "The world flying to a pin",
+      "slots": {
+        "coords": {
+          "from": "info.copy.location_coords",
+          "fallback": ""
+        },
+        "place": {
+          "from": "info.copy.location_name",
+          "fallback": "Your place"
+        },
+        "sub": {
+          "from": "info.copy.location_sub",
+          "fallback": ""
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "g12",
+      "label": "12-second callout",
+      "seconds": 12,
+      "sequence": [
+        {
+          "scene": "map",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "g8",
+      "label": "8-second callout",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "map",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

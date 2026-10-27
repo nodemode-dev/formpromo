@@ -1,0 +1,90 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "tutorial-opener",
+  "name": "Tutorial chapter opener",
+  "description": "The head of a tutorial chapter: the chapter number in outline, a progress rule filling, the chapter's title, and a preview of the take it teaches with the camera on each click.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 3,
+  "tags": [
+    "tutorial",
+    "education",
+    "opener"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [],
+    "lists": [
+      "features"
+    ]
+  },
+  "scenes": {
+    "chapter": {
+      "type": "chapter",
+      "act": "Chapter",
+      "label": "Number, title and a preview of the take",
+      "slots": {
+        "kicker": {
+          "text": "Chapter"
+        },
+        "title": {
+          "from": "item.title"
+        },
+        "take": {
+          "role": "item.take"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "h8",
+      "label": "8-second opener",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "chapter",
+          "each": "info.features",
+          "limit": 1,
+          "per_item": {
+            "ideal": 4,
+            "min": 3
+          },
+          "timing": {
+            "fit": "item"
+          }
+        }
+      ]
+    },
+    {
+      "id": "h5",
+      "label": "5-second opener",
+      "seconds": 5,
+      "sequence": [
+        {
+          "scene": "chapter",
+          "each": "info.features",
+          "limit": 1,
+          "per_item": {
+            "ideal": 2,
+            "min": 2
+          },
+          "timing": {
+            "fit": "item"
+          }
+        }
+      ]
+    }
+  ]
+}
