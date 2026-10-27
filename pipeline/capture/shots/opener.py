@@ -75,6 +75,6 @@ with sync_playwright() as p:
         clear_toasts(pg)
         s.snap(S03_UI)
     rect = pg.evaluate("JSON.stringify(document.querySelector('canvas.cv-scene').getBoundingClientRect())")
-    s.save(asset="MAIN-OPENER photon-studio-is-dead_v3.png", layers=ids, standard_canvas_rect=rect)
+    s.save(asset="MAIN-OPENER own-your-process_v3.3.png", layers=ids, standard_canvas_rect=rect)
     print(NAME, len(s.frames), "frames", round(s.t, 2), "s", pg.errs[:3])
     b.close()

@@ -2,7 +2,7 @@
 import json
 from lib2 import open_file, A
 
-OPENER = A + "/MAIN-OPENER_/photon-studio-is-dead_v3.png"
+OPENER = A + "/MAIN-OPENER_/own-your-process_v3.3.png"
 
 # The neon flicker, as Neon opacity keys (hold) at 30 fps: dark, three stutters, lit at 0:01, one dip at 0:04.
 FLICKER = [(0, 0), (9, 1), (11, 0), (17, 1), (19, 0.25), (21, 0), (26, 1), (28, 0), (30, 1), (124, 0.2), (126, 1)]
@@ -34,7 +34,7 @@ def build_opener(pg, timeline=True, seconds=8):
     (bg, _), = layer_ids(pg)
     pg.evaluate(f"{e}.renameLayer({json.dumps(bg)}, 'Corridor')")
     # Neon: the lit letters only, copied to their own layer
-    js_select_bright(pg, 2250, 1330, 2100, 860)
+    js_select_bright(pg, 2100, 1380, 2550, 760)
     pg.evaluate(f"{e}.layerViaCopy()"); pg.wait_for_timeout(500)
     neon = pg.evaluate(f"{e}.current.activeLayer.id")
     pg.evaluate(f"{e}.renameLayer({json.dumps(neon)}, 'Neon')")
