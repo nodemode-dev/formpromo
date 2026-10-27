@@ -11,6 +11,8 @@
     "capture": "{workspace}/capture",
     "previz": "{workspace}/previz",
     "app_repo": "{workspace}/src/formvis/formvis",
-    "app_logo": "{workspace}/patchwork/frontend/public/favicon.svg"
+    "app_logo": "{workspace}/patchwork/frontend/public/favicon.svg",
+    "kits": "{workspace}/kits",
+    "templates_user": "{workspace}/templates/user"
   }
 }

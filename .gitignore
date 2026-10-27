@@ -6,3 +6,6 @@ archive/
 *.mp4
 __pycache__/
 workspace/
+builds/
+.thumbs/
+backend/venv/

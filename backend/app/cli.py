@@ -1,0 +1,209 @@
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from . import __version__
+from .engine import EngineError, kits, music, resolve, schema, stage, templates
+from .engine.paths import REPO, root
+
+
+def _out(args, data, text: str) -> None:
+    print(json.dumps(data, indent=2, ensure_ascii=False) if getattr(args, "json", False) else text)
+
+
+def _report(errors: list[str], warnings: list[str], what: str) -> int:
+    for w in warnings:
+        print(f"note: {w}")
+    for e in errors:
+        print(f"error: {e}")
+    print(f"{what}: {'not valid' if errors else 'valid'}" + (f" ({len(warnings)} note{'s' if len(warnings) != 1 else ''})" if warnings else ""))
+    return 1 if errors else 0
+
+
+def kit_new(args) -> int:
+    path = kits.new(args.id, args.name or args.id, args.product, Path(args.dir) if args.dir else None)
+    print(f"kit {args.id} created: {path}")
+    return 0
+
+
+def kit_add(args) -> int:
+    for row in kits.add(args.kit, args.files, args.licence, args.role, args.credit, args.in_place):
+        print(f"{row['id']}: already in the kit" if row.get("duplicate") else f"{row['id']}: {row['kind']}, {row['path']}")
+    return 0
+
+
+def kit_check(args) -> int:
+    errors, warnings = kits.check(args.kit, args.deep)
+    if args.json:
+        print(json.dumps({"valid": not errors, "errors": errors, "notes": warnings}, indent=2))
+        return 1 if errors else 0
+    return _report(errors, warnings, "kit")
+
+
+def template_list(args) -> int:
+    rows = templates.listing()
+    lines = [f"{r['id']:24s} {r['origin']:8s} {r['version']:8s} {', '.join(r['cuts']):24s} {', '.join(r['aspects'])}  {r['name']}" for r in rows]
+    _out(args, rows, "\n".join(lines) if lines else "no templates")
+    return 0
+
+
+def template_new(args) -> int:
+    print(f"template {args.id} created: {templates.new(args.id, args.name or args.id)}")
+    return 0
+
+
+def template_duplicate(args) -> int:
+    print(f"template {args.id} created from {args.source}: {templates.duplicate(args.source, args.id, args.name)}")
+    return 0
+
+
+def template_check(args) -> int:
+    tpl, _ = templates.load(args.template)
+    return _report(templates.check(tpl), [], f"template {tpl.get('id', args.template)}")
+
+
+def template_export(args) -> int:
+    print(f"exported: {templates.export(args.template, Path(args.out) if args.out else None)}")
+    return 0
+
+
+def template_import(args) -> int:
+    print(f"imported: {templates.import_(Path(args.file), args.replace)}")
+    return 0
+
+
+def _build(args) -> tuple[dict, Path]:
+    kit, folder = kits.load(args.kit)
+    errors = schema.errors("kit", kit)
+    if errors:
+        raise EngineError("the kit is not valid; `formpromo kit check` lists why")
+    tpl, _ = templates.load(args.template)
+    errors = templates.check(tpl)
+    if errors:
+        raise EngineError("the template is not valid; `formpromo template check` lists why")
+    doc = resolve.resolve(kit, tpl, args.cut, args.track, args.aspect)
+    errors = schema.errors("document", doc)
+    if errors:
+        raise EngineError("the built document is not valid, which is a FormPromo fault:\n  " + "\n  ".join(errors))
+    return doc, folder
+
+
+def build(args) -> int:
+    doc, folder = _build(args)
+    path = Path(args.out) if args.out else stage.save_build(doc, folder)
+    if args.out:
+        from .engine import jsonfile
+        jsonfile.write(path, doc)
+    checks = [c["id"] for c in doc["claims"] if c["status"] == "check"]
+    print(f"{stage.key(doc)}: {len(doc['shots'])} shots, {doc['frames']} frames at {doc['fps']} fps -> {path}")
+    if checks:
+        print("note: claims under check: " + ", ".join(checks))
+    if args.stage:
+        print(f"staged for the preview: {stage.stage_document(doc, Path(args.film) if args.film else None)}")
+    return 0
+
+
+def film_setup(args) -> int:
+    film = Path(args.film) if args.film else root("film")
+    copied = stage.setup_film(film)
+    print(f"{film}: {len(copied)} files ({', '.join(copied)})")
+    print("next: prep.py and intro.py in that folder make the takes and stills the timeline shows")
+    return 0
+
+
+def render(args) -> int:
+    doc, folder = _build(args)
+    film = Path(args.film) if args.film else root("film")
+    for need in ("render.py", "timeline.html"):
+        if not (film / need).is_file():
+            raise EngineError(f"{film} has no {need}; run `formpromo film setup`, then prep.py there")
+    stage.save_build(doc, folder)
+    stage.stage_document(doc, film)
+    key = stage.key(doc)
+    out = Path(args.out) if args.out else film / "out" / key / "frames"
+    cmd = [sys.executable, "render.py", key, "--out", str(out)]
+    if args.frames:
+        cmd += ["--frames", args.frames]
+    if args.step:
+        cmd += ["--step", str(args.step)]
+    env = dict(os.environ, FORMPROMO_REPO=str(REPO))
+    return subprocess.run(cmd, cwd=film, env=env).returncode
+
+
+def music_beds(args) -> int:
+    kit, _ = kits.load(args.kit)
+    rows = music.beds(kit)
+    lines = [f"{r['track']:20s} {r['cut']:7s} {r['bpm']:6.1f} bpm {r['seconds']:7.2f} s {r['bars']:6.2f} bars  " +
+             " ".join(f"{k}={v}" for k, v in sorted(r["markers"].items(), key=lambda kv: kv[1])) for r in rows]
+    _out(args, rows, "\n".join(lines) if lines else "the kit has no music beds")
+    return 0
+
+
+def music_analyze(args) -> int:
+    music.analyze(args.files)
+    return 0
+
+
+def parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="formpromo", description="FormPromo: kits and templates in, promo documents and previews out.")
+    p.add_argument("--version", action="version", version=f"formpromo {__version__}")
+    sub = p.add_subparsers(dest="group", required=True)
+
+    kit = sub.add_parser("kit", help="create, fill and check kits").add_subparsers(dest="cmd", required=True)
+    s = kit.add_parser("new", help="a new, empty kit")
+    s.add_argument("id"); s.add_argument("--name"); s.add_argument("--product"); s.add_argument("--dir")
+    s.set_defaults(fn=kit_new)
+    s = kit.add_parser("add", help="ingest files or take folders into a kit")
+    s.add_argument("kit"); s.add_argument("files", nargs="+"); s.add_argument("--licence", required=True)
+    s.add_argument("--role"); s.add_argument("--credit"); s.add_argument("--in-place", action="store_true", help="record the files where they are instead of copying them in")
+    s.set_defaults(fn=kit_add)
+    s = kit.add_parser("check", help="validate a kit and its references")
+    s.add_argument("kit"); s.add_argument("--deep", action="store_true", help="also re-hash every asset"); s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=kit_check)
+
+    tpl = sub.add_parser("template", help="list, make and share templates").add_subparsers(dest="cmd", required=True)
+    s = tpl.add_parser("list"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=template_list)
+    s = tpl.add_parser("new", help="a new user template"); s.add_argument("id"); s.add_argument("--name"); s.set_defaults(fn=template_new)
+    s = tpl.add_parser("duplicate", help="a user template copied from another"); s.add_argument("source"); s.add_argument("id"); s.add_argument("--name")
+    s.set_defaults(fn=template_duplicate)
+    s = tpl.add_parser("check"); s.add_argument("template"); s.set_defaults(fn=template_check)
+    s = tpl.add_parser("export", help="write a .fptemplate file"); s.add_argument("template"); s.add_argument("--out"); s.set_defaults(fn=template_export)
+    s = tpl.add_parser("import", help="add a .fptemplate file as a user template"); s.add_argument("file"); s.add_argument("--replace", action="store_true")
+    s.set_defaults(fn=template_import)
+
+    for name, fn, text in (("build", build, "resolve a kit and a template into a promo document"), ("render", render, "build, then render the preview frames")):
+        s = sub.add_parser(name, help=text)
+        s.add_argument("--kit", required=True); s.add_argument("--template", required=True); s.add_argument("--cut", required=True)
+        s.add_argument("--track"); s.add_argument("--aspect"); s.add_argument("--film", help="the render stage folder (default: the film root)")
+        if name == "build":
+            s.add_argument("--out"); s.add_argument("--stage", action="store_true", help="also add it to the film folder's data/documents.js")
+        else:
+            s.add_argument("--out"); s.add_argument("--frames", help="comma list of frames"); s.add_argument("--step", type=int)
+        s.set_defaults(fn=fn)
+
+    film = sub.add_parser("film", help="the render stage folder").add_subparsers(dest="cmd", required=True)
+    s = film.add_parser("setup", help="copy the render scripts, timeline and data into the film folder"); s.add_argument("--film"); s.set_defaults(fn=film_setup)
+
+    mus = sub.add_parser("music", help="beds and track analysis").add_subparsers(dest="cmd", required=True)
+    s = mus.add_parser("beds"); s.add_argument("kit"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=music_beds)
+    s = mus.add_parser("analyze", help="beat grid, sections and energy of tracks (the pipeline's analyze.py and grid.py)"); s.add_argument("files", nargs="+")
+    s.set_defaults(fn=music_analyze)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parser().parse_args(argv)
+    try:
+        return args.fn(args)
+    except EngineError as e:
+        print(f"formpromo: {e}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == "__main__":
+    sys.exit(main())
