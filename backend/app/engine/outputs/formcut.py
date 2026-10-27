@@ -3,6 +3,7 @@ from pathlib import Path
 
 from .. import EngineError
 from .. import stage
+from . import camera
 from .base import Output, Peer, _platform_data, asset_map, media_file, plan
 
 PEER = Peer("formcut", "FormCut", 8040, "x-formcut-local", [
@@ -74,6 +75,13 @@ class FormCut(Output):
                         tracks["title"].append({**clip, "id": f"fp{n:04d}t{i:03d}", "start": round(layer["start"] + step * i, 4), "duration": round(step - 0.002, 4),
                                                 "textStyle": {**clip["textStyle"], "content": text[:i]}})
                     clip.update(start=round(layer["start"] + step * len(text), 4), duration=round(layer["duration"] - step * len(text), 4))
+                elif layer.get("rise") is not None:
+                    lift = layer["size"] * short * .6
+                    clip["keyframes"] = [
+                        {"t": k["t"], "props": {**({"posY": round(layer["y"] + lift * k["lift"], 4)} if "lift" in k else {}),
+                                                **({"opacity": k["opacity"]} if "opacity" in k else {})},
+                         **({"interp": "bezier", "handles": camera.RISE_EASE} if k.get("lift") == 1.0 else {})}
+                        for k in camera.rise(layer["rise"], layer["duration"])]
             else:
                 found = media.get(layer["asset"])
                 if not found:
@@ -84,6 +92,13 @@ class FormCut(Output):
                     if layer["lane"] == "base" and found["aspect"]:
                         scale = round(scale * max(found["aspect"] / frame, frame / found["aspect"]), 3)
                     clip["transform"] = _transform(scale, layer["x"], layer["y"])
+                    if layer["lane"] == "base" and found["aspect"] and assets[layer["asset"]]["kind"] == "take":
+                        a = found["aspect"]
+                        sw, sh = (1.0, frame / a) if a >= frame else (a / frame, 1.0)
+                        clip["keyframes"] = [{"t": k["t"], "props": {"scale": round(scale * k["z"], 3), "posX": round(-100 * (k["x"] - .5) * sw * scale * k["z"] / 100, 4),
+                                                                     "posY": round(-100 * (k["y"] - .5) * sh * scale * k["z"] / 100, 4)},
+                                              **({"interp": "bezier", "handles": camera.CAMERA_EASE} if k["ease"] == "bezier" else {})}
+                                             for k in camera.keys(assets[layer["asset"]], layer["duration"])]
                     if found["kind"] == "video":
                         clip["muted"] = True
             tracks[layer["lane"]].append(clip)

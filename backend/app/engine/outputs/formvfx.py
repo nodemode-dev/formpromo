@@ -3,6 +3,7 @@ import urllib.parse
 from pathlib import Path
 
 from .. import EngineError, ingest, stage
+from . import camera
 from .base import Output, Peer, asset_map, media_file, plan
 
 PEER = Peer("formvfx", "FormVFX", 8250, "x-formvfx-local", [
@@ -92,6 +93,8 @@ class FormVFX(Output):
                     text = layer["text"]
                     for i in range(len(text) + 1):
                         self.ex(url, "prop.addKey", {"layer": made_layer, "path": "text/sourceText", "time": round(start + i / fps, 4), "value": text[:i]})
+                elif layer.get("rise") is not None:
+                    self._rise(url, made_layer, start, layer["rise"], layer["duration"], size * .6)
                 if not layer.get("claim"):
                     controls.append((made_layer, f"{layer['shot']} {layer['slot']}"))
             else:
@@ -107,6 +110,8 @@ class FormVFX(Output):
                     self.ex(url, "layer.setTransform", {"layers": [made_layer], "prop": "scale", "value": [scale, scale]})
                     if layer["x"] or layer["y"]:
                         self.ex(url, "layer.setTransform", {"layers": [made_layer], "prop": "position", "value": [W / 2 + layer["x"] / 100 * W, H / 2 + layer["y"] / 100 * H]})
+                    if layer["lane"] == "base" and assets[layer["asset"]]["kind"] == "take":
+                        self._camera(url, made_layer, camera.keys(assets[layer["asset"]], layer["duration"]), scale, w, h, W, H)
             made += 1
             if layer["kind"] != "audio":
                 self._fade(url, made_layer, start - local, end - local, layer["fade_in"], layer["fade_out"])
@@ -120,6 +125,32 @@ class FormVFX(Output):
             self.ex(url, "file.newProject")
         return {"output": self.name, "file": saved.get("path") or str(out), "comp": comp, "layers": made, "controls": len(controls), "engine": url,
                 "started": bool(where.get("started")), "notes": notes}
+
+    def _camera(self, url: str, layer: int, keys: list[dict], scale: float, w: int, h: int, W: int, H: int) -> None:
+        for k in keys:
+            s = scale * k["z"]
+            self.ex(url, "prop.addKey", {"layer": layer, "path": "transform/scale", "time": k["t"], "value": [round(s, 3), round(s, 3)]})
+            self.ex(url, "prop.addKey", {"layer": layer, "path": "transform/position", "time": k["t"],
+                                         "value": [round(W / 2 - (k["x"] - .5) * w * s / 100, 2), round(H / 2 - (k["y"] - .5) * h * s / 100, 2), 0]})
+        for a, b in zip(keys, keys[1:]):
+            if a["ease"] != "bezier":
+                continue
+            for path in ("transform/scale", "transform/position"):
+                self.ex(url, "keys.setEase", {"layer": layer, "path": path, "time": a["t"], "side": "out", "speed": 0, "influence": 75})
+                self.ex(url, "keys.setEase", {"layer": layer, "path": path, "time": b["t"], "side": "in", "speed": 0, "influence": 75})
+
+    def _rise(self, url: str, layer: int, start: float, delay: float, seconds: float, lift: float) -> None:
+        x, y = (self.ex(url, "prop.get", {"layer": layer, "path": "transform/position"}).get("value") or [0, 0])[:2]
+        for k in camera.rise(delay, seconds):
+            t = round(start + k["t"], 4)
+            if "lift" in k:
+                self.ex(url, "prop.addKey", {"layer": layer, "path": "transform/position", "time": t, "value": [x, round(y + lift * k["lift"], 2), 0]})
+            if "opacity" in k:
+                self.ex(url, "prop.addKey", {"layer": layer, "path": "transform/opacity", "time": t, "value": k["opacity"]})
+        a, b = camera.rise(delay, seconds)[0]["t"], camera.rise(delay, seconds)[-1]["t"]
+        self.ex(url, "keys.setEase", {"layer": layer, "path": "transform/position", "time": round(start + a, 4), "side": "out",
+                                      "speed": round(lift / camera.RISE_SECONDS * 3, 2), "influence": 20})
+        self.ex(url, "keys.setEase", {"layer": layer, "path": "transform/position", "time": round(start + b, 4), "side": "in", "speed": 0, "influence": 90})
 
     def _fade(self, url: str, layer: int, t0: float, t1: float, fade_in: float, fade_out: float) -> None:
         if fade_in:

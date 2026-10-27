@@ -217,8 +217,10 @@ def plan(doc: dict) -> dict:
     fps = doc["fps"]
     kinds = {a["id"]: a["kind"] for a in doc.get("assets", [])}
     layers = []
-    for shot in doc["shots"]:
+    for n, shot in enumerate(doc["shots"]):
         start, seconds = shot["start"] / fps, shot["frames"] / fps
+        ahead = doc["shots"][n + 1]["type"] if n + 1 < len(doc["shots"]) else None
+        typed = shot["type"] == "headline" and ahead in (None, "end-card")
         fade_in = (shot.get("transition") or {}).get("in", 0) / fps
         fade_out = (shot.get("transition") or {}).get("out", 0) / fps
         slots = shot.get("slots") or {}
@@ -249,8 +251,8 @@ def plan(doc: dict) -> dict:
             first = i == 0
             layers.append({"shot": shot["id"], "kind": "text", "lane": "title" if first else "line", "slot": name, "text": text, "claim": claim,
                            "start": start, "duration": seconds, "size": 8 if first else 4.5, "x": 0, "y": top + (0 if first else 7.5 + (i - 1) * 6),
-                           "fade_in": fade_in, "fade_out": fade_out, "typed": shot["type"] == "headline" and first})
-            if shot["type"] == "headline" and first:
+                           "fade_in": fade_in, "fade_out": fade_out, "typed": typed and first, "rise": None if typed and first else round(i * .07, 3)})
+            if typed and first:
                 layers[-1].update(size=HEADLINE[0], y=HEADLINE[1] * min(doc["width"], doc["height"]) / doc["height"], fade_in=0)
     bed = doc.get("bed")
     if bed and kinds.get(bed) == "audio":
