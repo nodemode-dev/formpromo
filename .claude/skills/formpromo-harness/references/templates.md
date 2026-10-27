@@ -2,7 +2,7 @@
 
 Generated from the FormPromo engine by `./formpromo agents sync`; do not edit by hand.
 
-24 built-in templates. `template_describe` returns a template's whole document.
+39 built-in templates. `template_describe` returns a template's whole document.
 
 ## agent-act · Agent act
 
@@ -14,6 +14,26 @@ Needs: markers none; roles agent-take, logo; lists claims.
 
 Scenes: `lead` (headline), `session` (agent-session), `control` (headline), `price` (headline), `end` (end-card).
 
+## agent-chat · Agent chat
+
+Ask and it happens: a chat panel where the request types in, the agent thinks and answers, and beside it the recorded session doing the work with the camera on each click. Request and reply from the kit's copy (agent_prompt, agent_reply); the take from the role agent-take.
+
+Cuts: ac20 (20-second cut, 20 s), ac12 (12-second cut, 12 s). Aspects: 16:9, 9:16. Outputs: preview, formcut, formvfx.
+
+Needs: markers none; roles agent-take, logo; lists claims.
+
+Scenes: `chat` (agent-chat), `price` (headline), `end` (end-card).
+
+## app-store-preview · App-store preview
+
+An App Store preview built to Apple's rules: only the app's own screen, full frame at its native size, a ring where each click lands, a short caption for muted playback, no price, and 15 to 30 s. Mac 1920x1080, iPhone 886x1920, iPad 1200x1600. Name the kit's copy store_disclosure if the app needs a purchase, subscription or sign-in.
+
+Cuts: q30 (30-second preview, 30 s), q15 (15-second preview, 15 s). Aspects: 16:9, 886:1920, 3:4. Outputs: preview, formcut, formvfx.
+
+Needs: markers none; roles logo; lists features, claims.
+
+Scenes: `capture` (app-capture), `close` (end-card).
+
 ## before-after · Before and after
 
 What a feature changes, shown as a wipe: each feature's take before and after, side by side under one moving line, its name above. Then the price, typed, and the end card. Builds from any kit's features, on any bed or on silence.
@@ -23,6 +43,26 @@ Cuts: b20 (20-second cut, two features, 20 s), b12 (12-second cut, one feature, 
 Needs: markers none; roles logo; lists features, claims.
 
 Scenes: `title` (headline), `wipe` (before-after), `price` (headline), `end` (end-card).
+
+## bento-grid · Bento feature grid
+
+Everything at a glance in a bento grid: tiles of different sizes, each a feature's result with its name in a chip, assembling with a stagger, then lighting one at a time; the price and the end card.
+
+Cuts: b15 (15-second grid, 15 s), b10 (10-second grid, 10 s). Aspects: 16:9, 9:16, 1:1. Outputs: preview, formcut, formvfx.
+
+Needs: markers none; roles logo; lists features, claims.
+
+Scenes: `grid` (bento), `price` (headline), `end` (end-card).
+
+## brand-manifesto · Brand manifesto
+
+What the product stands for, in its own sourced words: the name, then each verified claim set big in turn (a full statement, a split with a picture, one word at a time on the beat), a montage of results on the beat, and the end card. 60 s and 30 s.
+
+Cuts: m60 (60-second manifesto, 60 s), m30 (30-second manifesto, 30 s). Aspects: 16:9, 9:16, 1:1. Outputs: preview, formcut, formvfx.
+
+Needs: markers none; roles logo; lists features, claims.
+
+Scenes: `open` (headline), `line` (statement), `montage` (montage), `end` (end-card).
 
 ## bumper · Bumper
 
@@ -64,6 +104,16 @@ Needs: markers none; roles logo; lists claims.
 
 Scenes: `count` (countdown), `end` (end-card).
 
+## credits-roll · Thank-you and credits roll
+
+The honest close: a roll of who made it, every picture, recording and track used with its licence, every claim with its source, then thank you and the logo. Built from the promo's own document, so it is always complete.
+
+Cuts: cr20 (20-second roll, 20 s), cr12 (12-second roll, 12 s). Aspects: 16:9, 9:16, 1:1. Outputs: preview, formcut, formvfx.
+
+Needs: markers none; roles logo; lists claims.
+
+Scenes: `roll` (credits).
+
 ## device-turntable · Device mockup turntable
 
 The product on a screen in a generic laptop, turning slowly from one side to the other while the take plays on it, its name under it. One or two features, then the end card.
@@ -93,6 +143,16 @@ Cuts: ev15 (15-second cut, 15 s), ev8 (8-second cut, 8 s). Aspects: 16:9, 9:16, 
 Needs: markers none; roles backdrop, logo; lists claims.
 
 Scenes: `event` (event-card), `end` (end-card).
+
+## family-showcase · Family showcase
+
+Several apps of one family in one film: a grid of each app's picture, one lit at a time with its name, then a feature from each and the end card. Pictures from the role family-app, names from the kit's copy (family_names).
+
+Cuts: f15 (15-second showcase, 15 s), f10 (10-second showcase, 10 s). Aspects: 16:9, 9:16, 1:1. Outputs: preview, formcut, formvfx.
+
+Needs: markers none; roles logo; lists claims.
+
+Scenes: `grid` (family-grid), `end` (end-card).
 
 ## feature-spotlight · Feature spotlight
 
@@ -174,6 +234,56 @@ Needs: markers none; roles none; lists features, claims.
 
 Scenes: `third` (lower-third).
 
+## maker-intro · Team or maker intro
+
+Who made it: the maker's portrait (or the logo) in a ringed disc, their name, role and one line rising beside it, a feature or two of their work, and the end card. Portrait from the role maker-portrait; name, role and line from the kit's copy.
+
+Cuts: i20 (20-second intro, 20 s), i10 (10-second intro, 10 s). Aspects: 16:9, 9:16, 1:1. Outputs: preview, formcut, formvfx.
+
+Needs: markers none; roles logo; lists features, claims.
+
+Scenes: `maker` (maker-card), `feature` (feature-card), `end` (end-card).
+
+## map-callout · Map and location callout
+
+Where: a dotted world map (Natural Earth, public domain) flying in to a place, a pin dropping on the hit with ripples, and a card with the place's name and a line. Coordinates and names come from the kit's copy (location_coords as lat,lon; location_name; location_sub).
+
+Cuts: g12 (12-second callout, 12 s), g8 (8-second callout, 8 s). Aspects: 16:9, 9:16, 1:1. Outputs: preview, formcut, formvfx.
+
+Needs: markers none; roles logo; lists claims.
+
+Scenes: `map` (map), `end` (end-card).
+
+## milestones-timeline · Timeline of milestones
+
+A product's story on a line that draws itself: each milestone's date and name popping in as the line reaches it, the camera following. Milestones from the kit's copy as "date · name" lines; without them, the features in order.
+
+Cuts: ml20 (20-second timeline, 20 s), ml12 (12-second timeline, 12 s). Aspects: 16:9, 9:16, 1:1. Outputs: preview, formcut, formvfx.
+
+Needs: markers none; roles logo; lists features, claims.
+
+Scenes: `line` (milestones), `end` (end-card).
+
+## photo-montage · Photo montage on the beat
+
+Every picture the kit has, one per beat with alternating pushes and drifts, a flash on each bar, a counter in the corner, the line on the last bar, and the end card.
+
+Cuts: p20 (20-second montage, 20 s), p10 (10-second montage, 10 s). Aspects: 16:9, 9:16, 1:1. Outputs: preview, formcut, formvfx.
+
+Needs: markers none; roles logo; lists features, claims.
+
+Scenes: `montage` (montage), `end` (end-card).
+
+## podcast-audiogram · Podcast or audiogram card
+
+An episode as a shareable card: the cover, the show and the episode title, a waveform that moves with the real audio of the bed, captions lighting word by word, and a progress bar with the time. Square first.
+
+Cuts: pc30 (30-second clip, 30 s), pc15 (15-second clip, 15 s). Aspects: 1:1, 9:16, 16:9. Outputs: preview, formcut, formvfx.
+
+Needs: markers none; roles logo; lists none.
+
+Scenes: `card` (audiogram).
+
 ## pricing-cards · Pricing or plan cards
 
 The plan as a card: its name, the price from the kit's claim, everything included ticked off one line at a time, a button, then the end card.
@@ -224,6 +334,36 @@ Needs: markers none; roles logo; lists features, claims.
 
 Scenes: `frame` (story-frame), `end` (end-card).
 
+## tutorial-opener · Tutorial chapter opener
+
+The head of a tutorial chapter: the chapter number in outline, a progress rule filling, the chapter's title, and a preview of the take it teaches with the camera on each click.
+
+Cuts: h8 (8-second opener, 8 s), h5 (5-second opener, 5 s). Aspects: 16:9, 9:16, 1:1. Outputs: preview, formcut, formvfx.
+
+Needs: markers none; roles none; lists features.
+
+Scenes: `chapter` (chapter).
+
+## type-poster · Typographic poster
+
+The feature list as a Swiss poster in motion: one feature per row in huge type, weights and outlines alternating, colour blocks spinning in, rows drifting in opposite directions, the name at the foot. Pure type, no screens.
+
+Cuts: x12 (12-second poster, 12 s), x8 (8-second poster, 8 s). Aspects: 16:9, 9:16, 1:1. Outputs: preview, formcut, formvfx.
+
+Needs: markers none; roles logo; lists features, claims.
+
+Scenes: `poster` (type-poster), `end` (end-card).
+
+## website-hero-loop · Loop for a website hero
+
+A full-bleed ambient loop for behind a website's headline: soft colour fields drifting and the product's results floating on an orbit, everything periodic in the loop's length so the last frame meets the first. No words, silent.
+
+Cuts: w10 (10-second loop, 10 s), w20 (20-second loop, 20 s). Aspects: 16:9, 9:16, 1:1. Outputs: preview, formcut, formvfx.
+
+Needs: markers none; roles none; lists features.
+
+Scenes: `loop` (ambient-loop).
+
 ## whats-new · What's new
 
 Release notes as a film: the release line, then each new feature as a card and its take with the camera on each click, alternating layouts, the price and the end card.
@@ -233,6 +373,16 @@ Cuts: n30 (30-second cut, up to five features, 30 s), n15 (15-second cut, up to 
 Needs: markers none; roles logo; lists features, claims.
 
 Scenes: `title` (headline), `feature` (feature-card), `price` (headline), `end` (end-card).
+
+## youtube-pair · YouTube intro and outro pair
+
+A channel's bookends: a 6 s intro (results sliding in as strips, then the series and title on the hit) and a 20 s outro that holds a calm frame with the logo, name and address, and leaves two empty video regions and room for the subscribe element where YouTube places its end screen.
+
+Cuts: y6 (6-second intro, 6 s), y20 (20-second outro, 20 s). Aspects: 16:9. Outputs: preview, formcut, formvfx.
+
+Needs: markers none; roles logo; lists features, claims.
+
+Scenes: `intro` (yt-intro), `outro` (end-screen).
 
 ## zoom-tour · Screen-recording zoom tour
 
