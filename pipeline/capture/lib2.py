@@ -13,8 +13,9 @@ save() writes shot.json (frames, durations, events, cursor path) and an ffmpeg c
 import base64, json, math, os, subprocess, time
 from pathlib import Path
 from lib import sync_playwright, boot, open_file, A  # noqa: F401  (re-exported for shot scripts)
+import fpconfig
 
-REC = Path("/home/claude/rec")
+REC = Path(fpconfig.REC)
 ACCENT = "#f97316"
 
 CURSOR_JS = r"""

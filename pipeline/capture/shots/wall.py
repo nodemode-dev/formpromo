@@ -1,11 +1,12 @@
 """C14 "And everything else.": 4K stills of features the cards do not show, each the real window with the feature open.
 usage: wall.py [scale]"""
 import base64, json, os, sys, time
-sys.path.insert(0, "/home/claude/capture")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lib2 import *
+import fpconfig
 
 SCALE = int(sys.argv[1]) if len(sys.argv) > 1 else 2
-OUT = "/home/claude/rec/C14_wall"
+OUT = f"{fpconfig.REC}/C14_wall"
 os.makedirs(OUT, exist_ok=True)
 S = A + "/platform-storytelling-visuals_/"
 FX = A + "/layer-effects_/"
@@ -57,7 +58,7 @@ with sync_playwright() as p:
                 elif c == "@channels":
                     pg.locator(".cv-group-tab:text-is('Channels') >> visible=true").first.click()
                 elif c == "@place3d":
-                    pg.locator("input[data-role='place-3d']").set_input_files("/home/claude/capture/assets3d/torus.glb")
+                    pg.locator("input[data-role='place-3d']").set_input_files(f"{fpconfig.CAPTURE}/assets3d/torus.glb")
                 else:
                     run(pg, c)
                 pg.wait_for_timeout(settle)

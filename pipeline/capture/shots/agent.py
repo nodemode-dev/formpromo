@@ -4,16 +4,17 @@ A5: the session runs in real time; frames are captured as fast as 4K allows, eac
 A6: Window > History, then Cmd Z steps back one and Cmd Shift Z forward again.
 The session's stream-json log (every tool call, timed) is saved beside the frames for the terminal panel in the edit."""
 import json, os, subprocess, sys, threading, time
-sys.path.insert(0, "/home/claude/capture")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lib2 import *
+import fpconfig
 
 SCALE = int(sys.argv[1]) if len(sys.argv) > 1 else 2
 NAME = sys.argv[2] if len(sys.argv) > 2 else "A3-A6_agent"
-EXPORTS = sys.argv[3] if len(sys.argv) > 3 else "/home/claude/capture/exports_take"
+EXPORTS = sys.argv[3] if len(sys.argv) > 3 else f"{fpconfig.CAPTURE}/exports_take"
 os.makedirs(EXPORTS, exist_ok=True)
 for f in os.listdir(EXPORTS):
     os.remove(os.path.join(EXPORTS, f))
-R = "/home/claude/src/assets/promo-assets_/remove-bkgd_/"
+R = f"{fpconfig.SRC}/assets/promo-assets_/remove-bkgd_/"
 BRIEF = (f"In formvis, make a launch poster from {R}pexels-cottonbro-7170768-org.jpg: cut the astronaut out, put her on the "
          f"light-trails road from {R}pexels-markusspiske-1679719.jpg, match her light to the scene, add the headline FORMVIS "
          f"and a magenta light leak, fade the headline in over the first second on a short timeline, then export the poster "
@@ -23,8 +24,8 @@ events, t0 = [], [None]
 
 
 def session():
-    p = subprocess.Popen(["claude", "-p", BRIEF, "--mcp-config", "/home/claude/capture/cc/mcp.json", "--allowedTools", "mcp__formvis__*",
-                          "--output-format", "stream-json", "--verbose"], cwd="/home/claude/capture/cc", stdin=subprocess.DEVNULL,
+    p = subprocess.Popen(["claude", "-p", BRIEF, "--mcp-config", f"{fpconfig.CAPTURE}/cc/mcp.json", "--allowedTools", "mcp__formvis__*",
+                          "--output-format", "stream-json", "--verbose"], cwd=f"{fpconfig.CAPTURE}/cc", stdin=subprocess.DEVNULL,
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     t0[0] = time.time()
     for line in p.stdout:
@@ -81,7 +82,7 @@ with sync_playwright() as pw:
     print(NAME, len(s.frames), "frames", round(s.t, 1), "s;", "layers", layers, "exports", sorted(os.listdir(EXPORTS)), pg.errs[:3])
     b.close()
 
-json.dump(events, open(f"/home/claude/rec/{NAME}/session.json", "w"), indent=1)
+json.dump(events, open(f"{fpconfig.REC}/{NAME}/session.json", "w"), indent=1)
 for ev in events:
     if ev.get("type") == "assistant":
         for c in ev["message"]["content"]:

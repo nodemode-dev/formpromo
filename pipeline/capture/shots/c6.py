@@ -2,15 +2,16 @@
 prompt, Generate, 3 s of formvis's own run, the fill lands as a masked layer, deselect.
 The fill is staged as asked: /api/generative/status reports a fal key, and /api/generative/fill is held for the
 3-second run, then answered with the finished photo cropped to the area formvis sent (its own fillArea maths)."""
-import io, math, random, sys
-sys.path.insert(0, "/home/claude/capture")
+import io, math, os, random, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lib2 import *
 from PIL import Image
+import fpconfig
 
 SCALE = int(sys.argv[1]) if len(sys.argv) > 1 else 2
 NAME = sys.argv[2] if len(sys.argv) > 2 else "C6"
-FINAL = "/home/claude/src/assets/promo-assets_/generative-fill_/901A0032-0D31-4FB7-A1BE-FFF2C69B3849.png"
-HOLES = "/home/claude/capture/c6/form-city.png"
+FINAL = f"{fpconfig.SRC}/assets/promo-assets_/generative-fill_/901A0032-0D31-4FB7-A1BE-FFF2C69B3849.png"
+HOLES = f"{fpconfig.CAPTURE}/c6/form-city.png"
 PROMPT = 'fill in the empty areas with "FORM" in the correct style and perspectives'
 STATUS = '{"configured":true,"source":"settings","store":"file","fillModel":"fal-ai/flux-pro/v1/fill","eraseModel":"fal-ai/flux-pro/v1/erase","upscaleModel":"fal-ai/esrgan"}'
 

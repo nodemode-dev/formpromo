@@ -3,9 +3,10 @@ previews in film order with a slate before each. usage: finish.py [shot ...]"""
 import json, os, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
+import fpconfig
 
-REC = Path("/home/claude/rec")
-OUT = Path("/home/claude/deliver/rushes")
+REC = Path(fpconfig.REC)
+OUT = Path(fpconfig.DELIVER) / "rushes"
 OUT.mkdir(parents=True, exist_ok=True)
 ORDER = [("S01-S03_opener", "S01 to S03", "Cold open: the neon flickers on, the pan to the mural, the pull-back to the window"),
          ("C1", "C1", "Layers: Cmd G groups Neon and Mural, the Neon's eye off and on"),

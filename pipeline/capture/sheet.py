@@ -2,7 +2,8 @@
 import json, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
-d = Path("/home/claude/rec") / sys.argv[1]
+import fpconfig
+d = Path(fpconfig.REC) / sys.argv[1]
 n = int(sys.argv[2]) if len(sys.argv) > 2 else 12
 cols = int(sys.argv[3]) if len(sys.argv) > 3 else 4
 times = [float(t) for t in sys.argv[4].split(",")] if len(sys.argv) > 4 else None

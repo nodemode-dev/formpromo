@@ -1,5 +1,6 @@
 import threading, json, time, urllib.request, base64
 from lib import *
+import fpconfig
 EP="http://127.0.0.1:8190/mcp"
 rid=[0]; log=[]
 def rpc(method, params=None):
@@ -42,6 +43,6 @@ with sync_playwright() as p:
     print("visible dialogs:", [vis.nth(i).inner_text()[:60] for i in range(vis.count())])
     pg.locator("button:has-text('Cancel') >> visible=true").first.click() if pg.locator("button:has-text('Cancel') >> visible=true").count() else None
     pg.wait_for_timeout(1500)
-    pg.screenshot(path="/home/claude/capture/survey/17_agent_poster.png")
+    pg.screenshot(path=f"{fpconfig.CAPTURE}/survey/17_agent_poster.png")
     for l in log: print(l)
     print(pg.errs); b.close()

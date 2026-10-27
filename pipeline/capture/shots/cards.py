@@ -1,8 +1,9 @@
 """The feature cards C1 to C12, each one take in the real app. usage: cards.py CARD [scale] [name]"""
-import json, sys
-sys.path.insert(0, "/home/claude/capture")
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lib2 import *
 from docs import build_opener
+import fpconfig
 
 CARD = sys.argv[1]
 SCALE = int(sys.argv[2]) if len(sys.argv) > 2 else 2
@@ -321,7 +322,7 @@ def c12(pg):
         btn = "button.cv-btn-primary:has-text('Export')" if pg.locator("button.cv-btn-primary:has-text('Export') >> visible=true").count() else ok_button()
         if pg.locator(btn + " >> visible=true").count():
             s.snap(0.3); s.click_on(btn, sec=0.4, after=0.2)
-    path = f"/home/claude/rec/{NAME}/lotus.psd"
+    path = f"{fpconfig.REC}/{NAME}/lotus.psd"
     dl.value.save_as(path)
     s.cut("saved lotus.psd", settle=500)
     s.mark("saved", file=path)

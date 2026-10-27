@@ -1,4 +1,5 @@
 from lib import *
+import fpconfig
 import time
 with sync_playwright() as p:
     b,ctx,pg=boot(p)
@@ -10,7 +11,7 @@ with sync_playwright() as p:
     pg.wait_for_function("() => window.formvis.engine.current.doc.layers.some(l=>l.mask)", timeout=120000)
     print("remove-bg secs", round(time.time()-t,1))
     pg.wait_for_timeout(1500)
-    pg.screenshot(path="/home/claude/capture/survey/14_removebg_result.png")
+    pg.screenshot(path=f"{fpconfig.CAPTURE}/survey/14_removebg_result.png")
     # place light trails below
     print(pg.evaluate("window.formvis.engine.current.doc.layers.map(l=>[l.name,!!l.mask])"))
     b.close()

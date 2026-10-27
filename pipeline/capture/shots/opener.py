@@ -3,8 +3,8 @@ S01: the neon flickers on (Neon opacity keys on formvis's video timeline, steppe
 slow 4% push-in. S02: the view pans right and in onto the FORM VIS mural. S03: the view pulls back to the whole
 picture, then Full Screen Mode is left and the window appears (the edit floats it into the void).
 The camera moves are formvis's own viewport, stepped per frame."""
-import math, sys
-sys.path.insert(0, "/home/claude/capture")
+import math, os, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lib2 import *
 from docs import build_opener
 

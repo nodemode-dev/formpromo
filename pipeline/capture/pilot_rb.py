@@ -1,5 +1,6 @@
 import threading, json, time, urllib.request
 from lib import *
+import fpconfig
 EP="http://127.0.0.1:8190/mcp"
 rid=[0]
 def rpc(method, params=None):
@@ -25,5 +26,5 @@ with sync_playwright() as p:
     print(out["rb"]); print(out["doc"][:1200])
     print("page layers:",pg.evaluate("window.formvis.engine.current.doc.layers.map(l=>[l.name,!!l.mask])"))
     vis=pg.locator(".cv-dialog >> visible=true"); print("visible dialogs:",[vis.nth(i).inner_text()[:40] for i in range(vis.count())])
-    pg.screenshot(path="/home/claude/capture/survey/18_mcp_rb.png")
+    pg.screenshot(path=f"{fpconfig.CAPTURE}/survey/18_mcp_rb.png")
     b.close()

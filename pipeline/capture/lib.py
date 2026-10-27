@@ -1,6 +1,7 @@
 import json
 from playwright.sync_api import sync_playwright
-A="/home/claude/src/assets/promo-assets_"
+import fpconfig
+A=f"{fpconfig.SRC}/assets/promo-assets_"
 ARGS=["--no-sandbox","--enable-unsafe-webgpu","--enable-unsafe-swiftshader","--use-webgpu-adapter=swiftshader"]
 def boot(p, w=1920, h=1080, video=None, scale=1):
     b=p.chromium.launch(args=ARGS)

@@ -1,9 +1,10 @@
 """Dump the controls of the panels and dialogs the cards use, with a screenshot each (scale 1)."""
-import json, sys
-sys.path.insert(0, "/home/claude/capture")
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib2 import *
-OUT = "/home/claude/capture/survey/ui/"
-import os; os.makedirs(OUT, exist_ok=True)
+import fpconfig
+OUT = f"{fpconfig.CAPTURE}/survey/ui/"
+os.makedirs(OUT, exist_ok=True)
 DUMP = """(root) => { const r = root ? document.querySelector(root) : document; const out = [];
   for (const e of (r || document).querySelectorAll('button, input, select, textarea, [role=menuitem], [role=tab], label, .cv-layer-row, [class*=layer-row], [class*=eye]')) {
     if (!e.offsetParent) continue; const b = e.getBoundingClientRect(); if (b.width < 2) continue;

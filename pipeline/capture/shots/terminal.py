@@ -2,12 +2,13 @@
 typing in, then each tool call and its real result as they arrived), each stamped with its session time, so the
 edit can lay it beside the window footage at any speed. usage: terminal.py SESSION_JSON OUT_NAME [a2]"""
 import base64, json, os, re, sys
-sys.path.insert(0, "/home/claude/capture")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from playwright.sync_api import sync_playwright
+import fpconfig
 
 SRC, NAME = sys.argv[1], sys.argv[2]
 MODE = sys.argv[3] if len(sys.argv) > 3 else "a5"
-OUT = f"/home/claude/rec/{NAME}"
+OUT = f"{fpconfig.REC}/{NAME}"
 os.makedirs(f"{OUT}/f", exist_ok=True)
 for f in os.listdir(f"{OUT}/f"):
     os.remove(f"{OUT}/f/{f}")
@@ -15,8 +16,8 @@ W, H = (1100, 420) if MODE == "a2" else (860, 1000)
 
 
 def short(v):
-    v = re.sub(r"/home/claude/src/assets/promo-assets_/remove-bkgd_/", "~/promo/", str(v))
-    v = re.sub(r"/home/claude/capture/exports\w*/?", "~/exports/", v)
+    v = re.sub(re.escape(fpconfig.SRC) + r"/assets/promo-assets_/remove-bkgd_/", "~/promo/", str(v))
+    v = re.sub(re.escape(fpconfig.CAPTURE) + r"/exports\w*/?", "~/exports/", v)
     return v
 
 
@@ -103,7 +104,7 @@ else:
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--no-sandbox"])
     pg = b.new_page(viewport={"width": W + 40, "height": H + 40}, device_scale_factor=2)
-    pg.goto("file:///home/claude/capture/term/term.html")
+    pg.goto(f"file://{fpconfig.CAPTURE}/term/term.html")
     pg.evaluate(f"document.fonts.ready.then(() => 0)")
     pg.evaluate(f"window.size({W}, {H})")
     if MODE == "a2":

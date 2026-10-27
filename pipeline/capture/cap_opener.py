@@ -1,5 +1,6 @@
 import threading, json, time, urllib.request
 from lib import *
+import fpconfig
 EP="http://127.0.0.1:8190/mcp"; rid=[0]
 def rpc(m,p=None):
     rid[0]+=1
@@ -33,6 +34,6 @@ with sync_playwright() as p:
         a=pg.locator("button:text-is('Allow') >> visible=true")
         if a.count(): a.first.click()
     pg.evaluate("window.formvis.commands.run('fit')"); pg.wait_for_timeout(1500)
-    pg.screenshot(path="/home/claude/capture/survey/30_opener_in_formvis_4k.png")
+    pg.screenshot(path=f"{fpconfig.CAPTURE}/survey/30_opener_in_formvis_4k.png")
     print(json.loads(out["d"])["layers"])
     b.close()

@@ -1,5 +1,6 @@
 import threading, json, time, urllib.request
 from lib import *
+import fpconfig
 EP="http://127.0.0.1:8190/mcp"
 rid=[0]; log=[]
 def rpc(method, params=None):
@@ -27,10 +28,10 @@ with sync_playwright() as p:
         pg.wait_for_timeout(500)
         allow=pg.locator("button:has-text('Allow') >> visible=true")
         if allow.count():
-            pg.screenshot(path="/home/claude/capture/survey/15_agent_consent.png"); print("consent shown"); allow.first.click()
+            pg.screenshot(path=f"{fpconfig.CAPTURE}/survey/15_agent_consent.png"); print("consent shown"); allow.first.click()
         if not th.is_alive(): break
     pg.wait_for_timeout(1500)
-    pg.screenshot(path="/home/claude/capture/survey/16_agent_opened.png")
+    pg.screenshot(path=f"{fpconfig.CAPTURE}/survey/16_agent_opened.png")
     for l in log: print(l)
     print(pg.errs)
     b.close()

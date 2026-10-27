@@ -1,6 +1,7 @@
 import sys, json
 from playwright.sync_api import sync_playwright
-OUT="/home/claude/capture/survey"
+import fpconfig
+OUT=f"{fpconfig.CAPTURE}/survey"
 with sync_playwright() as p:
     b=p.chromium.launch(args=["--no-sandbox","--enable-unsafe-webgpu","--enable-unsafe-swiftshader","--use-webgpu-adapter=swiftshader"])
     ctx=b.new_context(viewport={"width":1920,"height":1080})
