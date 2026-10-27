@@ -84,11 +84,6 @@
       if (!q) return true;
       return (t.name + " " + t.id + " " + (t.description || "") + " " + (t.tags || []).join(" ")).toLowerCase().indexOf(q) >= 0;
     });
-    list.sort(function (a, b) {
-      var fa = s.fit[a.t.id] ? (s.fit[a.t.id].fits ? 0 : 1) : 2;
-      var fb = s.fit[b.t.id] ? (s.fit[b.t.id].fits ? 0 : 1) : 2;
-      return fa - fb || a.i - b.i;
-    });
     return list.map(function (x) { return x.t; });
   }
 
@@ -120,7 +115,7 @@
 
   function makeKit() {
     var li = FP.make("li", "");
-    li.innerHTML = '<button type="button" class="row" aria-pressed="false"><span class="r1"><span class="name"></span></span><span class="r2"><span class="sub"></span></span></button>';
+    li.innerHTML = '<button type="button" class="row one" aria-pressed="false"><span class="r1"><span class="name"></span><span class="sub"></span></span></button>';
     return li;
   }
 
@@ -145,6 +140,7 @@
     var badge = b.querySelector(".badge");
     var sub = b.querySelector(".sub");
     var warn = b.querySelector(".warn");
+    FP.attr(b, "data-fit", row ? (row.fits ? "yes" : "no") : null);
     if (!row) {
       FP.text(badge, s.kitId ? "Checking" : "No kit");
       FP.attr(badge, "data-tone", null);

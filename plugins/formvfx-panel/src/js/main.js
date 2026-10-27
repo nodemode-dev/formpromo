@@ -161,11 +161,14 @@
           return null;
         }
         stopPolling();
+        if (st.phase === "error" && !st.canUndo) settle();
         S.set({ conn: info.policy === "blocked" ? "blocked" : "ok", version: info.version, policy: info.policy });
         if (info.policy === "blocked") return null;
         return Promise.all([loadKits(), loadTemplates(), refreshHost()]);
       })
-      .catch(function () {})
+      .catch(function () {
+        if (st.conn === "checking") S.set({ conn: "nohost" });
+      })
       .then(function () {
         connecting = false;
       });

@@ -1,8 +1,27 @@
 (function () {
   var FAILED = "EvalScript error.";
 
+  var seq = 0;
+  var waits = {};
+  var own = {
+    evalScript: function (script, cb) {
+      var id = ++seq;
+      waits[id] = cb;
+      window.parent.postMessage({ fvx: "csi-eval", id: id, script: String(script) }, "*");
+    }
+  };
+
+  window.addEventListener("message", function (ev) {
+    var m = ev.data;
+    if (!m || ev.source !== window.parent || m.fvx !== "csi-result") return;
+    var cb = waits[m.id];
+    delete waits[m.id];
+    if (cb) cb(m.result);
+  });
+
   function bridge() {
-    return window.__adobe_cep__ && typeof window.__adobe_cep__.evalScript === "function" ? window.__adobe_cep__ : null;
+    if (window.__adobe_cep__ && typeof window.__adobe_cep__.evalScript === "function") return window.__adobe_cep__;
+    return window.parent !== window ? own : null;
   }
 
   function run(script, ms) {

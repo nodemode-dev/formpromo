@@ -27,7 +27,10 @@ SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 MAX_FILE = 1 << 20
 LOOPBACK = re.compile(r"^https?://(127\.0\.0\.1|localhost|\[::1\])(:|/|$)")
 MODULE_SYNTAX = re.compile(r"^\s*(import\s+[\w{*'\"]|export\s+(default|const|let|var|function|class|\{|\*))", re.M)
-NETWORK_CALL = re.compile(r"""(?:fetch\(|XMLHttpRequest[^;]*?\.open\()\s*(?:[^,)]*,\s*)?["'](https?://[^"']*)["']""")
+LINK = re.compile(r"<link\s+rel=\"stylesheet\"\s+href=\"([^\":]+)\"\s*/?>")
+SCRIPT = re.compile(r"<script\s+src=\"([^\":]+)\"\s*></script>")
+LOCAL_REF = re.compile(r"""<(?:script|link|img|iframe|source|audio|video)\b[^>]*\b(?:src|href)=["'](?!#|data:|https?:|about:)([^"']+)["']""", re.I)
+NETWORK_CALL =re.compile(r"""(?:fetch\(|XMLHttpRequest[^;]*?\.open\()\s*(?:[^,)]*,\s*)?["'](https?://[^"']*)["']""")
 
 
 class PackageError(Exception):
@@ -113,6 +116,34 @@ def lint(folder: Path, files: list[tuple[str, Path]]) -> None:
                     raise PackageError(f"{folder.name}: {rel} calls {url}, which is not a loopback address")
 
 
+def inline_page(folder: Path, rel: str, text: str, by_name: dict, used: set) -> str:
+    def take(name: str, closing: str) -> str:
+        if name not in by_name:
+            raise PackageError(f"{folder.name}: {rel} names {name}, which is not under src/")
+        body = by_name[name].read_text(encoding="utf-8")
+        if closing in body.lower():
+            raise PackageError(f"{folder.name}: {name} contains {closing}, which would end the inlined block")
+        used.add(name)
+        return body.strip("\n")
+
+    text = LINK.sub(lambda m: "<style>\n" + take(m.group(1), "</style") + "\n</style>", text)
+    text = SCRIPT.sub(lambda m: "<script>\n" + take(m.group(1), "</script") + "\n</script>", text)
+    left = LOCAL_REF.findall(text)
+    if left:
+        raise PackageError(f"{folder.name}: {rel} still loads {left[0]}; a sandboxed panel cannot fetch its own files")
+    return text
+
+
+def entries_of(folder: Path, files: list[tuple[str, Path]]) -> list[tuple[str, bytes]]:
+    by_name = dict(files)
+    used: set = set()
+    pages = {}
+    for rel, path in files:
+        if rel.endswith(".html"):
+            pages[rel] = inline_page(folder, rel, path.read_text(encoding="utf-8"), by_name, used).encode("utf-8")
+    return [(rel, pages[rel] if rel in pages else path.read_bytes()) for rel, path in files if rel not in used]
+
+
 def manifest_bytes(manifest: dict) -> bytes:
     return (json.dumps(manifest, indent=1, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
 
@@ -134,11 +165,12 @@ def build_one(folder: Path, version: str, out: Path) -> dict:
     staged = target.with_name(target.name + ".tmp")
     with zipfile.ZipFile(staged, "w", compression=zipfile.ZIP_STORED) as z:
         z.writestr(entry("manifest.json"), manifest_bytes(manifest))
-        for rel, path in files:
-            z.writestr(entry(rel), path.read_bytes())
+        shipped = entries_of(folder, files)
+        for rel, data in shipped:
+            z.writestr(entry(rel), data)
     os.replace(staged, target)
     data = target.read_bytes()
-    return {"id": manifest["id"], "path": target, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "entries": len(files) + 1}
+    return {"id": manifest["id"], "path": target, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "entries": len(shipped) + 1}
 
 
 def build_all(out: Path) -> list[dict]:

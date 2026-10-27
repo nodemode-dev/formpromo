@@ -21,8 +21,7 @@
 
   <div class="deck" id="deck">
     <section class="block" aria-labelledby="kit-label">
-      <div class="label"><span id="kit-label">Kit</span><span id="kit-note" class="note" data-tone="dim" aria-live="polite"></span></div>
-      <input id="kit-filter" class="field" type="search" placeholder="Filter kits" autocomplete="off" spellcheck="false" aria-label="Filter kits">
+      <div class="label"><span id="kit-label">Kit</span><span id="kit-note" class="note" data-tone="dim" aria-live="polite"></span><input id="kit-filter" class="field mini" type="search" placeholder="Filter" autocomplete="off" spellcheck="false" aria-label="Filter kits"></div>
       <div class="list kits" id="kits-box">
         <ul id="kits" class="rows"></ul>
         <p id="kits-empty" class="empty">Looking for your kits</p>
@@ -33,7 +32,7 @@
       <label class="pick"><span>Cut</span><select id="cut" class="field" disabled><option value="">Pick a kit</option></select></label>
       <label class="pick"><span>Aspect</span><select id="aspect" class="field" disabled><option value="">Pick a template</option></select></label>
       <label class="pick"><span>Music</span><select id="track" class="field" disabled><option value="">Default bed</option></select></label>
-      <div class="pick"><span id="into-label">Into</span>
+      <div class="pick into"><span id="into-label">Into</span>
         <div class="seg" role="group" aria-labelledby="into-label">
           <button id="into-new" type="button" class="seg-btn" aria-pressed="true">New composition</button>
           <button id="into-place" type="button" class="seg-btn" aria-pressed="false" disabled title="Open a composition in FormVFX to place the promo in it">In open comp</button>
@@ -42,8 +41,7 @@
     </section>
 
     <section class="block grow" aria-labelledby="tpl-label">
-      <div class="label"><span id="tpl-label">Template</span><span id="tpl-note" class="note" data-tone="dim"></span></div>
-      <input id="tpl-filter" class="field" type="search" placeholder="Filter templates" autocomplete="off" spellcheck="false" aria-label="Filter templates">
+      <div class="label"><span id="tpl-label">Template</span><span id="tpl-note" class="note" data-tone="dim"></span><input id="tpl-filter" class="field mini" type="search" placeholder="Filter" autocomplete="off" spellcheck="false" aria-label="Filter templates"></div>
       <div class="chips" id="chips" role="group" aria-label="Template filter">
         <button type="button" class="tag" data-chip="all" aria-pressed="true">All</button>
         <button type="button" class="tag" data-chip="fits" aria-pressed="false">Fits this kit</button>
