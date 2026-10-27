@@ -20,13 +20,15 @@ Load the skill first: `skills/promo-lab-kit/SKILL.md`.
 | `contracts/` | The kit, template and promo document schemas, and their rules (`contracts/README.md`) |
 | `templates/builtin/` | The built-in templates, one folder each: `launch-film/` so far |
 | `examples/formvis-launch/` | The formvis launch films as a kit, and the expected document for the 26 s cut |
+| `backend/app/engine/` | The engine, no UI: ingest, kits, templates, the resolver, staging, music |
+| `backend/app/cli.py`, `./formpromo` | The command line over the engine (`formpromo.bat` on Windows) |
 | `pipeline/capture/` | Playwright drivers that record the app: `lib.py` (stepped 4K capture, cursor, film clock), `shots/*.py` (one per take), `run_cc.py` + `pilot_*.py` (real Claude Code agent session), `start_servers.sh`, `record_all.sh` |
 | `pipeline/audio/` | Track analysis (`analyze.py`, `grid.py`, `bars.py`), bed building and splicing (`beds.py`, `conform.py`), per-version EDLs |
 | `pipeline/timeline/timeline.html` | The film: one page, `seekToFrame(f)`, every scene a pure function of the frame |
 | `pipeline/render/` | `prep.py` (display frames, zoom-panel crops, edit plan), `intro.py` (intro plate and placeholder), `render.py` (frame stepper), `encode.py` / `encode4k.py`, `verify.py`, `sheet.py`, run scripts |
 | `pipeline/previz/` | The approved previz pages and the version timeline builder |
 | `plan/` | The three plan revisions (v3 is the shot-by-shot script), the doc-to-HTML converter |
-| `data/` | `versions.js` (12 versions: shots, frames, music markers), `intro.js` (opener camera), the shot-timing CSV |
+| `data/` | `versions.js` (12 versions: shots, frames, music markers), `intro.js` (opener camera), `documents.js` (promo documents the timeline plays; empty in the repo), the shot-timing CSV |
 | `brand/` | FormPromo icon sources: `formpromo_icon_macos.png` (1024 master), `formpromo_glyph.svg` (vector) |
 | `src-tauri/icons/` | App bundle icon set at the path Tauri reads: `32x32.png`, `64x64.png`, `128x128.png`, `128x128@2x.png`, `icon.png`, `icon.icns`, `icon.ico` |
 
@@ -48,7 +50,24 @@ The icon set is staged for the desktop app build. When the Tauri shell lands, `s
 
 To regenerate the set after editing the master: `npx tauri icon brand/formpromo_icon_macos.png` (writes to `src-tauri/icons/`).
 
-## Quick start
+## Command line
+
+```bash
+pip install -r backend/requirements.txt          # requirements_macos.txt on macOS
+./formpromo template list                         # built-in and your own templates
+./formpromo kit new my-app --product "My App"     # an empty kit under the kits root
+./formpromo kit add my-app shots/*.png --licence "Owner's capture" --role backdrop
+./formpromo kit check my-app
+./formpromo build --kit examples/formvis-launch/kit.json --template launch-film --cut c26 --track graphite-run
+./formpromo template duplicate launch-film my-launch --name "My launch"
+./formpromo template export my-launch             # my-launch-1.0.0.fptemplate, the same bytes every time
+./formpromo film setup                            # copy the render stage into the film root
+./formpromo render --kit examples/formvis-launch/kit.json --template launch-film --cut c26 --track graphite-run --frames 0,120,600
+```
+
+`build` writes the promo document beside the kit (`builds/<cut>__<track>.document.json`); `--stage` also adds it to the film root's `data/documents.js`, which the timeline plays instead of `data/versions.js`. Every command says what is wrong in words and exits 1 when it cannot do the job.
+
+## Quick start (the v1 pipeline)
 
 ```bash
 pip install playwright pillow numpy --break-system-packages   # Chromium must exist; ffmpeg on PATH
@@ -75,9 +94,11 @@ Every root the scripts read comes from `formpromo.config.json`. `workspace` defa
 | `previz` | previz pages and their frames |
 | `app_repo` | the checkout of the app being promoted (default `src/formvis/formvis`) |
 | `app_logo` | the promoted app's logo SVG, copied into the film's assets |
+| `kits` | your kits, one folder each (`kit.json`, `media/`, `builds/`) |
+| `templates_user` | your own templates, one folder each |
 
 Overrides, strongest first: `FORMPROMO_<ROOT>` for one root (for example `FORMPROMO_DELIVER`), `FORMPROMO_WORKSPACE`, and `FORMPROMO_CONFIG` for another config file. The render and capture scripts also run from copies inside `film/` and `capture/`, as before; the `run_*.sh` and `record_all.sh` scripts set `FORMPROMO_REPO` for those copies, and you set it yourself when you run a copy by hand.
 
 ## License
 
-GPL-3.0 for the scripts. Footage, music and stock photos belong to their owners and are not in this repo.
+FormPromo is licensed under the GNU General Public License v3.0 (`LICENSE`, SPDX `GPL-3.0-only`), as ComfyUI is. `NOTICE.md` lists the work it includes or depends on; `LICENSES.md` is the full ledger with versions and what ships in a build. Footage, music and stock photos belong to their owners and are not in this repo.

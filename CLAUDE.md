@@ -4,9 +4,9 @@ FormPromo, the Form family's promo app: a Promo Kit (images, video, audio, logos
 
 ## Two kinds of work
 
-**Making a promo** (a launch film, cutdowns, a beat-synced edit, a 4K render): route through `skills/promo-lab-kit/SKILL.md`. Every root the pipeline reads comes from `formpromo.config.json` (see `README.md`, Paths); set `workspace` or `FORMPROMO_WORKSPACE` before running anything.
+**Making a promo** (a launch film, cutdowns, a beat-synced edit, a 4K render): route through `skills/promo-lab-kit/SKILL.md`. Every root the pipeline reads comes from `formpromo.config.json` (see `README.md`, Paths); set `workspace` or `FORMPROMO_WORKSPACE` before running anything. Kits, templates and builds go through `./formpromo` (`kit`, `template`, `build`, `render`, `film setup`, `music`); `contracts/README.md` says what a kit and a template may hold.
 
-**Changing formpromo's code**: read `pipeline/HASHOUT_LOG.md` before editing a pipeline script, and the planning sidecar (`DEV_PLAN.md`, `BUILD_NOTES.md`, the root `HASHOUT_LOG.md`) before starting a phase.
+**Changing formpromo's code**: read `pipeline/HASHOUT_LOG.md` before editing a pipeline script and `backend/HASHOUT_LOG.md` before editing the engine or the command line, and the planning sidecar (`DEV_PLAN.md`, `BUILD_NOTES.md`, the root `HASHOUT_LOG.md`) before starting a phase.
 
 ## Rules
 

@@ -34,6 +34,8 @@ A cut's sequence is a list of steps, each a scene or one scene per item of a kit
 
 The markers are roles: a kit's bed lists, in film seconds, the moments a template may pin to. The Launch film needs `drop1` (the first drop), `turn` (where the film turns to its third act), `launch` (the biggest drop) and `close` (where the close begins).
 
+Fill steps share whole bars (at least one each) when there is a bar of free time per fill step, and the last one takes what remains, so cuts stay on bar lines. A span may come up short by up to half a frame, which the last step in it absorbs. A feature's `order` for a cut overrides kit order in that cut. When a kit has no bed for the cut, the film is built on a silent bed: the template cut's `seconds`, 2 s bars, no markers (a template that pins to markers then refuses the kit).
+
 ## Scene types
 
 A scene type is a renderer the preview and each host output know. The template's `type` names it; its slots and params are what that type reads. The fourteen of v1.x:

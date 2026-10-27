@@ -2,6 +2,15 @@
 
 Context for the pipeline scripts, kept here instead of in code comments. Newest first.
 
+## v1.4.0 · the timeline plays promo documents
+
+- `timeline.html` looks up `window.PROMO_DOCS[v]` (from `data/documents.js`) before `window.VERSIONS[v]`. With a document, `V` is rebuilt from it (frames, bpm, markers, shots), each shot's `type` picks a builder through `SCENE_TYPES`, and the builder gets the shot as its fourth argument. With no document, nothing changes: builders get `undefined` and use their own literals.
+- `slot(sh, name, fallback)` returns a slot's text or the fallback, so every builder edit is the old literal wrapped in one call; with no shot it is exactly v1.1.0. `takeOf(sh, fallback)` gives a feature card its take from the shot instead of the shot id.
+- C4's retitle is data now (`params.retitle`: the text and the take event's label). The backspace runs over the current title's length, which is 5 for "Type.", as before.
+- `plate-camera` picks S01's builder for `move: push` and S02's for `move: pan`. S03 counts a pan shot as an S02 when deciding whether the 26 s pull-back pans first.
+- Pictures still come from prep.py's fixed names (`intro.jpg`, `trails.jpg`, `opener_window.jpg`, `wall_*.jpg`, `exp_*.jpg`, `e1.jpg`, `logo.svg`) and the takes from `data/takes.js`; a document's asset slots are not read by the timeline yet.
+- Checked with stub takes: the two paths give the same `#film` DOM, veil and scene list at every 7th frame of the nine versions whose timing matches v1.1.0.
+
 ## v1.2.0 · the paths config
 
 - Roots: `formpromo.config.json` names the workspace and nine roots (`src`, `rec`, `audio`, `film`, `deliver`, `capture`, `previz`, `app_repo`, `app_logo`). `{workspace}` expands inside each; a relative workspace resolves against the config file's folder. Overrides, strongest first: `FORMPROMO_<ROOT>` per root, `FORMPROMO_WORKSPACE`, `FORMPROMO_CONFIG` (another config file).
