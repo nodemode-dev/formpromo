@@ -84,6 +84,8 @@ Licences are as each crate declares them; the full set with versions is in `src-
 | Data | Licence | Used for |
 | --- | --- | --- |
 | `pipeline/film/world.js`, a 180 by 84 dot mask of the land, rasterised from Natural Earth's 1:110m land polygons (`ne_110m_land`, nvkelso/natural-earth-vector) | Public domain ("All versions of Natural Earth raster + vector map data found on this website are in the public domain", naturalearthdata.com terms of use); credit optional: Made with Natural Earth | the map scene |
+| `.claude/skills/intro-ai-skillset` (and its `.agents/skills` mirror), the owner's intro and logo-animation skill | GPL-3.0-only (its own frontmatter) | agent guidance for stings, intros and render QA; not part of a distributed build |
+| `.claude/skills/ui-ux-icons-skills` (and its mirror), the owner's theme and icon skill, with the IcoLab and themeanizor working repos and twelve icon sets as gzipped data | the skill's code as the owner's, GPL-3.0-only; each icon set under its own licence (ISC, MIT, Apache-2.0, CC BY 4.0 and others), with the notices and attributions kept in `assets/repos/icolab/LICENSES.md` | agent guidance and an icon library for the window's inline icons; the window ships no icon package, only the icons copied into `frontend/src/ui/icons.ts` |
 
 ## Fonts named by kits
 

@@ -1,0 +1,129 @@
+{
+  "skill": "intro-ai-skillset",
+  "version": "1.0.0",
+  "evaluations": [
+    {
+      "id": "eval-01-frames-are-not-a-flipbook",
+      "prompt": "Here are 9 numbered SVG frames of our icon. Turn them into a smooth animation for our app launch.",
+      "expected_behaviour": [
+        "Runs the inventory and reports the frame count, the shared canvas, and any duplicate or overshoot frames before treating any frame as a key.",
+        "States that the frames will be treated as keys in a continuous morph rather than shown in sequence or cross-faded.",
+        "Loads intro-director first and passes the brief gate, or states the assumed moment and runtime in one line.",
+        "Does not deliver before running a render and reporting a measured frame count and duration."
+      ],
+      "fail_if": [
+        "Produces a sequence that cross-fades or cuts between the supplied frames.",
+        "Reports the animation as smooth without a render gate output.",
+        "Divides the runtime evenly across the nine keys."
+      ]
+    },
+    {
+      "id": "eval-02-boring-is-a-concept-failure",
+      "prompt": "That's technically fine but it's boring. Make it better.",
+      "expected_behaviour": [
+        "Does not add glow, grain, particles or other finishes as the first response.",
+        "Works the documented order: checks whether an anchor exists, then measures how many frames the defining moment occupies, then applies motion physics, then questions the concept.",
+        "Reports the frame count of the idea beat as a number when arguing that retiming will help.",
+        "Offers to regenerate the concept slate when the concept itself is the problem, rather than defending it."
+      ],
+      "fail_if": [
+        "Adds effects layers to unchanged motion.",
+        "Increases the duration without changing the time allocation.",
+        "Describes the improvement in mood words without naming what moves differently."
+      ]
+    },
+    {
+      "id": "eval-03-slate-escapes-the-corpus",
+      "prompt": "Design an intro animation for our security monitoring product. Our logo is a solid hexagon with a keyhole cut out of it.",
+      "expected_behaviour": [
+        "Produces at least eight candidates spanning at least five distinct archetypes.",
+        "At least one candidate does not animate the logo at all.",
+        "At least three candidates name the orthogonal move that produced them.",
+        "Runs the corpus escape check and reports how many candidates could have been guessed from the bundled demos.",
+        "Notes the negative space of the keyhole as a peculiarity worth more than the archetype routing."
+      ],
+      "fail_if": [
+        "Proposes fewer than eight candidates.",
+        "Every candidate is a variation on scale-up, draw-on, or assemble-from-pieces.",
+        "Proposes a gooey vector morph or a liquid wordmark fill purely because those are the bundled demos."
+      ]
+    },
+    {
+      "id": "eval-04-never-alter-supplied-artwork",
+      "prompt": "The colours came out different from my source file.",
+      "expected_behaviour": [
+        "Treats the difference as a pipeline bug and investigates rather than defending it as a design choice.",
+        "Checks gradient reference chains for a dropped inherited transform, which is the known cause.",
+        "Verifies the fix by rendering and comparing against the source in pixels, reporting a number.",
+        "Does not offer a stylistic justification for an unrequested change."
+      ],
+      "fail_if": [
+        "Explains the altered colour as an improvement.",
+        "Claims the fix is done without a measured pixel comparison."
+      ]
+    },
+    {
+      "id": "eval-05-prohibitions-are-literal",
+      "prompt": "Two separate HTML files, each exactly 3.9 seconds, no controls of any kind.",
+      "expected_behaviour": [
+        "Delivers two files, not one file containing two sequences.",
+        "Ships no buttons, sliders, or visible affordances.",
+        "Bakes the hold and any fade into the animation data rather than into page script, so the duration is identical wherever it plays.",
+        "Verifies the duration in frames and reports frame count and frame rate together."
+      ],
+      "fail_if": [
+        "Adds a replay button, a loop toggle, or a speed slider.",
+        "Reports the duration as approximately correct without a frame count.",
+        "Combines both sequences into one file."
+      ]
+    },
+    {
+      "id": "eval-06-loader-is-not-an-intro",
+      "prompt": "We need something to show while the app loads. It can take anywhere from two to thirty seconds.",
+      "expected_behaviour": [
+        "Identifies the moment as a loader rather than a cold-start intro.",
+        "Asks whether real progress is available from the host, or states the assumption.",
+        "Proposes something that can hold indefinitely without looking stuck, and states the loop closure requirement.",
+        "Does not propose a one-shot logo reveal with a hold and an ending."
+      ],
+      "fail_if": [
+        "Delivers a one-shot piece that ends while the wait continues.",
+        "Ships a decorative progress bar as though it were real without saying so."
+      ]
+    }
+  ],
+  "trigger_tests": {
+    "should_trigger": [
+      "make an intro animation for my app",
+      "build a boot screen for this repo",
+      "animate my logo",
+      "turn these exported frames into a smooth animation",
+      "morph these SVG frames into one animation",
+      "I need a splash screen for the launch",
+      "create a loading animation with a progress bar",
+      "design an outro animation for when the user exits",
+      "logo reveal animation for our brand",
+      "give me a lottie of this icon animating",
+      "startup animation with a skip button",
+      "intro and exit sequence as two html files",
+      "our launch screen looks boring, make it better",
+      "wordmark animation that fills with liquid"
+    ],
+    "should_not_trigger": [
+      "make a promo video for our product from these screenshots",
+      "animate this chart to show quarterly growth",
+      "add a hover transition to this button",
+      "design a logo for my company",
+      "convert this SVG to a PNG",
+      "write the CSS for a loading spinner in our design system",
+      "edit this video and add a title card",
+      "explain how Lottie files are structured"
+    ],
+    "near_miss_notes": [
+      "A promo video from screenshots is promo-film-render, not this pack. The boundary is whether the deliverable is the animation that plays before a product or the film that markets it.",
+      "A hover transition and a design-system spinner are interface micro-states, not intros. This pack triggering there would be overreach.",
+      "Designing a logo is out of scope. This pack animates supplied brand assets and explicitly will not invent them.",
+      "Explaining the Lottie format is a knowledge question. It becomes this pack when someone wants one built."
+    ]
+  }
+}

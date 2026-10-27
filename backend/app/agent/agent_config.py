@@ -11,7 +11,7 @@ WINDOW_PORTS = (5350, 5351)
 EXTRA_ORIGINS: tuple[str, ...] = ()
 AGENT_DIR_DEFAULT = Path.home() / "FormPromo" / "Agent"
 CHAT_PANE = False
-SKILLS = ("formpromo-harness", "formpromo-skillset")
+SKILLS = ("formpromo-harness", "formpromo-skillset", "intro-ai-skillset", "ui-ux-icons-skills")
 
 HEADER_AGENT = f"x-{APP_ID}-agent"
 HEADER_INAPP = f"x-{APP_ID}-inapp"

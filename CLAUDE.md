@@ -8,6 +8,8 @@ FormPromo, the Form family's promo app: a Promo Kit (images, video, audio, logos
 
 **Changing formpromo's code**: route through `.claude/skills/formpromo-skillset/SKILL.md` (subsystem map, invariants, specialists); read `pipeline/HASHOUT_LOG.md` before editing a pipeline script and `backend/HASHOUT_LOG.md` before editing the engine or the command line, and the planning sidecar (`DEV_PLAN.md`, `BUILD_NOTES.md`, the root `HASHOUT_LOG.md`) before starting a phase.
 
+**Intros, stings and the window's look**: `.claude/skills/intro-ai-skillset` (logo stings, intros, boot and exit animations, with render QA gates; use it for the logo-sting, bumper and end-card templates and FormPromo's own intro) and `.claude/skills/ui-ux-icons-skills` (theme tokens and inline currentColor SVG icons for the window). Both are the owner's skills, kept as they came except that their Markdown carries no em dash; `./formpromo agents sync` mirrors them to `.agents/skills` and `agents install` copies them into the agent folder with the other two.
+
 ## Rules
 
 - Surgical, hand-made edits to existing files; no scripted rewrites of source, no patches applied, no comments added to code (context goes in `HASHOUT_LOG.md`).
