@@ -1,4 +1,6 @@
+import hashlib
 import os
+import re
 import shutil
 from pathlib import Path
 
@@ -175,3 +177,101 @@ def update(ref: str, section: str, value, merge: bool = True) -> dict:
         kit[section] = value
     save(kit, folder)
     return kit
+
+
+class InUse(EngineError):
+    def __init__(self, message: str, used_by: list[str]):
+        super().__init__(message)
+        self.used_by = used_by
+
+
+EDITABLE = ("role", "licence", "credit", "source_url", "hints")
+REF = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
+
+
+def revision(folder: Path) -> str:
+    return hashlib.sha1((Path(folder) / KIT_FILE).read_bytes()).hexdigest()
+
+
+def asset_uses(kit: dict, asset_id: str) -> list[str]:
+    uses = []
+    if kit["info"]["product"].get("logo") == asset_id:
+        uses.append("info.product.logo")
+    uses += [f"feature {f['id']}" for f in kit["info"].get("features", []) if f.get("take") == asset_id]
+    for t in kit.get("music", []):
+        if t.get("asset") == asset_id:
+            uses.append(f"music {t['id']}")
+        uses += [f"music {t['id']} bed {cut}" for cut, bed in t.get("beds", {}).items() if bed.get("asset") == asset_id]
+    return uses
+
+
+def _asset(kit: dict, asset_id: str) -> dict:
+    found = next((a for a in kit["assets"] if a["id"] == asset_id), None)
+    if found is None:
+        raise EngineError(f"the kit has no asset {asset_id!r}")
+    return found
+
+
+def edit_asset(ref: str, asset_id: str, changes: dict) -> dict:
+    kit, folder = load(ref)
+    asset = _asset(kit, asset_id)
+    unknown = sorted(set(changes) - set(EDITABLE) - {"id"})
+    if unknown:
+        raise EngineError(f"an asset's {', '.join(unknown)} is not changed this way; the fields are {', '.join(EDITABLE)} and id")
+    for name in EDITABLE:
+        if name not in changes:
+            continue
+        value = changes[name]
+        if name == "licence":
+            if not isinstance(value, str) or not value.strip():
+                raise EngineError("every asset needs its licence; it cannot be emptied")
+            asset[name] = value.strip()
+        elif value is None or value == "":
+            asset.pop(name, None)
+        else:
+            asset[name] = value
+    new = changes.get("id")
+    if new is not None and new != asset_id:
+        if not isinstance(new, str) or not REF.match(new):
+            raise EngineError(f"{new!r} is not an asset id (letters, digits, dot, underscore and hyphen, at most 64)")
+        if any(a["id"] == new for a in kit["assets"]):
+            raise EngineError(f"the kit already has an asset {new!r}")
+        asset["id"] = new
+        product = kit["info"]["product"]
+        if product.get("logo") == asset_id:
+            product["logo"] = new
+        for f in kit["info"].get("features", []):
+            if f.get("take") == asset_id:
+                f["take"] = new
+        for t in kit.get("music", []):
+            if t.get("asset") == asset_id:
+                t["asset"] = new
+            for bed in t.get("beds", {}).values():
+                if bed.get("asset") == asset_id:
+                    bed["asset"] = new
+    save(kit, folder)
+    if asset["id"] != asset_id:
+        old = folder / THUMBS / f"{asset_id}.webp"
+        if old.is_file():
+            old.replace(folder / THUMBS / f"{asset['id']}.webp")
+    return asset
+
+
+def remove_asset(ref: str, asset_id: str, files: bool = False) -> dict:
+    kit, folder = load(ref)
+    asset = _asset(kit, asset_id)
+    uses = asset_uses(kit, asset_id)
+    if uses:
+        raise InUse(f"asset {asset_id} is still used by {', '.join(uses)}; change those first", uses)
+    kit["assets"] = [a for a in kit["assets"] if a["id"] != asset_id]
+    save(kit, folder)
+    (folder / THUMBS / f"{asset_id}.webp").unlink(missing_ok=True)
+    removed = []
+    if files:
+        base = folder.resolve()
+        target = (folder / asset["path"]).resolve()
+        shared = any((folder / a["path"]).resolve() == target for a in kit["assets"])
+        if target != base and base in target.parents and not shared and target.exists():
+            (shutil.rmtree if target.is_dir() else os.unlink)(target)
+            removed.append(str(target))
+    return {"removed": asset_id, "files": removed}
