@@ -9,3 +9,4 @@ workspace/
 builds/
 .thumbs/
 backend/venv/
+.claude/worktrees/
