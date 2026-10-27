@@ -97,7 +97,7 @@ class Peer:
             places += [Path("/usr/bin") / exe, Path("/usr/lib") / self.app / exe, Path("/opt") / self.app / exe]
         return next(([str(p)] for p in places if p.is_file()), None)
 
-    def need(self, logs: Path, wait: float = 90.0) -> dict:
+    def need(self, logs: Path, wait: float = 90.0, extra: dict | None = None) -> dict:
         where = self.locate()
         if where["running"]:
             return where
@@ -107,7 +107,7 @@ class Peer:
                               f"install folders; {self.app.upper()}_ENGINE names it). FormPortal can install {self.label}; or open it and try again.")
         logs.mkdir(parents=True, exist_ok=True)
         log = logs / f"{self.app}-engine.log"
-        env = {k: v for k, v in os.environ.items() if not k.startswith("FORMPROMO_")}
+        env = {**{k: v for k, v in os.environ.items() if not k.startswith("FORMPROMO_")}, **(extra or {})}
         with open(log, "ab") as out:
             proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, env=env,
                                     creationflags=0x08000000 if os.name == "nt" else 0, start_new_session=os.name != "nt")
@@ -218,7 +218,7 @@ def plan(doc: dict) -> dict:
         for i, (name, text, claim) in enumerate(texts[:6]):
             first = i == 0
             layers.append({"shot": shot["id"], "kind": "text", "lane": "title" if first else "line", "slot": name, "text": text, "claim": claim,
-                           "start": start, "duration": seconds, "size": 8 if first else 4.5, "x": 0, "y": top + (0 if first else 6 + (i - 1) * 6),
+                           "start": start, "duration": seconds, "size": 8 if first else 4.5, "x": 0, "y": top + (0 if first else 7.5 + (i - 1) * 6),
                            "fade_in": fade_in, "fade_out": fade_out})
     bed = doc.get("bed")
     if bed and kinds.get(bed) == "audio":
