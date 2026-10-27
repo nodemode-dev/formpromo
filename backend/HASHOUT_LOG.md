@@ -2,6 +2,11 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v2.0.2 · from the final verification on a fresh clone
+
+- A fresh `./formpromo_oc_install` could not build any preview: the film staging's detail maps (`outputs/film.py`, v2.0.2's crop snapping) import numpy, which only `requirements_desktop.txt` listed. numpy 2.5.4 is now in `requirements.txt` (and unpinned in `requirements_macos.txt`, like its neighbours); LICENSES.md already carried it.
+- A relative `--kit` path reached FormCut as a relative media path ("path does not name a readable file", 33 of 39 exports). `kits.locate` returns resolved paths, so every consumer sees an absolute kit folder.
+
 ## v2.0.2 · beds that end on the music, a limiter on the film's mix
 
 - The first-pass films (turn 5's critic, BUILD_NOTES v2.0.1) went silent halfway in the short cuts and thinned to -40 to -60 dB before the end in every cut. Measured on Graphite Run's master bed: full level (-9 to -11 dB RMS) until `close` at 127.975 s, -25 dB a second later, -55 dB by 133 s, and the `hit` marker at 135.975 s is a -40 dB tick after the fade. `cut_bed` used to take the tail from `hit` less a bar, which is the faded part, and for short cuts from `hit` less 0.25 s to the end of the file, 3.275 s for any length, so l4, l6, e5 and y5 went silent after 3.3 s.

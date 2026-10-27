@@ -22,9 +22,9 @@ DEFAULT_STYLE = {
 def locate(ref: str) -> Path:
     p = Path(ref).expanduser()
     if p.is_file() and p.name.endswith(".json"):
-        return p
+        return p.resolve()
     if p.is_dir() and (p / KIT_FILE).is_file():
-        return p / KIT_FILE
+        return (p / KIT_FILE).resolve()
     named = root("kits") / ref / KIT_FILE
     if named.is_file():
         return named
