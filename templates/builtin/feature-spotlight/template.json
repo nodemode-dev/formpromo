@@ -5,7 +5,7 @@
   "name": "Feature spotlight",
   "description": "One feature, shown properly: a backdrop under a slow push, the feature's name, the feature at work in a card over the backdrop, one sourced line that backs it, the price typed with the caret, and the end card. A 30 s cut and a 15 s cut, in 16:9 and 9:16. Needs no markers, so it builds on any bed or on silence.",
   "origin": "builtin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "wave": 1,
   "tags": ["feature", "product", "short", "social"],
   "hosts": ["preview", "formcut", "formvfx"],
@@ -76,11 +76,11 @@
       "seconds": 30,
       "sequence": [
         { "scene": "open", "timing": { "bars": 2 } },
-        { "scene": "name", "timing": { "bars": 2 } },
+        { "scene": "name", "timing": { "bars": 1 } },
         { "scene": "demo", "timing": { "fill": 1 } },
         { "scene": "proof", "timing": { "bars": 1 } },
-        { "scene": "price", "timing": { "bars": 2 } },
-        { "scene": "end", "timing": { "bars": 3 } }
+        { "scene": "price", "timing": { "bars": 1 } },
+        { "scene": "end", "timing": { "bars": 2 } }
       ]
     },
     {

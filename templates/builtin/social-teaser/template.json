@@ -5,7 +5,7 @@
   "name": "Social vertical teaser",
   "description": "Fifteen seconds for a feed: a hook in the first second, three features cut fast with the camera on each click, the price and the end card. Vertical first.",
   "origin": "builtin",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "wave": 1,
   "tags": [
     "social",
@@ -133,7 +133,8 @@
           "limit": 3,
           "per_item": {
             "ideal": 1,
-            "min": 1
+            "min": 1,
+            "grow": 1
           },
           "timing": {
             "fit": "item"
@@ -170,7 +171,8 @@
           "limit": 2,
           "per_item": {
             "ideal": 1,
-            "min": 1
+            "min": 1,
+            "grow": 1
           },
           "timing": {
             "fit": "item"

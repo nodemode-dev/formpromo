@@ -5,7 +5,7 @@
   "name": "What's new",
   "description": "Release notes as a film: the release line, then each new feature as a card and its take with the camera on each click, alternating layouts, the price and the end card.",
   "origin": "builtin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "wave": 1,
   "tags": [
     "release",
@@ -108,7 +108,8 @@
           "limit": 5,
           "per_item": {
             "ideal": 2,
-            "min": 2
+            "min": 2,
+            "grow": 1
           },
           "timing": {
             "fit": "item"
@@ -145,7 +146,8 @@
           "limit": 3,
           "per_item": {
             "ideal": 1,
-            "min": 1
+            "min": 1,
+            "grow": 1
           },
           "timing": {
             "fit": "item"
