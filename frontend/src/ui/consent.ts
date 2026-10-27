@@ -1,0 +1,50 @@
+import type { Store } from '../engine/store';
+import { el, q, setHidden, setText } from './dom';
+import { icon } from './icons';
+
+export function mountConsent(store: Store): void {
+  const scrim = el(`<div class="scrim" hidden><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="consent-title" tabindex="-1">
+<div class="dialog-head"><span class="dialog-title" id="consent-title">An agent wants to use FormPromo</span><span class="badge consent-count" hidden></span></div>
+<div class="dialog-body"><div class="consent-who"><span class="consent-icon">${icon('policyAsk', 20)}</span><div><div class="consent-client"></div><div class="consent-tool muted"></div></div></div><p class="consent-detail"></p></div>
+<div class="dialog-foot"><button type="button" class="btn" data-act="decline">Decline</button><button type="button" class="btn" data-act="session">Allow this agent for the session</button><button type="button" class="btn btn-primary" data-act="once">Allow once</button></div>
+</div></div>`);
+  document.getElementById('overlay-root')?.appendChild(scrim);
+  const count = q(scrim, '.consent-count');
+  const client = q(scrim, '.consent-client');
+  const tool = q(scrim, '.consent-tool');
+  const detail = q(scrim, '.consent-detail');
+  const sessionBtn = q<HTMLButtonElement>(scrim, '[data-act=session]');
+  let currentId: number | null = null;
+
+  const render = (): void => {
+    const asks = store.state.asks;
+    const ask = asks[0];
+    if (!ask) {
+      currentId = null;
+      setHidden(scrim, true);
+      return;
+    }
+    currentId = ask.id;
+    setText(client, ask.client || 'An agent');
+    setText(tool, `wants to run ${ask.tool}`);
+    setText(detail, ask.detail ? String(ask.detail) : 'Nothing else was said about it.');
+    setHidden(count, asks.length < 2);
+    setText(count, `${asks.length} waiting`);
+    setHidden(sessionBtn, !!ask.always_asks);
+    if (scrim.hidden) {
+      setHidden(scrim, false);
+      q<HTMLButtonElement>(scrim, '[data-act=once]').focus({ preventScroll: true });
+    }
+  };
+
+  scrim.addEventListener('click', (e) => {
+    const act = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;
+    if (!act || currentId === null) return;
+    void store.answerConsent(currentId, act !== 'decline', act === 'session');
+  });
+  scrim.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+  });
+  store.events.on('asks', render);
+  render();
+}

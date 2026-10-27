@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-page="kits">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>FormPromo</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/formpromo-logo.png" as="image">
+  <!--fonts-->
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #0b090d; }
+    #app { visibility: hidden; }
+    body.app-ready #app { visibility: visible; }
+    [hidden] { display: none !important; }
+  </style>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      if (/Mac/.test(navigator.platform) && '__TAURI_INTERNALS__' in window) root.classList.add('has-overlay-titlebar');
+      var pages = ['kits', 'style', 'info', 'templates', 'editor', 'preview', 'outputs', 'agents'];
+      try {
+        var s = JSON.parse(localStorage.getItem('formpromo.ui') || '{}');
+        if (s.page && pages.indexOf(s.page) >= 0) root.setAttribute('data-page', s.page);
+        var d = s.dock;
+        if (d && d.open) {
+          var h = Math.max(140, Math.min(Number(d.h) || 280, Math.round(window.innerHeight * 0.7)));
+          root.style.setProperty('--dock-h', h + 'px');
+          root.setAttribute('data-dock', 'open');
+        }
+      } catch (e) { /* storage blocked: defaults are correct */ }
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/styles/fonts.css">
+  <link rel="stylesheet" href="/src/styles/tokens.css">
+  <link rel="stylesheet" href="/src/styles/base.css">
+  <link rel="stylesheet" href="/src/styles/shell.css">
+</head>
+<body>
+  <div id="app">
+    <nav id="rail" aria-label="Pages">
+      <div class="rail-logo"><img src="/formpromo-logo.png" width="28" height="28" alt="FormPromo" draggable="false"></div>
+      <div class="rail-group">
+        <button type="button" class="rail-btn" data-page="kits" title="Kits" aria-label="Kits"><i data-icon="kits" data-size="20"></i><span class="rail-badge" hidden></span></button>
+        <button type="button" class="rail-btn" data-page="style" title="Style" aria-label="Style"><i data-icon="style" data-size="20"></i><span class="rail-badge" hidden></span></button>
+        <button type="button" class="rail-btn" data-page="info" title="Info and claims" aria-label="Info and claims"><i data-icon="info" data-size="20"></i><span class="rail-badge" hidden></span></button>
+        <button type="button" class="rail-btn" data-page="templates" title="Templates" aria-label="Templates"><i data-icon="templates" data-size="20"></i><span class="rail-badge" hidden></span></button>
+        <button type="button" class="rail-btn" data-page="editor" title="Template editor" aria-label="Template editor"><i data-icon="editor" data-size="20"></i><span class="rail-badge" hidden></span></button>
+        <button type="button" class="rail-btn" data-page="preview" title="Preview" aria-label="Preview"><i data-icon="preview" data-size="20"></i><span class="rail-badge" hidden></span></button>
+        <button type="button" class="rail-btn" data-page="outputs" title="Outputs" aria-label="Outputs"><i data-icon="outputs" data-size="20"></i><span class="rail-badge" hidden></span></button>
+        <button type="button" class="rail-btn" data-page="agents" title="Agents" aria-label="Agents"><i data-icon="agents" data-size="20"></i><span class="rail-badge" hidden></span></button>
+      </div>
+      <div class="rail-foot">
+        <button type="button" class="rail-btn" id="rail-terminal" data-dock="terminal" title="Terminal (Ctrl+J)" aria-label="Terminal"><i data-icon="terminal" data-size="20"></i></button>
+        <span id="conn-dot" class="conn-dot" data-state="down" title="Connecting to the engine"></span>
+      </div>
+    </nav>
+
+    <header id="topbar" data-tauri-drag-region>
+      <button type="button" id="kit-switch" class="kit-switch" aria-haspopup="menu" aria-label="Kit"><i data-icon="kits" data-size="16"></i><span class="ks-label is-empty">No kit</span><i data-icon="chevronDown" data-size="14"></i></button>
+      <div id="tpl-chip">
+        <span class="tpl-name is-empty" title="Template">No template</span>
+        <select class="select tpl-cut" aria-label="Cut" disabled><option value="" data-key="__empty">Cut</option></select>
+        <div class="seg tpl-aspect" role="group" aria-label="Aspect">
+          <button type="button" data-aspect="16:9" disabled>16:9</button>
+          <button type="button" data-aspect="9:16" disabled>9:16</button>
+          <button type="button" data-aspect="1:1" disabled>1:1</button>
+          <button type="button" data-aspect="4:5" disabled>4:5</button>
+          <button type="button" data-aspect="3:4" disabled>3:4</button>
+          <button type="button" data-aspect="886:1920" disabled>9:19</button>
+        </div>
+        <select class="select tpl-track" aria-label="Track" disabled><option value="" data-key="__empty">No music</option></select>
+      </div>
+      <span class="top-spacer"></span>
+      <button type="button" id="job-pill" class="pill" title="Jobs" aria-label="Jobs"><i data-icon="spinner" data-size="14"></i><span class="pill-text">No jobs</span></button>
+      <button type="button" id="check-badge" class="pill" title="Kit check" aria-label="Kit check"><i data-icon="ok" data-size="14"></i><span class="pill-text">No kit</span></button>
+    </header>
+
+    <main id="pages">
+      <section id="page-kits" class="page" data-page="kits"><header class="page-head"><h1 class="page-title">Kits</h1><p class="page-lead">Images, video, audio, logos and a licence for every file.</p></header><div class="page-body" data-slot="body"></div></section>
+      <section id="page-style" class="page" data-page="style"><header class="page-head"><h1 class="page-title">Style</h1><p class="page-lead">Palette, type, motion and safe area.</p></header><div class="page-body" data-slot="body"></div></section>
+      <section id="page-info" class="page" data-page="info"><header class="page-head"><h1 class="page-title">Info and claims</h1><p class="page-lead">The product, what it claims, and where each claim comes from.</p></header><div class="page-body" data-slot="body"></div></section>
+      <section id="page-templates" class="page" data-page="templates"><header class="page-head"><h1 class="page-title">Templates</h1><p class="page-lead">Pick a film, or copy one and make it yours.</p></header><div class="page-body" data-slot="body"></div></section>
+      <section id="page-editor" class="page" data-page="editor"><header class="page-head"><h1 class="page-title">Template editor</h1><p class="page-lead">Scenes, cuts and timing, with a live preview.</p></header><div class="page-body" data-slot="body"></div></section>
+      <section id="page-preview" class="page" data-page="preview"><header class="page-head"><h1 class="page-title">Preview</h1><p class="page-lead">Play the promo the kit and template build.</p></header><div class="page-body" data-slot="body"></div></section>
+      <section id="page-outputs" class="page" data-page="outputs"><header class="page-head"><h1 class="page-title">Outputs</h1><p class="page-lead">Export to FormCut, FormVFX or FormEncoder, or render the film.</p></header><div class="page-body" data-slot="body"></div></section>
+      <section id="page-agents" class="page" data-page="agents"><header class="page-head"><h1 class="page-title">Agents</h1><p class="page-lead">Which agents may use FormPromo, and what they did.</p></header><div class="page-body" data-slot="body"></div></section>
+    </main>
+
+    <section id="dock" aria-label="Terminal"><div id="dock-resizer" role="separator" aria-orientation="horizontal"></div><div id="dock-terminal" class="dock-host"></div></section>
+
+    <footer id="strip"><span id="strip-text">Connecting to the engine</span><span id="strip-version">v1.11.0</span></footer>
+
+    <div id="no-session" hidden>
+      <div class="ns-card">
+        <img src="/formpromo-logo.png" width="72" height="72" alt="" draggable="false">
+        <h2 class="ns-title">Open FormPromo from the app</h2>
+        <p class="ns-text">This window has no session with the engine. Start FormPromo with <code>./formpromo</code> in the repository, or open the FormPromo app, and it opens here with the right key.</p>
+      </div>
+    </div>
+  </div>
+  <div id="overlay-root"></div>
+  <div id="toast-root"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

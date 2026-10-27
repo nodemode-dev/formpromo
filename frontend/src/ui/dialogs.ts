@@ -1,0 +1,212 @@
+import { el, escapeHtml, q, setText } from './dom';
+import { icon } from './icons';
+
+export interface DialogButton {
+  label: string;
+  value: string;
+  kind?: 'primary' | 'danger' | 'default';
+  validate?: boolean;
+}
+
+export interface DialogSpec {
+  title: string;
+  width?: number;
+  body: HTMLElement | string;
+  buttons: DialogButton[];
+  focus?: string;
+}
+
+export interface FormField {
+  name: string;
+  label: string;
+  type?: 'text' | 'textarea' | 'select' | 'switch';
+  value?: string | boolean;
+  placeholder?: string;
+  hint?: string;
+  options?: Array<{ value: string; label: string }>;
+  pattern?: RegExp;
+  required?: boolean;
+  error?: string;
+}
+
+export type FormResult = Record<string, string | boolean>;
+
+let openCount = 0;
+export const anyDialogOpen = (): boolean => openCount > 0;
+
+export class Dialogs {
+  private readonly scrim: HTMLElement;
+  private readonly box: HTMLElement;
+  private readonly titleEl: HTMLElement;
+  private readonly body: HTMLElement;
+  private readonly foot: HTMLElement;
+  private lastFocus: HTMLElement | null = null;
+  private settle: ((v: string | null) => void) | null = null;
+
+  constructor() {
+    this.scrim = el(`<div class="scrim" hidden><div class="dialog" role="dialog" aria-modal="true" tabindex="-1"><div class="dialog-head"><span class="dialog-title"></span><button class="icon-btn" type="button" data-close aria-label="Close">${icon('close', 16)}</button></div><div class="dialog-body"></div><div class="dialog-foot"></div></div></div>`);
+    this.box = q(this.scrim, '.dialog');
+    this.titleEl = q(this.scrim, '.dialog-title');
+    this.body = q(this.scrim, '.dialog-body');
+    this.foot = q(this.scrim, '.dialog-foot');
+    q(this.scrim, '[data-close]').addEventListener('click', () => this.finish(null));
+    this.scrim.addEventListener('pointerdown', (e) => {
+      if (e.target === this.scrim) this.finish(null);
+    });
+    this.scrim.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        this.finish(null);
+      } else if (e.key === 'Enter' && !(e.target instanceof HTMLTextAreaElement) && !(e.target instanceof HTMLButtonElement)) {
+        const primary = this.foot.querySelector<HTMLButtonElement>('.btn-primary:not(:disabled)');
+        if (primary) {
+          e.preventDefault();
+          primary.click();
+        }
+      }
+    });
+    document.getElementById('overlay-root')?.appendChild(this.scrim);
+  }
+
+  get isOpen(): boolean {
+    return !this.scrim.hidden;
+  }
+
+  show(spec: DialogSpec): Promise<string | null> {
+    if (this.settle) this.finish(null);
+    this.lastFocus = document.activeElement as HTMLElement | null;
+    this.box.style.setProperty('--dialog-w', `${spec.width ?? 440}px`);
+    setText(this.titleEl, spec.title);
+    if (typeof spec.body === 'string') {
+      this.body.replaceChildren(el(`<p>${escapeHtml(spec.body)}</p>`));
+    } else this.body.replaceChildren(spec.body);
+    this.foot.replaceChildren(
+      ...spec.buttons.map((b) => {
+        const btn = el<HTMLButtonElement>(`<button type="button" class="btn${b.kind === 'primary' ? ' btn-primary' : b.kind === 'danger' ? ' btn-danger' : ''}"></button>`);
+        btn.textContent = b.label;
+        btn.dataset.value = b.value;
+        btn.addEventListener('click', () => this.finish(b.value));
+        return btn;
+      }),
+    );
+    this.scrim.hidden = false;
+    openCount += 1;
+    const preferred = spec.focus ? this.body.querySelector<HTMLElement>(spec.focus) : this.body.querySelector<HTMLElement>('input, select, textarea');
+    (preferred ?? this.foot.querySelector<HTMLElement>('.btn-primary') ?? this.box).focus({ preventScroll: true });
+    return new Promise((resolve) => {
+      this.settle = resolve;
+    });
+  }
+
+  private finish(value: string | null): void {
+    const settle = this.settle;
+    if (!settle) return;
+    this.settle = null;
+    this.scrim.hidden = true;
+    openCount = Math.max(0, openCount - 1);
+    this.lastFocus?.focus?.({ preventScroll: true });
+    settle(value);
+  }
+
+  close(): void {
+    this.finish(null);
+  }
+
+  async confirm(opts: { title: string; text: string; ok?: string; cancel?: string; danger?: boolean }): Promise<boolean> {
+    const v = await this.show({
+      title: opts.title,
+      body: opts.text,
+      buttons: [
+        { label: opts.cancel ?? 'Cancel', value: 'cancel' },
+        { label: opts.ok ?? 'OK', value: 'ok', kind: opts.danger ? 'danger' : 'primary' },
+      ],
+    });
+    return v === 'ok';
+  }
+
+  async notice(title: string, text: string): Promise<void> {
+    await this.show({ title, body: text, buttons: [{ label: 'Close', value: 'ok', kind: 'primary' }] });
+  }
+
+  async form(opts: { title: string; fields: FormField[]; ok?: string; width?: number; intro?: string }): Promise<FormResult | null> {
+    const wrap = el('<div class="dialog-form"></div>');
+    if (opts.intro) wrap.appendChild(el(`<p>${escapeHtml(opts.intro)}</p>`));
+    const inputs = new Map<string, HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>();
+    const errors = new Map<string, HTMLElement>();
+    for (const f of opts.fields) {
+      const row = el(`<div class="field"><label></label><div class="control"></div><div class="field-error"></div></div>`);
+      setText(q(row, 'label'), f.label);
+      const type = f.type ?? 'text';
+      let input: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+      if (type === 'textarea') {
+        input = el<HTMLTextAreaElement>('<textarea class="textarea" rows="3" spellcheck="false"></textarea>');
+        input.value = String(f.value ?? '');
+      } else if (type === 'select') {
+        input = el<HTMLSelectElement>('<select class="select"></select>');
+        for (const o of f.options ?? []) {
+          const opt = document.createElement('option');
+          opt.value = o.value;
+          opt.textContent = o.label;
+          input.appendChild(opt);
+        }
+        input.value = String(f.value ?? '');
+      } else if (type === 'switch') {
+        const sw = el('<label class="switch"><input type="checkbox"><span></span></label>');
+        input = q<HTMLInputElement>(sw, 'input');
+        input.checked = !!f.value;
+        q(row, '.control').appendChild(sw);
+      } else {
+        input = el<HTMLInputElement>('<input class="input" type="text" spellcheck="false" autocomplete="off">');
+        input.value = String(f.value ?? '');
+      }
+      if (type !== 'switch') q(row, '.control').appendChild(input);
+      if ('placeholder' in input && f.placeholder) input.placeholder = f.placeholder;
+      setText(q(row, '.field-error'), f.hint ?? '');
+      q(row, '.field-error').classList.add('is-hint');
+      inputs.set(f.name, input);
+      errors.set(f.name, q(row, '.field-error'));
+      wrap.appendChild(row);
+    }
+    const read = (): FormResult => {
+      const out: FormResult = {};
+      for (const f of opts.fields) {
+        const i = inputs.get(f.name);
+        out[f.name] = i instanceof HTMLInputElement && i.type === 'checkbox' ? i.checked : (i?.value ?? '').trim();
+      }
+      return out;
+    };
+    for (;;) {
+      const v = await this.show({ title: opts.title, width: opts.width, body: wrap, buttons: [{ label: 'Cancel', value: 'cancel' }, { label: opts.ok ?? 'OK', value: 'ok', kind: 'primary' }] });
+      if (v !== 'ok') return null;
+      const result = read();
+      let bad = false;
+      for (const f of opts.fields) {
+        const val = result[f.name];
+        const slot = errors.get(f.name);
+        const i = inputs.get(f.name);
+        let msg = f.hint ?? '';
+        let invalid = false;
+        if (f.required && (val === '' || val === undefined)) {
+          msg = f.error || `${f.label} is needed`;
+          invalid = true;
+        } else if (f.pattern && typeof val === 'string' && val !== '' && !f.pattern.test(val)) {
+          msg = f.error || `${f.label} is not valid`;
+          invalid = true;
+        }
+        if (slot) {
+          setText(slot, msg);
+          slot.classList.toggle('is-hint', !invalid);
+        }
+        i?.classList.toggle('is-invalid', invalid);
+        if (invalid) bad = true;
+      }
+      if (!bad) return result;
+    }
+  }
+
+  async prompt(opts: { title: string; label: string; value?: string; placeholder?: string; ok?: string; pattern?: RegExp; error?: string }): Promise<string | null> {
+    const r = await this.form({ title: opts.title, ok: opts.ok, fields: [{ name: 'v', label: opts.label, value: opts.value, placeholder: opts.placeholder, required: true, pattern: opts.pattern, error: opts.error }] });
+    return r ? String(r.v) : null;
+  }
+}

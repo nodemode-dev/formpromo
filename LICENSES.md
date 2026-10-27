@@ -33,6 +33,22 @@ FormPromo is GPL-3.0-only (`LICENSE`; the short form is `NOTICE.md`). This ledge
 
 The licences above are read from each installed package's own metadata (`pip show` in `backend/venv`, as `./formpromo install` made it on 2026-10-27).
 
+## Frontend packages (the window, `frontend/`)
+
+| Package | Version | Licence | Used for | Ships |
+| --- | --- | --- | --- | --- |
+| @fontsource/inter | 5.3.0 | OFL-1.1 | the interface typeface, self-hosted | yes |
+| @fontsource/jetbrains-mono | 5.3.0 | OFL-1.1 | the monospace typeface, self-hosted | yes |
+| @tauri-apps/api | 2.12.1 | Apache-2.0 OR MIT | talking to the desktop shell | yes |
+| @tauri-apps/plugin-dialog | 2.8.1 | MIT OR Apache-2.0 | the native file picker | yes |
+| @xterm/xterm | 6.0.0 | MIT | the terminal view | yes |
+| @xterm/addon-fit | 0.11.0 | MIT | fitting the terminal to its box | yes |
+| typescript | 7.0.2 | Apache-2.0 | type checking | no, development only |
+| vite | 8.3.5 | MIT | dev server and bundler | no, development only |
+| @tauri-apps/cli | 2.12.1 | Apache-2.0 OR MIT | building the desktop app | no, development only |
+
+The licences above are read from each installed package's own `package.json` (`npm install` in `frontend/`, 2026-10-27).
+
 ## Pipeline tools (not part of a distributed build)
 
 | Tool | Licence | Used for |

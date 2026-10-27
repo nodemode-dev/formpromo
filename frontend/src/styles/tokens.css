@@ -1,0 +1,100 @@
+:root {
+  color-scheme: dark;
+
+  --accent: #ff4f7a;
+  --accent-hover: #ff6f93;
+  --accent-press: #e63e68;
+  --accent-dim: rgba(255, 79, 122, 0.16);
+  --accent-line: rgba(255, 79, 122, 0.45);
+  --on-accent: #14060b;
+  --violet: #9a5cff;
+  --gold: #ffae2b;
+
+  --bg-0: #0b090d;
+  --bg-1: #121016;
+  --bg-2: #19151d;
+  --bg-3: #221d27;
+  --bg-4: #2c2631;
+  --scrim: rgba(5, 3, 8, 0.66);
+
+  --line: #2a2430;
+  --line-strong: #3b3344;
+  --line-soft: rgba(255, 255, 255, 0.07);
+
+  --text: #f4f1f6;
+  --text-2: #b3abbd;
+  --text-3: #80778b;
+  --text-disabled: #574f60;
+
+  --ok: #3ecf8e;
+  --warn: #ffae2b;
+  --danger: #ff5d5d;
+  --info: #6aa8ff;
+  --ok-dim: rgba(62, 207, 142, 0.14);
+  --warn-dim: rgba(255, 174, 43, 0.14);
+  --danger-dim: rgba(255, 93, 93, 0.14);
+  --info-dim: rgba(106, 168, 255, 0.14);
+
+  --focus: 0 0 0 2px var(--bg-1), 0 0 0 4px var(--accent-line);
+  --film-void: #050506;
+  --hover: rgba(255, 255, 255, 0.05);
+  --selected: rgba(255, 79, 122, 0.1);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+
+  --r-xs: 3px;
+  --r-sm: 4px;
+  --r: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-pill: 999px;
+
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --fs-10: 10px;
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-18: 18px;
+  --fs-22: 22px;
+
+  --ctl-sm: 24px;
+  --ctl: 28px;
+  --ctl-lg: 34px;
+
+  --t-fast: 0.12s ease;
+  --t-norm: 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  --sh-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --sh-modal: 0 24px 64px rgba(0, 0, 0, 0.6);
+
+  --rail-w: 52px;
+  --top-h: 44px;
+  --strip-h: 22px;
+  --dock-min: 140px;
+  --kit-switch-w: 240px;
+
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-rail: 40;
+  --z-top: 50;
+  --z-dock: 100;
+  --z-dock-resizer: 110;
+  --z-drawer: 150;
+  --z-menu: 200;
+  --z-popover: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-drag: 600;
+  --z-debug: 900;
+}
