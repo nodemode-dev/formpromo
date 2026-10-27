@@ -9,7 +9,8 @@ Context for the engine and the command line, kept here instead of in code commen
 - Place mode (`mode: place`) emits `project.summary`, `comp.open` on the host's active comp, then `layer.addItem` at the host's time, instead of saving a project.
 - Size. The 26 s Graphite Run cut on the formvis launch kit is 136 steps, 21 layers, 8 Template Controls, 19,960 bytes compact.
 - Panel routes (`/panel/hello`, `kits`, `kits/{id}`, `templates`, `fit`, `POST program`) call the same resolver and `tools._resolved` as the MCP tools. A program build passes `consent.gate("panel:formvfx-panel", ...)` as `formvfx_panel_build`; the reads use a read-only gate call named `formvfx_panel_read`. The build is allowed 130 s on the panel side.
-- Packages. `.formpkg` is a stored zip, fixed date 1980-01-01, manifest first with sorted keys. Two builds give identical bytes (sha256 6d3ca5ef78e4ab7843e0ba0d19bed96fd4c1ca82c75f1483f7d57476657125a7, 52,103 bytes). `./formpromo packages [--out DIR] [--check]` runs `setup/build_packages.py` (added in `launch.py` at the merge).
+- Packages. `.formpkg` is a stored zip, fixed date 1980-01-01, manifest first with sorted keys. Two builds give identical bytes (sha256 6d3ca5ef78e4ab7843e0ba0d19bed96fd4c1ca82c75f1483f7d57476657125a7, 52,103 bytes). `./formpromo packages [--out DIR] [--check]` runs `setup/build_packages.py` (added in `launch.py` and the `formpromo` script at the merge).
+- `/panel/fit` resolves each template with its own cut when the chosen cut is not one of its own. Cut ids are unique across templates, so asking every template for the panel's current cut marked all but one as "has no cut" (seen on the Phase 8 screenshots).
 
 ## v1.11.0 · the window put together (WP-A to WP-F merged)
 

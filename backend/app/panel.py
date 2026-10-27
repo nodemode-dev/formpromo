@@ -208,7 +208,8 @@ def _fit(kit_ref: str, cut: str, track: str | None) -> list[dict]:
     for row in _formvfx_templates():
         entry = {"template": row["id"], "fits": False, "reason": "", "aspects": row["aspects"], "warnings": []}
         try:
-            doc = resolve.resolve(kit, templates.load(row["id"])[0], cut, track)
+            own = cut if cut in row["cuts"] else (row["cuts"] or [cut])[0]
+            doc = resolve.resolve(kit, templates.load(row["id"])[0], own, track)
             entry.update(fits=True, warnings=[c["id"] for c in doc["claims"] if c["status"] == "check"])
         except EngineError as e:
             entry["reason"] = str(e)
