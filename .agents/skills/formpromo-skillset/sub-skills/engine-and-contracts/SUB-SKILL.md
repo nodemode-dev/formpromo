@@ -24,3 +24,7 @@ Read `backend/HASHOUT_LOG.md` (the resolver's span, fit, fill, slack and silent-
 ## Changing ingest, kits or templates
 
 Assets need a licence; duplicates are found by SHA-256; built-in template ids are reserved; `.fptemplate` export stays byte-reproducible (stored entries, fixed date, sorted keys), and import accepts only `template.json`, `poster.webp` and `media/`.
+
+## Changing outputs
+
+`engine/outputs/` realises a promo document in a host. `base.py` has `Peer` (find an app through its URL variable, its `engine.json`, then its default port; start its engine headless through `[APP]_ENGINE` or the installed `[app]-engine`), `media_file` (takes of frames become clips through ffmpeg, cached in the kit's `builds/media`), and `plan` (the document as host-neutral layers: base and inset pictures, title and line texts, the music bed; positions in percent of the frame from its centre). An output module turns layers into its host's own project through the host's own API and never writes the host's format itself. Add a host as one module and one entry in `OUTPUTS`. Check: export the probe kit in 16:9 and 9:16, reopen the file in the host and look at its frames.

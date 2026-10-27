@@ -2,11 +2,11 @@
 
 Generated from the FormPromo engine by `./formpromo agents sync`; do not edit by hand.
 
-22 tools on the `formpromo` server. Read-only tools never ask the person; every other tool asks once per agent per session in the FormPromo window while the policy is ask, and the ones marked always asks ask every time.
+25 tools on the `formpromo` server. Read-only tools never ask the person; every other tool asks once per agent per session in the FormPromo window while the policy is ask, and the ones marked always asks ask every time.
 
 ## Contents
 
-`status` `kit_list` `kit_get` `kit_create` `kit_add_assets` `kit_set_info` `kit_set_style` `kit_check` `music_beds` `template_list` `template_describe` `template_check` `template_create` `template_duplicate` `template_update` `template_export` `template_import` `build` `approval_status` `terminal_open` `terminal_send` `terminal_read` · Prompts
+`status` `kit_list` `kit_get` `kit_create` `kit_add_assets` `kit_set_info` `kit_set_style` `kit_check` `music_beds` `template_list` `template_describe` `template_check` `template_create` `template_duplicate` `template_update` `template_export` `template_import` `build` `approval_status` `outputs` `export_formcut` `preview_frame` `terminal_open` `terminal_send` `terminal_read` · Prompts
 
 ## status
 
@@ -151,6 +151,28 @@ Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string
 Whether outside agents are asked, allowed or blocked, and which are approved for this session.
 
 Kind: read-only.
+
+## outputs
+
+The outputs FormPromo can realise a build as (preview, formcut), and whether each one's app is running or can be started here.
+
+Kind: read-only.
+
+## export_formcut
+
+Build a kit and a template for one cut, then have FormCut write it as a real .fc project: media imported, one track per layer, the music bed under it. FormCut is started headless when it is closed. out names the file or folder (default: the kit's builds folder).
+
+Kind: changes things.
+
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `out?` (string).
+
+## preview_frame
+
+Build, stage the document for FormPromo's own timeline, and render the listed frames (default frame 0) as PNG files when the film root has its render stage. Returns the file paths to look at.
+
+Kind: changes things.
+
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `frames?` (array of integer).
 
 ## terminal_open
 

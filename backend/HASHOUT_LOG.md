@@ -2,6 +2,16 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v1.7.0 · outputs: preview and FormCut
+
+- FormCut is driven through `POST /api/rpc` with `x-formcut-local: 1`, the surface formencoder's `engine/family.py` already uses, not through formcut's MCP server (which would put FormPromo behind formcut's own agent approvals). `media.import` copies the file in (formcut stages a copy, so the kit's file stays), `project.create` takes a whole project document and runs formcut's own `validate_document` on it, and `GET /api/projects/{id}/package` returns the `.fc` formcut writes. Nothing in formcut changed.
+- Layout is `outputs/base.plan`: the first picture slot that is not the scene type's inset slot fills the frame; the inset slot (a take in a take-card or feature-card, the logo in an end card) sits scaled above it; texts stack from the centre (title 8 percent of the short side, lines 4.5) and drop below an inset. FormCut's `scale: 100` contains a picture, so base pictures are scaled up by the ratio of the two aspects to cover the frame; text size is a percent of the frame height there, so it is scaled by the short side over the height, and wrapped at 86 percent of the width. This is a starting edit for the person to retune in FormCut, not a copy of the preview's look.
+- Track order in the `.fc` is Titles, Lines, Insets, Picture, Music: formcut draws track 0 on top.
+- Takes of frames become H.264 clips through ffmpeg's concat reader at the document's rate, cached by a hash of their file names and sizes in the kit's `builds/media`. SVG logos are reported, not converted: no SVG rasteriser is a dependency.
+- Starting a host: `[APP]_ENGINE` (a command line), else `[app]-engine` on the PATH or in the usual install folders, as formencoder does; the child gets the environment without any `FORMPROMO_` variable. A host's engine started this way keeps running after the export, as formencoder leaves it.
+- `outputs.realise` checks the template's `hosts` from the template itself, because a document carries only the template's id, version and origin.
+- The Feature spotlight template landed here, ahead of wave 1, because Phase 5's exit criterion names it. It needs no markers, so it builds on any bed or on silence.
+
 ## v1.6.0 · terminals, the Claude Code bridge, the agent folder, the family tests
 
 - Terminals follow standard section 5 with formvfx's `Session` engine (generation check, incremental UTF-8 decoder, scrollback trimmed by whole chunks). Changes from formvfx: the contract's limits (16 sessions, 24 sockets, 64 KB input, cols 10 to 1000, rows 4 to 500), exit as a binary frame carrying the code, the pump reaps with `WNOHANG` so a stuck child never blocks a thread, close sends SIGHUP and a thread sends SIGKILL after 1.5 s, and Windows needs pywinpty (no pipe fallback, which had no terminal at all).

@@ -2,7 +2,17 @@
 
 Generated from the FormPromo engine by `./formpromo agents sync`; do not edit by hand.
 
-1 built-in templates. `template_describe` returns a template's whole document.
+2 built-in templates. `template_describe` returns a template's whole document.
+
+## feature-spotlight · Feature spotlight
+
+One feature, shown properly: a backdrop under a slow push, the feature's name, the feature at work in a card over the backdrop, one sourced line that backs it, and an end card. A 30 s cut and a 15 s cut, in 16:9 and 9:16. Needs no markers, so it builds on any bed or on silence.
+
+Cuts: s30 (30-second cut, 30 s), s15 (15-second cut, 15 s). Aspects: 16:9, 9:16. Outputs: preview, formcut, formvfx.
+
+Needs: markers none; roles backdrop, spotlight-take, logo; lists claims.
+
+Scenes: `open` (plate-camera), `name` (headline), `demo` (take-card), `proof` (headline), `end` (end-card).
 
 ## launch-film · Launch film
 
