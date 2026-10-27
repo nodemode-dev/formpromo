@@ -59,6 +59,7 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--v
 </style>
 <script src="data/takes.js"></script>
 <script src="data/versions.js"></script>
+<script src="data/documents.js"></script>
 <script src="data/intro.js"></script>
 </head><body><div id="film"></div><div id="veil"></div>
 <script>
@@ -66,7 +67,8 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--v
 const Q = new URLSearchParams(location.search);
 const VKEY = Q.get('v') || 'master__graphite-run';
 const ASSETS = Q.get('assets') || 'assets';
-const V = window.VERSIONS[VKEY];
+const DOC = (window.PROMO_DOCS || {})[VKEY];
+const V = DOC ? { frames: DOC.frames, bpm: DOC.bpm || 120, markers: DOC.markers || {}, shots: DOC.shots } : window.VERSIONS[VKEY];
 const T = window.TAKES;
 const FPS = 30;
 window.FPS = FPS;
@@ -108,6 +110,8 @@ function typed(node, text, lf, s, per, opts) {
   if (node.__h !== html) { node.__h = html; node.innerHTML = html; }
 }
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const slot = (sh, name, fallback) => { const s = sh && sh.slots && sh.slots[name]; return s && s.text !== undefined ? s.text : fallback; };
+const takeOf = (sh, fallback) => (sh && sh.slots && sh.slots.take && sh.slots.take.asset) || fallback;
 
 // ---------------------------------------------------------------- take time remapping
 // Fits a recorded take into its slot without fast-forwarding. Menu navigation is cut out (each cut is a short
@@ -203,10 +207,10 @@ const COPY = {
 };
 const WIDE = { C9: 1, C10: 1, C13: 1 };
 
-function cardScene(id, durF, m) {
+function cardScene(id, durF, m, sh) {
   const take = id;
   const tk = T[take];
-  const [title, sub] = COPY[id];
+  const [title, sub] = sh ? [slot(sh, 'title', ''), slot(sh, 'sub', '') || undefined] : COPY[id];
   const root = el('div', 'scene');
   root.appendChild(el('div', 'glow'));
   root.appendChild(el('div', 'floor'));
@@ -215,7 +219,7 @@ function cardScene(id, durF, m) {
   let sEl = null;
   if (sub) { sEl = el('div', 'sub', 'top:178px'); sEl.textContent = sub; root.appendChild(sEl); }
   const stage = el('div', 'stage'); root.appendChild(stage);
-  const wide = !!WIDE[id];
+  const wide = sh ? !!(sh.params && sh.params.wide) : !!WIDE[id];
   const W = wide ? { x: 250, y: 236, w: 1420 } : { x: 105, y: sub ? 262 : 246, w: 1150 };
   const win = el('div', 'win', `left:${W.x}px;top:${W.y}px;width:${W.w}px;height:${W.w * 9 / 16}px`);
   const wl = dualImg(win); stage.appendChild(win);
@@ -230,16 +234,17 @@ function cardScene(id, durF, m) {
   tk.events.forEach(e => { if (e.kind === 'key' && e.cap && !e.held) { const o = outFrameAt(map, e.t); if (o >= 0) caps.push([o, e.cap]); } });
   // C4: the title is retyped as "Warp." when the warp lands
   let warpAt = -1;
-  if (id === 'C4') { const ev = tk.events.find(e => e.kind === 'cut' && e.label === 'warped'); warpAt = ev ? outFrameAt(map, ev.t) : -1; }
+  const retitle = sh ? sh.params && sh.params.retitle : (id === 'C4' ? { text: 'Warp.', at_event: 'warped' } : null);
+  if (retitle) { const ev = tk.events.find(e => e.kind === 'cut' && e.label === retitle.at_event); warpAt = ev ? outFrameAt(map, ev.t) : -1; }
   const per = durF >= 100 && title.length <= 20 ? 2 : 1;
   // once the take reaches its last frame, the zoom panel eases over to the result
   const lastI = tk.t.length - 1;
   let jL = -1; if (pl && tk.result) for (let j = 0; j < durF; j++) if (map.idx[j] === lastI) { jL = j; break; }
   return { root, update(lf) {
     if (warpAt >= 0 && lf >= warpAt) {
-      const del = Math.min(5, lf - warpAt);
-      if (del < 5) typed(tEl, 'Type.'.slice(0, 5 - del), 0, 0, 1);
-      else typed(tEl, 'Warp.', lf, warpAt + 5, 2);
+      const del = Math.min(title.length, lf - warpAt);
+      if (del < title.length) typed(tEl, title.slice(0, title.length - del), 0, 0, 1);
+      else typed(tEl, retitle.text, lf, warpAt + title.length, 2);
     } else typed(tEl, title, lf, 1, per);
     if (sEl) style(sEl, { opacity: tw(lf, 10, 14).toFixed(3) });
     // window and panel ease in, then drift very slightly
@@ -289,11 +294,11 @@ SCENES.S02 = (durF) => {
   const view = plate(root);
   return { root, update(lf) { view(lerpView(V1B, V2, easeInOutCubic(tw(lf, 0, durF * .82)))); } };
 };
-SCENES.S03 = (durF, m, ver) => {
+SCENES.S03 = (durF, m, ver, sh) => {
   const root = el('div', 'scene');
   root.appendChild(el('div', 'glow')); root.appendChild(el('div', 'floor'));
   const mD = Math.max(0, Math.min(durF - 30, m.drop1 !== undefined ? m.drop1 : 60));
-  const hasS02 = ver.shots.some(s => s.id === 'S02');
+  const hasS02 = ver.shots.some(s => s.id === 'S02' || (s.type === 'plate-camera' && s.params && s.params.move === 'pan'));
   const full = el('div', '', 'position:absolute;inset:0;overflow:hidden;background:#000'); root.appendChild(full);
   const fullView = plate(full);
   const stage = el('div', 'stage'); root.appendChild(stage);
@@ -311,9 +316,9 @@ SCENES.S03 = (durF, m, ver) => {
   const P0 = { s: 1 / k0, x: fsX - docX / k0, y: fsY - docY / k0, ry: 0, rx: 0 };
   const P1 = { s: 1080 / 1920, x: 740, y: 230, ry: -14, rx: 3 };
   const text = el('div', '', 'position:absolute;left:150px;top:396px');
-  const meet = el('div', '', 'font-weight:500;font-size:42px;color:var(--dim)'); meet.textContent = 'Meet';
-  const big = el('div', '', 'font-weight:700;font-size:118px;letter-spacing:-.035em;line-height:1.02'); big.textContent = 'formvis.';
-  const by = el('div', '', 'margin-top:18px;font-size:26px;color:var(--dim)'); by.textContent = 'by NodeMode';
+  const meet = el('div', '', 'font-weight:500;font-size:42px;color:var(--dim)'); meet.textContent = slot(sh, 'lead', 'Meet');
+  const big = el('div', '', 'font-weight:700;font-size:118px;letter-spacing:-.035em;line-height:1.02'); big.textContent = sh ? slot(sh, 'name', '') + ((sh.params && sh.params.name_suffix) || '') : 'formvis.';
+  const by = el('div', '', 'margin-top:18px;font-size:26px;color:var(--dim)'); by.textContent = slot(sh, 'by', 'by NodeMode');
   text.append(meet, big, by); root.appendChild(text);
   return { root, update(lf) {
     if (lf < mD) {
@@ -343,7 +348,7 @@ SCENES.S03 = (durF, m, ver) => {
 };
 
 // ---- C14: and everything else, a tilted wall of the real windows
-SCENES.C14 = (durF) => {
+SCENES.C14 = (durF, m, ver, sh) => {
   const root = el('div', 'scene');
   root.appendChild(el('div', 'glow'));
   const tEl = el('div', 'title', 'top:78px;font-size:76px;z-index:2'); root.appendChild(tEl);
@@ -362,30 +367,30 @@ SCENES.C14 = (durF) => {
     style(wall, { transform: `translate(-50%,-50%) translateY(${px(90)}) rotateX(${(24 - 4 * d).toFixed(3)}deg) rotateY(${(-22 + 6 * d).toFixed(3)}deg) rotateZ(6deg) translateX(${px(160 - 320 * d)}) translateZ(${px(-260 + 80 * inP)})`,
       opacity: inP.toFixed(3) });
     imgs.forEach((im, k) => style(im, { opacity: tw(lf, k * .8, 8).toFixed(3) }));
-    typed(tEl, 'And everything else.', lf, 1, Math.max(1, Math.min(3, Math.floor(durF / 50))));
+    typed(tEl, slot(sh, 'title', 'And everything else.'), lf, 1, Math.max(1, Math.min(3, Math.floor(durF / 50))));
   } };
 };
 
 // ---- A1: the turn
-SCENES.A1 = (durF) => {
+SCENES.A1 = (durF, m, ver, sh) => {
   const root = el('div', 'scene');
-  const small = el('div', 'title', 'top:330px;font-size:40px;font-weight:500;color:var(--dim)'); small.textContent = 'formvis works with';
+  const small = el('div', 'title', 'top:330px;font-size:40px;font-weight:500;color:var(--dim)'); small.textContent = slot(sh, 'lead', 'formvis works with');
   const big = el('div', 'title', 'top:390px;font-size:120px;letter-spacing:-.035em');
   root.append(small, big);
   const row = el('div', '', 'position:absolute;left:0;right:0;top:600px;display:flex;justify-content:center;gap:22px');
-  const names = ['Claude Code', 'Codex', 'Cursor'];
+  const names = slot(sh, 'pills', ['Claude Code', 'Codex', 'Cursor']);
   const pills = names.map(nm => { const p = el('div', 'pill', 'position:relative;font-size:28px;padding:16px 30px'); p.textContent = nm; row.appendChild(p); return p; });
   root.appendChild(row);
   const s = Math.max(2, Math.round(durF * .06));
   return { root, update(lf) {
     style(small, { opacity: tw(lf, 0, 8).toFixed(3) });
-    typed(big, 'your AI agents.', lf, s, Math.max(1, Math.min(2, Math.floor(durF / 50))));
+    typed(big, slot(sh, 'title', 'your AI agents.'), lf, s, Math.max(1, Math.min(2, Math.floor(durF / 50))));
     pills.forEach((p, k) => { const a = tw(lf, s + 12 + k * 5, 8, easeOutCubic); style(p, { opacity: a.toFixed(3), transform: `translateY(${px((1 - a) * 16)})` }); });
   } };
 };
 
 // ---- A2: the one-line setup, then "50 tools."
-SCENES.A2 = (durF) => {
+SCENES.A2 = (durF, m, ver, sh) => {
   const root = el('div', 'scene');
   root.appendChild(el('div', 'glow'));
   const tEl = el('div', 'title', 'top:150px;font-size:96px;letter-spacing:-.03em'); root.appendChild(tEl);
@@ -399,17 +404,17 @@ SCENES.A2 = (durF) => {
     setSrc(img, `${ASSETS}/takes/A2_terminal/${pad5(k)}.png`);
     const a = tw(lf, 0, 10, easeOutCubic);
     style(term, { opacity: a.toFixed(3), transform: `translateY(${px((1 - a) * 24)})` });
-    typed(tEl, '50 tools.', lf, typeEnd, 2);
+    typed(tEl, slot(sh, 'title', '50 tools.'), lf, typeEnd, 2);
   } };
 };
 
 // ---- A3: consent, the click on Allow lands in the music's silence
-SCENES.A3 = (durF, m) => {
+SCENES.A3 = (durF, m, ver, sh) => {
   const root = el('div', 'scene');
   const bg = el('img', 'bgimg'); bg.src = S('trails_blur.jpg'); pending.push(bg.decode().catch(() => {})); root.appendChild(bg);
   const short = durF < 100;
   const tEl = el('div', 'title', `top:${short ? 150 : 140}px;font-size:${short ? 70 : 72}px`); root.appendChild(tEl);
-  const sEl = el('div', 'sub', 'top:240px;font-size:28px'); sEl.textContent = 'Every agent edit is one undoable step. Anything that costs money asks first.';
+  const sEl = el('div', 'sub', 'top:240px;font-size:28px'); sEl.textContent = slot(sh, 'sub', 'Every agent edit is one undoable step. Anything that costs money asks first.');
   if (!short) root.appendChild(sEl);
   const panel = el('div', 'panel', 'left:520px;top:350px;width:880px;height:460px');
   const img = el('img'); panel.appendChild(img); root.appendChild(panel);
@@ -418,7 +423,7 @@ SCENES.A3 = (durF, m) => {
   const tClick = tk.t[click.frame];
   let mB = m.brk !== undefined ? m.brk : Math.round(durF * .75);
   mB = Math.max(18, Math.min(durF - 12, mB));
-  const title = short ? 'Your AI agent edits it.' : 'You stay in control.';
+  const title = short ? slot(sh, 'title_short', 'Your AI agent edits it.') : slot(sh, 'title', 'You stay in control.');
   return { root, update(lf) {
     // real-speed cursor up to the click, held before it; the dialog holds pressed, then fades
     const ts = Math.min(tClick + 2 / FPS, tClick + (lf - mB) / FPS);
@@ -452,7 +457,7 @@ SCENES.A4 = (durF) => {
 
 // ---- A5: the agent at work. Terminal left (drawn from the session log), the formvis window right, the steps below
 const A5_STEPS = [['New backdrop', 61.2], ['Cut out', 63.0], ['Light matched', 77.0], ['Light leak', 87.2], ['Headline', 87.8], ['Fade-in', 106.8], ['Exported', 127.0]];
-SCENES.A5 = (durF, m, ver) => {
+SCENES.A5 = (durF, m, ver, sh) => {
   const root = el('div', 'scene');
   const bg = el('img', 'bgimg'); bg.src = S('trails_soft.jpg'); pending.push(bg.decode().catch(() => {})); root.appendChild(bg);
   root.appendChild(el('div', '', 'position:absolute;inset:0;background:linear-gradient(rgba(5,5,6,.35),rgba(5,5,6,.6))'));
@@ -464,7 +469,7 @@ SCENES.A5 = (durF, m, ver) => {
   const chips = el('div', 'chips', 'left:780px;top:872px;width:1080px;justify-content:center');
   const chipEls = A5_STEPS.map(([nm]) => { const c = el('div', 'chip', '', `<i></i>${nm}`); chips.appendChild(c); return c; });
   root.appendChild(chips);
-  const tag = el('div', 'tag', 'right:52px;top:52px;color:#e6e6ea'); tag.textContent = 'Real session, sped up'; root.appendChild(tag);
+  const tag = el('div', 'tag', 'right:52px;top:52px;color:#e6e6ea'); tag.textContent = slot(sh, 'tag', 'Real session, sped up'); root.appendChild(tag);
   const spd = el('div', 'tag', 'right:52px;top:78px;color:var(--accent)'); root.appendChild(spd);
   const tk = T['A3-A6_agent'], tm = T.A5_terminal;
   const t0 = tk.t[46], st0 = 61.09, stEnd = 154.95;
@@ -517,7 +522,7 @@ SCENES.A5 = (durF, m, ver) => {
 };
 
 // ---- generic card on the agent take (A6: history and undo)
-SCENES.A6 = (durF) => {
+SCENES.A6 = (durF, m, ver, sh) => {
   const root = el('div', 'scene');
   const bg = el('img', 'bgimg'); bg.src = S('trails_blur.jpg'); pending.push(bg.decode().catch(() => {})); root.appendChild(bg);
   const tEl = el('div', 'title', 'top:78px;font-size:72px'); root.appendChild(tEl);
@@ -534,7 +539,7 @@ SCENES.A6 = (durF) => {
   const wl = dualImg(win), pl = dualImg(panel);
   wimg.remove(); pimg.remove();
   return { root, update(lf) {
-    typed(tEl, 'Every edit is a step you can undo.', lf, 1, 1);
+    typed(tEl, slot(sh, 'title', 'Every edit is a step you can undo.'), lf, 1, 1);
     const p = tw(lf, 0, 16, easeOutCubic), p2 = tw(lf, 5, 16, easeOutCubic);
     style(win, { transform: `translateX(${px((1 - p) * -70)}) rotateY(8deg)`, opacity: p.toFixed(3) });
     style(panel, { transform: `translateX(${px((1 - p2) * 70)}) rotateY(-10deg)`, opacity: p2.toFixed(3) });
@@ -551,7 +556,7 @@ SCENES.A6 = (durF) => {
 };
 
 // ---- A7: the agent's three exports fan out
-SCENES.A7 = (durF) => {
+SCENES.A7 = (durF, m, ver, sh) => {
   const root = el('div', 'scene');
   const bg = el('img', 'bgimg'); bg.src = S('trails_blur.jpg'); pending.push(bg.decode().catch(() => {})); root.appendChild(bg);
   const stage = el('div', 'stage'); root.appendChild(stage);
@@ -560,10 +565,11 @@ SCENES.A7 = (durF) => {
     ['exp_x-16x9.jpg', 720, 405, 650, 330, 0, 0, '16:9, X', 950, 785],
     ['exp_stories-9x16.jpg', 300, 533, 1440, 200, -14, 3, '9:16, Stories', 1475, 784],
   ];
-  const items = defs.map(([f, w, h, x, y, ry, rz, label, lx, ly]) => {
+  const labels = slot(sh, 'labels', []);
+  const items = defs.map(([f, w, h, x, y, ry, rz, label, lx, ly], k) => {
     const p = el('div', 'panel', `left:${x}px;top:${y}px;width:${w}px;height:${h}px`);
     const im = el('img'); im.src = S(f); pending.push(im.decode().catch(() => {})); p.appendChild(im); stage.appendChild(p);
-    const lab = el('div', 'pill', `left:${lx}px;top:${ly}px;font-size:21px`); lab.textContent = label; root.appendChild(lab);
+    const lab = el('div', 'pill', `left:${lx}px;top:${ly}px;font-size:21px`); lab.textContent = labels[k] || label; root.appendChild(lab);
     return { p, lab, x, y, w, h, ry, rz };
   });
   return { root, update(lf) {
@@ -577,11 +583,11 @@ SCENES.A7 = (durF) => {
 };
 
 // ---- E1: where it runs
-SCENES.E1 = (durF) => {
+SCENES.E1 = (durF, m, ver, sh) => {
   const root = el('div', 'scene');
   root.appendChild(el('div', 'glow')); root.appendChild(el('div', 'floor'));
   const tEl = el('div', 'title', 'top:120px;font-size:84px'); root.appendChild(tEl);
-  const sEl = el('div', 'sub', 'top:232px'); sEl.textContent = 'Also in your browser and inside NodeMode.'; root.appendChild(sEl);
+  const sEl = el('div', 'sub', 'top:232px'); sEl.textContent = slot(sh, 'sub', 'Also in your browser and inside NodeMode.'); root.appendChild(sEl);
   const mk = (x, kind) => {
     const w = el('div', 'oswin', `left:${x}px;top:400px;width:542px`);
     let bar;
@@ -596,21 +602,21 @@ SCENES.E1 = (durF) => {
   };
   const ws = [mk(110, 'mac'), mk(689, 'win'), mk(1268, 'lin')];
   return { root, update(lf) {
-    typed(tEl, 'Runs where you work.', lf, 2, 1);
+    typed(tEl, slot(sh, 'title', 'Runs where you work.'), lf, 2, 1);
     style(sEl, { opacity: tw(lf, 12, 10).toFixed(3) });
     ws.forEach(([w, lab], k) => { const a = tw(lf, 3 + k * 4, 12, easeOutCubic);
       style(w, { opacity: a.toFixed(3), transform: `translateY(${px((1 - a) * 30)})` }); style(lab, { opacity: a.toFixed(3) }); });
   }, tin: 9 };
 };
 
-SCENES.E2 = (durF) => {
+SCENES.E2 = (durF, m, ver, sh) => {
   const root = el('div', 'scene');
   root.appendChild(el('div', 'glow'));
   const tEl = el('div', 'title', 'top:430px;font-size:120px;letter-spacing:-.035em'); root.appendChild(tEl);
-  return { root, update(lf) { typed(tEl, 'Free. Open source.', lf, 1, 1, { caret: true }); }, tin: 9 };
+  return { root, update(lf) { typed(tEl, slot(sh, 'title', 'Free. Open source.'), lf, 1, 1, { caret: true }); }, tin: 9 };
 };
 
-SCENES.E3 = (durF, m) => {
+SCENES.E3 = (durF, m, ver, sh) => {
   const root = el('div', 'scene');
   root.appendChild(el('div', 'glow'));
   const col = el('div', '', 'position:absolute;left:0;right:0;top:250px;display:flex;flex-direction:column;align-items:center');
@@ -618,10 +624,10 @@ SCENES.E3 = (durF, m) => {
   const halo = el('div', '', 'position:absolute;inset:-60px;border-radius:50%;background:radial-gradient(circle,rgba(255,120,80,.35),rgba(154,92,255,.12) 45%,transparent 70%)');
   const logo = el('img', '', 'position:relative;width:190px;height:190px;display:block'); logo.src = S('logo.svg'); pending.push(logo.decode().catch(() => {}));
   logoWrap.append(halo, logo);
-  const name = el('div', '', 'margin-top:34px;font-weight:700;font-size:100px;letter-spacing:-.035em'); name.textContent = 'formvis';
-  const by = el('div', '', 'margin-top:4px;font-size:26px;color:var(--dim)'); by.textContent = 'by NodeMode';
-  const url = el('div', 'mono', 'margin-top:42px;font-weight:500;font-size:26px;letter-spacing:.08em;color:#e2e2e8'); url.textContent = 'github.com/nodemode-ai/formvis';
-  const lic = el('div', '', 'margin-top:16px;font-size:20px;color:var(--dim)'); lic.textContent = 'Free and open source · GPL-3.0';
+  const name = el('div', '', 'margin-top:34px;font-weight:700;font-size:100px;letter-spacing:-.035em'); name.textContent = slot(sh, 'name', 'formvis');
+  const by = el('div', '', 'margin-top:4px;font-size:26px;color:var(--dim)'); by.textContent = slot(sh, 'by', 'by NodeMode');
+  const url = el('div', 'mono', 'margin-top:42px;font-weight:500;font-size:26px;letter-spacing:.08em;color:#e2e2e8'); url.textContent = slot(sh, 'url', 'github.com/nodemode-ai/formvis');
+  const lic = el('div', '', 'margin-top:16px;font-size:20px;color:var(--dim)'); lic.textContent = slot(sh, 'licence', 'Free and open source · GPL-3.0');
   col.append(logoWrap, name, by, url, lic); root.appendChild(col);
   const hit = m.hit !== undefined && m.hit > 6 && m.hit < durF ? m.hit : -1;
   return { root, update(lf) {
@@ -636,12 +642,20 @@ SCENES.E3 = (durF, m) => {
 };
 
 // ---------------------------------------------------------------- build the version
+const SCENE_TYPES = {
+  'plate-camera': sh => (sh.params && sh.params.move === 'pan') ? SCENES.S02 : SCENES.S01,
+  'app-reveal': () => SCENES.S03,
+  'feature-card': sh => (d, m, ver) => cardScene(takeOf(sh, sh.id), d, m, sh),
+  'card-wall': () => SCENES.C14, 'headline-pills': () => SCENES.A1, 'terminal-type': () => SCENES.A2, 'consent': () => SCENES.A3,
+  'launch-burst': () => SCENES.A4, 'agent-session': () => SCENES.A5, 'take-card': () => SCENES.A6, 'export-fan': () => SCENES.A7,
+  'platform-windows': () => SCENES.E1, 'headline': () => SCENES.E2, 'end-card': () => SCENES.E3,
+};
 const BUILT = V.shots.map(sh => {
   const m = {};
   for (const k in V.markers) m[k] = V.markers[k] - sh.start;
-  const make = SCENES[sh.id];
-  if (!make) throw new Error('no scene for ' + sh.id);
-  const sc = make(sh.frames, m, V);
+  const make = DOC ? (SCENE_TYPES[sh.type] ? SCENE_TYPES[sh.type](sh) : null) : SCENES[sh.id];
+  if (!make) throw new Error('no scene for ' + (DOC ? sh.type : sh.id));
+  const sc = make(sh.frames, m, V, DOC ? sh : undefined);
   sc.id = sh.id; sc.start = sh.start; sc.frames = sh.frames;
   film.appendChild(sc.root);
   return sc;

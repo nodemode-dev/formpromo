@@ -1,0 +1,1 @@
+window.PROMO_DOCS={};
