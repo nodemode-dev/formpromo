@@ -8,13 +8,15 @@
 
 FormPromo is becoming the Form family's promo app: a kit of your images, video, music, style and claims, a template, a preview, and a real FormCut or FormVFX project at the end. Today this repo holds the pipeline that made the formvis promo films (2:19, 67 s, 26 s, music-synced, 1080p and 4K), kept so the same method builds promos for any form* family app. Every shot is the real app, recorded frame by frame in headless Chromium; the edit is a deterministic HTML timeline rendered frame by frame; the music decides every cut.
 
-Load the skill first: `skills/promo-lab-kit/SKILL.md`.
+Agents load `.claude/skills/formpromo-harness/SKILL.md` to make promos and `.claude/skills/formpromo-skillset/SKILL.md` to change the code.
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `skills/promo-lab-kit/` | The skill: director plus six sub-skills, one per stage |
+| `.claude/skills/` | `formpromo-harness` (making promos, with the capture, music, timeline and render stages of the film method) and `formpromo-skillset` (changing the code), mirrored to `.agents/skills` |
+| `backend/app/agent/` | The agent stack: request guard, tokens, consent, the MCP server, the stdio relay, client install |
+| `setup/` | `agents.py` (sync, install, status, policy), `mcp_stdio.py`, `doctor.py` |
 | `formpromo.config.json` | The workspace and every root the pipeline reads (see Paths) |
 | `pipeline/config.py` | Loads the config; `python3 pipeline/config.py <root>` prints one root. Each pipeline folder has an `fpconfig.py` that imports it |
 | `contracts/` | The kit, template and promo document schemas, and their rules (`contracts/README.md`) |
@@ -53,7 +55,8 @@ To regenerate the set after editing the master: `npx tauri icon brand/formpromo_
 ## Command line
 
 ```bash
-pip install -r backend/requirements.txt          # requirements_macos.txt on macOS
+./formpromo install                               # backend/venv with the engine's packages (formpromo_oc_install)
+./formpromo doctor                                # what is installed, and whether the engine answers
 ./formpromo template list                         # built-in and your own templates
 ./formpromo kit new my-app --product "My App"     # an empty kit under the kits root
 ./formpromo kit add my-app shots/*.png --licence "Owner's capture" --role backdrop
@@ -66,6 +69,29 @@ pip install -r backend/requirements.txt          # requirements_macos.txt on mac
 ```
 
 `build` writes the promo document beside the kit (`builds/<cut>__<track>.document.json`); `--stage` also adds it to the film root's `data/documents.js`, which the timeline plays instead of `data/versions.js`. Every command says what is wrong in words and exits 1 when it cannot do the job.
+
+## Agents
+
+```bash
+./formpromo serve                     # the engine on http://127.0.0.1:8350, this computer only
+./formpromo mcp                       # the MCP server on stdio; starts the engine headless when nothing answers
+./formpromo agents install            # add the server and the harness skill to Claude Code, Codex and Cursor (claude-desktop by name)
+./formpromo agents status             # clients found, the consent policy, skills in step
+./formpromo agents policy allowed     # or ask (the default) or blocked
+./formpromo agents sync               # regenerate the skill's tool and template references; --check fails on drift
+```
+
+In this repository `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` already run `./formpromo mcp`. Read-only tools never ask. A changing tool asks once per agent per session in the FormPromo window, and replacing a template asks every time. With no window open and the policy at ask, an outside agent is told to open FormPromo to approve. The engine answers only this computer's own window and agents: other hosts, other origins and cross-site requests from web pages are refused.
+
+## Ports
+
+| Service | Address | Notes |
+| --- | --- | --- |
+| Engine | http://127.0.0.1:8350 | `FORMPROMO_PORT`; 0 picks a free port; `engine.json` in the data folder says which |
+| Window (dev) | http://localhost:5350 | the interface, from Phase 7 |
+| Window (preview) | http://localhost:5351 | the interface, from Phase 7 |
+
+The MCP server runs over stdio (`./formpromo mcp`) and over HTTP at the engine's `/mcp`.
 
 ## Quick start (the v1 pipeline)
 

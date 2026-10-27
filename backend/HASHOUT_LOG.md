@@ -2,6 +2,20 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v1.5.0 · the service and the agent stack
+
+- Shape: AGENT_STACK_STANDARD v0.2.0 (formai.tools sidecar) in formvfx's layout. Where formvfx is still pre-standard (an agent-token gate instead of consent policies, no T1/T2), the standard wins, so FormPromo needs no section 11 row of its own. The MCP server is JSON-RPC by hand, as formvfx's is: no SDK dependency, and the protocol versions it speaks are a list in `mcp_router.py`.
+- `agent_config.py` is the one file of the stack that is FormPromo's own: ids, `FORMPROMO_` prefix, 8350 and 5350/5351, the agent folder, and `gated_action` (template_update, template_import with replace).
+- Guard order in `local_guard.decide`: Host must be 127.0.0.1, localhost or ::1 (any port); the connecting client must be loopback; an Origin must equal one of the window origins by parsed scheme, host and port, and `null` is refused; no Origin with `Sec-Fetch-Site: cross-site` is refused; a changing `/api/` request needs `x-formpromo-local: 1`. `/mcp` is outside `/api/` so agent clients need no header. There is no `testserver` allowance: a Host the browser can be made to send must never pass.
+- Window session: `serve` makes `FORMPROMO_LAUNCH_TOKEN` when none is given and passes it through the environment, so a `--reload` child reads the same one. The window trades it once at `POST /api/agent/session` for a cookie holding an HMAC of it under a per-process secret, so a restart ends every session. Every changing `/api/` route calls `require_window`; agents change things only through MCP tools, which pass the consent gate.
+- Consent: the policy is in the data folder's `agents.json`; `FORMPROMO_AGENTS` forces it (CI). `./formpromo agents policy` writes the file directly, because a person at the terminal is the person. An agent with a shell could do the same, but it could also edit any file, so the gate is about agents that only have MCP. Asks wait 120 s; a decline blocks that agent for 600 s; one lock means concurrent calls share one prompt; a gated action asks even an approved agent, and its approval is not remembered.
+- The window socket is `/api/agent/agents/stream` (state, then open asks, then consent and activity events); `/api/live` carries engine events (kits, templates, builds). Both close with 4403 without the session.
+- Uploads stream to a temporary folder in 1 MB chunks and stop at `FORMPROMO_UPLOAD_MAX_MB` (4096 by default) with 413, then go through `kits.add` like any file.
+- `engine.json` (url, port, pid, version, started) is written with mode 0600 and withdrawn on exit only by the process that wrote it. It never holds a token.
+- The relay (`stdio.py`): `FORMPROMO_MCP_URL`, then `engine.json`, then 8350; a URL that is not loopback is refused; `ping` is answered without the engine; when nothing answers, `./formpromo serve --headless` is started detached and given up to 60 s. Request timeout 900 s (urllib has one timeout for connect and read).
+- `connect.py`: Claude Code through `claude mcp add --scope user`; Codex by replacing only the `[mcp_servers.formpromo]` block; Cursor and Claude Desktop by JSON, left alone when the file is not valid JSON; every changed file backed up as `.bak-<time>` first.
+- Starlette 1.10's test client needs the `httpx2` package, so the probes run against a real `./formpromo serve` instead of adding a test-only dependency.
+
 ## v1.4.0 · the engine
 
 - Layout: `backend/app/engine/` has no UI and no HTTP; `backend/app/cli.py` is the `formpromo` command over it, and `./formpromo` (or `formpromo.bat`) runs it with `backend/` on `PYTHONPATH`, preferring `backend/venv` when it exists. Phase 4 puts FastAPI over the same engine.

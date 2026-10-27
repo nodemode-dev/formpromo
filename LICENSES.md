@@ -10,10 +10,25 @@ FormPromo is GPL-3.0-only (`LICENSE`; the short form is `NOTICE.md`). This ledge
 | attrs | 26.1.0 | MIT | jsonschema dependency | yes |
 | jsonschema-specifications | 2025.9.1 | MIT | jsonschema dependency | yes |
 | referencing | 0.37.0 | MIT | jsonschema dependency | yes |
-| rpds-py | 2026.6.3 | MIT | jsonschema dependency | yes |
+| rpds-py | 2026.9.1 | MIT | jsonschema dependency | yes |
 | pillow | 12.3.0 | MIT-CMU | image sizes and thumbnails on ingest | yes |
+| fastapi | 0.142.3 | MIT | the engine service | yes |
+| starlette | 1.10.0 | BSD-3-Clause | fastapi dependency, the request guard | yes |
+| pydantic, pydantic-core | 2.14.1, 2.50.1 | MIT | fastapi dependency | yes |
+| annotated-doc, annotated-types, typing-inspection | 0.0.5, 0.8.0, 0.4.4 | MIT | fastapi dependencies | yes |
+| typing-extensions | 4.16.0 | PSF-2.0 | fastapi dependency | yes |
+| anyio | 4.15.1 | MIT | starlette dependency | yes |
+| idna | 3.20 | BSD-3-Clause | anyio dependency | yes |
+| opentelemetry-api | 1.45.1 | Apache-2.0 | fastapi dependency | yes |
+| uvicorn | 0.54.0 | BSD-3-Clause | serves the engine | yes |
+| h11, httptools, uvloop, watchfiles | 0.16.0, 0.9.0, 0.23.0, 1.3.0 | MIT | uvicorn[standard] | yes |
+| websockets | 17.3 | BSD-3-Clause | uvicorn[standard], the window and live sockets | yes |
+| python-dotenv | 1.2.4 | BSD-3-Clause | uvicorn[standard] | yes |
+| PyYAML | 6.0.3 | MIT | uvicorn[standard] | yes |
+| click | 8.5.0 | BSD-3-Clause | uvicorn dependency | yes |
+| python-multipart | 0.0.32 | Apache-2.0 | uploads | yes |
 
-The licences above are read from each installed package's own metadata (`pip show`).
+The licences above are read from each installed package's own metadata (`pip show` in `backend/venv`, as `./formpromo install` made it on 2026-10-27).
 
 ## Pipeline tools (not part of a distributed build)
 
