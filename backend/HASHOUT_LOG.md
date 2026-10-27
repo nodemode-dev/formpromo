@@ -2,6 +2,12 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v2.0.0 · released through formcompiler (Phase 9)
+
+- formcompiler v0.5.0 carries `apps/formpromo.json` in contract mode: its runners call `./formpromo install`, `./formpromo install-desktop` and `./formpromo desktop build --config <file>` (`call formpromo.bat ...` on Windows), read the version from `src-tauri/tauri.conf.json`, run `python3 setup/build_packages.py --out builds/packages` as the release's `assets` step and stage `builds/packages/*.formpkg` byte for byte. The panel package's version follows `VERSION`, and the extension index entry follows the package manifest, so a release must not be cut before the bump.
+- `CHANGELOG.md` starts at v2.0.0 with short summaries of the earlier lines; formcompiler's draft notes take the section whose heading names the version. README gained Releases (bump, checks, `compile_vX.Y.Z`, publish).
+- `checks.yml` replaced `ci.yml` (tests, the package check, the window's type-check and build; actions pinned to the SHAs formcompiler uses; no paths filter, so a compile branch always records a run at its commit).
+
 ## v1.12.0 · desktop contract, FormEncoder presets
 
 - The formcompiler build contract (docs/REGISTRY.md, `mode: contract`, and `scripts/run_build.py`) runs `./formpromo install <install_args>`, `./formpromo install-desktop` and `./formpromo desktop build [--config 'FILE'] [--target TRIPLE]` (`call formpromo.bat ...` under cmd). The dispatchers now route all three: `install` hands its arguments on, `install-desktop` runs `setup/install_desktop`, `desktop build` runs `setup/desktop_build` and `desktop dev` (the family's formvfx has it) runs the new `setup/desktop_dev`. `formpromo.bat` routes them itself, because `app.launch` has no routing for them and `%*` is not shifted by `shift`, so the rest of the line is collected by hand.

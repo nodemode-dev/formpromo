@@ -4,7 +4,7 @@
 
 # FormPromo
 
-![version](https://img.shields.io/badge/version-v1.12.0-f97316) ![license](https://img.shields.io/badge/license-GPL--3.0-3A7BFF)
+![version](https://img.shields.io/badge/version-v2.0.0-f97316) ![license](https://img.shields.io/badge/license-GPL--3.0-3A7BFF)
 
 FormPromo is becoming the Form family's promo app: a kit of your images, video, music, style and claims, a template, a preview, and a real FormCut or FormVFX project at the end. Today this repo holds the pipeline that made the formvis promo films (2:19, 67 s, 26 s, music-synced, 1080p and 4K), kept so the same method builds promos for any form* family app. Every shot is the real app, recorded frame by frame in headless Chromium; the edit is a deterministic HTML timeline rendered frame by frame; the music decides every cut.
 
@@ -112,7 +112,7 @@ Install the `.formpkg` from FormVFX's extensions panel (or FormPortal). The pack
 cd backend && venv/bin/pip install -r requirements-test.txt && venv/bin/python -m pytest tests -q -p no:cacheprovider
 ```
 
-`backend/tests` holds the family test layers this app takes (F1 guard, F2 consent, F3 MCP, F4 versions, F5 boot, F9 strip profiles), copied from the family templates with only `conftest.py`'s config block changed. CI runs them on every push.
+`backend/tests` holds the family test layers this app takes (F1 guard, F2 consent, F3 MCP, F4 versions, F5 boot, F9 strip profiles), copied from the family templates with only `conftest.py`'s config block changed. `checks.yml` runs them on main, on `compile_v*` branches and on pull requests into main.
 
 In this repository `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` already run `./formpromo mcp`. Read-only tools never ask. A changing tool asks once per agent per session in the FormPromo window, and replacing a template asks every time. With no window open and the policy at ask, an outside agent is told to open FormPromo to approve. The engine answers only this computer's own window and agents: other hosts, other origins and cross-site requests from web pages are refused.
 
@@ -134,7 +134,16 @@ The MCP server runs over stdio (`./formpromo mcp`) and over HTTP at the engine's
 
 `./formpromo` with no arguments builds `frontend/dist` when it is missing (Node 20.19 or newer), starts an engine on a free port with a fresh launch token, and opens the window: the installed FormPromo app (or `FORMPROMO_APP`, or `src-tauri/target/release/formpromo`), else a Chromium-family browser in app mode, else your default browser. The token travels only inside the address handed to the window; it is never printed or logged. Closing the window stops the engine. `FORMPROMO_BROWSER` names a browser to use and `FORMPROMO_BROWSER_ARGS` adds flags to it. `./formpromo dev` runs the engine and Vite together; `./formpromo serve` runs the engine alone.
 
-The desktop app: `setup/install_desktop` once, then `setup/desktop_build` (frontend, the frozen engine in `src-tauri/binaries`, `tauri build`).
+The desktop app: `./formpromo install-desktop` once, then `./formpromo desktop build [--config FILE] [--target TRIPLE]` (frontend, the frozen engine in `src-tauri/binaries`, `tauri build`; bundles land in `src-tauri/target/**/bundle`). `./formpromo desktop dev` runs the shell against a dev engine.
+
+## Releases
+
+formcompiler (nodemode-ai/formcompiler, `apps/formpromo.json`) builds and publishes FormPromo; this repository never uploads a release itself.
+
+1. Bump the version everywhere it is written (`VERSION`, `backend/app/__init__.py`, `frontend/package.json` and its lock, `frontend/src/version.ts`, `frontend/index.html`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and its lock, the README badge) and add the version's section to `CHANGELOG.md`; the F4 test fails when they disagree.
+2. Commit "Release vX.Y.Z" on main and let `checks.yml` pass on it.
+3. Cut `compile_vX.Y.Z` from that commit and push it. formcompiler waits for a green `checks` run at the branch's commit, runs `install`, `install-desktop` and `desktop build` on macOS, Linux and Windows, builds the panel package with `setup/build_packages.py --out builds/packages`, and drafts the release `formpromo-vX.Y.Z` with the installers, the `.formpkg`, `SHA256SUMS.txt` and this changelog section as its notes.
+4. Publish the draft. The catalogue feed then lists FormPromo in `apps.json` and the panel in the signed `extensions.json`, where FormPortal finds both.
 
 ## The v1 pipeline
 
