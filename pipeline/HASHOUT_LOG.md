@@ -2,6 +2,10 @@
 
 Context for the pipeline scripts, kept here instead of in code comments. Newest first.
 
+## v2.0.2 · slower click zooms
+
+- The second critic pass found the screen text in launch-film c67 at 17 s stamped two or three times with a diagonal offset. It is the motion blur's four sub-frames catching a click zoom at full speed: the zoom ran from 1 to 2.1 in 0.55 s on a cubic in-out, about 8 percent of scale a frame at its peak, so type 1000 px from the centre moved some 80 px a frame and four samples drew four sharp copies instead of a smear. The zoom now takes `ZOOM_IN` (1.0 s) on a quadratic in-out, which halves the peak speed and spreads the copies into a blur. More sub-frames would also cure it at a proportional render cost; not taken.
+
 ## v2.0.2 · the film's empty scenes, holds, masks and portrait screens
 
 Fixes to `pipeline/film/film.html` (and two helpers in `backend/app/engine/outputs/film.py`) from the critic's contact sheets of the first-pass films. Checked on stills only; before and after sheets are in the scratch folder named in the report.

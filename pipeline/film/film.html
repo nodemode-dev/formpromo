@@ -157,10 +157,11 @@ function snapView(take, f, cw, ch, base) {
   }
   return { x: (bx.L + bx.R) / 2, y: (by ? by.T : T0) + vh2 / 2, z };
 }
+const ZOOM_IN = 1.0;
 function planAt(plan, lt) {
   let cur = plan[0];
   for (let i = 1; i < plan.length; i++) {
-    const k = plan[i], p = inOut3(clamp01((lt - (k.at - .55)) / .55));
+    const k = plan[i], p = inOut2(clamp01((lt - (k.at - ZOOM_IN)) / ZOOM_IN));
     cur = { x: lerp(cur.x, k.x, p), y: lerp(cur.y, k.y, p), z: Math.exp(lerp(Math.log(cur.z), Math.log(k.z), p)) };
   }
   return cur;
