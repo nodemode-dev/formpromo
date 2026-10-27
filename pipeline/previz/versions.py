@@ -1,6 +1,7 @@
 import json, glob
 from playwright.sync_api import sync_playwright
-E="/home/claude/audio/edl"; B="/home/claude/audio/beds"
+import fpconfig
+E=f"{fpconfig.AUDIO}/edl"; B=f"{fpconfig.AUDIO}/beds"
 col={"S":"#c9c9d6","C":"#f9a15a","A":"#ff6f91","E":"#8fb3ff"}
 labels={"master":"2:19 master","c67":"67-second cut","c26":"26-second cut"}
 tracks=["graphite-run","open-horizon","precision-velocity","the-snap-point"]
@@ -20,7 +21,7 @@ for cut in ["master","c67","c26"]:
     step={"master":10,"c67":5,"c26":2}[cut]; T={"master":139,"c67":67,"c26":26}[cut]
     html.append("<div class=ax>"+"".join(f"<div class=t style='left:{s/T*2050}px'>{s//60}:{s%60:02d}</div>" for s in range(0,T+1,step))+"</div></div>")
 html.append("<div class=lg><i style='background:#c9c9d6'></i>Cold open <i style='background:#f9a15a'></i>Feature cards <i style='background:#ff6f91'></i>AI agents <i style='background:#8fb3ff'></i>Close &nbsp;&nbsp; dashed lines: the first drop (Meet formvis.) and the biggest drop (the agent launches)</div></body></html>")
-open("/home/claude/previz/versions.html","w").write("".join(html))
+open(f"{fpconfig.PREVIZ}/versions.html","w").write("".join(html))
 with sync_playwright() as p:
-    b=p.chromium.launch(); pg=b.new_page(viewport={"width":2400,"height":400}); pg.goto("file:///home/claude/previz/versions.html"); pg.wait_for_timeout(400)
-    pg.screenshot(path="/home/claude/previz/versions.png",full_page=True); b.close()
+    b=p.chromium.launch(); pg=b.new_page(viewport={"width":2400,"height":400}); pg.goto(f"file://{fpconfig.PREVIZ}/versions.html"); pg.wait_for_timeout(400)
+    pg.screenshot(path=f"{fpconfig.PREVIZ}/versions.png",full_page=True); b.close()
