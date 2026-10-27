@@ -2,6 +2,15 @@
 
 Context for the pipeline scripts, kept here instead of in code comments. Newest first.
 
+## v2.0.5 · motion blur by need, shorter holds, tall frames filled
+
+- Blur. `render.py` now takes the first and last sub-frame of the shutter on every frame, compares them on a grayscale copy reduced to about 480 px wide, and only where the mean difference is above `--step` (default 1.0) bisects the biggest gaps, up to 16 sub-frames. Still frames cost 2 screenshots, not 4; fast moves show a stack of sharp copies instead of a smear. Weights are the trapezoid of the sample spacing, so the sum is 1. The loupe ring and the zoomed panel are the same page state, so they sample together. s30 full render: 704 s before (final5 log, fixed 4 sub-frames) and 583 s after, same machine.
+- Holds. feature-spotlight s30 name 2 to 1 bar, price 2 to 1, end 3 to 2 (v1.0.1). social-teaser and whats-new feature steps now grow into spare bars instead of sitting as one long take (v1.0.2, v1.0.1). app-store-preview, bento-grid and end-card-cta keep their bars: their only text beats are the end card and the price, and these now move (below), so no bump. Product shots with a long rest tour the take with a slow drift and hide the cursor while it rests, the headline and end card get a breathing glow, the end card name a slow sheen, bento fades non-active tiles; the longest stretch under 0.3 mean difference at 96 px on s30 is 0.8 s.
+- Tall layouts. `productShot` takes a `region` (below the caption, to 90% of the height); the card and loupe are centred in it, so social-teaser v15 and app-store q30 run from 10% to about 90%. The end card is centred with flex; the headline centred on the middle.
+- Last frame. The end card and logo sting fade the whole page (grain and vignette too) so the last frame is black, the fade finishing on frame N-1.
+- youtube-pair y5. The white flash, the sweep bar and the ring that crossed the label are gone; a quiet glow and a running rule under the logo replace them.
+- Checked: stills of y5, v15 and q30; seeking every frame of 40 staged cuts, 0 errors; s30 render true peak -1.7 dBTP, I -13.5 LUFS, muted track present as stream 2, last frame max 11 of 255.
+
 ## v2.0.4 · the owner's cursor
 
 - Owner, 2026-10-27: where a cursor is involved it is the stylized one in `brand/formpromo_cursor.svg`, white with the drop shadow, in place of the regular pointer.

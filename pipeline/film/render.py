@@ -1,6 +1,6 @@
 """Renders a staged FormPromo film (film.html + data.js) frame by frame to an MP4.
 
-usage: render.py STAGE_DIR OUT.mp4 [--audio BED.wav] [--sfx] [--blur 4] [--frames 0,120,600 --stills DIR] [--crf 16]
+usage: render.py STAGE_DIR OUT.mp4 [--audio BED.wav] [--sfx] [--blur 4] [--step 1.0] [--frames 0,120,600 --stills DIR] [--crf 16]
 """
 import argparse
 import bisect
@@ -18,6 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sfx
 
 SHUTTER = .5
+STEP = 1.0
+MOST = 16
 
 
 def bands(bed: str, fps: int, frames: int, n: int = 24) -> dict:
@@ -52,7 +54,7 @@ def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("stage"); p.add_argument("out")
     p.add_argument("--audio"); p.add_argument("--frames"); p.add_argument("--stills"); p.add_argument("--crf", type=int, default=16)
-    p.add_argument("--blur", type=int, default=1); p.add_argument("--sfx", action="store_true")
+    p.add_argument("--blur", type=int, default=1); p.add_argument("--step", type=float, default=STEP); p.add_argument("--sfx", action="store_true")
     p.add_argument("--mute", default=",".join(sfx.MUTED))
     a = p.parse_args()
     stage = Path(a.stage).resolve()
@@ -111,23 +113,43 @@ def main() -> int:
         enc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         cuts = pg.evaluate("window.filmCuts") + [total]
         n = max(1, a.blur)
+        most = max(n, MOST)
+        STEP_ = a.step
+
+        shots_taken = 0
+        reduce = max(1, W // 480)
 
         def shot(t):
+            nonlocal shots_taken
+            shots_taken += 1
             pg.evaluate(f"window.seekToFrame({t})")
-            return np.asarray(Image.open(io.BytesIO(pg.screenshot(type="jpeg", quality=95, clip={"x": 0, "y": 0, "width": W, "height": H}))).convert("RGB"))
+            im = Image.open(io.BytesIO(pg.screenshot(type="jpeg", quality=95, clip={"x": 0, "y": 0, "width": W, "height": H}))).convert("RGB")
+            return np.asarray(im), np.asarray(im.convert("L").reduce(reduce), dtype=np.int16)
 
         for i, f in enumerate(frames):
             if n == 1:
-                enc.stdin.write(shot(f).tobytes())
+                enc.stdin.write(shot(f)[0].tobytes())
             else:
                 k = bisect.bisect_right(cuts, f) - 1
                 lo, hi = cuts[max(k, 0)], cuts[min(k + 1, len(cuts) - 1)] - 1e-3
-                acc = np.zeros((H, W, 3), np.uint32)
-                for j in range(n):
-                    acc += shot(min(max(f + SHUTTER * ((j + .5) / n - .5), lo), hi))
-                enc.stdin.write((acc // n).astype(np.uint8).tobytes())
+                at = lambda u: min(max(f + SHUTTER * (u - .5), lo), hi)
+                pts = [(0.0,) + shot(at(0.0)), (1.0,) + shot(at(1.0))]
+                while len(pts) < most:
+                    gaps = sorted(((float(np.abs(a[2] - b[2]).mean()), x) for x, (a, b) in enumerate(zip(pts, pts[1:]))), reverse=True)
+                    todo = [x for d, x in gaps if d > STEP_][:most - len(pts)]
+                    if not todo:
+                        break
+                    for x in sorted(todo, reverse=True):
+                        u = (pts[x][0] + pts[x + 1][0]) / 2
+                        pts.insert(x + 1, (u,) + shot(at(u)))
+                acc = np.zeros((H, W, 3), np.float32)
+                for x, p in enumerate(pts):
+                    w = ((pts[x + 1][0] if x + 1 < len(pts) else p[0]) - (pts[x - 1][0] if x else p[0])) / 2
+                    acc += p[1] * np.float32(w)
+                enc.stdin.write(np.clip(acc + .5, 0, 255).astype(np.uint8).tobytes())
             if i % 30 == 0:
                 print(f"frame {i}/{len(frames)}", file=sys.stderr, flush=True)
+        print(f"screenshots {shots_taken} for {len(frames)} frames", file=sys.stderr, flush=True)
         enc.stdin.close()
         code = enc.wait()
         b.close()
