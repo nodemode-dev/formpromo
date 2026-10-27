@@ -27,6 +27,7 @@ Worked example, the formvis launch films of v1.0.0 written out as data: `example
 | `{"from": "info.product.name"}`, `{"from": "info.copy.session_tag"}`, `{"from": "item.title", "fallback": ""}` | a kit field, or inside an `each` step the current item's field |
 | `{"claim": "free"}`, `{"claim": "item.claim"}` | the claim's text, with its id and its check flag |
 | `{"role": "backdrop"}`, `{"role": "item.take"}`, `"many": true` | the asset (or all assets) with that role, or the item's take |
+| `{"role": "features.take", "many": true}` | every feature's take, in kit order |
 
 ## Timing
 
@@ -34,11 +35,11 @@ A cut's sequence is a list of steps, each a scene or one scene per item of a kit
 
 The markers are roles: a kit's bed lists, in film seconds, the moments a template may pin to. The Launch film needs `drop1` (the first drop), `turn` (where the film turns to its third act), `launch` (the biggest drop) and `close` (where the close begins).
 
-Fill steps share whole bars (at least one each) when there is a bar of free time per fill step, and the last one takes what remains, so cuts stay on bar lines. A span may come up short by up to half a frame, which the last step in it absorbs. A feature's `order` for a cut overrides kit order in that cut. When a kit has no bed for the cut, the film is built on a silent bed: the template cut's `seconds`, 2 s bars, no markers (a template that pins to markers then refuses the kit).
+Fill steps share whole bars (at least one each) when there is a bar of free time per fill step, and the last one takes what remains, so cuts stay on bar lines. A span may come up short by up to half a frame, which the last step in it absorbs. A feature's `order` for a cut overrides kit order in that cut. An `each` step over features may carry `per_item` (the bars a feature takes when the kit gives none for this cut, so a template builds from any kit's features; later features drop first) and `limit` (at most that many items). When a kit has no bed for the cut, the film is built on a silent bed: the template cut's `seconds`, 2 s bars, no markers (a template that pins to markers then refuses the kit).
 
 ## Scene types
 
-A scene type is a renderer the preview and each host output know. The template's `type` names it; its slots and params are what that type reads. The fourteen of v1.x:
+A scene type is a renderer the preview and each host output know. The template's `type` names it; its slots and params are what that type reads. The fourteen of v1.x, then the five that template wave 1 (v1.8.0) added:
 
 | Type | What it shows | Slots |
 | --- | --- | --- |
@@ -55,7 +56,14 @@ A scene type is a renderer the preview and each host output know. The template's
 | `export-fan` | Stills fanning out, one per aspect, with labels | backdrop, stills, labels |
 | `platform-windows` | The app in a window per platform | title, sub, still, names |
 | `headline` | One typed line | title |
-| `end-card` | Logo, name, maker, address, licence | logo, name, by, url, licence |
+| `end-card` | Logo, name, maker, address, licence, and a call to action when `cta` is filled | logo, name, by, url, licence, cta |
+| `before-after` | A take's first frame wiped to its last (or two pictures) under one moving line, labelled | title, take, before, after, before_label, after_label |
+| `logo-sting` | The logo on a hit with a ring and a halo, the name and maker rising | logo, name, by |
+| `lower-third` | A take full frame with an accent bar, a name and a line sliding in and out | take, backdrop, title, sub |
+| `step-card` | A numbered step beside its take | title, take |
+| `hero-loop` | Stills crossfading in one orbiting card; the last frame meets the first | stills |
+
+From v1.8.0 the film output also draws `card-wall` (a floor of cards rising and drifting) and `agent-session` (a terminal typing beside the recorded session), and every `feature-card` after the first alternates with a split layout.
 
 Each type's own numbers (camera framings, moments in a take, which event retitles a card) come from the asset's `hints` or the item's fields, never from the template, because they belong to that one recording.
 

@@ -61,9 +61,15 @@ def _needs(kit: dict, template: dict, markers: dict, roles: dict) -> None:
 def _items(kit: dict, step: dict, cut: str) -> list:
     if step["each"] != "info.features":
         return list(kit["info"].get(LISTS[step["each"]], []))
-    present = [(i, f) for i, f in enumerate(kit["info"].get("features", [])) if cut in f["cuts"]]
+    every = kit["info"].get("features", [])
+    if step.get("per_item"):
+        rule = step["per_item"]
+        every = [f if cut in f.get("cuts", {}) else {**f, "cuts": {**f.get("cuts", {}), cut: {**rule, "drop": rule.get("drop", len(every) - i)}}}
+                 for i, f in enumerate(every)]
+    present = [(i, f) for i, f in enumerate(every) if cut in f["cuts"]]
     present.sort(key=lambda p: (0, p[1]["cuts"][cut]["order"], p[0]) if "order" in p[1]["cuts"][cut] else (1, 0, p[0]))
-    return [f for _, f in present]
+    found = [f for _, f in present]
+    return found[:step["limit"]] if step.get("limit") else found
 
 
 def _expand(kit: dict, template: dict, cut: str, roles: dict) -> list[Entry]:
@@ -211,7 +217,10 @@ class _Slots:
                 slot["check"] = True
             return slot
         if "role" in binding:
-            ids = [item["take"]] if binding["role"] == "item.take" else self.roles.get(binding["role"], [])
+            if binding["role"] == "features.take":
+                ids = [f["take"] for f in self.kit["info"].get("features", []) if f.get("take")]
+            else:
+                ids = [item["take"]] if binding["role"] == "item.take" else self.roles.get(binding["role"], [])
             if not ids:
                 return None
             self.used_assets.update(ids)

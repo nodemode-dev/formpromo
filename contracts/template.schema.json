@@ -107,7 +107,7 @@
       "required": ["role"],
       "additionalProperties": false,
       "properties": {
-        "role": { "type": "string", "pattern": "^(item\\.take|[a-z][a-z0-9-]{0,31})$" },
+        "role": { "type": "string", "pattern": "^(item\\.take|features\\.take|[a-z][a-z0-9-]{0,31})$" },
         "many": { "type": "boolean" }
       },
       "description": "An asset by its role in the kit (intro-image, backdrop), or the current item's take"
@@ -154,6 +154,13 @@
             "offset_bars": { "type": "number" }
           }
         },
+        "per_item": {
+          "type": "object",
+          "description": "Inside an each step over features: the bars a feature takes in this cut when the kit gives none for it, so the template builds from any kit's features",
+          "additionalProperties": false,
+          "properties": { "ideal": { "type": "integer", "minimum": 1 }, "min": { "type": "integer", "minimum": 1 }, "grow": { "type": "integer" } }
+        },
+        "limit": { "type": "integer", "minimum": 1, "description": "Inside an each step: use at most this many items, in kit order" },
         "optional": { "type": "boolean", "description": "Left out, and its time given to its neighbours, when the kit lacks what it needs" },
         "requires": { "$ref": "#/$defs/role", "description": "The asset role whose absence makes an optional step drop out" }
       }
