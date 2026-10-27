@@ -7,9 +7,10 @@ from .film import Film
 from .formcut import FormCut
 from .formencoder import FormEncoder
 from .formvfx import FormVFX
+from .loop import Loop
 from .preview import Preview
 
-OUTPUTS: dict[str, Output] = {o.name: o for o in (Film(), Preview(), FormCut(), FormVFX(), FormEncoder())}
+OUTPUTS: dict[str, Output] = {o.name: o for o in (Film(), Loop(), Preview(), FormCut(), FormVFX(), FormEncoder())}
 SHEETS = ("formcut", "formvfx")
 
 
@@ -58,7 +59,7 @@ def realise(name: str, doc: dict, kit_folder: Path, options: dict | None = None)
         hosts = templates.load(tid)[0].get("hosts", [name]) if tid else [name]
     except EngineError:
         hosts = [name]
-    if name not in ("formencoder", "film") and name not in hosts:
+    if name not in ("formencoder", "film", "loop") and name not in hosts:
         raise EngineError(f"template {tid} does not list {out.label} among its hosts ({', '.join(hosts)})")
     try:
         return out.realise(doc, Path(kit_folder), options or {})

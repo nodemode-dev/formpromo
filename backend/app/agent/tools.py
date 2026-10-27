@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from .. import __version__
-from ..engine import EngineError, kits, music, outputs, resolve, schema, stage, templates
+from ..engine import EngineError, beatgrid, kits, lint, music, outputs, qa, resolve, schema, sheets, stage, templates
 from ..engine.paths import ROOTS, WORKSPACE
 from . import agent_config as cfg
 from . import consent, terminal
@@ -71,17 +71,34 @@ TOOLS = [
     _tool("outputs", "The outputs FormPromo can realise a build as (preview, formcut), and whether each one's app is running or can be started here.", {}, read_only=True),
     _tool("export_film", "Build, then render the finished MP4 with FormPromo's own film renderer: the takes with the camera punching in on each click, word-by-word type, the formvis ending, motion blur, synthesised sound design under the bed (hits, booms and swells in the mix; clicks, typing ticks and whooshes muted, kept as a second, non-default audio track). About 8 minutes per 30 s at 1080p (blur 1 makes it about 2). out names the .mp4 or a folder (default: the kit's builds folder); frames renders those frames as PNG stills to look at instead; sfx false leaves the bed alone.",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR,
-           "blur": {"type": "integer", "minimum": 1, "maximum": 8}, "sfx": {"type": "boolean"},
+           "blur": {"type": "integer", "minimum": 1, "maximum": 8}, "sfx": {"type": "boolean"}, "check": {"type": "boolean", "description": "run check_film on the result"},
            "frames": {"type": "array", "items": {"type": "integer", "minimum": 0}}}, ["kit", "template", "cut"]),
     _tool("export_formcut", "Build a kit and a template for one cut, then have FormCut write it as a real .fc project: media imported, one track per layer, the music bed under it. FormCut is started headless when it is closed. out names the file or folder (default: the kit's builds folder).",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR}, ["kit", "template", "cut"]),
-    _tool("preview_frame", "Build, stage the document for FormPromo's own timeline, and render the listed frames (default frame 0) as PNG files when the film root has its render stage. Returns the file paths to look at.",
-          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "frames": {"type": "array", "items": {"type": "integer", "minimum": 0}}}, ["kit", "template", "cut"]),
+    _tool("preview_frame", "Build, stage the document for FormPromo's own timeline, and render the listed frames (default frame 0) as PNG files when the film root has its render stage. Returns the file paths to look at. With names (start, end, mid, shot:ID, cut:ID, before:ID, marker:NAME, 12.4s or a frame number) or a mode (beats: one frame per shot at its settled moment; markers; strip: consecutive frames around at; overview), the film renderer draws those frames instead and each comes back labelled.",
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "frames": {"type": "array", "items": {"type": "integer", "minimum": 0}},
+           "names": {"type": "array", "items": _STR}, "mode": {"type": "string", "enum": ["beats", "markers", "strip", "overview", "named"]},
+           "at": {"type": "string", "description": "strip: a time in seconds, or seam:ID, cut:ID, marker:NAME"}, "count": {"type": "integer", "minimum": 2, "maximum": 24},
+           "step": {"type": "integer", "minimum": 1, "maximum": 30}}, ["kit", "template", "cut"]),
     _tool("export_formvfx", "Build, then have FormVFX write it as a real .fvxproj: one composition with the media, the texts and the bed, its text slots as Template Controls so the person can retune the words in FormVFX. FormVFX is started headless when closed; it refuses when FormVFX has unsaved work open.",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR}, ["kit", "template", "cut"]),
-    _tool("contact_sheet", "Export to formcut or formvfx, then have that app render frames of the project (six, evenly spaced, unless times in seconds are given) into one PNG sheet. Look at it before saying a promo is right.",
+    _tool("contact_sheet", "Export to formcut or formvfx, then have that app render frames of the project (six, evenly spaced, unless times in seconds are given) into one PNG sheet. Look at it before saying a promo is right. With a mode the film renderer draws the sheet instead, no host app needed: even (six), beats (one frame per shot at its settled moment), markers (each marker and 6 frames after), strip (count consecutive frames around at, to judge a fast move or a seam), overview (two frames a second, small), phone (six frames at phone width, to judge legibility), named (names: start, end, mid, shot:ID, cut:ID, before:ID, marker:NAME, 12.4s, a frame number).",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "output": {"type": "string", "enum": ["formcut", "formvfx"]},
-           "times": {"type": "array", "items": {"type": "number", "minimum": 0}}, "width": {"type": "integer", "minimum": 160, "maximum": 1920}}, ["kit", "template", "cut"]),
+           "times": {"type": "array", "items": {"type": "number", "minimum": 0}}, "width": {"type": "integer", "minimum": 160, "maximum": 1920},
+           "mode": {"type": "string", "enum": ["even", "beats", "markers", "strip", "overview", "phone", "named"]}, "names": {"type": "array", "items": _STR},
+           "at": {"type": "string", "description": "strip: a time in seconds, or seam:ID, cut:ID, marker:NAME"}, "count": {"type": "integer", "minimum": 2, "maximum": 24},
+           "step": {"type": "integer", "minimum": 1, "maximum": 30}}, ["kit", "template", "cut"]),
+    _tool("lint", "Motion lint over a built promo document, read-only: critical, high and medium findings (read time, holds with nothing new, shot lengths, stagger budget, cuts off the beat grid, loop fades, safe area, emoji), each with the shot, the frame and a fix. Never asks. Fix every critical finding before rendering.",
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "waive": {"type": "array", "items": _STR}}, ["kit", "template", "cut"], read_only=True),
+    _tool("beat_grid", "Where each cut and marker of a built document sits against the bed's beat grid, in frames and milliseconds, flagged beyond one frame; also measures the bed's kick drums against the grid. Read-only.",
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "kicks": {"type": "boolean"}}, ["kit", "template", "cut"], read_only=True),
+    _tool("check_film", "Post-render checks on a finished MP4, read-only: a pop and flash scan of frame differences (the film's own cuts and seams set aside when its stage folder is found), frozen stretches, the loop seam for loop films, integrated loudness, true peak, LRA and mono fold, and export compliance (H.264, yuv420p, BT.709 tags, faststart, an audio track, the muted layer non-default). Returns JSON and a summary.",
+          {"file": _STR, "stage": {"type": "string", "description": "the film stage folder (default: builds/film/NAME beside the file)"}, "target": {"type": "string", "enum": ["social", "web", "store"]},
+           "loop": {"type": "boolean"}, "scan": {"type": "boolean", "description": "false skips the frame scan"}}, ["file"], read_only=True),
+    _tool("export_loop", "Build, then make a looping GIF and/or a silent WebM web loop from the film renderer (or from a rendered MP4 given as source), with a palette built once and no dithering, a size budget that lowers width and frame rate until it fits, a poster frame, and a measured loop seam. For loop templates (hero-loop, website-hero-loop, ambient loops) and any cut on request.",
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "format": {"type": "string", "enum": ["gif", "webm", "both"]}, "out": _STR,
+           "width": {"type": "integer", "minimum": 128, "maximum": 1920}, "fps": {"type": "integer", "minimum": 4, "maximum": 30}, "budget_kb": {"type": "integer", "minimum": 100},
+           "source": _STR, "poster_at": {"type": "number", "minimum": 0}}, ["kit", "template", "cut"]),
     _tool("encode", "Deliver files: for each aspect (default: the kit's targets for this cut), FormCut writes the project, FormEncoder renders and encodes it with a preset for that aspect (16:9 YouTube 1080p, 9:16 Instagram Reels, 1:1 Instagram feed, or presets {aspect: preset id}), waits and verifies every file. Can take minutes.",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspects": {"type": "array", "items": _STR}, "presets": {"type": "object"}, "out": _STR,
            "timeout": {"type": "number", "minimum": 30, "maximum": 86400}}, ["kit", "template", "cut"]),
@@ -130,7 +147,10 @@ def _export(name: str, args: dict, extra: dict | None = None) -> dict:
     if args.get("sfx") is False:
         options["sfx"] = False
     options.update(extra or {})
-    return outputs.realise(name, doc, folder, options)
+    result = outputs.realise(name, doc, folder, options)
+    if name == "film" and args.get("check") and result.get("file"):
+        result["check"] = qa.check_film(Path(result["file"]), Path(result["stage"]))
+    return result
 
 
 def _encode(args: dict, extra: dict | None = None) -> dict:
@@ -209,12 +229,27 @@ def _run(name: str, args: dict, consent_state, owner: str) -> object:
     if name == "export_formcut":
         return _export("formcut", args)
     if name == "preview_frame":
+        if args.get("names") or args.get("mode"):
+            doc, folder = _resolved(args)
+            stage.save_build(doc, folder)
+            return sheets.frames_only(doc, folder, args.get("mode") or "named", args.get("names"), args.get("at"), int(args.get("count") or 8), int(args.get("step") or 1))
         return _export("preview", {**args, "frames": args.get("frames") or [0]})
+    if name == "lint":
+        return lint.lint(_resolved(args)[0], args.get("waive"))
+    if name == "beat_grid":
+        doc, folder = _resolved(args)
+        return beatgrid.report(doc, beatgrid.bed_file(doc, folder) if args.get("kicks", True) else None)
+    if name == "check_film":
+        return qa.check_film(Path(args["file"]), Path(args["stage"]) if args.get("stage") else None, args.get("target") or "social", args.get("loop"), args.get("scan", True) is not False)
+    if name == "export_loop":
+        return _export("loop", args, {k: args[k] for k in ("format", "width", "fps", "budget_kb", "source", "poster_at") if args.get(k) is not None})
     if name == "export_formvfx":
         return _export("formvfx", args)
     if name == "contact_sheet":
         doc, folder = _resolved(args)
         stage.save_build(doc, folder)
+        if args.get("mode"):
+            return sheets.make(doc, folder, args["mode"], args.get("names"), args.get("at"), int(args.get("count") or 8), int(args.get("step") or 1), args.get("width"))
         return outputs.contact_sheet(args.get("output") or "formcut", doc, folder, args.get("times"), int(args.get("width") or 480))
     if name == "encode":
         return _encode(args)
