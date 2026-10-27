@@ -63,9 +63,17 @@ class FormCut(Output):
             if layer["fade_out"]:
                 clip["fadeOut"] = round(layer["fade_out"], 4)
             if layer["kind"] == "text":
+                tone = {"dim": palette.get("dim") or "#8b8b96", "mono": "#e2e2e8"}.get(layer.get("tone"), colour)
                 clip.update(kind="text", label=layer["slot"], transform=_transform(100, layer["x"], layer["y"]),
-                            textStyle={"content": layer["text"], "size": round(layer["size"] * short, 3), "color": colour, "bold": layer["lane"] == "title",
-                                       "align": "center", "wrapWidth": 86})
+                            textStyle={"content": layer["text"], "size": round(layer["size"] * short, 3), "color": tone, "bold": layer["lane"] == "title",
+                                       "align": "center", "wrapWidth": 86, **({"letterSpacing": 8} if layer.get("tone") == "mono" else {})})
+                if layer.get("typed"):
+                    step = 1 / doc["fps"]
+                    text = layer["text"]
+                    for i in range(1, len(text)):
+                        tracks["title"].append({**clip, "id": f"fp{n:04d}t{i:03d}", "start": round(layer["start"] + step * i, 4), "duration": round(step - 0.002, 4),
+                                                "textStyle": {**clip["textStyle"], "content": text[:i]}})
+                    clip.update(start=round(layer["start"] + step * len(text), 4), duration=round(layer["duration"] - step * len(text), 4))
             else:
                 found = media.get(layer["asset"])
                 if not found:

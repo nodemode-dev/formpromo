@@ -83,10 +83,15 @@ class FormVFX(Output):
                 cx, cy = W / 2 + layer["x"] / 100 * W, H / 2 + layer["y"] / 100 * H
                 made_layer = self.ex(url, "layer.newText", {"text": layer["text"], "name": f"{layer['shot']} {layer['slot']}", "size": size,
                                                             "box": [round(cx - 0.43 * W, 1), round(cy - 0.7 * size, 1), round(0.86 * W, 1), round(4 * size, 1)],
-                                                            "fill": palette.get("text") or "#ffffff",
-                                                            "justify": "center", "fauxBold": layer["lane"] == "title"})["layer"]
+                                                            "fill": {"dim": palette.get("dim") or "#8b8b96", "mono": "#e2e2e8"}.get(layer.get("tone"), palette.get("text") or "#ffffff"),
+                                                            "justify": "center", "fauxBold": layer["lane"] == "title",
+                                                            **({"tracking": 80} if layer.get("tone") == "mono" else {})})["layer"]
                 self.ex(url, "layer.timing", {"layers": [made_layer], "in": start, "out": end})
                 local = 0.0
+                if layer.get("typed"):
+                    text = layer["text"]
+                    for i in range(len(text) + 1):
+                        self.ex(url, "prop.addKey", {"layer": made_layer, "path": "text/sourceText", "time": round(start + i / fps, 4), "value": text[:i]})
                 if not layer.get("claim"):
                     controls.append((made_layer, f"{layer['shot']} {layer['slot']}"))
             else:

@@ -15,6 +15,9 @@ from typing import Callable
 from .. import EngineError
 
 PICTURE = {"image", "video", "take", "still-set", "logo"}
+HOLD_SECONDS = 30
+END_CARD = {"logo": (17.6, -18.1, 0, 14), "name": (9.26, -1.0, 5, 12), "by": (2.41, 5.6, 10, 12), "url": (2.41, 12.4, 16, 12), "licence": (1.85, 16.5, 22, 12)}
+HEADLINE = (11.1, -4.6)
 INSETS = {"take-card": ("take", 72), "feature-card": ("take", 72), "agent-session": ("take", 64), "app-reveal": ("take", 80), "consent": ("take", 64),
           "end-card": ("logo", 24), "platform-windows": ("still", 60)}
 TEXT_ORDER = ("lead", "title", "name", "title_short", "sub", "by", "url", "licence", "tag", "pills", "names", "labels")
@@ -163,16 +166,22 @@ def media_file(asset: dict, cache: Path, fps: int) -> tuple[Path | None, str]:
         if kind == "still-set":
             return frames[0], ""
         digest = hashlib.sha256("\n".join(f"{p.name}:{p.stat().st_size}" for p in frames).encode()).hexdigest()[:12]
-        out = cache / f"{asset['id']}-{digest}.mp4"
+        out = cache / f"{asset['id']}-{digest}-hold.mp4"
         if not out.is_file():
             ffmpeg = shutil.which("ffmpeg")
             if not ffmpeg:
                 return None, f"{asset['id']} is a take of frames, and turning it into a clip needs ffmpeg on the PATH"
             cache.mkdir(parents=True, exist_ok=True)
             listing = cache / f"{asset['id']}-{digest}.txt"
-            listing.write_text("".join(f"file '{p.as_posix()}'\nduration {1 / fps:.6f}\n" for p in frames), encoding="utf-8")
+            timed = file / "concat.txt"
+            if timed.is_file():
+                listing.write_text("".join(f"file '{(file / line[6:-1]).as_posix()}'\n" if line.startswith("file '") else line + "\n"
+                                           for line in timed.read_text(encoding="utf-8").splitlines()), encoding="utf-8")
+            else:
+                listing.write_text("".join(f"file '{p.as_posix()}'\nduration {1 / fps:.6f}\n" for p in frames), encoding="utf-8")
             r = subprocess.run([ffmpeg, "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing), "-r", str(fps),
-                                "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "16", str(out)], capture_output=True, text=True)
+                                "-vf", f"tpad=stop_mode=clone:stop_duration={HOLD_SECONDS}", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "16", str(out)],
+                               capture_output=True, text=True)
             listing.unlink(missing_ok=True)
             if r.returncode:
                 return None, f"{asset['id']}: ffmpeg could not make a clip of its frames ({r.stderr.strip()[-200:]})"
@@ -184,6 +193,24 @@ def _refs(value) -> list[dict]:
     if isinstance(value, list):
         return [v for v in value if isinstance(v, dict)]
     return [value] if isinstance(value, dict) else []
+
+
+def _end_card(shot_id: str, start: float, seconds: float, fps: int, pictures: list, texts: list, fade_out: float, W: int, H: int) -> list[dict]:
+    unit = min(W, H) / H
+    out = []
+    for name, asset in pictures[:1]:
+        size, y, delay, fade = END_CARD["logo"]
+        out.append({"shot": shot_id, "kind": "picture", "lane": "inset", "slot": name, "asset": asset, "start": start, "duration": seconds,
+                    "scale": size, "x": 0, "y": y * unit, "fade_in": fade / fps, "fade_out": fade_out})
+    for name, text, claim in texts:
+        if name not in END_CARD:
+            continue
+        size, y, delay, fade = END_CARD[name]
+        late = min(delay / fps, seconds / 2)
+        out.append({"shot": shot_id, "kind": "text", "lane": "title" if name == "name" else "line", "slot": name, "text": text, "claim": claim,
+                    "start": start + late, "duration": seconds - late, "size": size, "x": 0, "y": y * unit, "fade_in": fade / fps, "fade_out": fade_out,
+                    "tone": "dim" if name in ("by", "licence") else ("mono" if name == "url" else "text"), "typed": False})
+    return out
 
 
 def plan(doc: dict) -> dict:
@@ -203,6 +230,9 @@ def plan(doc: dict) -> dict:
                     pictures.append((name, ref["asset"]))
                 elif isinstance(ref.get("text"), str) and ref["text"].strip():
                     texts.append((name, ref["text"], ref.get("claim")))
+        if shot["type"] == "end-card":
+            layers += _end_card(shot["id"], start, seconds, fps, pictures, texts, fade_out, doc["width"], doc["height"])
+            continue
         base = [p for p in pictures if p[0] != inset_slot]
         inset = [p for p in pictures if p[0] == inset_slot]
         if not base and inset and shot["type"] != "end-card":
@@ -214,12 +244,14 @@ def plan(doc: dict) -> dict:
             layers.append({"shot": shot["id"], "kind": "picture", "lane": "inset", "slot": name, "asset": asset, "start": start, "duration": seconds,
                            "scale": inset_scale, "x": 0, "y": -12 if shot["type"] == "end-card" else -6 + i * 4, "fade_in": fade_in, "fade_out": fade_out})
         texts.sort(key=lambda t: TEXT_ORDER.index(t[0]) if t[0] in TEXT_ORDER else len(TEXT_ORDER))
-        top = 38 if inset and shot["type"] != "end-card" else (14 if shot["type"] == "end-card" else 0)
+        top = 14 if shot["type"] == "end-card" else (38 if inset or (base and base[0][0] == inset_slot) else 0)
         for i, (name, text, claim) in enumerate(texts[:6]):
             first = i == 0
             layers.append({"shot": shot["id"], "kind": "text", "lane": "title" if first else "line", "slot": name, "text": text, "claim": claim,
                            "start": start, "duration": seconds, "size": 8 if first else 4.5, "x": 0, "y": top + (0 if first else 7.5 + (i - 1) * 6),
-                           "fade_in": fade_in, "fade_out": fade_out})
+                           "fade_in": fade_in, "fade_out": fade_out, "typed": shot["type"] == "headline" and first})
+            if shot["type"] == "headline" and first:
+                layers[-1].update(size=HEADLINE[0], y=HEADLINE[1] * min(doc["width"], doc["height"]) / doc["height"], fade_in=0)
     bed = doc.get("bed")
     if bed and kinds.get(bed) == "audio":
         layers.append({"shot": None, "kind": "audio", "lane": "music", "asset": bed, "start": 0, "duration": doc["frames"] / fps, "fade_in": 0, "fade_out": 0})
