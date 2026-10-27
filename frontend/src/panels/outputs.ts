@@ -2,7 +2,7 @@ import '../styles/p-outputs.css';
 import { RpcFailure } from '../engine/client';
 import { isActive } from '../engine/jobs';
 import type { State } from '../engine/store';
-import { ASPECTS, type Aspect, type BuildDocument, type Job, type OutputStatus } from '../engine/types';
+import { ASPECTS, type Aspect, type BuildDocument, type EncoderPreset, type EncoderPresets, type Job, type OutputStatus } from '../engine/types';
 import { el, escapeHtml, patchList, q, qa, setAttr, setChecked, setClass, setDisabled, setHidden, setText, setTitle, setValue } from '../ui/dom';
 import { icon } from '../ui/icons';
 import type { PanelCtx, PanelDescriptor } from '../ui/panel';
@@ -176,7 +176,7 @@ ${field('Only these frames', '<input class="input mono" type="text" data-opt="fr
   return `<div class="field out-f-wide"><label>Aspects and presets</label><div class="out-aspects">${aspects}</div></div>
 ${path('out', "A folder; default is the kit's builds/deliver folder")}
 ${field('Wait at most, seconds', '<input class="input tabular" type="text" inputmode="numeric" data-opt="timeout">')}
-<datalist id="out-presets">${Object.values(PRESETS).map((p) => `<option value="${p}"></option>`).join('')}</datalist>`;
+<datalist id="out-presets">${Object.values(PRESETS).map((p) => `<option data-key="${p}" value="${p}"></option>`).join('')}</datalist>`;
 }
 
 const mount: PanelDescriptor['mount'] = (host, ctx) => {
@@ -281,8 +281,48 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
       const v = (e.target as HTMLInputElement).value.trim();
       if (v) opts.formencoder.presets[a] = v;
       else delete opts.formencoder.presets[a];
+      setTitle(e.target as HTMLInputElement, presetNames.get(v) ?? '');
       save();
     });
+  }
+
+  const presetList = q<HTMLElement>(encRow.root, '#out-presets');
+  let presetNames = new Map<string, string>();
+  let presetsFor = '';
+  let presetsBusy = false;
+
+  function showPresets(list: EncoderPreset[]): void {
+    presetNames = new Map(list.map((p) => [p.id, p.name]));
+    patchList(presetList, list, {
+      key: (p) => p.id,
+      create: () => document.createElement('option'),
+      update: (node, p) => {
+        setAttr(node, 'value', p.id);
+        setAttr(node, 'label', [p.name, p.frameSize && p.frameSize !== 'Match source' ? p.frameSize : ''].filter(Boolean).join(', '));
+      },
+    });
+    for (const lab of aspectBoxes) {
+      const field = q<HTMLInputElement>(lab, 'input[type=text]');
+      setTitle(field, presetNames.get(field.value.trim()) ?? '');
+    }
+  }
+
+  function loadPresets(url: string | undefined): void {
+    const key = url ?? '';
+    if (key === presetsFor || presetsBusy) return;
+    presetsBusy = true;
+    store.client
+      .get<EncoderPresets>('/api/outputs/formencoder/presets')
+      .then((r) => {
+        presetsFor = r.running ? key : '';
+        showPresets(r.running && r.presets.length ? r.presets : Object.values(r.defaults ?? PRESETS).map((id) => ({ id, name: id })));
+      })
+      .catch(() => {
+        presetsFor = '';
+      })
+      .finally(() => {
+        presetsBusy = false;
+      });
   }
 
   function checkedAspects(st: State): Aspect[] {
@@ -500,7 +540,10 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
       const preset = q<HTMLInputElement>(lab, 'input[type=text]');
       setDisabled(preset, off || !ticked.has(a));
       setValue(preset, opts.formencoder.presets[a] ?? '');
+      setTitle(preset, presetNames.get(preset.value.trim()) ?? '');
     }
+    const enc = status('formencoder');
+    loadPresets(enc?.running ? enc.url : undefined);
 
     for (const row of rows.values()) {
       const name = row.spec.name;
