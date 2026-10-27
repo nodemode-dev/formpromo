@@ -21,7 +21,7 @@ Agents load `.claude/skills/formpromo-harness/SKILL.md` to make promos and `.cla
 | `formpromo.config.json` | The workspace and every root the pipeline reads (see Paths) |
 | `pipeline/config.py` | Loads the config; `python3 pipeline/config.py <root>` prints one root. Each pipeline folder has an `fpconfig.py` that imports it |
 | `contracts/` | The kit, template and promo document schemas, and their rules (`contracts/README.md`) |
-| `templates/builtin/` | The built-in templates, one folder each: the twelve of wave 1, catalogued in `templates/README.md` |
+| `templates/builtin/` | The built-in templates, one folder each: the 24 of waves 1 and 2, catalogued in `templates/README.md` |
 | `backend/app/engine/outputs/` | Realising a build: `preview` (FormPromo's own timeline), `formcut` (a real `.fc`, written by FormCut), `formvfx` (a real `.fvxproj`, written by FormVFX), `formencoder` (delivery files, encoded and verified by FormEncoder) |
 | `examples/formvis-launch/` | The formvis launch films as a kit, and the expected document for the 26 s cut |
 | `backend/app/engine/` | The engine, no UI: ingest, kits, templates, the resolver, staging, music |
@@ -64,6 +64,7 @@ To regenerate the set after editing the master: `npx tauri icon brand/formpromo_
 ./formpromo kit add my-app shots/*.png --licence "Owner's capture" --role backdrop
 ./formpromo kit check my-app
 ./formpromo build --kit examples/formvis-launch/kit.json --template launch-film --cut c26 --track graphite-run
+./formpromo music cut my-app --track my-track --template social-teaser   # a bed of the track for every cut of a template
 ./formpromo export film --kit my-app --template feature-spotlight --cut s30 --out ~/Promos/spotlight.mp4
 ./formpromo export formcut --kit my-app --template feature-spotlight --cut s30 --aspect 9:16 --out ~/Promos
 ./formpromo export formvfx --kit my-app --template feature-spotlight --cut s30

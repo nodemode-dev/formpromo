@@ -28,6 +28,7 @@ Worked example, the formvis launch films of v1.0.0 written out as data: `example
 | `{"claim": "free"}`, `{"claim": "item.claim"}` | the claim's text, with its id and its check flag |
 | `{"role": "backdrop"}`, `{"role": "item.take"}`, `"many": true` | the asset (or all assets) with that role, or the item's take |
 | `{"role": "features.take", "many": true}` | every feature's take, in kit order |
+| `{"from": "info.features.title"}` | a list: that field of every item of a kit list, in kit order |
 
 ## Timing
 
@@ -62,6 +63,23 @@ A scene type is a renderer the preview and each host output know. The template's
 | `lower-third` | A take full frame with an accent bar, a name and a line sliding in and out | take, backdrop, title, sub |
 | `step-card` | A numbered step beside its take | title, take |
 | `hero-loop` | Stills crossfading in one orbiting card; the last frame meets the first | stills |
+
+Wave 2 (v1.9.0) added twelve more:
+
+| Type | What it shows | Slots |
+| --- | --- | --- |
+| `countdown` | Numerals counting down on the beat (`params.from`, default 3), then a line | title, sub |
+| `quote` | One sentence set big, word by word, its longest word in the accent, who said it | quote, by |
+| `stat` | The number in a claim counting up to its value, a label under it | stat, label |
+| `split-screen` | Two takes or pictures side by side (stacked in 9:16), labelled | title, left, right, left_label, right_label |
+| `device` | A take on the screen of a generic laptop turning slowly | take, image, title |
+| `zoom-tour` | One take with the camera on each click and the clicked control's name in a pill | take, title |
+| `slide` | A card sliding in, its name under it, page dots for every slide of the film | take, image, title |
+| `story-frame` | A take full bleed with progress segments for every frame of the film | take, title |
+| `event-card` | An event's name, when and where rising over the backdrop, a pill above | backdrop, kicker, title, when, where |
+| `changelog` | A list of lines rising in with a NEW tag, rolling up when longer than the frame | title, lines |
+| `plan-card` | A plan's name, its price, every included line ticked off, a button | plan, price, lines, cta |
+| `bumper` | Stills flashing on the beat, then the logo sting | stills, logo, name, by |
 
 From v1.8.0 the film output also draws `card-wall` (a floor of cards rising and drifting) and `agent-session` (a terminal typing beside the recorded session), and every `feature-card` after the first alternates with a split layout.
 

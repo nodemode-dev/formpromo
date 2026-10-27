@@ -2,7 +2,16 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
-## v1.8.0 · template wave 1
+## v1.9.0 · template wave 2, beds of any length
+
+- Twelve more built-in templates (Phase 6 wave 2): Countdown to launch, Kinetic type quote, Stat and number reveal, Split-screen comparison, Device mockup turntable, Screen-recording zoom tour, Carousel slideshow, Story sequence, Event or webinar promo, Changelog roll, Pricing or plan cards, Bumper. Twelve new film scene types, one per template (see `contracts/README.md`).
+- Facts stay in the kit: the quote, the stat and the price are claims (`quote`, `stat`, `free`), so each carries its source; the event's name, time and place come from the kit's copy, and without them the film shows the template's placeholders ("Your event name", "Date and time") rather than inventing an event. The device is drawn as a generic laptop shape in CSS, no maker's product.
+- `from` can now reach through a list: `info.features.title` is every feature's title, for the changelog and the plan card's lines.
+- `./formpromo music cut KIT --track T --template ID` cuts the track's bed for every cut of a template (or `--cut C --seconds S` for one): one bar before `drop1`, whole bars of the groove, then one bar before the `hit` so the hit lands about 2.5 s before the end; a cut too short for that starts a quarter second before the hit, so a sting lands on it. ffmpeg only (trim, a 40 ms crossfade, fades, loudnorm to -14 LUFS), and the bed is added to the kit with the track's licence and its own `drop1` and `hit` markers. A loop template should stay on silence, so a seamless loop does not jump in its music.
+- Zoom tour labels are the take's own click labels; a label that is a recorder's selector keeps only its visible text (`has-text('OK')` becomes OK) or is dropped.
+- Text now rises from 130 percent below its mask, not 112: at 112 the descenders of a small line showed under the mask before it rose.
+- Checked: all 24 wave 2 cuts build on Graphite Run beds; stills of each first cut looked at; each first cut realises in FormCut and FormVFX (24 of 24).
+
 
 - Twelve built-in templates (Phase 6 wave 1): the two of v1.7 and Before and after, Agent act, Feature card wall, What's new, Logo sting, Lower third and title pack, Social vertical teaser, Three-step how it works, Store and landing hero loop, End card and CTA. Each has two cuts and 16:9, 9:16 and 1:1 where its layout allows; every one needs no markers, so it builds on any bed or on silence (2 s bars).
 - A template has to build from any kit's features, and a kit only gives bars to features for the cuts it knows (the launch film's master, c67, c26). An `each` step can now say `per_item`, the bars a feature takes when the kit is silent about this cut (later features drop first when the span is short), and `limit`, how many items at most. The binding `{"role": "features.take", "many": true}` hands a scene every feature's take, for the wall and the loop.
