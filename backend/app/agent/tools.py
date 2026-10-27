@@ -1,0 +1,158 @@
+import json
+from pathlib import Path
+
+from .. import __version__
+from ..engine import EngineError, kits, music, resolve, schema, stage, templates
+from ..engine.paths import ROOTS, WORKSPACE
+from . import agent_config as cfg
+
+INSTRUCTIONS = (
+    "FormPromo builds music-synced promo films from a kit (the person's media, style and sourced claims) and a template (scenes, "
+    "slots and timing). Start with `status`. Find kits with `kit_list` and templates with `template_list`; `template_describe` shows "
+    "a template's scenes, slots and cuts. Fill a kit with `kit_add_assets` (every file needs its licence), `kit_set_info` (product, "
+    "claims with sources, copy, features) and `kit_set_style`; run `kit_check` until it has no errors. `build` resolves a kit and a "
+    "template into a promo document and reports its shots. Never invent a claim: every on-screen fact is a claim in the kit with a "
+    "source, and a claim under check builds with a warning the person must clear. Get the `workflow` prompt for the full loop."
+)
+
+WORKFLOW = """How to make a promo with FormPromo's tools.
+
+1. Orient: status (version, roots, kits, templates). kit_list and template_list.
+2. Kit: kit_create {id, name, product}. kit_add_assets {kit, paths, licence, role?, credit?} for pictures, takes, music and logos; roles are what templates ask for (intro-image, backdrop, logo, agent-session...).
+3. Words: kit_set_info {kit, info: {product, claims, copy, features, platforms}}. Each claim is {id, text, source: {kind, ref}, status: verified|check|cut}. A feature is a recorded take with per-cut bars.
+4. Check: kit_check {kit} until errors is empty; notes say what is missing on disk or still under check.
+5. Template: template_describe {template} to see its needs (markers, roles, lists) and cuts. template_duplicate to make your own, template_update to change it.
+6. Build: build {kit, template, cut, track?, stage?}. Read the shots it returns; a missing need or a cut claim comes back as an error that says which.
+7. Never claim a visual result you did not look at; previews arrive with the outputs (preview frames and host projects) in a later release.
+"""
+
+PROMPTS = [{"name": "workflow", "title": "How to make a promo in FormPromo", "description": "Kits, claims, templates and builds, step by step.", "arguments": []}]
+
+_STR = {"type": "string"}
+
+
+def _tool(name: str, description: str, props: dict, required: list[str] | None = None, read_only: bool = False, destructive: bool = False) -> dict:
+    return {
+        "name": name,
+        "description": description,
+        "inputSchema": {"type": "object", "properties": props, "required": required or [], "additionalProperties": False},
+        "annotations": {"readOnlyHint": read_only, "destructiveHint": destructive, "idempotentHint": read_only, "openWorldHint": False},
+    }
+
+
+TOOLS = [
+    _tool("status", "FormPromo's version, its roots, the kits and the templates on this computer.", {}, read_only=True),
+    _tool("kit_list", "Every kit in the kits root, with its product and how many assets and claims it has.", {}, read_only=True),
+    _tool("kit_get", "A kit's whole document (info, claims, style, assets, music, targets).", {"kit": _STR}, ["kit"], read_only=True),
+    _tool("kit_create", "Create an empty kit in the kits root.", {"id": _STR, "name": _STR, "product": _STR}, ["id"]),
+    _tool("kit_add_assets", "Ingest files or take folders into a kit: copied in, hashed, probed and thumbnailed. A file already in the kit is reported, not added twice.",
+          {"kit": _STR, "paths": {"type": "array", "items": _STR, "minItems": 1}, "licence": _STR, "role": _STR, "credit": _STR,
+           "in_place": {"type": "boolean", "description": "Record the files where they are instead of copying them in"}}, ["kit", "paths", "licence"]),
+    _tool("kit_set_info", "Merge fields into a kit's info (product, claims, copy, features, platforms, cta). A list you send replaces that list.",
+          {"kit": _STR, "info": {"type": "object"}}, ["kit", "info"]),
+    _tool("kit_set_style", "Merge fields into a kit's style (palette, type, motion, safe_area).", {"kit": _STR, "style": {"type": "object"}}, ["kit", "style"]),
+    _tool("kit_check", "Validate a kit: errors stop a build, notes are warnings (files not in place, claims under check).",
+          {"kit": _STR, "deep": {"type": "boolean"}}, ["kit"], read_only=True),
+    _tool("music_beds", "A kit's music beds per cut, with their bars and markers in seconds.", {"kit": _STR}, ["kit"], read_only=True),
+    _tool("template_list", "Built-in and user templates, with their cuts, aspects and outputs.", {}, read_only=True),
+    _tool("template_describe", "A template's whole document: needs, scenes with their slot bindings, and each cut's sequence.", {"template": _STR}, ["template"], read_only=True),
+    _tool("template_check", "Validate a template.", {"template": _STR}, ["template"], read_only=True),
+    _tool("template_create", "Create a blank user template.", {"id": _STR, "name": _STR}, ["id"]),
+    _tool("template_duplicate", "Copy a template (built in or user) to a new user template.", {"source": _STR, "id": _STR, "name": _STR}, ["source", "id"]),
+    _tool("template_update", "Replace a user template's document. Built-in templates cannot be changed. Asks the person every time.",
+          {"template": _STR, "document": {"type": "object"}}, ["template", "document"], destructive=True),
+    _tool("template_export", "Write a template as a .fptemplate file.", {"template": _STR, "out": _STR}, ["template"]),
+    _tool("template_import", "Add a .fptemplate file as a user template. With replace, an existing user template of the same id is replaced (asks every time).",
+          {"file": _STR, "replace": {"type": "boolean"}}, ["file"], destructive=True),
+    _tool("build", "Resolve a kit and a template into a promo document for one cut (and track): shots with frames and filled slots. Saved beside the kit; stage also adds it to the preview's documents.",
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "stage": {"type": "boolean"}}, ["kit", "template", "cut"]),
+    _tool("approval_status", "Whether outside agents are asked, allowed or blocked, and which are approved for this session.", {}, read_only=True),
+]
+NAMES = {t["name"] for t in TOOLS}
+READ_ONLY = {t["name"] for t in TOOLS if t["annotations"]["readOnlyHint"]}
+
+
+def ok(data, text: str | None = None) -> dict:
+    return {"content": [{"type": "text", "text": text if text is not None else json.dumps(data, indent=2, ensure_ascii=False)}],
+            "structuredContent": data if isinstance(data, dict) else {"result": data}, "isError": False}
+
+
+def fail(message: str) -> dict:
+    return {"content": [{"type": "text", "text": message}], "isError": True}
+
+
+def _status() -> dict:
+    return {"app": cfg.APP_ID, "version": __version__, "roots": {"workspace": str(WORKSPACE), **{k: ROOTS[k] for k in ("kits", "templates_user", "film")}},
+            "kits": [k["id"] for k in kits.listing()], "templates": [t["id"] for t in templates.listing()]}
+
+
+def _build(args: dict) -> dict:
+    kit, folder = kits.load(args["kit"])
+    errs = schema.errors("kit", kit)
+    if errs:
+        raise EngineError("the kit is not valid: " + "; ".join(errs[:5]))
+    tpl, _ = templates.load(args["template"])
+    errs = templates.check(tpl)
+    if errs:
+        raise EngineError("the template is not valid: " + "; ".join(errs[:5]))
+    doc = resolve.resolve(kit, tpl, args["cut"], args.get("track"), args.get("aspect"))
+    path = stage.save_build(doc, folder)
+    out = {"key": stage.key(doc), "document": str(path), "frames": doc["frames"], "fps": doc["fps"],
+           "shots": [{"id": s["id"], "type": s["type"], "start": s["start"], "frames": s["frames"]} for s in doc["shots"]],
+           "claims_under_check": [c["id"] for c in doc["claims"] if c["status"] == "check"]}
+    if args.get("stage"):
+        out["staged"] = str(stage.stage_document(doc))
+    return out
+
+
+def _run(name: str, args: dict, consent_state) -> object:
+    if name == "status":
+        return _status()
+    if name == "kit_list":
+        return {"kits": kits.listing()}
+    if name == "kit_get":
+        return kits.load(args["kit"])[0]
+    if name == "kit_create":
+        return {"created": str(kits.new(args["id"], args.get("name") or args["id"], args.get("product")))}
+    if name == "kit_add_assets":
+        return {"added": kits.add(args["kit"], args["paths"], args["licence"], args.get("role"), args.get("credit"), bool(args.get("in_place")))}
+    if name == "kit_set_info":
+        return {"info": kits.update(args["kit"], "info", args["info"])["info"]}
+    if name == "kit_set_style":
+        return {"style": kits.update(args["kit"], "style", args["style"])["style"]}
+    if name == "kit_check":
+        errors, notes = kits.check(args["kit"], bool(args.get("deep")))
+        return {"valid": not errors, "errors": errors, "notes": notes}
+    if name == "music_beds":
+        return {"beds": music.beds(kits.load(args["kit"])[0])}
+    if name == "template_list":
+        return {"templates": templates.listing()}
+    if name == "template_describe":
+        return templates.load(args["template"])[0]
+    if name == "template_check":
+        errors = templates.check(templates.load(args["template"])[0])
+        return {"valid": not errors, "errors": errors}
+    if name == "template_create":
+        return {"created": str(templates.new(args["id"], args.get("name") or args["id"]))}
+    if name == "template_duplicate":
+        return {"created": str(templates.duplicate(args["source"], args["id"], args.get("name")))}
+    if name == "template_update":
+        return {"saved": str(templates.update(args["template"], args["document"]))}
+    if name == "template_export":
+        return {"file": str(templates.export(args["template"], Path(args["out"]) if args.get("out") else None))}
+    if name == "template_import":
+        return {"imported": str(templates.import_(Path(args["file"]), bool(args.get("replace"))))}
+    if name == "build":
+        return _build(args)
+    if name == "approval_status":
+        return consent_state()
+    raise EngineError(f"no tool named {name}")
+
+
+def call(name: str, args: dict, consent_state) -> dict:
+    try:
+        return ok(_run(name, args, consent_state))
+    except EngineError as e:
+        return fail(str(e))
+    except (KeyError, TypeError) as e:
+        return fail(f"{name}: missing or wrong argument ({e}); the tool's input schema lists what it takes")

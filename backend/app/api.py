@@ -1,0 +1,167 @@
+import asyncio
+import tempfile
+from pathlib import Path
+
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse
+
+from . import __version__
+from .agent import agent_config as cfg
+from .agent import session
+from .agent.agents_router import require_window
+from .agent.bus import bus
+from .agent.tools import _build
+from .engine import EngineError, kits, templates
+
+router = APIRouter(prefix="/api", tags=["engine"])
+CHUNK = 1 << 20
+
+
+def _max_bytes() -> int:
+    try:
+        return int(cfg.env("UPLOAD_MAX_MB", "4096")) * (1 << 20)
+    except ValueError:
+        return 4096 << 20
+
+
+def _engine(fn, *args):
+    try:
+        return fn(*args)
+    except EngineError as e:
+        raise HTTPException(400, str(e)) from None
+
+
+async def _save_upload(upload: UploadFile, folder: Path, limit: int) -> Path:
+    name = Path(upload.filename or "upload").name
+    dest = folder / name
+    written = 0
+    with open(dest, "wb") as fh:
+        while True:
+            chunk = await upload.read(CHUNK)
+            if not chunk:
+                break
+            written += len(chunk)
+            if written > limit:
+                raise HTTPException(413, f"{name} is larger than {limit >> 20} MB ({cfg.ENV_PREFIX}_UPLOAD_MAX_MB)")
+            fh.write(chunk)
+    return dest
+
+
+@router.get("/health")
+def health() -> dict:
+    return {"status": "ok", "app": cfg.APP_ID, "version": __version__}
+
+
+@router.get("/kits")
+def kit_list() -> dict:
+    return {"kits": kits.listing()}
+
+
+@router.post("/kits")
+async def kit_create(request: Request) -> dict:
+    require_window(request)
+    body = await request.json()
+    path = _engine(kits.new, body.get("id", ""), body.get("name") or body.get("id", ""), body.get("product"))
+    await bus.broadcast({"type": "kits"})
+    return {"created": str(path)}
+
+
+@router.get("/kits/{kit_id}")
+def kit_get(kit_id: str) -> dict:
+    return _engine(kits.load, kit_id)[0]
+
+
+@router.get("/kits/{kit_id}/check")
+def kit_check(kit_id: str) -> dict:
+    errors, notes = _engine(kits.check, kit_id)
+    return {"valid": not errors, "errors": errors, "notes": notes}
+
+
+@router.post("/kits/{kit_id}/assets")
+async def kit_upload(request: Request, kit_id: str, files: list[UploadFile] = File(...), licence: str = Form(...),
+                     role: str | None = Form(None), credit: str | None = Form(None)) -> dict:
+    require_window(request)
+    limit = _max_bytes()
+    with tempfile.TemporaryDirectory(prefix=f"{cfg.APP_ID}-upload-") as tmp:
+        saved = []
+        for i, upload in enumerate(files):
+            folder = Path(tmp) / str(i)
+            folder.mkdir()
+            saved.append(str(await _save_upload(upload, folder, limit)))
+        added = await asyncio.get_running_loop().run_in_executor(None, _engine, kits.add, kit_id, saved, licence, role, credit, False)
+    await bus.broadcast({"type": "kit", "id": kit_id})
+    return {"added": added}
+
+
+@router.get("/templates")
+def template_list() -> dict:
+    return {"templates": templates.listing()}
+
+
+@router.get("/templates/{template_id}")
+def template_get(template_id: str) -> dict:
+    return _engine(templates.load, template_id)[0]
+
+
+@router.post("/templates")
+async def template_create(request: Request) -> dict:
+    require_window(request)
+    body = await request.json()
+    path = _engine(templates.new, body.get("id", ""), body.get("name") or body.get("id", ""))
+    await bus.broadcast({"type": "templates"})
+    return {"created": str(path)}
+
+
+@router.post("/templates/{template_id}/duplicate")
+async def template_duplicate(request: Request, template_id: str) -> dict:
+    require_window(request)
+    body = await request.json()
+    path = _engine(templates.duplicate, template_id, body.get("id", ""), body.get("name"))
+    await bus.broadcast({"type": "templates"})
+    return {"created": str(path)}
+
+
+@router.get("/templates/{template_id}/export")
+def template_export(template_id: str) -> FileResponse:
+    out = Path(tempfile.mkdtemp(prefix=f"{cfg.APP_ID}-export-"))
+    path = _engine(templates.export, template_id, out / f"{template_id}.fptemplate")
+    return FileResponse(path, media_type="application/zip", filename=path.name)
+
+
+@router.post("/templates/import")
+async def template_import(request: Request, file: UploadFile = File(...), replace: bool = Form(False)) -> dict:
+    require_window(request)
+    with tempfile.TemporaryDirectory(prefix=f"{cfg.APP_ID}-import-") as tmp:
+        saved = await _save_upload(file, Path(tmp), _max_bytes())
+        path = _engine(templates.import_, saved, replace)
+    await bus.broadcast({"type": "templates"})
+    return {"imported": str(path)}
+
+
+@router.post("/builds")
+async def build(request: Request) -> dict:
+    require_window(request)
+    body = await request.json()
+    missing = [k for k in ("kit", "template", "cut") if not isinstance(body.get(k), str) or not body.get(k)]
+    if missing:
+        raise HTTPException(400, "a build needs " + ", ".join(missing))
+    out = await asyncio.get_running_loop().run_in_executor(None, _engine, _build, body)
+    await bus.broadcast({"type": "build", "key": out["key"], "document": out["document"]})
+    return out
+
+
+@router.websocket("/live")
+async def live(ws: WebSocket) -> None:
+    if not session.is_window(ws.headers):
+        await ws.close(code=4403)
+        return
+    await ws.accept()
+    bus.windows.add(ws)
+    try:
+        await ws.send_json({"type": "hello", "version": __version__})
+        while True:
+            await ws.receive_text()
+    except WebSocketDisconnect:
+        pass
+    finally:
+        bus.windows.discard(ws)

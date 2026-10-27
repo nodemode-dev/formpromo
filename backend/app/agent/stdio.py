@@ -1,0 +1,79 @@
+import json
+import sys
+import urllib.error
+import urllib.request
+
+from . import agent_config as cfg
+from . import client, discovery
+
+TIMEOUT = 900
+_name = {"value": ""}
+
+
+def _url() -> str | None:
+    explicit = cfg.env("MCP_URL").strip()
+    if explicit:
+        return explicit if discovery.loopback_url(explicit) else None
+    base = client.engine_url()
+    return f"{base}/mcp" if base else None
+
+
+def _reply(rid, result=None, error=None) -> str:
+    body = {"jsonrpc": "2.0", "id": rid}
+    body.update({"error": error} if error else {"result": result})
+    return json.dumps(body)
+
+
+def forward(line: str) -> str | None:
+    try:
+        msg = json.loads(line)
+    except ValueError:
+        return _reply(None, error={"code": -32700, "message": "Parse error"})
+    if not isinstance(msg, dict):
+        return _reply(None, error={"code": -32600, "message": "Invalid request"})
+    rid, params = msg.get("id"), msg.get("params") or {}
+    if msg.get("method") == "initialize" and not _name["value"]:
+        _name["value"] = "mcp:" + str((params.get("clientInfo") or {}).get("name") or "agent")
+    if msg.get("method") == "ping":
+        return None if rid is None else _reply(rid, {})
+    explicit = cfg.env("MCP_URL").strip()
+    if explicit and not discovery.loopback_url(explicit):
+        return None if rid is None else _reply(rid, error={"code": -32000, "message": f"{cfg.ENV_PREFIX}_MCP_URL must be on this computer (127.0.0.1, localhost or [::1])"})
+    url = _url()
+    if not url:
+        if rid is None:
+            return None
+        return _reply(rid, error={"code": -32000, "message": f"The {cfg.APP_NAME} engine is not running and could not be started: run ./{cfg.APP_ID} serve in the {cfg.APP_ID} folder, then retry."})
+    version = (params.get("_meta") or {}).get("io.modelcontextprotocol/protocolVersion") or params.get("protocolVersion") or "2025-11-25"
+    h = client.headers(_name["value"] or "mcp:agent")
+    h["MCP-Protocol-Version"] = version
+    req = urllib.request.Request(url, data=line.encode(), method="POST", headers=h)
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            body = r.read().decode()
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode() or ""
+        if not body.strip().startswith("{"):
+            body = _reply(rid, error={"code": -32000, "message": f"The engine refused the request ({exc.code}): {body[:200]}"})
+    except (urllib.error.URLError, OSError) as exc:
+        print(f"[{cfg.APP_ID} mcp] the engine is not answering at {url}: {exc}", file=sys.stderr, flush=True)
+        if rid is None:
+            return None
+        return _reply(rid, error={"code": -32000, "message": f"The {cfg.APP_NAME} engine stopped answering ({exc}). Start it with ./{cfg.APP_ID} serve and retry."})
+    if rid is None:
+        return None
+    return body.strip() or None
+
+
+def main() -> None:
+    for line in sys.stdin:
+        if not line.strip():
+            continue
+        out = forward(line)
+        if out:
+            sys.stdout.write(out + "\n")
+            sys.stdout.flush()
+
+
+if __name__ == "__main__":
+    main()

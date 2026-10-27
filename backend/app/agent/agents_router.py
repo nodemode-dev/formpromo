@@ -1,0 +1,74 @@
+from fastapi import APIRouter, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
+
+from . import agent_config as cfg
+from . import connect, consent, session
+from .bus import bus
+
+router = APIRouter(prefix="/api/agent", tags=["agents"])
+
+
+def require_window(request: Request) -> None:
+    if not session.is_window(request.headers):
+        raise HTTPException(403, f"only the {cfg.APP_NAME} window can do this")
+
+
+@router.post("/session")
+async def open_session(request: Request, response: Response) -> dict:
+    body = await request.json() if await request.body() else {}
+    value = session.open_session(body.get("token", ""))
+    if not value:
+        raise HTTPException(403, "that is not this launch's token")
+    response.set_cookie(cfg.SESSION_COOKIE, value, httponly=True, samesite="strict", path="/")
+    return {"window": True}
+
+
+@router.get("/agents")
+def agents() -> dict:
+    return {**consent.state(), "clients": connect.clients(), "activity": list(bus.activity)[-30:]}
+
+
+@router.post("/agents/policy")
+async def set_policy(request: Request) -> dict:
+    require_window(request)
+    body = await request.json()
+    try:
+        consent.set_policy(body.get("policy", ""))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from None
+    await bus.broadcast({"type": "policy", "policy": consent.policy()})
+    return consent.state()
+
+
+@router.post("/agents/consent")
+async def answer(request: Request) -> dict:
+    require_window(request)
+    body = await request.json()
+    if not bus.answer(int(body.get("id", 0)), {"allow": bool(body.get("allow")), "remember": bool(body.get("remember"))}):
+        raise HTTPException(404, "no such question is open")
+    return {"answered": True}
+
+
+@router.post("/agents/forget")
+def forget(request: Request) -> dict:
+    require_window(request)
+    consent.forget()
+    return consent.state()
+
+
+@router.websocket("/agents/stream")
+async def stream(ws: WebSocket) -> None:
+    if not session.is_window(ws.headers):
+        await ws.close(code=4403)
+        return
+    await ws.accept()
+    bus.windows.add(ws)
+    try:
+        await ws.send_json({"type": "state", **consent.state(), "activity": list(bus.activity)[-30:]})
+        for ask in list(bus.pending.values()):
+            await ws.send_json({"type": "consent", **ask})
+        while True:
+            await ws.receive_text()
+    except WebSocketDisconnect:
+        pass
+    finally:
+        bus.windows.discard(ws)

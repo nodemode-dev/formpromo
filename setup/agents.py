@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""./formpromo agents: Claude Code, Codex and Cursor driving FormPromo.
+
+  sync [--check]       regenerate the formpromo-harness skill's generated references (tools.md, templates.md) from the engine
+                       and mirror .claude/skills to .agents/skills; --check exits 1 when anything drifted
+  install [--dry-run] [claude|codex|cursor|claude-desktop ...]
+                       set the clients up for this user account: the MCP server and the skill (claude, codex and cursor by default)
+  status               which clients are on this computer, the consent policy, and whether the skills are in step
+  policy ask|allowed|blocked
+                       how outside agents are treated (ask is the default; the window can change it too)
+"""
+
+import filecmp
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "backend"))
+
+from app.agent import agent_config as cfg  # noqa: E402
+from app.agent import connect, consent, tools  # noqa: E402
+from app.engine import templates  # noqa: E402
+
+SKILLS = ROOT / ".claude" / "skills"
+MIRROR = ROOT / ".agents" / "skills"
+HARNESS = SKILLS / "formpromo-harness" / "references"
+HEAD = f"Generated from the {cfg.APP_NAME} engine by `./{cfg.APP_ID} agents sync`; do not edit by hand."
+
+
+def _schema_line(name: str, spec: dict, required: list[str]) -> str:
+    kind = spec.get("type") or "/".join(s.get("type", "?") for s in spec.get("anyOf", [])) or "any"
+    if kind == "array":
+        kind = f"array of {spec.get('items', {}).get('type', 'any')}"
+    return f"`{name}{'' if name in required else '?'}` ({kind})" + (f": {spec['description']}" if spec.get("description") else "")
+
+
+def tools_md() -> str:
+    out = [f"# {cfg.APP_NAME} MCP tools", "", HEAD, "",
+           f"{len(tools.TOOLS)} tools on the `{cfg.APP_ID}` server. Read-only tools never ask the person; every other tool asks once per agent "
+           f"per session in the {cfg.APP_NAME} window while the policy is ask, and the ones marked always asks ask every time.", "",
+           "## Contents", "", " ".join(f"`{t['name']}`" for t in tools.TOOLS) + " · Prompts", ""]
+    for t in tools.TOOLS:
+        a = t["annotations"]
+        flags = ["read-only" if a["readOnlyHint"] else "changes things"]
+        if cfg.gated_action(t["name"], {"replace": True}):
+            flags.append("always asks")
+        out += [f"## {t['name']}", "", t["description"], "", f"Kind: {', '.join(flags)}.", ""]
+        props, req = t["inputSchema"]["properties"], t["inputSchema"]["required"]
+        if props:
+            out += ["Arguments: " + "; ".join(_schema_line(k, v, req) for k, v in props.items()) + ".", ""]
+    out += ["## Prompts", "", *[f"- `{p['name']}`: {p['description']}" for p in tools.PROMPTS], ""]
+    return "\n".join(out)
+
+
+def templates_md() -> str:
+    rows = [r for r in templates.listing() if r["origin"] == "builtin"]
+    out = [f"# {cfg.APP_NAME} built-in templates", "", HEAD, "", f"{len(rows)} built-in templates. `template_describe` returns a template's whole document.", ""]
+    for r in rows:
+        tpl, _ = templates.load(r["id"])
+        needs = tpl.get("needs", {})
+        out += [f"## {r['id']} · {r['name']}", "", tpl.get("description", ""), "",
+                f"Cuts: {', '.join(f'{c['id']} ({c['label']}, {c['seconds']} s)' for c in tpl['cuts'])}. Aspects: {', '.join(tpl['aspects'])}. Outputs: {', '.join(tpl['hosts'])}.", "",
+                f"Needs: markers {', '.join(needs.get('markers', [])) or 'none'}; roles {', '.join(needs.get('roles', [])) or 'none'}; lists {', '.join(needs.get('lists', [])) or 'none'}.", "",
+                "Scenes: " + ", ".join(f"`{sid}` ({s['type']})" for sid, s in tpl["scenes"].items()) + ".", ""]
+    return "\n".join(out)
+
+
+GENERATED = {"tools.md": tools_md, "templates.md": templates_md}
+
+
+def _same_tree(a: Path, b: Path) -> bool:
+    if not a.is_dir() or not b.is_dir():
+        return False
+    fa = sorted(p.relative_to(a) for p in a.rglob("*") if p.is_file())
+    fb = sorted(p.relative_to(b) for p in b.rglob("*") if p.is_file())
+    return fa == fb and all(filecmp.cmp(a / p, b / p, shallow=False) for p in fa)
+
+
+def sync(check: bool) -> int:
+    drift = []
+    for name, make in GENERATED.items():
+        path = HARNESS / name
+        text = make() + "\n"
+        if not path.is_file() or path.read_text(encoding="utf-8") != text:
+            drift.append(str(path.relative_to(ROOT)))
+            if not check:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+    for skill in cfg.SKILLS:
+        src, dst = SKILLS / skill, MIRROR / skill
+        if not src.is_dir():
+            drift.append(f"{src.relative_to(ROOT)} (missing)")
+            continue
+        if not _same_tree(src, dst):
+            drift.append(str(dst.relative_to(ROOT)))
+            if not check:
+                shutil.rmtree(dst, ignore_errors=True)
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copytree(src, dst)
+    if check:
+        if drift:
+            print("out of step: " + ", ".join(drift) + f"\nrun ./{cfg.APP_ID} agents sync")
+            return 1
+        print("in step")
+        return 0
+    print("updated: " + ", ".join(drift) if drift else "already in step")
+    return 0
+
+
+def status() -> int:
+    print(f"policy: {consent.policy()}" + (f" (forced by {cfg.ENV_PREFIX}_AGENTS)" if consent.state()["forced"] else ""))
+    for name, found in connect.clients().items():
+        print(f"{name}: {'found' if found else 'not found on PATH'}")
+    sync(check=True)
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    if not argv or argv[0] in ("-h", "--help", "help"):
+        print(__doc__)
+        return 0
+    cmd, rest = argv[0], argv[1:]
+    if cmd == "sync":
+        return sync("--check" in rest)
+    if cmd == "--check":
+        return sync(True)
+    if cmd == "install":
+        dry = "--dry-run" in rest
+        for line in connect.install([a for a in rest if not a.startswith("--")] or None, dry):
+            print(line)
+        return 0
+    if cmd == "status":
+        return status()
+    if cmd == "policy":
+        if not rest:
+            print(consent.policy())
+            return 0
+        try:
+            print(f"policy: {consent.set_policy(rest[0])}")
+        except ValueError as e:
+            print(e)
+            return 1
+        return 0
+    print(f"unknown: {cmd}\n{__doc__}")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
