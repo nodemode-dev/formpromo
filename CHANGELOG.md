@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.0.4 · 2026-10-27
+
+- Click a template in the gallery to watch it in every size it makes, side by side, each cut selectable, from your kit or the sample kit
+- The window opens on the Templates page; Settings (the gear on the rail) has the switch to turn that off
+- The films' clicks, typing ticks and whooshes are muted: they stay in the MP4 as a second audio track that plays only when chosen
+- Films and captures draw the stylized FormPromo cursor, white with a drop shadow, gliding to each click
+
 ## v2.0.3 · 2026-10-27
 
 - The sample kit is captured again at 1920 by 1080 so the app's screens read in the films; its intro shows a playing preview, not an empty player
