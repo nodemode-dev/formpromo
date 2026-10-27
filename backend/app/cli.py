@@ -176,6 +176,19 @@ def music_beds(args) -> int:
     return 0
 
 
+def music_cut(args) -> int:
+    if args.template:
+        tpl, _ = templates.load(args.template)
+        wanted = [(c["id"], c["seconds"]) for c in tpl["cuts"] if not args.cut or c["id"] == args.cut]
+    elif args.cut and args.seconds:
+        wanted = [(args.cut, args.seconds)]
+    else:
+        raise EngineError("name a template (every cut of it) or a cut and its --seconds")
+    rows = [music.cut_bed(args.kit, args.track, cut, seconds, args.replace) for cut, seconds in wanted]
+    _out(args, rows, "\n".join(f"{r['track']} {r['cut']}: {r['seconds']:g} s, " + ("kept" if r.get("kept") else f"hit at {r['markers']['hit']} s") for r in rows))
+    return 0
+
+
 def music_analyze(args) -> int:
     music.analyze(args.files)
     return 0
@@ -235,6 +248,9 @@ def parser() -> argparse.ArgumentParser:
 
     mus = sub.add_parser("music", help="beds and track analysis").add_subparsers(dest="cmd", required=True)
     s = mus.add_parser("beds"); s.add_argument("kit"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=music_beds)
+    s = mus.add_parser("cut", help="cut a track's bed for a template's cuts (or one cut of any length): drop1 a bar in, the hit near the end")
+    s.add_argument("kit"); s.add_argument("--track", required=True); s.add_argument("--template"); s.add_argument("--cut"); s.add_argument("--seconds", type=float)
+    s.add_argument("--replace", action="store_true"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=music_cut)
     s = mus.add_parser("analyze", help="beat grid, sections and energy of tracks (the pipeline's analyze.py and grid.py)"); s.add_argument("files", nargs="+")
     s.set_defaults(fn=music_analyze)
     return p
