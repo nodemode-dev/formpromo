@@ -11,7 +11,7 @@ from typing import Callable
 
 from PIL import Image
 
-from .. import EngineError, stage
+from .. import EngineError, motion, stage
 from ..paths import REPO, frozen
 from .base import Output, asset_map
 
@@ -141,7 +141,7 @@ def _credits(doc: dict, assets: dict) -> dict:
     return {"assets": used, "claims": [{"text": c["text"], "source": c.get("source", "")} for c in doc.get("claims", [])]}
 
 
-def stage_film(doc: dict, kit_folder: Path, out: Path, link: Link | None = None) -> Path:
+def stage_film(doc: dict, kit_folder: Path, out: Path, link: Link | None = None, overlay: bool = False) -> Path:
     assets = asset_map(doc, kit_folder)
     cache = kit_folder / "builds" / "media"
     table = {}
@@ -167,6 +167,13 @@ def stage_film(doc: dict, kit_folder: Path, out: Path, link: Link | None = None)
             "markers": {k: v for k, v in (doc.get("markers") or {}).items()}, "shots": doc["shots"], "assets": table,
             "style": {"accent": pal.get("accent") or "#f97316", "p1": pal.get("paint-1") or "#3A7BFF"},
             "credits": _credits(doc, assets), "product": (doc.get("kit") or {}).get("name") or ""}
+    style = doc.get("style") or {}
+    data["motion"] = {"profile": motion.resolve_profile(style.get("motion")), "table": motion.table()}
+    data["safe"] = motion.zone(style, doc["aspect"])
+    if overlay:
+        data["overlay"] = True
+    if doc.get("captions"):
+        data["captions"] = doc["captions"]
     out.mkdir(parents=True, exist_ok=True)
     shutil.copy2(FILM / "film.html", out / "film.html")
     shutil.copy2(FILM / "world.js", out / "world.js")
@@ -199,7 +206,7 @@ class Film(Output):
 
     def realise(self, doc: dict, kit_folder: Path, options: dict) -> dict:
         key = stage.key(doc)
-        work = stage_film(doc, kit_folder, kit_folder / "builds" / "film" / key)
+        work = stage_film(doc, kit_folder, kit_folder / "builds" / "film" / key, overlay=bool(options.get("safe_overlay")))
         bed = (asset_map(doc, kit_folder).get(doc.get("bed")) or {}).get("file")
         out = Path(options["out"]).expanduser() if options.get("out") else kit_folder / "builds" / f"{key}.mp4"
         if out.is_dir() or out.suffix.lower() != ".mp4":

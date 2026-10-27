@@ -96,7 +96,7 @@ def _build(args) -> tuple[dict, Path]:
     errors = templates.check(tpl)
     if errors:
         raise EngineError("the template is not valid; `formpromo template check` lists why")
-    doc = resolve.resolve(kit, tpl, args.cut, args.track, args.aspect)
+    doc = resolve.resolve(kit, tpl, args.cut, args.track, args.aspect, folder=folder)
     errors = schema.errors("document", doc)
     if errors:
         raise EngineError("the built document is not valid, which is a FormPromo fault:\n  " + "\n  ".join(errors))
@@ -132,6 +132,8 @@ def export(args) -> int:
             options[name] = getattr(args, name)
     if getattr(args, "budget_kb", None):
         options["budget_kb"] = args.budget_kb
+    if getattr(args, "safe_overlay", False):
+        options["safe_overlay"] = True
     result = outputs.realise(args.output, doc, folder, options)
     for note in result.get("notes", []):
         print(f"note: {note}")
@@ -337,6 +339,7 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--format", choices=["gif", "webm", "both"], help="loop: the file kind (default gif)"); s.add_argument("--width", type=int, help="loop: pixel width")
     s.add_argument("--fps", type=int, help="loop: GIF frame rate"); s.add_argument("--budget-kb", type=int, help="loop: size budget per file")
     s.add_argument("--source", help="loop: a rendered MP4 to build from instead of rendering the film"); s.add_argument("--poster-at", type=float, help="loop: poster frame time in seconds")
+    s.add_argument("--safe-overlay", action="store_true", help="film: draw the style's safe zone over the frames (review stills only)")
     s.set_defaults(fn=export)
     s = sub.add_parser("encode", help="FormCut projects encoded by FormEncoder, one per aspect, waited for and verified")
     s.add_argument("--kit", required=True); s.add_argument("--template", required=True); s.add_argument("--cut", required=True)

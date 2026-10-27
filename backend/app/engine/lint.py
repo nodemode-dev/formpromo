@@ -1,6 +1,6 @@
 import re
 
-from . import beatgrid
+from . import beatgrid, captions, motion
 
 SEVERITIES = ("critical", "high", "medium")
 READ_CPS = 17.0
@@ -24,6 +24,8 @@ SHORT_SECONDS = 0.5
 VERY_SHORT_SECONDS = 0.25
 EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿\U0001F000-\U0001F2FF⭐⭕️]")
 VERTICAL = {"9:16", "886:1920"}
+STEP_BAND = (0.03, 0.12)
+FADE_SECONDS = 0.3
 
 
 def _texts(shot: dict) -> list[tuple[str, str]]:
@@ -40,7 +42,11 @@ def _has_content(shot: dict) -> bool:
                                         or v.get("colour")) for v in (shot.get("slots") or {}).values())
 
 
-def _stagger(shot: dict) -> list[tuple[str, float]]:
+def _profile(doc: dict, shot: dict | None = None) -> dict:
+    return motion.resolve_profile((doc.get("style") or {}).get("motion"), ((shot or {}).get("params") or {}).get("profile"))
+
+
+def _stagger(shot: dict, prof: dict) -> list[tuple[str, float]]:
     out = []
     for name, value in (shot.get("slots") or {}).items():
         if name in SKIP_SLOTS or not isinstance(value, dict) or "text" not in value:
@@ -49,8 +55,22 @@ def _stagger(shot: dict) -> list[tuple[str, float]]:
             out.append((name, max(0, len(value["text"]) - 1) * LIST_STEP, True))
         elif isinstance(value["text"], str):
             words = len(value["text"].split())
-            out.append((name, max(0, words - 1) * WORD_STEP.get(name, DEFAULT_STEP), False))
+            total = max(0, words - 1) * WORD_STEP.get(name, DEFAULT_STEP) * prof["step"]
+            out.append((name, min(total, prof["budget"]) if prof["budget"] else total, False))
     return out
+
+
+def _arrival(shot: dict, prof: dict) -> float | None:
+    seconds = shot["frames"]
+    t = shot["type"]
+    if t == "end-card":
+        return 0.8 * min(1.5, seconds / 120)
+    if t == "logo-sting":
+        return 1.2
+    if t in ("headline", "quote", "statement"):
+        words = max((len((v.get("text") or "").split()) for v in (shot.get("slots") or {}).values() if isinstance(v, dict) and isinstance(v.get("text"), str)), default=1)
+        return 0.9 + max(0, words - 1) * WORD_STEP["title"] * prof["step"]
+    return None
 
 
 def lint(doc: dict, waive: list[str] | None = None) -> dict:
@@ -93,7 +113,12 @@ def lint(doc: dict, waive: list[str] | None = None) -> dict:
             limit = HOLD_LIMIT.get(t, DEFAULT_HOLD) if (t in SETTLED or t in HOLD_LIMIT) else None
             if limit and seconds > limit:
                 add("hold-too-long", "high", sid, f"{sid} ({t}) holds {seconds:.1f} s with nothing new arriving; the limit for it is {limit:g} s", "cut it shorter, or add a line or a picture partway", s["start"])
-        groups = [] if t in SKIP_READ else _stagger(s)
+        prof = _profile(doc, s)
+        groups = [] if t in SKIP_READ else _stagger(s, prof)
+        for name in ("title", "lead", "name"):
+            step = WORD_STEP[name] * prof["step"]
+            if t not in SKIP_READ and step > STEP_BAND[1] and isinstance((s["slots"].get(name) or {}).get("text"), str) and len(s["slots"][name]["text"].split()) > 1:
+                add("stagger-step", "medium", sid, f"{sid}.{name} brings each word in {step * 1000:.0f} ms after the last, past the {STEP_BAND[1] * 1000:.0f} ms where a line stops reading as one move", "lower style.motion.signature.stagger or pick a tighter profile", s["start"])
         for name, total_step, is_list in groups:
             if is_list:
                 if total_step > seconds * STAGGER_SHARE:
@@ -136,14 +161,28 @@ def lint(doc: dict, waive: list[str] | None = None) -> dict:
     speed = (style.get("motion") or {}).get("max_speed")
     if speed and speed > 2:
         add("max-speed", "medium", None, f"takes may play up to {speed:g} times speed, which reads as jarring beyond about 1.4", "lower style.motion.max_speed")
-    area = style.get("safe_area") or {}
+    zone = motion.zone(style, doc["aspect"]) or {}
     if doc["aspect"] in VERTICAL:
-        if area.get("y", 0) < 0.1:
-            add("safe-area", "medium", None, f"a vertical film with a safe margin of {area.get('y', 0):g} of its height leaves words under the platform's buttons and captions", "set style.safe_area.y to 0.1 or more for 9:16")
+        low = min(zone.get("top", 0), zone.get("bottom", 0))
+        if low < 0.1:
+            add("safe-area", "medium", None, f"a vertical film with a safe margin of {low:g} of its height leaves words under the platform's buttons and captions", "set style.safe_area.preset (stories, youtube or feed) or style.safe_area.y to 0.1 or more for 9:16")
         longest = max((len(w) for s in shots for _, x in _texts(s) for w in x.split()), default=0)
-        width = doc["width"] * (1 - 2 * area.get("x", 0.05))
+        width = doc["width"] * (1 - zone.get("left", 0.05) - zone.get("right", 0.05)) if zone else doc["width"] * 0.9
         if longest * 0.55 * 0.08 * doc["height"] > width:
             add("text-overflow-risk", "medium", None, f"the longest word has {longest} characters, which at title size may run wider than the {width:.0f} px safe width", "use a shorter word or a smaller title for this aspect")
+    names = {_profile(doc, s)["name"] for s in shots}
+    if len(names) > 1:
+        add("profile-mixed", "high", None, f"the film mixes the motion profiles {', '.join(sorted(names))}, so the same thing does not always move the same way", "give every scene the kit's profile; drop params.profile overrides unless the change is the point")
+    if shots:
+        last = shots[-1]
+        gone = _arrival(last, _profile(doc, last))
+        if gone is not None and last["type"] not in LOOPS:
+            hold = last["frames"] / fps - gone - FADE_SECONDS
+            want = _profile(doc, last)["hold"]
+            if hold < want:
+                add("final-hold", "medium", last["id"], f"{last['id']} keeps the finished frame for about {max(hold, 0):.1f} s before the film ends; the {_profile(doc, last)['name']} profile wants {want:g} s so the mark registers", "lengthen the closing shot or shorten the wording that arrives in it", last["start"])
+    for kind, severity, message, fix, at in captions.findings(doc):
+        add(kind, severity, None, message, fix, round(at * fps))
     for s in shots:
         if s["type"] in LOOPS and s["frames"] / fps < 4:
             add("loop-short", "medium", s["id"], f"{s['id']} loops every {s['frames'] / fps:.1f} s, which repeats fast enough to tire", "lengthen the loop", s["start"])

@@ -1,7 +1,7 @@
 import urllib.error
 from pathlib import Path
 
-from .. import EngineError, credits, kits, resolve, templates
+from .. import EngineError, captions, credits, kits, resolve, templates
 from .base import Output
 from .film import Film
 from .formcut import FormCut
@@ -72,6 +72,14 @@ def realise(name: str, doc: dict, kit_folder: Path, options: dict | None = None)
             result.setdefault("notes", []).append(f"the credits text could not be written: {e}")
         if doc.get("placeholders"):
             result.setdefault("notes", []).extend(resolve.placeholder_notes(doc))
+        if name == "film" and doc.get("captions"):
+            try:
+                kit = kits.load(str(kit_folder))[0]
+                spoken = next(a for a in kit["assets"] if a["id"] == doc["captions"]["asset"])
+                made = captions.write_beside(result["file"], doc, Path(kit_folder) / spoken["path"], float((spoken.get("hints") or {}).get("offset", 0)))
+                result["captions"] = [str(p) for p in made]
+            except (OSError, EngineError, StopIteration) as e:
+                result.setdefault("notes", []).append(f"the caption files could not be written: {e}")
     return result
 
 

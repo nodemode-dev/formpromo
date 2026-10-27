@@ -5,6 +5,7 @@ from . import kits
 SECTIONS = (
     ("Music and sound", ("audio",)),
     ("Pictures, footage and logos", ("image", "video", "logo", "take", "still-set", "session-log")),
+    ("Transcripts and captions", ("transcript",)),
     ("Fonts", ("font",)),
 )
 CLASS_WORDS = {

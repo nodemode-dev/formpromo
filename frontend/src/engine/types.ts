@@ -1,7 +1,7 @@
 export type Aspect = '16:9' | '9:16' | '1:1' | '4:5' | '886:1920' | '3:4';
 export const ASPECTS: Aspect[] = ['16:9', '9:16', '1:1', '4:5', '3:4', '886:1920'];
 
-export type AssetKind = 'image' | 'video' | 'audio' | 'logo' | 'font' | 'take' | 'still-set' | 'session-log';
+export type AssetKind = 'image' | 'video' | 'audio' | 'logo' | 'font' | 'take' | 'still-set' | 'session-log' | 'transcript';
 
 export interface Asset {
   id: string;

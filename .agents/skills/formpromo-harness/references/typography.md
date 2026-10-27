@@ -38,6 +38,14 @@ Roughly sixty percent base, thirty surfaces, ten hero. One hero colour, or one g
 
 Keep every word and every logo in the middle band of the frame. For tall formats (9:16) keep nothing in roughly the lowest quarter, where captions and buttons cover the picture, and leave a wider margin on the side where action buttons sit. `style.safe_area` carries the margins as fractions; widen it for the tall layouts rather than shrinking type.
 
+Prefer a named zone to hand-set margins: `style.safe_area.preset` is `feed`, `stories` (top 14 and bottom 22 percent clear in 9:16), `youtube` or `app-store`, and the film and the lint both read it. Check a cut with `export_film` frames and `safe_overlay` true: the shaded border is where nothing may sit. Edges can still be set singly (`top`, `bottom`, `left`, `right`) when a brand needs more.
+
+## Captions and example labels
+
+A kit with a transcript asset (role `transcript`, a `.srt` or `.vtt`, `hints.offset` shifts it, `hints.cuts` limits it to some cuts) gets word-synced captions burned in, two to four words a page, inside the safe zone, with `.srt` and `.vtt` written beside the MP4. Timestamps inside a cue (`<00:00:01.200>`) give true word times; without them the words are spread by length and the document says `estimated`. The lint holds a page to 0.7 s and 17 characters a second, so write cues a person can read. A slot that is only a stand-in carries a dashed "Example text" label in the film; replace the wording and the label goes.
+
+A number that is a goal is a `target` claim and is drawn dashed with "Target, not a result"; demo figures are a `sample` and wear "Illustrative data" on every frame. Only a `measured` claim is drawn as a result.
+
 ## Hard lessons
 
 - Text that fits on 16:9 often collides in 1:1; check each aspect that will ship.
