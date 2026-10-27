@@ -1,5 +1,5 @@
 import { Catalog } from './engine/catalog';
-import { Client, onDenied } from './engine/client';
+import { Client, RpcFailure, onDenied } from './engine/client';
 import { Prefs } from './engine/prefs';
 import { Store } from './engine/store';
 import type { BootInfo } from './engine/types';
@@ -27,6 +27,34 @@ function fontsReady(): Promise<void> {
   return Promise.race([loads.then(() => undefined), cap]);
 }
 
+async function loadBoot(client: Client): Promise<BootInfo | null> {
+  try {
+    return await client.get<BootInfo>('/api/boot');
+  } catch (e) {
+    if (!(e instanceof RpcFailure) || e.status !== 404) return null;
+  }
+  try {
+    const [k, t, a] = await Promise.all([
+      client.get<{ kits: BootInfo['kits'] }>('/api/kits'),
+      client.get<{ templates: BootInfo['templates'] }>('/api/templates'),
+      client.get<{ policy: BootInfo['policy']; windows: number }>('/api/agent/agents'),
+    ]);
+    return {
+      app: 'formpromo',
+      version: '',
+      window: true,
+      roots: { workspace: '', kits: '', templates_user: '', film: '' },
+      tools: { ffmpeg: false, chromium: false, terminal: false },
+      kits: k.kits,
+      templates: t.templates,
+      policy: a.policy,
+      windows: a.windows,
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function start(): Promise<void> {
   const client = new Client();
   const prefs = new Prefs();
@@ -45,12 +73,7 @@ async function start(): Promise<void> {
     history.replaceState(null, '', `${location.pathname}${location.search}`);
   }
 
-  let boot: BootInfo | null = null;
-  try {
-    boot = await client.get<BootInfo>('/api/boot');
-  } catch {
-    boot = null;
-  }
+  const boot = await loadBoot(client);
 
   const popup = new Popup();
   const dialogs = new Dialogs();

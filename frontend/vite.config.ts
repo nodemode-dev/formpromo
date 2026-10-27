@@ -29,14 +29,11 @@ function fontPreload(): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(html, ctx) {
-        let hrefs: string[];
-        if (ctx.bundle) {
-          hrefs = Object.keys(ctx.bundle)
-            .filter((f) => f.endsWith('.woff2') && FONT_FILES.some((n) => f.includes(n)))
-            .map((f) => `/${f}`);
-        } else {
-          hrefs = FONT_FILES.map((n) => `/node_modules/@fontsource/${n.startsWith('inter') ? 'inter' : 'jetbrains-mono'}/files/${n}.woff2`);
-        }
+        const hrefs = ctx.bundle
+          ? Object.keys(ctx.bundle)
+              .filter((f) => f.endsWith('.woff2') && FONT_FILES.some((n) => f.includes(n)))
+              .map((f) => `/${f}`)
+          : [];
         const tags = hrefs.map((h) => `  <link rel="preload" href="${h}" as="font" type="font/woff2" crossorigin>`).join('\n');
         return html.replace('<!--fonts-->', tags);
       },

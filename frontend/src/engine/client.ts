@@ -97,8 +97,11 @@ export interface SocketEvents {
   open: undefined;
   close: undefined;
   denied: undefined;
+  fail: number;
   event: ServerEvent;
 }
+
+export const STREAM_PATH = '/api/agent/agents/stream';
 
 export class Socket {
   readonly events = new Emitter<SocketEvents>();
@@ -108,15 +111,19 @@ export class Socket {
   private timer: number | undefined;
   private ping: number | undefined;
   private stopped = false;
+  private fails = 0;
   connected = false;
 
   connect(): void {
     this.stopped = false;
     window.clearTimeout(this.timer);
     if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) return;
-    const ws = new WebSocket(wsUrl('/api/agent/stream'));
+    const ws = new WebSocket(wsUrl(STREAM_PATH));
     this.ws = ws;
+    let opened = false;
     ws.onopen = () => {
+      opened = true;
+      this.fails = 0;
       this.retry = 250;
       this.connected = true;
       window.clearInterval(this.ping);
@@ -137,6 +144,10 @@ export class Socket {
         return;
       }
       if (was) this.events.emit('close', undefined);
+      if (!opened) {
+        this.fails += 1;
+        this.events.emit('fail', this.fails);
+      }
       if (this.stopped) return;
       this.timer = window.setTimeout(() => this.connect(), this.retry);
       this.retry = Math.min(4000, this.retry * 2);

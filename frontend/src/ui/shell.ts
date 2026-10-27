@@ -209,7 +209,7 @@ export class Shell {
     setTitle(this.tplName, t ? `${t.name} ${t.version}` : 'Template');
 
     const cuts = t?.cuts ?? [];
-    syncOptions(this.cutSelect, cuts.length ? cuts.map((c) => ({ value: c.id, label: c.seconds ? `${c.label || c.id}, ${c.seconds}s` : c.label || c.id })) : [{ value: '', label: 'Cut' }], st.selection.cut ?? '');
+    syncOptions(this.cutSelect, cuts.length ? cuts.map((c) => ({ value: c.id, label: c.seconds ? `${c.id}, ${c.seconds}s` : c.id })) : [{ value: '', label: 'Cut' }], st.selection.cut ?? '');
     if (this.cutSelect.disabled !== !cuts.length) this.cutSelect.disabled = !cuts.length;
 
     const tracks = st.kit?.music ?? [];

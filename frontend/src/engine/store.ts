@@ -137,6 +137,15 @@ export class Store {
     });
     sock.events.on('close', () => this.commit('conn', 'down'));
     sock.events.on('denied', () => this.commit('conn', 'denied'));
+    sock.events.on('fail', (n) => {
+      if (n !== 2) return;
+      void this.client.get<BootInfo>('/api/boot').then((b) => {
+        if (b.window === false) {
+          sock.close();
+          this.commit('conn', 'denied');
+        }
+      }, () => undefined);
+    });
     sock.events.on('event', (ev) => this.handle(ev));
     sock.connect();
   }
