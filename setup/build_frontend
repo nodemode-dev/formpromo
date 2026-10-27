@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -e
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT/frontend"
+command -v node >/dev/null 2>&1 || { echo "[formpromo] error: node is not installed (Node 20.19 or newer)" >&2; exit 1; }
+if [ ! -d node_modules ]; then
+  if [ -f package-lock.json ]; then npm ci; else npm install; fi
+fi
+npm run build
+echo "[formpromo] built frontend/dist"

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -e
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+"$ROOT/setup/build_frontend"
+"$ROOT/setup/freeze_backend"
+cd "$ROOT"
+frontend/node_modules/.bin/tauri build "$@"
+printf '[formpromo] bundles are in src-tauri/target/release/bundle\n'

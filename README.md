@@ -4,7 +4,7 @@
 
 # FormPromo
 
-![version](https://img.shields.io/badge/version-v1.10.0-f97316) ![license](https://img.shields.io/badge/license-GPL--3.0-3A7BFF)
+![version](https://img.shields.io/badge/version-v1.11.0-f97316) ![license](https://img.shields.io/badge/license-GPL--3.0-3A7BFF)
 
 FormPromo is becoming the Form family's promo app: a kit of your images, video, music, style and claims, a template, a preview, and a real FormCut or FormVFX project at the end. Today this repo holds the pipeline that made the formvis promo films (2:19, 67 s, 26 s, music-synced, 1080p and 4K), kept so the same method builds promos for any form* family app. Every shot is the real app, recorded frame by frame in headless Chromium; the edit is a deterministic HTML timeline rendered frame by frame; the music decides every cut.
 
@@ -34,6 +34,9 @@ Agents load `.claude/skills/formpromo-harness/SKILL.md` to make promos and `.cla
 | `plan/` | The three plan revisions (v3 is the shot-by-shot script), the doc-to-HTML converter |
 | `data/` | `versions.js` (12 versions: shots, frames, music markers), `intro.js` (opener camera), `documents.js` (promo documents the timeline plays; empty in the repo), the shot-timing CSV |
 | `brand/` | FormPromo icon sources: `formpromo_icon_macos.png` (1024 master), `formpromo_glyph.svg` (vector) |
+| `frontend/` | The window: vanilla TypeScript and Vite; the engine serves its `dist` at `/`. `oc_install` installs the packages, `boot_frontend` runs the dev server |
+| `src-tauri/` | The desktop shell: starts the frozen engine as a sidecar on a free port, hands it a fresh launch token, opens the window and stops the engine on exit (`tauri.conf.json`, `src/main.rs`) |
+| `backend/formpromo_engine.py`, `setup/freeze_backend`, `setup/desktop_build` | The frozen engine entry (serve, mcp, `--selfcheck`, `--script`), its PyInstaller build, and the whole desktop build; `setup/install_desktop` checks the toolchain |
 | `src-tauri/icons/` | App bundle icon set at the path Tauri reads: `32x32.png`, `64x64.png`, `128x128.png`, `128x128@2x.png`, `icon.png`, `icon.icns`, `icon.ico` |
 
 ## App icon
@@ -107,12 +110,22 @@ In this repository `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` alre
 | Service | Address | Notes |
 | --- | --- | --- |
 | Engine | http://127.0.0.1:8350 | `FORMPROMO_PORT`; 0 picks a free port; `engine.json` in the data folder says which |
-| Window (dev) | http://localhost:5350 | the interface, from Phase 7 |
-| Window (preview) | http://localhost:5351 | the interface, from Phase 7 |
+| Window (dev) | http://localhost:5350 | the interface through Vite (`./formpromo dev`) |
+| Window (preview) | http://localhost:5351 | `npm run preview` in `frontend/` |
 
 The MCP server runs over stdio (`./formpromo mcp`) and over HTTP at the engine's `/mcp`.
 
-## Quick start (the v1 pipeline)
+## Quick start
+
+```bash
+./formpromo_oc_install && ./formpromo
+```
+
+`./formpromo` with no arguments builds `frontend/dist` when it is missing (Node 20.19 or newer), starts an engine on a free port with a fresh launch token, and opens the window: the installed FormPromo app (or `FORMPROMO_APP`, or `src-tauri/target/release/formpromo`), else a Chromium-family browser in app mode, else your default browser. The token travels only inside the address handed to the window; it is never printed or logged. Closing the window stops the engine. `FORMPROMO_BROWSER` names a browser to use and `FORMPROMO_BROWSER_ARGS` adds flags to it. `./formpromo dev` runs the engine and Vite together; `./formpromo serve` runs the engine alone.
+
+The desktop app: `setup/install_desktop` once, then `setup/desktop_build` (frontend, the frozen engine in `src-tauri/binaries`, `tauri build`).
+
+## The v1 pipeline
 
 ```bash
 pip install playwright pillow numpy --break-system-packages   # Chromium must exist; ffmpeg on PATH

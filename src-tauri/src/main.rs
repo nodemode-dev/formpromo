@@ -1,0 +1,219 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod reveal;
+mod traffic_lights;
+
+use std::io::{Read, Write};
+use std::net::{SocketAddr, TcpStream};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use rand::RngCore;
+use tauri::{Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
+use tauri_plugin_shell::process::{CommandChild, CommandEvent};
+use tauri_plugin_shell::ShellExt;
+
+struct Backend(Mutex<Option<CommandChild>>);
+
+const FALLBACK_LOGICAL: (f64, f64) = (1440.0, 900.0);
+const MIN_LOGICAL: (f64, f64) = (1100.0, 700.0);
+const SCREEN_FRACTION: f64 = 0.9;
+const START_TIMEOUT: Duration = Duration::from_secs(60);
+
+fn kill_backend(handle: &tauri::AppHandle) {
+    if let Some(child) = handle.state::<Backend>().0.lock().unwrap().take() {
+        let _ = child.kill();
+    }
+}
+
+fn close_splash(handle: &tauri::AppHandle) {
+    if let Some(splash) = handle.get_webview_window("splash") {
+        let _ = splash.close();
+    }
+}
+
+fn launch_token() -> String {
+    let mut bytes = [0u8; 32];
+    rand::rng().fill_bytes(&mut bytes);
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn open_argument() -> Option<String> {
+    std::env::args().skip(1).find(|arg| {
+        let lower = arg.to_lowercase();
+        (lower.ends_with(".fptemplate") || lower.ends_with(".fpkit")) && std::path::Path::new(arg).exists()
+    })
+}
+
+fn healthy(port: u16) -> bool {
+    let addr: SocketAddr = ([127, 0, 0, 1], port).into();
+    let Ok(mut stream) = TcpStream::connect_timeout(&addr, Duration::from_millis(800)) else { return false };
+    let _ = stream.set_read_timeout(Some(Duration::from_millis(1500)));
+    let _ = stream.set_write_timeout(Some(Duration::from_millis(1500)));
+    let request = format!("GET /api/health HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n");
+    if stream.write_all(request.as_bytes()).is_err() {
+        return false;
+    }
+    let mut body = String::new();
+    let _ = stream.read_to_string(&mut body);
+    let ok = regex::Regex::new(r#""app"\s*:\s*"formpromo""#).unwrap();
+    body.starts_with("HTTP/1.1 200") && ok.is_match(&body)
+}
+
+fn wait_healthy(port: u16, deadline: Instant) -> bool {
+    while Instant::now() < deadline {
+        if healthy(port) {
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(150));
+    }
+    false
+}
+
+fn open_main(handle: &tauri::AppHandle, url: tauri::Url) {
+    let (width, height) = handle
+        .primary_monitor()
+        .ok()
+        .flatten()
+        .map(|monitor| {
+            let size = monitor.size();
+            let scale = monitor.scale_factor();
+            ((size.width as f64 / scale) * SCREEN_FRACTION, (size.height as f64 / scale) * SCREEN_FRACTION)
+        })
+        .unwrap_or(FALLBACK_LOGICAL);
+    let builder = WebviewWindowBuilder::new(handle, "main", WebviewUrl::External(url))
+        .title("FormPromo")
+        .visible(reveal::BUILD_VISIBLE)
+        .background_color(reveal::BACKGROUND)
+        .disable_drag_drop_handler()
+        .inner_size(width, height)
+        .min_inner_size(MIN_LOGICAL.0, MIN_LOGICAL.1)
+        .center();
+    #[cfg(target_os = "macos")]
+    let builder = builder.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true);
+    let builder = builder.on_page_load(|window, payload| {
+        if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
+            traffic_lights::place(&window.as_ref().window());
+        }
+    });
+    if let Ok(window) = builder.build() {
+        reveal::conceal(&window);
+        traffic_lights::place(&window.as_ref().window());
+    } else {
+        close_splash(handle);
+    }
+}
+
+fn fail_start(handle: &tauri::AppHandle) {
+    close_splash(handle);
+    handle
+        .dialog()
+        .message("The FormPromo engine failed to start. Please relaunch the app.")
+        .buttons(MessageDialogButtons::Ok)
+        .blocking_show();
+    kill_backend(handle);
+    std::process::exit(1);
+}
+
+fn main() {
+    reveal::mark_launch();
+    let app = tauri::Builder::default()
+        .on_window_event(|window, event| {
+            if window.label() == "main"
+                && matches!(
+                    event,
+                    WindowEvent::Resized(_)
+                        | WindowEvent::Focused(_)
+                        | WindowEvent::ThemeChanged(_)
+                        | WindowEvent::ScaleFactorChanged { .. }
+                )
+            {
+                traffic_lights::place(window);
+            }
+        })
+        .invoke_handler(tauri::generate_handler![traffic_lights::set_window_title, reveal::app_ready])
+        .plugin(tauri_plugin_shell::init())
+        .plugin(tauri_plugin_dialog::init())
+        .manage(Backend(Mutex::new(None)))
+        .setup(|app| {
+            let handle = app.handle().clone();
+            reveal::round_splash(&handle);
+
+            if let Ok(adopted) = std::env::var("FORMPROMO_WINDOW_URL") {
+                if let Ok(url) = adopted.parse::<tauri::Url>() {
+                    open_main(&handle, url);
+                    return Ok(());
+                }
+            }
+
+            let token = launch_token();
+            let mut sidecar = app
+                .shell()
+                .sidecar("formpromo-engine")
+                .expect("sidecar binary is bundled")
+                .args(["--announce"])
+                .env("FORMPROMO_PORT", "0")
+                .env("FORMPROMO_LAUNCH_TOKEN", &token)
+                .env("FORMPROMO_PARENT_PID", std::process::id().to_string());
+            if let Some(path) = open_argument() {
+                sidecar = sidecar.env("FORMPROMO_OPEN", path);
+            }
+            let (mut rx, child) = sidecar.spawn().expect("the FormPromo engine failed to spawn");
+            app.state::<Backend>().0.lock().unwrap().replace(child);
+
+            let started = Arc::new(AtomicBool::new(false));
+            let watchdog_flag = started.clone();
+            let watchdog_handle = handle.clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(START_TIMEOUT);
+                if !watchdog_flag.load(Ordering::SeqCst) {
+                    fail_start(&watchdog_handle);
+                }
+            });
+
+            tauri::async_runtime::spawn(async move {
+                let pattern = regex::Regex::new(r"FORMPROMO_ENGINE_URL=(http://127\.0\.0\.1:(\d+))").unwrap();
+                let mut opened = false;
+                while let Some(event) = rx.recv().await {
+                    let line = match event {
+                        CommandEvent::Stdout(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
+                        CommandEvent::Terminated(_) => {
+                            if !started.load(Ordering::SeqCst) {
+                                fail_start(&handle);
+                            }
+                            break;
+                        }
+                        _ => continue,
+                    };
+                    if opened {
+                        continue;
+                    }
+                    let Some(captures) = pattern.captures(&line) else { continue };
+                    let Ok(port) = captures[2].parse::<u16>() else { continue };
+                    opened = true;
+                    let deadline = Instant::now() + START_TIMEOUT;
+                    let ready = tauri::async_runtime::spawn_blocking(move || wait_healthy(port, deadline))
+                        .await
+                        .unwrap_or(false);
+                    if !ready {
+                        fail_start(&handle);
+                        break;
+                    }
+                    started.store(true, Ordering::SeqCst);
+                    let url: tauri::Url = format!("http://127.0.0.1:{port}/#k={token}").parse().expect("loopback url");
+                    open_main(&handle, url);
+                }
+            });
+            Ok(())
+        })
+        .build(tauri::generate_context!())
+        .expect("tauri app should build");
+
+    app.run(|handle, event| {
+        if let RunEvent::Exit = event {
+            kill_backend(handle);
+        }
+    });
+}

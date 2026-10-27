@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -e
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+say() { printf '[formpromo] %s\n' "$*"; }
+die() { printf '[formpromo] error: %s\n' "$*" >&2; exit 1; }
+case "$(uname -s 2>/dev/null)" in
+  MINGW*|MSYS*|CYGWIN*) SEP=";"; EXT=".exe" ;;
+  *) SEP=":"; EXT="" ;;
+esac
+[ -f "$ROOT/backend/venv/bin/activate" ] || die "engine venv missing, run ./formpromo_oc_install"
+# shellcheck disable=SC1091
+source "$ROOT/backend/venv/bin/activate"
+python -c "import PyInstaller" 2>/dev/null || die "PyInstaller missing, run setup/install_desktop"
+for mod in numpy playwright; do
+  python -c "import $mod" 2>/dev/null || die "$mod missing (the frozen film renderer needs it), run setup/install_desktop"
+done
+if [ -n "${FORMPROMO_TARGET:-}" ]; then
+  TRIPLE="$FORMPROMO_TARGET"
+else
+  command -v rustc >/dev/null 2>&1 || die "rustc not found; install Rust or set FORMPROMO_TARGET"
+  TRIPLE="$(rustc -vV | awk '/^host:/ {print $2}')"
+fi
+[ -f "$ROOT/frontend/dist/index.html" ] || "$ROOT/setup/build_frontend"
+cd "$ROOT/backend"
+rm -rf build/pyinstaller dist-engine
+DATA=(
+  --add-data "$ROOT/frontend/dist${SEP}frontend_dist"
+  --add-data "$ROOT/backend/app/agent/templates${SEP}app/agent/templates"
+  --add-data "$ROOT/.claude/skills${SEP}.claude/skills"
+  --add-data "$ROOT/contracts${SEP}contracts"
+  --add-data "$ROOT/templates/builtin${SEP}templates/builtin"
+  --add-data "$ROOT/pipeline/film${SEP}pipeline/film"
+  --add-data "$ROOT/pipeline/render${SEP}pipeline/render"
+  --add-data "$ROOT/pipeline/timeline${SEP}pipeline/timeline"
+  --add-data "$ROOT/pipeline/audio${SEP}pipeline/audio"
+  --add-data "$ROOT/pipeline/config.py${SEP}pipeline"
+  --add-data "$ROOT/formpromo.config.json${SEP}."
+  --add-data "$ROOT/VERSION${SEP}."
+  --add-data "$ROOT/data${SEP}data"
+  --add-data "$ROOT/setup/agents.py${SEP}setup"
+  --add-data "$ROOT/setup/doctor.py${SEP}setup"
+  --add-data "$ROOT/brand${SEP}brand"
+)
+[ -d "$ROOT/examples/formpromo-sample" ] && DATA+=(--add-data "$ROOT/examples/formpromo-sample${SEP}examples/formpromo-sample")
+pyinstaller --noconfirm --clean --onefile --name formpromo-engine \
+  --distpath dist-engine --workpath build/pyinstaller --specpath build/pyinstaller \
+  "${DATA[@]}" \
+  --collect-submodules app --collect-submodules uvicorn --collect-submodules websockets \
+  --collect-submodules jsonschema --collect-data jsonschema --collect-data jsonschema_specifications \
+  --collect-all playwright --collect-submodules numpy --collect-submodules PIL \
+  --hidden-import python_multipart --hidden-import multipart \
+  --hidden-import filecmp --hidden-import bisect --hidden-import csv --hidden-import wave --hidden-import glob --hidden-import math --hidden-import multiprocessing \
+  "$ROOT/backend/formpromo_engine.py"
+mkdir -p "$ROOT/src-tauri/binaries"
+out="$ROOT/src-tauri/binaries/formpromo-engine-${TRIPLE}${EXT}"
+rm -f "$out"
+cp "dist-engine/formpromo-engine${EXT}" "$out"
+chmod +x "$out"
+"$out" --selfcheck
+say "sidecar ready: $out"

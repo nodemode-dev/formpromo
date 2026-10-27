@@ -30,6 +30,11 @@ FormPromo is GPL-3.0-only (`LICENSE`; the short form is `NOTICE.md`). This ledge
 | pywinpty | 3.0.5 | MIT | terminals on Windows only (`sys_platform == "win32"`) | yes, Windows builds |
 | pytest | 9.1.1 | MIT | the family test layers (`requirements-test.txt`) | no, development only |
 | httpx | 0.28.1 | BSD-3-Clause | the test client for the family test layers | no, development only |
+| numpy | 2.5.4 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | the film renderer's frames and sound inside the frozen engine (`requirements_desktop.txt`) | yes, the desktop engine |
+| playwright (Python package and its Node driver) | 1.64.1 | Apache-2.0 | the film renderer inside the frozen engine; the browser itself (Chromium) is never bundled | yes, the desktop engine |
+| pyinstaller | 6.22.3 | GPL-2.0-or-later with the PyInstaller bootloader exception, which allows building and distributing non-free and commercial programs | freezing the engine into the desktop sidecar (`setup/freeze_backend`) | no, development only; the frozen engine is not a derivative work under the exception |
+| pyinstaller-hooks-contrib | 2026.9 | Apache-2.0 and GPL-2.0 (per file, as its own classifiers say) | the hooks PyInstaller uses | no, development only |
+| altgraph | 0.17.5 | MIT | PyInstaller dependency | no, development only |
 
 The licences above are read from each installed package's own metadata (`pip show` in `backend/venv`, as `./formpromo install` made it on 2026-10-27).
 
@@ -48,6 +53,18 @@ The licences above are read from each installed package's own metadata (`pip sho
 | @tauri-apps/cli | 2.12.1 | Apache-2.0 OR MIT | building the desktop app | no, development only |
 
 The licences above are read from each installed package's own `package.json` (`npm install` in `frontend/`, 2026-10-27).
+
+## Rust crates (the desktop shell, `src-tauri/`)
+
+| Crate | Licence | Used for | Ships |
+| --- | --- | --- | --- |
+| tauri, tauri-build | Apache-2.0 OR MIT | the desktop shell | yes |
+| tauri-plugin-shell, tauri-plugin-dialog | Apache-2.0 OR MIT | starting the engine sidecar, native file dialogs | yes |
+| regex, serde_json | MIT OR Apache-2.0 | reading the engine's announce line and health reply | yes |
+| rand | MIT OR Apache-2.0 | the launch token | yes |
+| objc2, objc2-app-kit, objc2-foundation | MIT | the macOS title bar inset (macOS builds only) | yes, macOS builds |
+
+Licences are as each crate declares them; the full lock file is `src-tauri/Cargo.lock` once it is generated.
 
 ## Pipeline tools (not part of a distributed build)
 
