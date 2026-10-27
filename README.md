@@ -22,7 +22,7 @@ Agents load `.claude/skills/formpromo-harness/SKILL.md` to make promos and `.cla
 | `pipeline/config.py` | Loads the config; `python3 pipeline/config.py <root>` prints one root. Each pipeline folder has an `fpconfig.py` that imports it |
 | `contracts/` | The kit, template and promo document schemas, and their rules (`contracts/README.md`) |
 | `templates/builtin/` | The built-in templates, one folder each: `launch-film/` and `feature-spotlight/` so far |
-| `backend/app/engine/outputs/` | Realising a build: `preview` (FormPromo's own timeline) and `formcut` (a real `.fc`, written by FormCut) |
+| `backend/app/engine/outputs/` | Realising a build: `preview` (FormPromo's own timeline), `formcut` (a real `.fc`, written by FormCut), `formvfx` (a real `.fvxproj`, written by FormVFX), `formencoder` (delivery files, encoded and verified by FormEncoder) |
 | `examples/formvis-launch/` | The formvis launch films as a kit, and the expected document for the 26 s cut |
 | `backend/app/engine/` | The engine, no UI: ingest, kits, templates, the resolver, staging, music |
 | `backend/app/cli.py`, `./formpromo` | The command line over the engine (`formpromo.bat` on Windows) |
@@ -65,14 +65,16 @@ To regenerate the set after editing the master: `npx tauri icon brand/formpromo_
 ./formpromo kit check my-app
 ./formpromo build --kit examples/formvis-launch/kit.json --template launch-film --cut c26 --track graphite-run
 ./formpromo export formcut --kit my-app --template feature-spotlight --cut s30 --aspect 9:16 --out ~/Promos
-./formpromo outputs                               # preview, formcut: which are ready here
+./formpromo export formvfx --kit my-app --template feature-spotlight --cut s30
+./formpromo encode --kit my-app --template feature-spotlight --cut s30 --aspects 16:9,9:16
+./formpromo outputs                               # preview, formcut, formvfx, formencoder: which are ready here
 ./formpromo template duplicate launch-film my-launch --name "My launch"
 ./formpromo template export my-launch             # my-launch-1.0.0.fptemplate, the same bytes every time
 ./formpromo film setup                            # copy the render stage into the film root
 ./formpromo render --kit examples/formvis-launch/kit.json --template launch-film --cut c26 --track graphite-run --frames 0,120,600
 ```
 
-`export formcut` builds and then has FormCut write a real `.fc` project (the kit's media imported, one track per layer, the bed under it); FormCut is found through `FORMCUT_URL`, its `engine.json` or port 8040, and started headless when closed (`FORMCUT_ENGINE` names its engine command when it is not installed in the usual place). `./formpromo outputs` lists what is ready. `build` writes the promo document beside the kit (`builds/<cut>__<track>.document.json`); `--stage` also adds it to the film root's `data/documents.js`, which the timeline plays instead of `data/versions.js`. Every command says what is wrong in words and exits 1 when it cannot do the job.
+`export formcut` builds and then has FormCut write a real `.fc` project (the kit's media imported, one track per layer, the bed under it); FormCut is found through `FORMCUT_URL`, its `engine.json` or port 8040, and started headless when closed (`FORMCUT_ENGINE` names its engine command when it is not installed in the usual place). `export formvfx` has FormVFX write a `.fvxproj` with the text slots as Template Controls (`FORMVFX_URL`, its `engine.json`, port 8250, `FORMVFX_ENGINE`), and refuses while FormVFX has unsaved work open. `encode` has FormCut write a project per aspect and FormEncoder render, encode and verify it (`FORMENCODER_URL`, its `engine.json`, port 8270, `FORMENCODER_ENGINE`). `./formpromo outputs` lists what is ready. `build` writes the promo document beside the kit (`builds/<cut>__<track>.document.json`); `--stage` also adds it to the film root's `data/documents.js`, which the timeline plays instead of `data/versions.js`. Every command says what is wrong in words and exits 1 when it cannot do the job.
 
 ## Agents
 

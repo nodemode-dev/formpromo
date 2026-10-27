@@ -2,6 +2,17 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v1.7.1 · outputs: FormVFX, FormEncoder, contact sheets
+
+- FormVFX is driven through `POST /api/rpc` `command.execute` with `x-formvfx-local: 1` and `x-formvfx-source: formpromo`: `file.newProject`, `file.import` (item ids come back in path order), `comp.new`, `footage.overlayEdit` (a footage layer at a time, trimmed to the scene), `layer.newText` with a `box` (a paragraph box 86 percent of the width, so long lines wrap in 9:16), `layer.timing`, `layer.setTransform`, `prop.addKey` on `transform/opacity` in layer seconds, `essential.addProperty` on `text/sourceText`, `essential.setTemplateName`, `file.saveAs`. Layers are added bottom first (bed, base, inset, lines, titles) because each new layer goes on top. FormVFX's scale 100 is the footage's own pixels, so FormPromo scales from the probed size: cover for the base, contain times the inset share for an inset.
+- Claims are not Template Controls: a claim's wording is the kit's sourced text, so retuning it belongs in the kit, not in FormVFX.
+- FormVFX's outside-agent gate: a host the person runs asks them once in its window; with no window open it refuses FormPromo. A host FormPromo starts itself is started with `FORMVFX_AGENTS=allow` (and FormEncoder with `FORMENCODER_AGENTS=allow`), because FormPromo is then its only client; after saving, FormPromo leaves such a FormVFX with an empty project.
+- An open FormVFX project: unsaved work refuses the export. A saved, unchanged project is closed for the export and named in the notes, since nothing is lost.
+- The `.fvxproj` refers to the kit's media where it lies (like any FormVFX project), so the kit folder must stay where it is, or the person relinks in FormVFX.
+- FormEncoder: `family.add {app: formcut, id, preset, folder, start}` per aspect (it answers `{item, output, name}`), then `encode.wait` on all outputs, then `command.execute encode.verify` per done output. FormCut renders the project, on this computer's CPU when it has no GPU, so a 30 s 1080x1920 cut takes many minutes; the request timeout follows the caller's `timeout` (an hour by default).
+- Presets by aspect: 16:9 `system/youtube-1080p`, 9:16 `system/instagram-reels`, 1:1 `system/instagram-feed-square`, from FormEncoder's own list; `presets` replaces any of them.
+- Contact sheets are drawn by the host from the project it just wrote (FormCut's render session, FormVFX's Live Link frame route), so what the agent looks at is the host's own rendering.
+
 ## v1.7.0 · outputs: preview and FormCut
 
 - FormCut is driven through `POST /api/rpc` with `x-formcut-local: 1`, the surface formencoder's `engine/family.py` already uses, not through formcut's MCP server (which would put FormPromo behind formcut's own agent approvals). `media.import` copies the file in (formcut stages a copy, so the kit's file stays), `project.create` takes a whole project document and runs formcut's own `validate_document` on it, and `GET /api/projects/{id}/package` returns the `.fc` formcut writes. Nothing in formcut changed.

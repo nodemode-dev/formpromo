@@ -16,8 +16,13 @@ The command line does the same: `./formpromo build --kit K --template T --cut C 
 
 ## Outputs
 
-- `outputs` says which outputs are ready: `preview` always, `formcut` when FormCut is running or installed (it is started headless when closed).
+- `outputs` says which outputs are ready: `preview` always; `formcut`, `formvfx` and `formencoder` when their app is running or installed (each is started headless when closed).
+- `export_formvfx {kit, template, cut, aspect?, out?}` has FormVFX write a real `.fvxproj`: one composition, its text slots (not its claims) as Template Controls. It refuses while FormVFX has unsaved work open; a saved, unchanged project is closed and named in the notes.
+- `contact_sheet {kit, template, cut, aspect?, output: formcut|formvfx, times?}` exports, then has that app render six frames (or the times given) into one PNG. Look at it before saying a promo is right.
+- `encode {kit, template, cut, aspects?, presets?, out?}` delivers: per aspect (default the kit's targets for the cut) FormCut writes the project and FormEncoder renders, encodes and verifies it (16:9 YouTube 1080p, 9:16 Instagram Reels, 1:1 Instagram feed unless `presets` says otherwise). FormCut renders on this computer, so a 30 s cut takes minutes; say so before you start. Report `verified` and each file's checks, not just that it finished.
+- `build_status {kit}` lists the documents, projects, sheets and delivered files.
 - `export_formcut {kit, template, cut, track?, aspect?, out?}` builds and has FormCut write a real `.fc`: the kit's media imported, one track per layer (titles, lines, insets, picture, music). The person opens it in FormCut and can change anything there. Notes in the reply name media that could not go in (an SVG logo, a take with no frames).
 - `preview_frame {kit, template, cut, frames?}` stages the document for FormPromo's timeline and renders the frames you list, when the film root has its render stage. Look at the frames before saying a promo looks right.
-- When FormCut is missing, the error says so in words; tell the person, do not retry. FormVFX and FormEncoder outputs come in the next release.
-- Command line: `./formpromo outputs`, `./formpromo export formcut --kit K --template T --cut C [--aspect 9:16] [--out folder]`.
+- When an app is missing, the error says so in words; tell the person, do not retry.
+- When FormVFX or FormEncoder has a window open, it asks the person once to allow FormPromo; an app FormPromo starts itself does not ask.
+- Command line: `./formpromo outputs`, `./formpromo export formcut|formvfx --kit K --template T --cut C [--aspect 9:16] [--out folder]`, `./formpromo encode --kit K --template T --cut C [--aspects 16:9,9:16]`.

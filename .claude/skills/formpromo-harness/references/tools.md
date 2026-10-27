@@ -2,11 +2,11 @@
 
 Generated from the FormPromo engine by `./formpromo agents sync`; do not edit by hand.
 
-25 tools on the `formpromo` server. Read-only tools never ask the person; every other tool asks once per agent per session in the FormPromo window while the policy is ask, and the ones marked always asks ask every time.
+29 tools on the `formpromo` server. Read-only tools never ask the person; every other tool asks once per agent per session in the FormPromo window while the policy is ask, and the ones marked always asks ask every time.
 
 ## Contents
 
-`status` `kit_list` `kit_get` `kit_create` `kit_add_assets` `kit_set_info` `kit_set_style` `kit_check` `music_beds` `template_list` `template_describe` `template_check` `template_create` `template_duplicate` `template_update` `template_export` `template_import` `build` `approval_status` `outputs` `export_formcut` `preview_frame` `terminal_open` `terminal_send` `terminal_read` · Prompts
+`status` `kit_list` `kit_get` `kit_create` `kit_add_assets` `kit_set_info` `kit_set_style` `kit_check` `music_beds` `template_list` `template_describe` `template_check` `template_create` `template_duplicate` `template_update` `template_export` `template_import` `build` `approval_status` `outputs` `export_formcut` `preview_frame` `export_formvfx` `contact_sheet` `encode` `build_status` `terminal_open` `terminal_send` `terminal_read` · Prompts
 
 ## status
 
@@ -173,6 +173,38 @@ Build, stage the document for FormPromo's own timeline, and render the listed fr
 Kind: changes things.
 
 Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `frames?` (array of integer).
+
+## export_formvfx
+
+Build, then have FormVFX write it as a real .fvxproj: one composition with the media, the texts and the bed, its text slots as Template Controls so the person can retune the words in FormVFX. FormVFX is started headless when closed; it refuses when FormVFX has unsaved work open.
+
+Kind: changes things.
+
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `out?` (string).
+
+## contact_sheet
+
+Export to formcut or formvfx, then have that app render frames of the project (six, evenly spaced, unless times in seconds are given) into one PNG sheet. Look at it before saying a promo is right.
+
+Kind: changes things.
+
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `output?` (string); `times?` (array of number); `width?` (integer).
+
+## encode
+
+Deliver files: for each aspect (default: the kit's targets for this cut), FormCut writes the project, FormEncoder renders and encodes it with a preset for that aspect (16:9 YouTube 1080p, 9:16 Instagram Reels, 1:1 Instagram feed, or presets {aspect: preset id}), waits and verifies every file. Can take minutes.
+
+Kind: changes things.
+
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspects?` (array of string); `presets?` (object); `out?` (string); `timeout?` (number).
+
+## build_status
+
+What a kit's builds folder holds: promo documents, FormCut and FormVFX projects, contact sheets and delivered files.
+
+Kind: read-only.
+
+Arguments: `kit` (string).
 
 ## terminal_open
 
