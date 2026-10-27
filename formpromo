@@ -3,4 +3,11 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 PY="python3"
 if [ -x "$ROOT/backend/venv/bin/python" ]; then PY="$ROOT/backend/venv/bin/python"; fi
 export PYTHONPATH="$ROOT/backend${PYTHONPATH:+:$PYTHONPATH}"
-exec "$PY" -m app.cli "$@"
+case "${1:-}" in
+  install) exec "$ROOT/formpromo_oc_install" ;;
+  serve) shift; exec "$PY" -m app.server "$@" ;;
+  mcp) shift; exec "$PY" "$ROOT/setup/mcp_stdio.py" "$@" ;;
+  agents) shift; exec "$PY" "$ROOT/setup/agents.py" "$@" ;;
+  doctor) shift; exec "$PY" "$ROOT/setup/doctor.py" "$@" ;;
+  *) exec "$PY" -m app.cli "$@" ;;
+esac
