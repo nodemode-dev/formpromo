@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.0.1 · 2026-10-27
+
+- Using a template on a kit whose music has no bed for that cut now builds on the silent bed instead of failing; logos show thumbnails
+- Scenes carry per-aspect layouts as template data (`layouts` keyed by aspect), with square treatments for bento, card wall, split screen, before and after, plan card and feature split; eight templates state their 9:16 and 1:1 layouts
+- The desktop app no longer claims a `.fpkit` file type; the legacy pipeline's comments moved to its HASHOUT log; licences recorded for the audio analysis tools
+
 ## v2.0.0 · 2026-10-27
 
 - FormPromo is released through formcompiler: `checks.yml` runs the tests, the FormVFX panel package and the window's build on main and on `compile_v*` branches, and a release is a version bump plus a `compile_vX.Y.Z` branch (see README, Releases)
