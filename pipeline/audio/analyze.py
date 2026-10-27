@@ -3,8 +3,9 @@ import json, sys, os
 import numpy as np, librosa
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import fpconfig
 
-OUT = "/home/claude/audio"
+OUT = fpconfig.AUDIO
 for path in sys.argv[1:]:
     name = os.path.splitext(os.path.basename(path))[0]
     y, sr = librosa.load(path, sr=22050, mono=True)

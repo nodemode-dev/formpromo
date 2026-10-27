@@ -2,9 +2,10 @@
 act changes land on the bed's structural moments (drop, break, launch, close). Writes edl/<cut>__<track>.json
 and a CSV of all 12, and prints a summary."""
 import json, glob, csv, os
+import fpconfig
 FPS = 30
-BEDS = "/home/claude/audio/beds"
-OUT = "/home/claude/audio/edl"
+BEDS = f"{fpconfig.AUDIO}/beds"
+OUT = f"{fpconfig.AUDIO}/edl"
 os.makedirs(OUT, exist_ok=True)
 
 # Act II feature cards, in film order: (id, title, ideal bars, min bars, drop priority: lower drops first; None = never drop)

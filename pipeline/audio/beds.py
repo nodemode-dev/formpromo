@@ -7,9 +7,10 @@ is conformed to.
 """
 import json, os
 import numpy as np, soundfile as sf, pyloudnorm as pyln, librosa
+import fpconfig
 
-SRC = "/home/claude/src/music/soundtracks_"
-OUT = "/home/claude/audio/beds"
+SRC = f"{fpconfig.SRC}/music/soundtracks_"
+OUT = f"{fpconfig.AUDIO}/beds"
 os.makedirs(OUT, exist_ok=True)
 SR = 48000
 XF = 0.040          # crossfade at each splice, seconds

@@ -2,6 +2,7 @@
 Prints tempo, grid offset, and where the big structural moments fall in bars."""
 import json, sys, os
 import numpy as np, librosa
+import fpconfig
 
 for path in sys.argv[1:]:
     name = os.path.splitext(os.path.basename(path))[0]
@@ -16,7 +17,7 @@ for path in sys.argv[1:]:
     env = low_on / (low_on.max() + 1e-9) + 0.5 * full_on / (full_on.max() + 1e-9)
     fps = sr / hop
     dur = len(y) / sr
-    est = json.load(open(f"/home/claude/audio/{name}.json"))["bpm"]
+    est = json.load(open(f"{fpconfig.AUDIO}/{name}.json"))["bpm"]
     best = None
     for bpm in np.arange(est - 0.6, est + 0.6, 0.005):
         T = 60 / bpm
@@ -49,5 +50,5 @@ for path in sys.argv[1:]:
            "bar_phase": bar_phase, "first_bar": round(float(bar1), 4), "duration": round(dur, 3), "fit_score": round(float(sc), 4)}
     def bar_of(t): return (t - bar1) / (4 * T)
     out["top_jumps_bar"] = [round(bar_of(beats[i]), 2) for i in top]
-    json.dump(out, open(f"/home/claude/audio/{name}.grid.json", "w"), indent=1)
+    json.dump(out, open(f"{fpconfig.AUDIO}/{name}.grid.json", "w"), indent=1)
     print(name, out)
