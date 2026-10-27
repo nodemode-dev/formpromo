@@ -66,7 +66,22 @@ def templates_md() -> str:
     return "\n".join(out)
 
 
-GENERATED = {"tools.md": tools_md, "templates.md": templates_md}
+def catalogue_md() -> str:
+    rows = [r for r in templates.listing() if r["origin"] == "builtin"]
+    out = ["# Built-in templates", "", HEAD, "",
+           f"{len(rows)} templates. Each builds from a kit with `./{cfg.APP_ID} build`, renders as a finished film with `./{cfg.APP_ID} export film`, "
+           f"and opens as a project with `export formcut` or `export formvfx`. The whole of each is in its `template.json`.", "",
+           "| Template | Wave | Cuts | Aspects | Needs | What it is |", "| --- | --- | --- | --- | --- | --- |"]
+    for r in sorted(rows, key=lambda r: (templates.load(r["id"])[0].get("wave", 9), r["id"])):
+        tpl, _ = templates.load(r["id"])
+        needs = tpl.get("needs", {})
+        need = ", ".join(needs.get("markers", []) + needs.get("roles", []) + [f"info.{x}" for x in needs.get("lists", [])]) or "nothing"
+        cuts = ", ".join(f"{c['id']} ({c['seconds']:g} s)" for c in tpl["cuts"])
+        out.append(f"| [{tpl['name']}]({r['id']}/template.json) | {tpl.get('wave', '')} | {cuts} | {', '.join(tpl['aspects'])} | {need} | {tpl.get('description', '').split('. ')[0].rstrip('.')}. |")
+    return "\n".join(out)
+
+
+GENERATED = {"tools.md": tools_md, "templates.md": templates_md, ROOT / "templates" / "README.md": catalogue_md}
 
 
 def _same_tree(a: Path, b: Path) -> bool:
@@ -80,7 +95,7 @@ def _same_tree(a: Path, b: Path) -> bool:
 def sync(check: bool) -> int:
     drift = []
     for name, make in GENERATED.items():
-        path = HARNESS / name
+        path = name if isinstance(name, Path) else HARNESS / name
         text = make() + "\n"
         if not path.is_file() or path.read_text(encoding="utf-8") != text:
             drift.append(str(path.relative_to(ROOT)))
