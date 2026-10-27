@@ -2,7 +2,13 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
-## v1.7.4 · motion blur, sound design, a second feature layout
+## v1.7.5 · the camera and the rise in the host projects
+
+- A take on a FormCut or FormVFX picture lane now carries the film's camera as ordinary keyframes the person can edit: `outputs/camera.py` reads the take's click events and plans the same moves as `film.html` (arrive at 1.85x on the clicked control 0.35 s before the click, move over 0.55 s, pull back to 1.12x 0.75 s after the last click, a slow 1 to 1.1x push when a take has no clicks). Hosts play a take at its own speed from its first frame, so the plan uses the take's own clock, not the film's end-aligned 1 to 1.6x.
+- FormCut: `scale`, `posX` and `posY` keys solved from FormCut's own placement (picture fitted inside the frame, scaled by percent, centre at 50 + pos percent); each move's first key is a bezier with handles (0.65, 0, 0.35, 1). FormVFX: `transform/scale` and `transform/position` keys in layer time, eased with `keys.setEase` (speed 0, influence 75 on both sides of each move).
+- Text that is not typed rises into place: `posY` from 0.6 of its size lower to its place over 0.5 s with an expo-out curve (FormCut handles 0.16, 1, 0.3, 1; FormVFX a fast out-speed and a 90 influence landing), opacity 0 to 100 over its first 0.18 s, each line 0.07 s after the one above. A host has no per-word mask, so the line rises whole.
+- Only the headline before the end card (the price) is typed, in the hosts as in the film; any other headline rises like a title.
+- Checked by both hosts' own contact sheets at the moments the film punches in (4.4, 4.9, 8.6, 9.3, 12.4 and 13.2 s of the 26 s cut): FormCut and FormVFX frame the Filter and Layer menus as the film does.
 
 - Motion blur: each frame is the average of 4 renders spread over half a frame (a 180 degree shutter), clamped inside its own shot so a cut stays hard. `blur` 1 turns it off; 4 takes the 26 s cut from about 2 to about 7.5 minutes.
 - Sound design is synthesised, never sampled, so no sound file enters the tree or needs a licence: `pipeline/film/sfx.py` makes whooshes on scene entries (peaking just before the cut), a swish when a split card slides in, a click on every take click the camera keys on, a tick per typed character of the price, a low hit on the reveal and on the end card's `hit` marker, and a soft swell under the end card. Each scene states its own cues; the page hands them over as `filmCues()`, and the mix puts them under the bed at 0.8. `sfx` false leaves the bed alone.
