@@ -5,6 +5,7 @@ import { VERSION } from '../version';
 import { anyDialogOpen } from './dialogs';
 import { isMac, q, qa, setAttr, setClass, setHidden, setStyleVar, setText, setTitle, syncOptions } from './dom';
 import type { PanelDescriptor, PanelCtx, PanelHandle, PanelId } from './panel';
+import { openSettings } from './settings';
 
 const modules = import.meta.glob<{ default: PanelDescriptor }>('../panels/*.ts', { eager: true });
 
@@ -42,7 +43,7 @@ export class Shell {
     this.checkPill = q(document, '#check-badge');
     this.connDot = q(document, '#conn-dot');
     this.strip = q(document, '#strip-text');
-    this.page = ctx.prefs.value.page;
+    this.page = ctx.prefs.value.startOnTemplates ? 'templates' : ctx.prefs.value.page;
   }
 
   init(): void {
@@ -56,7 +57,7 @@ export class Shell {
     const render = (): void => this.render(s.state);
     for (const ev of ['boot', 'conn', 'kits', 'templates', 'kit', 'kitCheck', 'template', 'selection', 'jobs', 'outputs', 'agents', 'asks', 'draft'] as const) s.events.on(ev, render);
     this.render(s.state);
-    this.activate(this.page, true);
+    this.activate(this.page, true, false);
     if (this.ctx.prefs.value.dock.open) this.setDock(true, true);
   }
 
@@ -83,6 +84,8 @@ export class Shell {
       if (page) {
         this.railButtons.set(page, b);
         b.addEventListener('click', () => this.activate(page as PageId, false));
+      } else if (b.dataset.settings) {
+        b.addEventListener('click', () => void openSettings(this.ctx));
       } else if (b.dataset.dock) {
         this.railButtons.set(b.dataset.dock, b);
         b.addEventListener('click', () => this.setDock(!this.dockOpen));
@@ -167,7 +170,7 @@ export class Shell {
     }
   }
 
-  private activate(page: PageId, force: boolean): void {
+  private activate(page: PageId, force: boolean, remember = true): void {
     if (!PAGES.includes(page)) return;
     if (page === this.page && !force) return;
     const prev = this.page;
@@ -178,7 +181,7 @@ export class Shell {
     }
     if (prev !== page) this.mounted.get(prev)?.handle.hidden?.();
     this.mounted.get(page)?.handle.shown?.();
-    this.ctx.prefs.set({ page });
+    if (remember) this.ctx.prefs.set({ page });
   }
 
   setDock(open: boolean, silent = false): void {

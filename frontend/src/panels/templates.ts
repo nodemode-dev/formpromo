@@ -4,6 +4,7 @@ import type { Aspect, Kit, TemplateRow } from '../engine/types';
 import { ASPECTS } from '../engine/types';
 import { el, escapeHtml, patchList, q, setClass, setDisabled, setHidden, setStyleVar, setText, setTitle } from '../ui/dom';
 import type { PanelCtx, PanelDescriptor, PanelHandle } from '../ui/panel';
+import { openTemplateView } from '../ui/tview';
 import { segmented, switchControl } from '../ui/widgets';
 
 interface Filters {
@@ -212,7 +213,18 @@ function mountGallery(host: HTMLElement, ctx: PanelCtx): PanelHandle {
       void store.selectTemplate(id()).then(() => ctx.go('preview'));
     };
     q(card, '.tg-use').addEventListener('click', use);
-    q(card, '.tg-poster').addEventListener('dblclick', use);
+    const open = (): void => {
+      const row = store.state.templates.find((t) => t.id === id());
+      if (!row) return;
+      void openTemplateView(ctx, { row, miss: missingFor(row, store.state.kit), use, duplicate: () => void duplicate(id()) });
+    };
+    card.tabIndex = 0;
+    card.addEventListener('click', (e) => {
+      if (!(e.target as Element).closest('button, a, input')) open();
+    });
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target === card) open();
+    });
     q(card, '.tg-dup').addEventListener('click', () => void duplicate(id()));
     q(card, '.tg-del').addEventListener('click', () => void remove(id()));
     return card;

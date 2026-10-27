@@ -12,6 +12,7 @@ export interface UiPrefs {
   dock: { open: boolean; h: number };
   licence: string;
   role: string;
+  startOnTemplates: boolean;
 }
 
 const KEY = 'formpromo.ui';
@@ -24,6 +25,7 @@ export const DEFAULTS: UiPrefs = {
   dock: { open: false, h: 280 },
   licence: '',
   role: '',
+  startOnTemplates: true,
 };
 
 function read(): UiPrefs {
@@ -35,6 +37,7 @@ function read(): UiPrefs {
       ...structuredClone(DEFAULTS),
       ...j,
       page: PAGES.includes(j.page as PageId) ? (j.page as PageId) : DEFAULTS.page,
+      startOnTemplates: j.startOnTemplates !== false,
       selection: { ...DEFAULTS.selection, ...(j.selection ?? {}) },
       dock: { ...DEFAULTS.dock, ...(j.dock ?? {}) },
     };
