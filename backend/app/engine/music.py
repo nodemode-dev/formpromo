@@ -80,6 +80,44 @@ def cut_bed(ref: str, track_id: str, cut: str, seconds: float, replace: bool = F
     return {"track": track_id, "cut": cut, "file": str(out), **track["beds"][cut]}
 
 
+def end_on_hit(ref: str, track_id: str, cut: str) -> dict:
+    from . import kits
+    kit, folder = kits.load(ref)
+    track = next((t for t in kit.get("music", []) if t["id"] == track_id), None)
+    if track is None:
+        raise EngineError(f"the kit has no track {track_id!r}")
+    whole, bed = track.get("beds", {}).get("master") or {}, track.get("beds", {}).get(cut)
+    if not bed:
+        raise EngineError(f"track {track_id!r} has no bed for cut {cut!r}")
+    marks, own = whole.get("markers") or {}, bed.get("markers") or {}
+    end_mark = marks.get("close") or marks.get("outro")
+    if end_mark is None or "hit" not in own or "close" not in own:
+        raise EngineError(f"ending on the hit needs the master's close and the cut's close and hit markers ({track_id!r}, {cut!r})")
+    assets = {a["id"]: a for a in kit["assets"]}
+    master, current = assets.get(whole.get("asset") or track.get("asset")), assets.get(bed["asset"])
+    if master is None or current is None:
+        raise EngineError(f"track {track_id!r}: a bed's asset is not in the kit")
+    seconds, keep, hit = float(bed["seconds"]), float(own["close"]), float(own["hit"])
+    xf = 0.04
+    t0 = end_mark - (hit - keep)
+    out = folder / "audio" / "beds" / f"{cut}__{track_id}__end.wav"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fade = min(1.5, (seconds - hit) / 2)
+    graph = (f"[0:a]atrim=0:{keep + xf:.4f},asetpts=PTS-STARTPTS[a];[1:a]atrim={t0:.4f}:{t0 + seconds - keep + 1:.4f},asetpts=PTS-STARTPTS[b];"
+             f"[a][b]acrossfade=d={xf}:c1=qsin:c2=qsin,atrim=0:{seconds:.4f},apad=whole_dur={seconds:.4f},"
+             f"afade=t=out:st={seconds - fade:.4f}:d={fade:.4f},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[o]")
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str((folder / current["path"]).resolve()), "-i", str((folder / master["path"]).resolve()),
+                        "-filter_complex", graph, "-map", "[o]", "-c:a", "pcm_s24le", str(out)], capture_output=True, text=True)
+    if r.returncode:
+        raise EngineError(f"ffmpeg could not rebuild the ending: {r.stderr.strip()[-300:]}")
+    added = kits.add(ref, [str(out)], current.get("licence") or "Owner's music", in_place=True)
+    kit, folder = kits.load(ref)
+    track = next(t for t in kit["music"] if t["id"] == track_id)
+    track["beds"][cut] = {**track["beds"][cut], "asset": added[0]["id"]}
+    kits.save(kit, folder)
+    return {"track": track_id, "cut": cut, "file": str(out), "kept_until": keep, "close_at": hit, **track["beds"][cut]}
+
+
 def analyze(files: list[str]) -> None:
     paths = [str(Path(f).expanduser().resolve()) for f in files]
     missing = [p for p in paths if not Path(p).is_file()]

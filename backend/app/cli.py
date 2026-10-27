@@ -201,6 +201,12 @@ def music_cut(args) -> int:
     return 0
 
 
+def music_ending(args) -> int:
+    rows = [music.end_on_hit(args.kit, args.track, cut) for cut in args.cut]
+    _out(args, rows, "\n".join(f"{r['track']} {r['cut']}: the bed kept to {r['kept_until']:g} s, the track's close now lands on the hit at {r['close_at']:g} s" for r in rows))
+    return 0
+
+
 def music_analyze(args) -> int:
     music.analyze(args.files)
     return 0
@@ -268,6 +274,9 @@ def parser() -> argparse.ArgumentParser:
     s = mus.add_parser("cut", help="cut a track's bed for a template's cuts (or one cut of any length): drop1 a bar in, the hit near the end")
     s.add_argument("kit"); s.add_argument("--track", required=True); s.add_argument("--template"); s.add_argument("--cut"); s.add_argument("--seconds", type=float)
     s.add_argument("--replace", action="store_true"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=music_cut)
+    s = mus.add_parser("ending", help="rebuild a cut's bed so the music stays up after its close and the track's own close lands on the cut's hit")
+    s.add_argument("kit"); s.add_argument("--track", required=True); s.add_argument("--cut", required=True, action="append")
+    s.add_argument("--json", action="store_true"); s.set_defaults(fn=music_ending)
     s = mus.add_parser("analyze", help="beat grid, sections and energy of tracks (the pipeline's analyze.py and grid.py)"); s.add_argument("files", nargs="+")
     s.set_defaults(fn=music_analyze)
     return p
