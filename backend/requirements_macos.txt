@@ -1,2 +1,5 @@
 jsonschema
 pillow
+fastapi
+uvicorn[standard]
+python-multipart
