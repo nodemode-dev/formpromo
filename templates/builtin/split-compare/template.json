@@ -1,0 +1,141 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "split-compare",
+  "name": "Split-screen comparison",
+  "description": "Two recordings side by side (or stacked in 9:16), each labelled, playing together under one line, then the price and the end card. The kit's roles compare-a and compare-b are the two takes.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 2,
+  "tags": [
+    "comparison",
+    "feature",
+    "product"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "compare-a",
+      "compare-b",
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "split": {
+      "type": "split-screen",
+      "act": "Compare",
+      "label": "Two takes side by side, labelled",
+      "slots": {
+        "title": {
+          "from": "info.copy.compare_title",
+          "fallback": "Side by side."
+        },
+        "left": {
+          "role": "compare-a"
+        },
+        "right": {
+          "role": "compare-b"
+        },
+        "left_label": {
+          "from": "info.copy.compare_a_label",
+          "fallback": "A"
+        },
+        "right_label": {
+          "from": "info.copy.compare_b_label",
+          "fallback": "B"
+        }
+      }
+    },
+    "price": {
+      "type": "headline",
+      "act": "Close",
+      "label": "The price, typed with the caret",
+      "slots": {
+        "title": {
+          "claim": "free"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "c20",
+      "label": "20-second cut",
+      "seconds": 20,
+      "sequence": [
+        {
+          "scene": "split",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "price",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "c12",
+      "label": "12-second cut",
+      "seconds": 12,
+      "sequence": [
+        {
+          "scene": "split",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    }
+  ]
+}

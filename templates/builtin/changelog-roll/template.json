@@ -1,0 +1,129 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "changelog-roll",
+  "name": "Changelog roll",
+  "description": "Every new thing in a release as a list: each line rising in with a NEW tag, the list rolling up when it is longer than the frame, then the price and the end card.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 2,
+  "tags": [
+    "release",
+    "changelog",
+    "update"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "roll": {
+      "type": "changelog",
+      "act": "Changelog",
+      "label": "Every feature's name as a list that rolls",
+      "slots": {
+        "title": {
+          "from": "info.copy.changelog_title",
+          "fallback": "Changelog"
+        },
+        "lines": {
+          "from": "info.features.title"
+        }
+      }
+    },
+    "price": {
+      "type": "headline",
+      "act": "Close",
+      "label": "The price, typed with the caret",
+      "slots": {
+        "title": {
+          "claim": "free"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "r15",
+      "label": "15-second cut",
+      "seconds": 15,
+      "sequence": [
+        {
+          "scene": "roll",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "price",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "r10",
+      "label": "10-second cut",
+      "seconds": 10,
+      "sequence": [
+        {
+          "scene": "roll",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    }
+  ]
+}

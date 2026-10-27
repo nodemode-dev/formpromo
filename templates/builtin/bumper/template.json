@@ -1,0 +1,85 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "bumper",
+  "name": "Bumper",
+  "description": "Six seconds for the start or end of a video: the product's results flashing on the beat, then the logo landing on the hit with the name and maker.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 2,
+  "tags": [
+    "bumper",
+    "brand",
+    "short"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "bump": {
+      "type": "bumper",
+      "act": "Bumper",
+      "label": "Results flashing on the beat, then the logo",
+      "slots": {
+        "stills": {
+          "role": "features.take",
+          "many": true
+        },
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "u6",
+      "label": "6-second bumper",
+      "seconds": 6,
+      "sequence": [
+        {
+          "scene": "bump",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "u4",
+      "label": "4-second bumper",
+      "seconds": 4,
+      "sequence": [
+        {
+          "scene": "bump",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    }
+  ]
+}

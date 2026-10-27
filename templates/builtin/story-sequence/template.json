@@ -1,0 +1,122 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "story-sequence",
+  "name": "Story sequence",
+  "description": "Five full-bleed story frames for 9:16: each feature's take filling the screen, the progress segments filling along the top, its name big at the bottom, then the end card.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 2,
+  "tags": [
+    "story",
+    "social",
+    "vertical"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "9:16"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "frame": {
+      "type": "story-frame",
+      "act": "Story",
+      "label": "One full-bleed frame with progress segments",
+      "slots": {
+        "take": {
+          "role": "item.take"
+        },
+        "title": {
+          "from": "item.title"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "y15",
+      "label": "Five frames, 15 seconds",
+      "seconds": 15,
+      "sequence": [
+        {
+          "scene": "frame",
+          "each": "info.features",
+          "limit": 5,
+          "per_item": {
+            "ideal": 1,
+            "min": 1
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "y10",
+      "label": "Three frames, 10 seconds",
+      "seconds": 10,
+      "sequence": [
+        {
+          "scene": "frame",
+          "each": "info.features",
+          "limit": 3,
+          "per_item": {
+            "ideal": 1,
+            "min": 1
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    }
+  ]
+}

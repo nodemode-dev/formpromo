@@ -1,0 +1,115 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "countdown",
+  "name": "Countdown to launch",
+  "description": "The days before a launch: big numerals counting down on the beat, a ring pulsing with each, then the line and the address on the hit, and the end card.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 2,
+  "tags": [
+    "launch",
+    "teaser",
+    "social"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "count": {
+      "type": "countdown",
+      "act": "Count",
+      "label": "Numerals counting down on the beat, then the line",
+      "params": {
+        "from": 3
+      },
+      "slots": {
+        "title": {
+          "from": "info.copy.countdown_title",
+          "fallback": "Almost here."
+        },
+        "sub": {
+          "from": "info.product.url"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "d12",
+      "label": "12-second countdown",
+      "seconds": 12,
+      "sequence": [
+        {
+          "scene": "count",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "d8",
+      "label": "8-second countdown",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "count",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

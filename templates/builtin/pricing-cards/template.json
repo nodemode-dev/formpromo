@@ -1,0 +1,120 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "pricing-cards",
+  "name": "Pricing or plan cards",
+  "description": "The plan as a card: its name, the price from the kit's claim, everything included ticked off one line at a time, a button, then the end card.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 2,
+  "tags": [
+    "pricing",
+    "plan",
+    "product"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "plan": {
+      "type": "plan-card",
+      "act": "Plan",
+      "label": "The plan card with everything included",
+      "slots": {
+        "plan": {
+          "from": "info.copy.plan_name",
+          "fallback": "Everything included"
+        },
+        "price": {
+          "claim": "free"
+        },
+        "lines": {
+          "from": "info.features.title"
+        },
+        "cta": {
+          "from": "info.copy.cta",
+          "fallback": "Get started"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "p12",
+      "label": "12-second cut",
+      "seconds": 12,
+      "sequence": [
+        {
+          "scene": "plan",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "p8",
+      "label": "8-second cut",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "plan",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

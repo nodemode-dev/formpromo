@@ -1,0 +1,112 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "kinetic-quote",
+  "name": "Kinetic type quote",
+  "description": "One sourced sentence set big: a quote mark, the words rising one after another with the longest word in the accent, who said it, then the end card. The kit's claim `quote` is the sentence.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 2,
+  "tags": [
+    "type",
+    "quote",
+    "social"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "quote": {
+      "type": "quote",
+      "act": "Quote",
+      "label": "The sentence, word by word",
+      "slots": {
+        "quote": {
+          "claim": "quote"
+        },
+        "by": {
+          "from": "info.copy.quote_by",
+          "fallback": ""
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "q12",
+      "label": "12-second cut",
+      "seconds": 12,
+      "sequence": [
+        {
+          "scene": "quote",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "label": "8-second cut",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "quote",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

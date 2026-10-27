@@ -1,0 +1,112 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "stat-reveal",
+  "name": "Stat and number reveal",
+  "description": "One number that matters, counting up to its value and landing on the hit, its label rising under it, then the end card. The kit's claim `stat` carries the number and its source.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 2,
+  "tags": [
+    "stat",
+    "number",
+    "social"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "stat": {
+      "type": "stat",
+      "act": "Stat",
+      "label": "The number counting up, its label under it",
+      "slots": {
+        "stat": {
+          "claim": "stat"
+        },
+        "label": {
+          "from": "info.copy.stat_label",
+          "fallback": ""
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "x10",
+      "label": "10-second cut",
+      "seconds": 10,
+      "sequence": [
+        {
+          "scene": "stat",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "x6",
+      "label": "6-second cut",
+      "seconds": 6,
+      "sequence": [
+        {
+          "scene": "stat",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

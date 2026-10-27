@@ -1,0 +1,124 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "device-turntable",
+  "name": "Device mockup turntable",
+  "description": "The product on a screen in a generic laptop, turning slowly from one side to the other while the take plays on it, its name under it. One or two features, then the end card.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 2,
+  "tags": [
+    "device",
+    "mockup",
+    "product"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "device": {
+      "type": "device",
+      "act": "Device",
+      "label": "The take on a turning laptop",
+      "slots": {
+        "take": {
+          "role": "item.take"
+        },
+        "title": {
+          "from": "item.title"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "m16",
+      "label": "16-second cut, two features",
+      "seconds": 16,
+      "sequence": [
+        {
+          "scene": "device",
+          "each": "info.features",
+          "limit": 2,
+          "per_item": {
+            "ideal": 3,
+            "min": 2
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "m8",
+      "label": "8-second cut",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "device",
+          "each": "info.features",
+          "limit": 1,
+          "per_item": {
+            "ideal": 2,
+            "min": 2
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    }
+  ]
+}

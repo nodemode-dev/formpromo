@@ -1,0 +1,124 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "event-promo",
+  "name": "Event or webinar promo",
+  "description": "An event announced over the backdrop: a Live pill, the event's name, when and where rising one after another, then the end card. Event wording comes from the kit's copy (event_title, event_when, event_where).",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 2,
+  "tags": [
+    "event",
+    "webinar",
+    "announcement"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "backdrop",
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "event": {
+      "type": "event-card",
+      "act": "Event",
+      "label": "The event's name, when and where over the backdrop",
+      "slots": {
+        "backdrop": {
+          "role": "backdrop"
+        },
+        "kicker": {
+          "text": "Live"
+        },
+        "title": {
+          "from": "info.copy.event_title",
+          "fallback": "Your event name"
+        },
+        "when": {
+          "from": "info.copy.event_when",
+          "fallback": "Date and time"
+        },
+        "where": {
+          "from": "info.copy.event_where",
+          "fallback": "Place or link"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "ev15",
+      "label": "15-second cut",
+      "seconds": 15,
+      "sequence": [
+        {
+          "scene": "event",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev8",
+      "label": "8-second cut",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "event",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

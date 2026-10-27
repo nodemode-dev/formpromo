@@ -1,0 +1,124 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "carousel",
+  "name": "Carousel slideshow",
+  "description": "A swipeable carousel as a film, square first: each feature's result slides in as a card with its name under it and the page dots stretching to show where you are, then the end card.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 2,
+  "tags": [
+    "carousel",
+    "social",
+    "square"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "1:1",
+    "9:16",
+    "16:9"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "slide": {
+      "type": "slide",
+      "act": "Slides",
+      "label": "One feature's result as a sliding card",
+      "slots": {
+        "take": {
+          "role": "item.take"
+        },
+        "title": {
+          "from": "item.title"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "k15",
+      "label": "Five slides, 15 seconds",
+      "seconds": 15,
+      "sequence": [
+        {
+          "scene": "slide",
+          "each": "info.features",
+          "limit": 5,
+          "per_item": {
+            "ideal": 1,
+            "min": 1
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "k9",
+      "label": "Three slides, 9 seconds",
+      "seconds": 9,
+      "sequence": [
+        {
+          "scene": "slide",
+          "each": "info.features",
+          "limit": 3,
+          "per_item": {
+            "ideal": 1,
+            "min": 1
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

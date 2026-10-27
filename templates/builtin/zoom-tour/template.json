@@ -1,0 +1,124 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "zoom-tour",
+  "name": "Screen-recording zoom tour",
+  "description": "A guided tour of one recording: the camera flying to each control as it is clicked, the control's name in a pill at the bottom, the feature's name at the top, then the end card.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 2,
+  "tags": [
+    "tour",
+    "walkthrough",
+    "feature"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "tour": {
+      "type": "zoom-tour",
+      "act": "Tour",
+      "label": "One take with the camera on each click and its name",
+      "slots": {
+        "take": {
+          "role": "item.take"
+        },
+        "title": {
+          "from": "item.title"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "z20",
+      "label": "20-second tour, two features",
+      "seconds": 20,
+      "sequence": [
+        {
+          "scene": "tour",
+          "each": "info.features",
+          "limit": 2,
+          "per_item": {
+            "ideal": 4,
+            "min": 3
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "z10",
+      "label": "10-second tour",
+      "seconds": 10,
+      "sequence": [
+        {
+          "scene": "tour",
+          "each": "info.features",
+          "limit": 1,
+          "per_item": {
+            "ideal": 4,
+            "min": 3
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}
