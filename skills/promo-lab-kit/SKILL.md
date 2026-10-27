@@ -7,7 +7,7 @@ description: Builds music-synced product promo films for form* family apps (form
 
 The method behind the formvis promo, generalised. A promo here is a program: the app is recorded frame by frame, the music fixes every cut, and one HTML timeline renders the film deterministically. Nothing is screen-recorded, nothing is drawn that the app can show itself, and every on-screen claim comes from the app's own docs.
 
-The repo is `form_promo_lab`; paths below are relative to its root. Read `README.md` § Workspace paths before running anything, because the scripts still read fixed workspace roots.
+The repo is `formpromo`; paths below are relative to its root. Read `README.md` § Paths before running anything: every root the scripts read comes from `formpromo.config.json` (or `FORMPROMO_WORKSPACE`), and `python3 pipeline/config.py <root>` shows where each one resolves.
 
 ## Routing
 

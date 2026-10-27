@@ -2,11 +2,11 @@
   <img src="brand/formpromo_icon_macos.png" width="160" height="160" alt="FormPromo app icon">
 </p>
 
-# form_promo_lab
+# FormPromo
 
 ![version](https://img.shields.io/badge/version-v1.1.0-f97316) ![license](https://img.shields.io/badge/license-GPL--3.0-3A7BFF)
 
-The pipeline that made the formvis promo films (2:19, 67 s, 26 s, music-synced, 1080p and 4K), kept so the same method builds promos for any form* family app. Every shot is the real app, recorded frame by frame in headless Chromium; the edit is a deterministic HTML timeline rendered frame by frame; the music decides every cut.
+FormPromo is becoming the Form family's promo app: a kit of your images, video, music, style and claims, a template, a preview, and a real FormCut or FormVFX project at the end. Today this repo holds the pipeline that made the formvis promo films (2:19, 67 s, 26 s, music-synced, 1080p and 4K), kept so the same method builds promos for any form* family app. Every shot is the real app, recorded frame by frame in headless Chromium; the edit is a deterministic HTML timeline rendered frame by frame; the music decides every cut.
 
 Load the skill first: `skills/promo-lab-kit/SKILL.md`.
 
@@ -15,6 +15,8 @@ Load the skill first: `skills/promo-lab-kit/SKILL.md`.
 | Path | What it is |
 | --- | --- |
 | `skills/promo-lab-kit/` | The skill: director plus six sub-skills, one per stage |
+| `formpromo.config.json` | The workspace and every root the pipeline reads (see Paths) |
+| `pipeline/config.py` | Loads the config; `python3 pipeline/config.py <root>` prints one root. Each pipeline folder has an `fpconfig.py` that imports it |
 | `pipeline/capture/` | Playwright drivers that record the app: `lib.py` (stepped 4K capture, cursor, film clock), `shots/*.py` (one per take), `run_cc.py` + `pilot_*.py` (real Claude Code agent session), `start_servers.sh`, `record_all.sh` |
 | `pipeline/audio/` | Track analysis (`analyze.py`, `grid.py`, `bars.py`), bed building and splicing (`beds.py`, `conform.py`), per-version EDLs |
 | `pipeline/timeline/timeline.html` | The film: one page, `seekToFrame(f)`, every scene a pure function of the frame |
@@ -47,6 +49,7 @@ To regenerate the set after editing the master: `npx tauri icon brand/formpromo_
 
 ```bash
 pip install playwright pillow numpy --break-system-packages   # Chromium must exist; ffmpeg on PATH
+export FORMPROMO_WORKSPACE=~/promo-work        # or set "workspace" in formpromo.config.json
 python3 pipeline/render/build_versions.py      # shots + music markers -> data/versions.js
 python3 pipeline/render/prep.py 1              # 1080p assets (2 = 4K)
 python3 pipeline/render/intro.py 1 [image]     # placeholder plate, or the real intro image
@@ -54,17 +57,23 @@ python3 pipeline/render/render.py master__graphite-run --out out/master/frames
 python3 pipeline/render/encode.py master__graphite-run
 ```
 
-## Workspace paths
+## Paths
 
-The scripts were written in one workspace and still read these roots. Point them at the new app's equivalents (one hand edit per site) or recreate the layout:
+Every root the scripts read comes from `formpromo.config.json`. `workspace` defaults to `workspace/` in this repo (ignored by git); each root below is `{workspace}/<name>` unless you change it.
 
 | Root | Holds |
 | --- | --- |
-| `/home/claude/src/` | the app repo, the asset pack, the music |
-| `/home/claude/rec/[take]/` | recorded takes: `f/*.jpg`, `shot.json` |
-| `/home/claude/audio/beds/` | per-version music beds, `.wav` + `.json` markers |
-| `/home/claude/film/` | `assets/`, `data/`, `out/`, `archive/` for the render stage |
-| `/home/claude/deliver/` | final films and plans |
+| `src` | the asset pack (`assets/promo-assets_/`) and the music (`music/soundtracks_/`) |
+| `rec` | recorded takes: `[take]/f/*.jpg`, `shot.json` |
+| `audio` | track analysis, `beds/` (per-version `.wav` + `.json` markers), `edl/` |
+| `film` | the render stage: `assets/`, `data/`, `out/`, `archive/`, `logs/` |
+| `deliver` | final films, rushes and the shot-timing CSV (`music-beds/`) |
+| `capture` | the capture stage: `survey/`, `cc/` (Claude Code configs), `term/`, `logs/` |
+| `previz` | previz pages and their frames |
+| `app_repo` | the checkout of the app being promoted (default `src/formvis/formvis`) |
+| `app_logo` | the promoted app's logo SVG, copied into the film's assets |
+
+Overrides, strongest first: `FORMPROMO_<ROOT>` for one root (for example `FORMPROMO_DELIVER`), `FORMPROMO_WORKSPACE`, and `FORMPROMO_CONFIG` for another config file. The render and capture scripts also run from copies inside `film/` and `capture/`, as before; the `run_*.sh` and `record_all.sh` scripts set `FORMPROMO_REPO` for those copies, and you set it yourself when you run a copy by hand.
 
 ## License
 
