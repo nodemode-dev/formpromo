@@ -96,6 +96,9 @@ class Film(Output):
         cmd = ["python3", str(FILM / "render.py"), str(work), str(out)]
         if bed and Path(bed).is_file():
             cmd += ["--audio", str(bed)]
+        if options.get("sfx", True):
+            cmd += ["--sfx"]
+        cmd += ["--blur", str(int(options.get("blur") or 4))]
         if options.get("frames"):
             cmd += ["--frames", ",".join(str(int(f)) for f in options["frames"]), "--stills", str(work / "stills")]
         r = subprocess.run(cmd, capture_output=True, text=True)

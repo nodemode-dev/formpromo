@@ -98,8 +98,9 @@ function takeAt(take, tt) {
 }
 
 function productShot(scene, take, t0, dur, opts) {
-  const cw = PORTRAIT ? W * .92 : W * .86, ch = PORTRAIT ? H * .62 : cw * take.h / take.w;
-  const card = el('div', 'card', `left:${(W - cw) / 2}px;top:${(H - ch) / 2 + (opts.dy || 0)}px;width:${cw}px;height:${ch}px;` +
+  const cw = opts.w || (PORTRAIT ? W * .92 : W * .86), ch = opts.h || (PORTRAIT ? H * .62 : cw * take.h / take.w);
+  const cx = opts.x !== undefined ? opts.x : (W - cw) / 2, cy = opts.y !== undefined ? opts.y : (H - ch) / 2 + (opts.dy || 0);
+  const card = el('div', 'card', `left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;` +
     `border-radius:${18 * U}px;box-shadow:0 ${40 * U}px ${90 * U}px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.09)`);
   const img = el('img'); card.appendChild(img);
   const wrap = el('div', 'stage', `perspective:${2400 * U}px`); wrap.appendChild(card); scene.appendChild(wrap);
@@ -124,7 +125,7 @@ function productShot(scene, take, t0, dur, opts) {
     }
     return cur;
   }
-  return { card, update(t) {
+  return { card, clicks: clicks.map(c => t0 + c.at), update(t) {
     const lt = t - t0;
     const tt = Math.min(len, start + Math.max(0, lt) * rate);
     src(img, take.dir + '/' + takeAt(take, tt).file);
@@ -132,8 +133,8 @@ function productShot(scene, take, t0, dur, opts) {
     const vw = cw / s, vh = ch / s;
     const x = Math.min(Math.max(f.x - vw / 2, 0), take.w - vw), y = Math.min(Math.max(f.y - vh / 2, 0), take.h - vh);
     set(img, { width: take.w + 'px', height: take.h + 'px', transform: `scale(${s.toFixed(5)}) translate(${(-x).toFixed(2)}px,${(-y).toFixed(2)}px)` });
-    const e = spring(lt, 1.6, .9), settle = tw(lt, 0, visible, inOut2);
-    set(card, { transform: `translateY(${((1 - e) * 60 * U).toFixed(2)}px) rotateY(${lerp(-7, -1.2, settle).toFixed(3)}deg) rotateX(${lerp(3, .5, settle).toFixed(3)}deg) scale(${lerp(.94, 1, e).toFixed(4)})` });
+    const e = spring(lt, 1.6, .9), settle = tw(lt, 0, visible, inOut2), side = opts.from || 0;
+    set(card, { transform: `translate(${((1 - e) * side * 140 * U).toFixed(2)}px,${((1 - e) * (side ? 0 : 60) * U).toFixed(2)}px) rotateY(${lerp(side ? -12 : -7, -1.2, settle).toFixed(3)}deg) rotateX(${lerp(3, .5, settle).toFixed(3)}deg) scale(${lerp(.94, 1, e).toFixed(4)})` });
   } };
 }
 
@@ -156,9 +157,13 @@ B['app-reveal'] = (sh) => {
   const box = el('div', 'stage'); s.appendChild(box);
   const lead = words(box, slotText(sh, 'lead'), 46 * U, 500, { track: '-.01em' }); lead.line.style.top = H * .64 + 'px'; lead.line.style.color = 'var(--dim)';
   const name = words(box, slotText(sh, 'name') + ((sh.params && sh.params.name_suffix) || ''), 150 * U, 700); name.line.style.top = H * .69 + 'px';
-  return { root: s, update(t) { if (shot) shot.update(t); lead.rise(t, -.05, .06); name.rise(t, .08, .05); } };
+  return { root: s, cues: [{ t: 0, k: 'whoosh' }, { t: .1, k: 'boom' }], update(t) { if (shot) shot.update(t); lead.rise(t, -.05, .06); name.rise(t, .08, .05); } };
 };
+const FEATURE = new Set(['feature-card', 'take-card']);
 B['feature-card'] = B['take-card'] = (sh, i) => {
+  const ord = F.shots.slice(0, i).filter(x => FEATURE.has(x.type)).length;
+  const take0 = slotAsset(sh, 'take');
+  if (ord % 2 === 1 && take0 && take0.frames) return B['feature-split'](sh, i, take0);
   const s = el('div', 'scene'); ground(s, i);
   const dur = sh.frames / FPS, card = Math.min(1.0, Math.max(.6, dur * .28));
   const title = slotText(sh, 'title') || slotText(sh, 'name');
@@ -167,10 +172,32 @@ B['feature-card'] = B['take-card'] = (sh, i) => {
   const take = slotAsset(sh, 'take');
   const prod = el('div', 'stage'); s.appendChild(prod);
   const shot = take && take.frames ? productShot(prod, take, card, dur - card, {}) : null;
-  return { root: s, update(t) {
+  return { root: s, cues: [{ t: 0, k: 'whoosh' }].concat(shot ? [{ t: card, k: 'cut' }] : [], shot ? shot.clicks.map(c => ({ t: c, k: 'click' })) : []), update(t) {
     const inProduct = t >= card && shot;
     set(typeBox, { display: inProduct ? 'none' : 'block' }); set(prod, { display: inProduct ? 'block' : 'none' });
     if (!inProduct) big.rise(t, -.1, .07); else shot.update(t);
+  } };
+};
+B['feature-split'] = (sh, i, take) => {
+  const s = el('div', 'scene'); ground(s, i + 1);
+  const dur = sh.frames / FPS, enter = .14;
+  const title = slotText(sh, 'title') || slotText(sh, 'name');
+  const box = el('div', 'stage'); s.appendChild(box);
+  const big = words(box, title, (PORTRAIT ? 96 : 92) * U, 700, { accentLast: true });
+  const st = big.line.style; st.whiteSpace = 'normal'; st.textWrap = 'balance'; st.marginTop = '0';
+  let geo;
+  if (PORTRAIT) {
+    st.left = W * .07 + 'px'; st.right = W * .07 + 'px'; st.top = H * .13 + 'px';
+    geo = { w: W * .92, h: H * .5, x: W * .04, y: H * .33, from: 0 };
+  } else {
+    st.left = W * .055 + 'px'; st.right = 'auto'; st.width = W * .29 + 'px'; st.textAlign = 'left';
+    const w = W * .6, h = w * take.h / take.w;
+    st.top = (H / 2 - 110 * U) + 'px';
+    geo = { w, h, x: W * .37, y: (H - h) / 2, from: 1 };
+  }
+  const shot = productShot(s, take, enter, dur - enter, geo);
+  return { root: s, cues: [{ t: 0, k: 'whoosh' }, { t: enter, k: 'swish' }].concat(shot.clicks.map(c => ({ t: c, k: 'click' }))), update(t) {
+    big.rise(t, -.1, .07); shot.update(t);
   } };
 };
 B['headline'] = (sh, i) => {
@@ -181,13 +208,14 @@ B['headline'] = (sh, i) => {
     const big = words(box, slotText(sh, 'title'), (PORTRAIT ? 104 : 124) * U, 700, { accentLast: true });
     big.line.style.top = (H / 2 - 72 * U) + 'px';
     if (PORTRAIT) { big.line.style.whiteSpace = 'normal'; big.line.style.padding = `0 ${W * .07}px`; }
-    return { root: s, update(t) { big.rise(t, -.1, .075); } };
+    return { root: s, cues: [{ t: 0, k: 'whoosh' }], update(t) { big.rise(t, -.1, .075); } };
   }
   const s = el('div', 'scene'); s.appendChild(el('div', 'glow'));
   const node = el('div', 'line', `top:${(PORTRAIT ? H * .44 : 430 * U)}px;font-size:${(PORTRAIT ? 96 : 120) * U}px;font-weight:700;letter-spacing:-.035em`);
   s.appendChild(node);
   const text = slotText(sh, 'title');
-  return { root: s, update(t) {
+  const ticks = [...text].map((c, k) => c === ' ' ? null : { t: k / FPS, k: 'tick' }).filter(Boolean);
+  return { root: s, cues: ticks, update(t) {
     const lf = Math.round(t * FPS), n = Math.max(0, Math.min(text.length, lf));
     const done = lf >= text.length;
     const blinkOn = !done || Math.floor((lf - text.length) / 15) % 2 === 0;
@@ -211,7 +239,7 @@ B['end-card'] = (sh) => {
   const durF = sh.frames, hitAbs = F.markers && F.markers.hit !== undefined ? Math.round(F.markers.hit * FPS) - sh.start : -1;
   const hit = hitAbs > 6 && hitAbs < durF ? hitAbs : -1;
   const twf = (lf, a, d, e) => tw(lf, a, d, e);
-  return { root: s, update(t) {
+  return { root: s, cues: [{ t: 0, k: 'swell' }].concat(hit >= 0 ? [{ t: hit / FPS, k: 'boom' }] : []), update(t) {
     const lf = t * FPS;
     const a = twf(lf, 0, 14, cubicOut);
     const pulse = hit >= 0 ? .07 * Math.sin(Math.PI * twf(lf, hit, 12)) : 0;
@@ -258,6 +286,9 @@ window.seekToFrame = async (f) => {
   await document.fonts.ready;
 };
 window.FILM_FRAMES = F.frames;
+window.filmCuts = scenes.map(x => x.a);
+window.filmCues = () => scenes.flatMap(x => (x.b.cues || []).map(c => ({ t: +(x.a / FPS + c.t).toFixed(4), k: c.k })))
+  .filter(c => c.t >= 0 && c.t < F.frames / FPS).sort((p, q) => p.t - q.t);
 window.filmReady = Promise.all(pending.splice(0)).then(() => document.fonts.ready);
 </script>
 </body></html>
