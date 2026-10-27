@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "formpromo": {
+      "command": "${workspaceFolder}/formpromo",
+      "args": ["mcp"]
+    }
+  }
+}

@@ -1,0 +1,158 @@
+# FormPromo MCP tools
+
+Generated from the FormPromo engine by `./formpromo agents sync`; do not edit by hand.
+
+19 tools on the `formpromo` server. Read-only tools never ask the person; every other tool asks once per agent per session in the FormPromo window while the policy is ask, and the ones marked always asks ask every time.
+
+## Contents
+
+`status` `kit_list` `kit_get` `kit_create` `kit_add_assets` `kit_set_info` `kit_set_style` `kit_check` `music_beds` `template_list` `template_describe` `template_check` `template_create` `template_duplicate` `template_update` `template_export` `template_import` `build` `approval_status` · Prompts
+
+## status
+
+FormPromo's version, its roots, the kits and the templates on this computer.
+
+Kind: read-only.
+
+## kit_list
+
+Every kit in the kits root, with its product and how many assets and claims it has.
+
+Kind: read-only.
+
+## kit_get
+
+A kit's whole document (info, claims, style, assets, music, targets).
+
+Kind: read-only.
+
+Arguments: `kit` (string).
+
+## kit_create
+
+Create an empty kit in the kits root.
+
+Kind: changes things.
+
+Arguments: `id` (string); `name?` (string); `product?` (string).
+
+## kit_add_assets
+
+Ingest files or take folders into a kit: copied in, hashed, probed and thumbnailed. A file already in the kit is reported, not added twice.
+
+Kind: changes things.
+
+Arguments: `kit` (string); `paths` (array of string); `licence` (string); `role?` (string); `credit?` (string); `in_place?` (boolean): Record the files where they are instead of copying them in.
+
+## kit_set_info
+
+Merge fields into a kit's info (product, claims, copy, features, platforms, cta). A list you send replaces that list.
+
+Kind: changes things.
+
+Arguments: `kit` (string); `info` (object).
+
+## kit_set_style
+
+Merge fields into a kit's style (palette, type, motion, safe_area).
+
+Kind: changes things.
+
+Arguments: `kit` (string); `style` (object).
+
+## kit_check
+
+Validate a kit: errors stop a build, notes are warnings (files not in place, claims under check).
+
+Kind: read-only.
+
+Arguments: `kit` (string); `deep?` (boolean).
+
+## music_beds
+
+A kit's music beds per cut, with their bars and markers in seconds.
+
+Kind: read-only.
+
+Arguments: `kit` (string).
+
+## template_list
+
+Built-in and user templates, with their cuts, aspects and outputs.
+
+Kind: read-only.
+
+## template_describe
+
+A template's whole document: needs, scenes with their slot bindings, and each cut's sequence.
+
+Kind: read-only.
+
+Arguments: `template` (string).
+
+## template_check
+
+Validate a template.
+
+Kind: read-only.
+
+Arguments: `template` (string).
+
+## template_create
+
+Create a blank user template.
+
+Kind: changes things.
+
+Arguments: `id` (string); `name?` (string).
+
+## template_duplicate
+
+Copy a template (built in or user) to a new user template.
+
+Kind: changes things.
+
+Arguments: `source` (string); `id` (string); `name?` (string).
+
+## template_update
+
+Replace a user template's document. Built-in templates cannot be changed. Asks the person every time.
+
+Kind: changes things, always asks.
+
+Arguments: `template` (string); `document` (object).
+
+## template_export
+
+Write a template as a .fptemplate file.
+
+Kind: changes things.
+
+Arguments: `template` (string); `out?` (string).
+
+## template_import
+
+Add a .fptemplate file as a user template. With replace, an existing user template of the same id is replaced (asks every time).
+
+Kind: changes things, always asks.
+
+Arguments: `file` (string); `replace?` (boolean).
+
+## build
+
+Resolve a kit and a template into a promo document for one cut (and track): shots with frames and filled slots. Saved beside the kit; stage also adds it to the preview's documents.
+
+Kind: changes things.
+
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `stage?` (boolean).
+
+## approval_status
+
+Whether outside agents are asked, allowed or blocked, and which are approved for this session.
+
+Kind: read-only.
+
+## Prompts
+
+- `workflow`: Kits, claims, templates and builds, step by step.
+

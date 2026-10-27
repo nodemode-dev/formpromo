@@ -1,0 +1,26 @@
+---
+name: engine-and-contracts
+description: Changing FormPromo's engine or its kit, template and promo document contracts without breaking the resolver.
+---
+
+# Engine and contracts
+
+## Before editing
+
+Read `backend/HASHOUT_LOG.md` (the resolver's span, fit, fill, slack and silent-bed rules) and `contracts/README.md`.
+
+## Changing a contract
+
+1. Edit the schema, then the README rule that explains it, in the same change.
+2. Keep `format_version` 1 unless an existing valid document would stop validating; a new optional field does not bump it.
+3. Validate every example: `examples/formvis-launch/kit.json`, `templates/builtin/*/template.json`, and the expected document.
+
+## Changing the resolver
+
+- Timing is in seconds until the last step; each boundary is rounded to a frame from its own time, and the last shot ends on the bed's frame count.
+- Fitting is conform.py's `fit_cards` with its rules read from the kit (drop order, grow order, minimums). Do not special-case ids.
+- Check: the 26 s Graphite Run build equals the expected document, and the twelve v1.1.0 versions compare as they did (nine identical; three masters differ by conform.py's per-track rules).
+
+## Changing ingest, kits or templates
+
+Assets need a licence; duplicates are found by SHA-256; built-in template ids are reserved; `.fptemplate` export stays byte-reproducible (stored entries, fixed date, sorted keys), and import accepts only `template.json`, `poster.webp` and `media/`.

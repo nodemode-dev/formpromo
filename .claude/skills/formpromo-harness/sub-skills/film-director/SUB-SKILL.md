@@ -1,6 +1,6 @@
 ---
-name: director
-description: Plans a form* promo: acts, shot list, claims, previz, decisions; use for any new or unscoped promo.
+name: film-director
+description: "Plans a recorded-app promo film the way the formvis films were made: acts, shot list, claims, previz, decisions."
 ---
 
 # Director
