@@ -1,0 +1,169 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "whats-new",
+  "name": "What's new",
+  "description": "Release notes as a film: the release line, then each new feature as a card and its take with the camera on each click, alternating layouts, the price and the end card.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 1,
+  "tags": [
+    "release",
+    "update",
+    "product"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "title": {
+      "type": "headline",
+      "act": "Open",
+      "label": "The release line",
+      "slots": {
+        "title": {
+          "from": "info.copy.whats_new_title",
+          "fallback": "What's new."
+        }
+      }
+    },
+    "feature": {
+      "type": "feature-card",
+      "act": "Features",
+      "label": "One feature: its name on a card, then its take with the camera on each click",
+      "slots": {
+        "title": {
+          "from": "item.title"
+        },
+        "take": {
+          "role": "item.take"
+        }
+      }
+    },
+    "price": {
+      "type": "headline",
+      "act": "Close",
+      "label": "The price, typed with the caret",
+      "slots": {
+        "title": {
+          "claim": "free"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "n30",
+      "label": "30-second cut, up to five features",
+      "seconds": 30,
+      "sequence": [
+        {
+          "scene": "title",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "feature",
+          "each": "info.features",
+          "limit": 5,
+          "per_item": {
+            "ideal": 2,
+            "min": 2
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "price",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "n15",
+      "label": "15-second cut, up to three features",
+      "seconds": 15,
+      "sequence": [
+        {
+          "scene": "title",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "feature",
+          "each": "info.features",
+          "limit": 3,
+          "per_item": {
+            "ideal": 1,
+            "min": 1
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "price",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    }
+  ]
+}

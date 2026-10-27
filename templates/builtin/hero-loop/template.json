@@ -1,0 +1,74 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "hero-loop",
+  "name": "Store and landing hero loop",
+  "description": "A seamless loop for a landing page or store listing: the product's results crossfading in one floating card that orbits slowly over a drifting ground. No words, no sound needed; the last frame meets the first.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 1,
+  "tags": [
+    "loop",
+    "web",
+    "hero",
+    "silent"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "1:1",
+    "9:16"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [],
+    "lists": [
+      "features"
+    ]
+  },
+  "scenes": {
+    "loop": {
+      "type": "hero-loop",
+      "act": "Loop",
+      "label": "Results crossfading in an orbiting card",
+      "slots": {
+        "stills": {
+          "role": "features.take",
+          "many": true
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "o8",
+      "label": "8-second loop",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "loop",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "o12",
+      "label": "12-second loop",
+      "seconds": 12,
+      "sequence": [
+        {
+          "scene": "loop",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    }
+  ]
+}

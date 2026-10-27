@@ -1,0 +1,172 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "agent-act",
+  "name": "Agent act",
+  "description": "An AI agent doing the work in the app: a terminal typing the agent's steps beside the recorded session, the camera on each click, a session tag, then who stays in control, the price and the end card. Needs a take recorded with an agent at work (role agent-take).",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 1,
+  "tags": [
+    "agents",
+    "product",
+    "feature"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "agent-take",
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "lead": {
+      "type": "headline",
+      "act": "Open",
+      "label": "Who does the work",
+      "slots": {
+        "title": {
+          "from": "info.copy.agents_title",
+          "fallback": "Your agent does the work."
+        }
+      }
+    },
+    "session": {
+      "type": "agent-session",
+      "act": "Agent",
+      "label": "The agent's steps typed in a terminal beside the recorded session",
+      "slots": {
+        "take": {
+          "role": "agent-take"
+        },
+        "log": {
+          "from": "info.copy.agent_log",
+          "fallback": "> open the picture\n> remove the background\n> add a warm grade\n> export for every size"
+        },
+        "tag": {
+          "from": "info.copy.session_tag",
+          "fallback": "Real session, sped up"
+        }
+      }
+    },
+    "control": {
+      "type": "headline",
+      "act": "Agent",
+      "label": "Who stays in control",
+      "slots": {
+        "title": {
+          "from": "info.copy.control_title",
+          "fallback": "You stay in control."
+        }
+      }
+    },
+    "price": {
+      "type": "headline",
+      "act": "Close",
+      "label": "The price, typed with the caret",
+      "slots": {
+        "title": {
+          "claim": "free"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "a30",
+      "label": "30-second cut",
+      "seconds": 30,
+      "sequence": [
+        {
+          "scene": "lead",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "session",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "control",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "price",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "a15",
+      "label": "15-second cut",
+      "seconds": 15,
+      "sequence": [
+        {
+          "scene": "session",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "price",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    }
+  ]
+}

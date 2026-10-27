@@ -1,0 +1,164 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "social-teaser",
+  "name": "Social vertical teaser",
+  "description": "Fifteen seconds for a feed: a hook in the first second, three features cut fast with the camera on each click, the price and the end card. Vertical first.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 1,
+  "tags": [
+    "social",
+    "teaser",
+    "short",
+    "vertical"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "9:16",
+    "1:1",
+    "16:9"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "hook": {
+      "type": "headline",
+      "act": "Hook",
+      "label": "The hook",
+      "slots": {
+        "title": {
+          "from": "info.copy.teaser_hook",
+          "fallback": "Watch this."
+        }
+      }
+    },
+    "feature": {
+      "type": "feature-card",
+      "act": "Features",
+      "label": "One feature: its name on a card, then its take with the camera on each click",
+      "slots": {
+        "title": {
+          "from": "item.title"
+        },
+        "take": {
+          "role": "item.take"
+        }
+      }
+    },
+    "price": {
+      "type": "headline",
+      "act": "Close",
+      "label": "The price, typed with the caret",
+      "slots": {
+        "title": {
+          "claim": "free"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "v15",
+      "label": "15-second teaser",
+      "seconds": 15,
+      "sequence": [
+        {
+          "scene": "hook",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "feature",
+          "each": "info.features",
+          "limit": 3,
+          "per_item": {
+            "ideal": 1,
+            "min": 1
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "price",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "v10",
+      "label": "10-second teaser",
+      "seconds": 10,
+      "sequence": [
+        {
+          "scene": "hook",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "feature",
+          "each": "info.features",
+          "limit": 2,
+          "per_item": {
+            "ideal": 1,
+            "min": 1
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

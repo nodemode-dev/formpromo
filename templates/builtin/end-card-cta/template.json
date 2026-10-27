@@ -1,0 +1,106 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "end-card-cta",
+  "name": "End card and CTA",
+  "description": "The close on its own, to put after any edit: the price typed with the caret, then the end card with a call to action under the address.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 1,
+  "tags": [
+    "close",
+    "cta",
+    "brand"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "price": {
+      "type": "headline",
+      "act": "Close",
+      "label": "The price, typed with the caret",
+      "slots": {
+        "title": {
+          "claim": "free"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address, licence and a call to action",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        },
+        "cta": {
+          "from": "info.copy.cta",
+          "fallback": "Get started"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "e8",
+      "label": "8-second close",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "price",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "label": "5-second end card",
+      "seconds": 5,
+      "sequence": [
+        {
+          "scene": "end",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    }
+  ]
+}

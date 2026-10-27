@@ -1,0 +1,157 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "how-it-works",
+  "name": "Three-step how it works",
+  "description": "How it works in three steps: each step numbered in outline, its name held beside the take, the camera on each click, then the price and the end card.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 1,
+  "tags": [
+    "explainer",
+    "product",
+    "steps"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "title": {
+      "type": "headline",
+      "act": "Open",
+      "label": "The promise",
+      "slots": {
+        "title": {
+          "from": "info.copy.how_title",
+          "fallback": "How it works."
+        }
+      }
+    },
+    "step": {
+      "type": "step-card",
+      "act": "Steps",
+      "label": "One numbered step beside its take",
+      "slots": {
+        "title": {
+          "from": "item.title"
+        },
+        "take": {
+          "role": "item.take"
+        }
+      }
+    },
+    "price": {
+      "type": "headline",
+      "act": "Close",
+      "label": "The price, typed with the caret",
+      "slots": {
+        "title": {
+          "claim": "free"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "h20",
+      "label": "20-second cut",
+      "seconds": 20,
+      "sequence": [
+        {
+          "scene": "title",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "step",
+          "each": "info.features",
+          "limit": 3,
+          "per_item": {
+            "ideal": 2,
+            "min": 2
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "price",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "h12",
+      "label": "12-second cut",
+      "seconds": 12,
+      "sequence": [
+        {
+          "scene": "step",
+          "each": "info.features",
+          "limit": 3,
+          "per_item": {
+            "ideal": 1,
+            "min": 1
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 3
+          }
+        }
+      ]
+    }
+  ]
+}

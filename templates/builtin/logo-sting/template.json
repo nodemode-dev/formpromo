@@ -1,0 +1,80 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "logo-sting",
+  "name": "Logo sting",
+  "description": "Three to six seconds of the mark: the logo springs in on a hit with a ring and a halo, the name and maker rise under it, and it all settles out. For the head or tail of other films.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 1,
+  "tags": [
+    "brand",
+    "sting",
+    "short"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "sting": {
+      "type": "logo-sting",
+      "act": "Brand",
+      "label": "The logo on a hit, the name and maker rising",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "l4",
+      "label": "4-second sting",
+      "seconds": 4,
+      "sequence": [
+        {
+          "scene": "sting",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "l6",
+      "label": "6-second sting",
+      "seconds": 6,
+      "sequence": [
+        {
+          "scene": "sting",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    }
+  ]
+}

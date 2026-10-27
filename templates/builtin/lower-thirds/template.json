@@ -1,0 +1,91 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "lower-thirds",
+  "name": "Lower third and title pack",
+  "description": "Name a feature as it plays: each take full frame with a lower third (an accent bar, the feature's name and its sourced line) sliding in and out. Three in a row, to cut into other edits.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 1,
+  "tags": [
+    "titles",
+    "pack",
+    "feature"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "third": {
+      "type": "lower-third",
+      "act": "Titles",
+      "label": "A take full frame with its name and line in a lower third",
+      "slots": {
+        "take": {
+          "role": "item.take"
+        },
+        "title": {
+          "from": "item.title"
+        },
+        "sub": {
+          "claim": "item.claim"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "t12",
+      "label": "Three lower thirds, 12 seconds",
+      "seconds": 12,
+      "sequence": [
+        {
+          "scene": "third",
+          "each": "info.features",
+          "limit": 3,
+          "per_item": {
+            "ideal": 2,
+            "min": 2
+          },
+          "timing": {
+            "fit": "item"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "label": "One lower third, 4 seconds",
+      "seconds": 4,
+      "sequence": [
+        {
+          "scene": "third",
+          "each": "info.features",
+          "limit": 1,
+          "per_item": {
+            "ideal": 2,
+            "min": 2
+          },
+          "timing": {
+            "fit": "item"
+          }
+        }
+      ]
+    }
+  ]
+}
