@@ -24,6 +24,7 @@
 .tg-card { position: relative; display: flex; flex-direction: column; width: var(--tg-w); height: 326px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg-2); transition: border-color var(--t-fast); }
 .tg-card:hover { z-index: var(--z-raised); border-color: var(--line-strong); }
 .tg-card.is-current { border-color: var(--accent-line); }
+.tg-card:focus-visible { outline: none; box-shadow: var(--focus); }
 .tg-card.is-unfit .tg-poster { opacity: 0.55; }
 .tg-poster { position: relative; display: grid; place-items: center; flex: none; height: var(--tg-ph); background: var(--film-void); cursor: pointer; }
 .tg-frame { position: relative; width: min(100%, calc(var(--tg-ph) * var(--ar, 1.7778))); aspect-ratio: var(--ar, 1.7778); overflow: hidden; background: var(--bg-1); }

@@ -34,6 +34,13 @@ export type FormResult = Record<string, string | boolean>;
 let openCount = 0;
 export const anyDialogOpen = (): boolean => openCount > 0;
 
+export function holdOverlay(): () => void {
+  openCount += 1;
+  return () => {
+    openCount = Math.max(0, openCount - 1);
+  };
+}
+
 export class Dialogs {
   private readonly scrim: HTMLElement;
   private readonly box: HTMLElement;

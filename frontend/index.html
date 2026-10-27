@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-page="kits">
+<html lang="en" data-theme="dark" data-page="templates">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,7 +21,7 @@
       var pages = ['kits', 'style', 'info', 'templates', 'editor', 'preview', 'outputs', 'agents'];
       try {
         var s = JSON.parse(localStorage.getItem('formpromo.ui') || '{}');
-        if (s.page && pages.indexOf(s.page) >= 0) root.setAttribute('data-page', s.page);
+        if (s.startOnTemplates === false) root.setAttribute('data-page', s.page && pages.indexOf(s.page) >= 0 ? s.page : 'kits');
         var d = s.dock;
         if (d && d.open) {
           var h = Math.max(140, Math.min(Number(d.h) || 280, Math.round(window.innerHeight * 0.7)));
@@ -51,6 +51,7 @@
         <button type="button" class="rail-btn" data-page="agents" title="Agents" aria-label="Agents"><i data-icon="agents" data-size="20"></i><span class="rail-badge" hidden></span></button>
       </div>
       <div class="rail-foot">
+        <button type="button" class="rail-btn" id="rail-settings" data-settings="1" title="Settings" aria-label="Settings"><i data-icon="settings" data-size="20"></i></button>
         <button type="button" class="rail-btn" id="rail-terminal" data-dock="terminal" title="Terminal (Ctrl+J)" aria-label="Terminal"><i data-icon="terminal" data-size="20"></i></button>
         <span id="conn-dot" class="conn-dot" data-state="down" title="Connecting to the engine"></span>
       </div>

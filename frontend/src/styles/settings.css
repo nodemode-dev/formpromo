@@ -1,0 +1,6 @@
+.st { display: grid; gap: var(--space-3); }
+.st-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.st-text { display: grid; gap: var(--space-1); min-width: 0; }
+.st-text b { color: var(--text); font-size: var(--fs-13); font-weight: 600; }
+.st-text span { color: var(--text-3); font-size: var(--fs-12); }
+.st-sw { display: inline-flex; flex: none; }
