@@ -4,7 +4,7 @@
 
 # FormPromo
 
-![version](https://img.shields.io/badge/version-v1.7.5-f97316) ![license](https://img.shields.io/badge/license-GPL--3.0-3A7BFF)
+![version](https://img.shields.io/badge/version-v1.8.0-f97316) ![license](https://img.shields.io/badge/license-GPL--3.0-3A7BFF)
 
 FormPromo is becoming the Form family's promo app: a kit of your images, video, music, style and claims, a template, a preview, and a real FormCut or FormVFX project at the end. Today this repo holds the pipeline that made the formvis promo films (2:19, 67 s, 26 s, music-synced, 1080p and 4K), kept so the same method builds promos for any form* family app. Every shot is the real app, recorded frame by frame in headless Chromium; the edit is a deterministic HTML timeline rendered frame by frame; the music decides every cut.
 
@@ -21,7 +21,7 @@ Agents load `.claude/skills/formpromo-harness/SKILL.md` to make promos and `.cla
 | `formpromo.config.json` | The workspace and every root the pipeline reads (see Paths) |
 | `pipeline/config.py` | Loads the config; `python3 pipeline/config.py <root>` prints one root. Each pipeline folder has an `fpconfig.py` that imports it |
 | `contracts/` | The kit, template and promo document schemas, and their rules (`contracts/README.md`) |
-| `templates/builtin/` | The built-in templates, one folder each: `launch-film/` and `feature-spotlight/` so far |
+| `templates/builtin/` | The built-in templates, one folder each: the twelve of wave 1, catalogued in `templates/README.md` |
 | `backend/app/engine/outputs/` | Realising a build: `preview` (FormPromo's own timeline), `formcut` (a real `.fc`, written by FormCut), `formvfx` (a real `.fvxproj`, written by FormVFX), `formencoder` (delivery files, encoded and verified by FormEncoder) |
 | `examples/formvis-launch/` | The formvis launch films as a kit, and the expected document for the 26 s cut |
 | `backend/app/engine/` | The engine, no UI: ingest, kits, templates, the resolver, staging, music |
