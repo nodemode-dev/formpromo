@@ -1,0 +1,66 @@
+{
+ "name": "t-terminal",
+ "size": [
+  1600,
+  900
+ ],
+ "length_s": 7.4,
+ "events": [
+  {
+   "t": 0,
+   "kind": "click",
+   "x": 26,
+   "y": 848,
+   "label": "Terminal"
+  },
+  {
+   "t": 1.1,
+   "kind": "click",
+   "x": 1256,
+   "y": 616,
+   "label": "New shell"
+  }
+ ],
+ "frames": [
+  {
+   "file": "00000.jpg",
+   "t": 0,
+   "dur": 1.2,
+   "x": 26,
+   "y": 848,
+   "kind": "arrow"
+  },
+  {
+   "file": "00001.jpg",
+   "t": 1.2,
+   "dur": 1.2,
+   "x": 1256,
+   "y": 616,
+   "kind": "arrow"
+  },
+  {
+   "file": "00002.jpg",
+   "t": 2.4,
+   "dur": 1.4,
+   "x": 1256,
+   "y": 616,
+   "kind": "arrow"
+  },
+  {
+   "file": "00003.jpg",
+   "t": 3.8,
+   "dur": 1.6,
+   "x": 1256,
+   "y": 616,
+   "kind": "arrow"
+  },
+  {
+   "file": "00004.jpg",
+   "t": 5.4,
+   "dur": 2,
+   "x": 1256,
+   "y": 616,
+   "kind": "arrow"
+  }
+ ]
+}

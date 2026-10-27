@@ -11,6 +11,10 @@ from .paths import root
 SAMPLE = "formpromo-sample"
 WIDTH = 640
 AT = 0.4
+AT_FOR: dict[str, float] = {
+    "before-after": 0.3, "carousel": 0.3, "device-turntable": 0.5, "feature-spotlight": 0.3, "maker-intro": 0.2,
+    "milestones-timeline": 0.2, "photo-montage": 0.3, "social-teaser": 0.3, "stat-reveal": 0.3, "story-sequence": 0.6, "zoom-tour": 0.5,
+}
 
 
 def directory() -> Path:
@@ -37,11 +41,11 @@ def sample_kit(ref: str) -> tuple[dict, Path]:
         return kits.load(ref)
     except EngineError:
         raise EngineError(f"posters are drawn from a kit, and the kit {ref!r} is not in the kits folder ({root('kits')})"
-                          + ("; the sample kit is not shipped yet, so name another kit to draw them from" if ref == SAMPLE else "")) from None
+                          + ("; the sample kit ships in examples/formpromo-sample and this copy of FormPromo does not have it, so name another kit to draw them from" if ref == SAMPLE else "")) from None
 
 
 def render(tid: str, kit_ref: str = SAMPLE, cut: str | None = None, aspect: str | None = None,
-           progress: Callable[[int, int], None] | None = None, register: Callable | None = None) -> Path:
+           progress: Callable[[int, int], None] | None = None, register: Callable | None = None, at: float | None = None) -> Path:
     from . import resolve, templates
     from .outputs import film
     kit, kit_folder = sample_kit(kit_ref)
@@ -56,7 +60,7 @@ def render(tid: str, kit_ref: str = SAMPLE, cut: str | None = None, aspect: str 
     shutil.rmtree(work, ignore_errors=True)
     try:
         film.stage_film(doc, kit_folder, work)
-        frame = max(0, min(doc["frames"] - 1, round(doc["frames"] * AT)))
+        frame = max(0, min(doc["frames"] - 1, round(doc["frames"] * (AT_FOR.get(tid, AT) if at is None else at))))
         cmd = [*film.python(), str(film.FILM / "render.py"), str(work), str(work / "poster.mp4"), "--frames", str(frame), "--stills", str(work / "stills"), "--blur", "1"]
         code, report, tail = film.run(cmd, progress, register)
         still = next(iter(sorted((work / "stills").glob("*.png"))), None)
