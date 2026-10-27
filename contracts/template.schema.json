@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://formai.tools/formpromo/schema/v1/template.schema.json",
+  "title": "FormPromo template",
+  "description": "How a promo is arranged: its scenes, what fills each slot, and how the scenes of each cut are timed against the music. A template names no product; every word, picture and take comes from the kit through its slot bindings. Built-in and user templates use this one shape.",
+  "type": "object",
+  "required": ["format", "format_version", "id", "name", "origin", "version", "hosts", "aspects", "scenes", "cuts"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "formpromo-template" },
+    "format_version": { "const": 1 },
+    "id": { "$ref": "#/$defs/slug" },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "origin": { "enum": ["builtin", "user"] },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "wave": { "type": "integer", "minimum": 1, "maximum": 3, "description": "Built-in templates only: the release wave it shipped in" },
+    "based_on": { "type": "string", "description": "The template id and version a user template was duplicated from" },
+    "tags": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "hosts": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["preview", "formcut", "formvfx"] } },
+    "aspects": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/aspect" } },
+    "poster": { "type": "string", "description": "Relative to the template's folder" },
+    "needs": {
+      "type": "object",
+      "description": "What a kit must hold before this template can build from it",
+      "additionalProperties": false,
+      "properties": {
+        "markers": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/marker" } },
+        "roles": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/role" } },
+        "lists": { "type": "array", "uniqueItems": true, "items": { "enum": ["features", "claims", "platforms"] } }
+      }
+    },
+    "scenes": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/ref" },
+      "additionalProperties": { "$ref": "#/$defs/scene" }
+    },
+    "cuts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/cut" } }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+    "ref": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$" },
+    "aspect": { "enum": ["16:9", "9:16", "1:1", "4:5"] },
+    "marker": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$" },
+    "role": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" },
+    "scene": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "description": "A scene type the renderer and each host output know; see contracts/README.md" },
+        "act": { "type": "string" },
+        "label": { "type": "string" },
+        "slots": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9_]{0,31}$" },
+          "additionalProperties": { "$ref": "#/$defs/binding" }
+        },
+        "params": { "type": "object" },
+        "transition": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "in": { "type": "integer", "minimum": 0, "maximum": 60, "description": "Frames of dip from black at the start" },
+            "out": { "type": "integer", "minimum": 0, "maximum": 60, "description": "Frames of dip to black at the end" }
+          }
+        }
+      }
+    },
+    "binding": {
+      "description": "Where a slot's content comes from. Exactly one form.",
+      "oneOf": [
+        { "$ref": "#/$defs/bind_text" },
+        { "$ref": "#/$defs/bind_from" },
+        { "$ref": "#/$defs/bind_claim" },
+        { "$ref": "#/$defs/bind_role" },
+        { "$ref": "#/$defs/bind_generated" }
+      ]
+    },
+    "bind_text": {
+      "type": "object",
+      "required": ["text"],
+      "additionalProperties": false,
+      "properties": { "text": { "type": "string" } },
+      "description": "Fixed wording that belongs to the template, never a fact about a product"
+    },
+    "bind_from": {
+      "type": "object",
+      "required": ["from"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "type": "string", "pattern": "^(info|style|item)(\\.[A-Za-z0-9_-]+)+$" },
+        "fallback": { "type": "string" }
+      },
+      "description": "A field of the kit (info.product.name, info.copy.agents_title) or, inside an each step, of the current item (item.title)"
+    },
+    "bind_claim": {
+      "type": "object",
+      "required": ["claim"],
+      "additionalProperties": false,
+      "properties": { "claim": { "type": "string", "pattern": "^(item\\.claim|[A-Za-z0-9][A-Za-z0-9_.-]{0,63})$" } },
+      "description": "A claim's text by id; building refuses a claim that is missing or cut, and marks one under check"
+    },
+    "bind_role": {
+      "type": "object",
+      "required": ["role"],
+      "additionalProperties": false,
+      "properties": {
+        "role": { "type": "string", "pattern": "^(item\\.take|[a-z][a-z0-9-]{0,31})$" },
+        "many": { "type": "boolean" }
+      },
+      "description": "An asset by its role in the kit (intro-image, backdrop), or the current item's take"
+    },
+    "bind_generated": {
+      "type": "object",
+      "required": ["source"],
+      "properties": { "source": { "const": "generated" } },
+      "not": {},
+      "description": "Reserved for a later plan that allows generated content; format_version 1 refuses every slot bound this way"
+    },
+    "cut": {
+      "type": "object",
+      "required": ["id", "label", "seconds", "sequence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/ref" },
+        "label": { "type": "string" },
+        "seconds": { "type": "number", "exclusiveMinimum": 0, "description": "The intended length; the bed's own length wins when it differs" },
+        "sequence": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } }
+      }
+    },
+    "step": {
+      "type": "object",
+      "description": "One scene, or one scene per item of a kit list (each). A step starts where the previous one ends unless start_at pins it to a marker; it runs for its timing, and fill steps share whatever is left before the next pinned step or the end.",
+      "required": ["scene", "timing"],
+      "additionalProperties": false,
+      "properties": {
+        "scene": { "$ref": "#/$defs/ref" },
+        "each": { "enum": ["info.features", "info.claims", "info.platforms"] },
+        "scene_for": {
+          "type": "object",
+          "description": "Inside an each step over features: the scene to use for items of a given kind instead of scene",
+          "propertyNames": { "enum": ["take", "wall"] },
+          "additionalProperties": { "$ref": "#/$defs/ref" }
+        },
+        "timing": { "$ref": "#/$defs/timing" },
+        "start_at": {
+          "type": "object",
+          "required": ["marker"],
+          "additionalProperties": false,
+          "properties": {
+            "marker": { "$ref": "#/$defs/marker" },
+            "offset_bars": { "type": "number" }
+          }
+        },
+        "optional": { "type": "boolean", "description": "Left out, and its time given to its neighbours, when the kit lacks what it needs" },
+        "requires": { "$ref": "#/$defs/role", "description": "The asset role whose absence makes an optional step drop out" }
+      }
+    },
+    "timing": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["bars"],
+          "additionalProperties": false,
+          "properties": { "bars": { "type": "integer", "minimum": 1 } }
+        },
+        {
+          "type": "object",
+          "required": ["fill"],
+          "additionalProperties": false,
+          "properties": { "fill": { "type": "number", "exclusiveMinimum": 0, "description": "Share of the free time, by weight against the other fill steps in the same span" } }
+        },
+        {
+          "type": "object",
+          "required": ["fit"],
+          "additionalProperties": false,
+          "properties": {
+            "fit": { "const": "item", "description": "Each item runs the bars its kit entry gives for this cut; when the span is short, items drop in their drop order, then shrink to their minimum; when it is long, they grow in their grow order" }
+          }
+        }
+      ]
+    }
+  }
+}

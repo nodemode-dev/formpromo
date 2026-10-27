@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://formai.tools/formpromo/schema/v1/promo-document.schema.json",
+  "title": "FormPromo promo document",
+  "description": "One film, resolved: a kit and a template built for one cut, track and aspect. Every shot has its frames and its slots filled, so an output (the preview renderer, FormCut, FormVFX) needs nothing else from the kit or the template.",
+  "type": "object",
+  "required": ["format", "format_version", "kit", "template", "cut", "aspect", "fps", "width", "height", "frames", "shots", "assets"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "formpromo-document" },
+    "format_version": { "const": 1 },
+    "kit": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }
+    },
+    "template": {
+      "type": "object",
+      "required": ["id", "version", "origin"],
+      "additionalProperties": false,
+      "properties": { "id": { "type": "string" }, "version": { "type": "string" }, "origin": { "enum": ["builtin", "user"] } }
+    },
+    "cut": { "type": "string" },
+    "track": { "type": "string" },
+    "aspect": { "enum": ["16:9", "9:16", "1:1", "4:5"] },
+    "fps": { "type": "integer", "minimum": 1, "maximum": 120 },
+    "width": { "type": "integer", "minimum": 16 },
+    "height": { "type": "integer", "minimum": 16 },
+    "frames": { "type": "integer", "minimum": 1 },
+    "bpm": { "type": "number", "exclusiveMinimum": 0 },
+    "bed": { "type": "string", "description": "The id of the audio asset the film is cut to" },
+    "markers": {
+      "type": "object",
+      "description": "Film frames of the bed's markers",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]{0,31}$" },
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "style": { "type": "object", "description": "The kit's style, copied so outputs read one document" },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "scene", "type", "start", "frames", "slots"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "description": "The scene id, or for an each step the item id" },
+          "scene": { "type": "string" },
+          "type": { "type": "string" },
+          "start": { "type": "integer", "minimum": 0 },
+          "frames": { "type": "integer", "minimum": 1 },
+          "slots": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": ["text"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "text": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+                    "claim": { "type": "string" },
+                    "check": { "type": "boolean", "description": "The claim is under check; outputs show the film, FormPromo shows the warning" }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": ["asset"],
+                  "additionalProperties": false,
+                  "properties": { "asset": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] } }
+                },
+                {
+                  "type": "object",
+                  "required": ["colour"],
+                  "additionalProperties": false,
+                  "properties": { "colour": { "type": "string" } }
+                }
+              ]
+            }
+          },
+          "params": { "type": "object" },
+          "transition": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": { "in": { "type": "integer", "minimum": 0 }, "out": { "type": "integer", "minimum": 0 } }
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "path"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "type": "string" },
+          "path": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "licence": { "type": "string" },
+          "credit": { "type": "string" }
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "description": "Every claim the film shows, with its source, for the credits sheet and the review",
+      "items": {
+        "type": "object",
+        "required": ["id", "text", "source", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "text": { "type": "string" },
+          "source": { "type": "string" },
+          "status": { "enum": ["verified", "check"] }
+        }
+      }
+    }
+  }
+}

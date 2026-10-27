@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://formai.tools/formpromo/schema/v1/promo-kit.schema.json",
+  "title": "FormPromo kit",
+  "description": "Everything one promo is made of: what the product is and what may be said about it, how it looks, the media, the music and the films wanted. A kit never says how scenes are arranged; templates do.",
+  "type": "object",
+  "required": ["format", "format_version", "id", "name", "info", "style", "assets"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "formpromo-kit" },
+    "format_version": { "const": 1 },
+    "id": { "$ref": "#/$defs/slug" },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "created": { "type": "string", "format": "date" },
+    "info": { "$ref": "#/$defs/info" },
+    "style": { "$ref": "#/$defs/style" },
+    "assets": { "type": "array", "items": { "$ref": "#/$defs/asset" } },
+    "music": { "type": "array", "items": { "$ref": "#/$defs/track" } },
+    "targets": { "type": "array", "items": { "$ref": "#/$defs/target" } }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+    "ref": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$" },
+    "colour": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$" },
+    "info": {
+      "type": "object",
+      "required": ["product", "claims"],
+      "additionalProperties": false,
+      "properties": {
+        "product": {
+          "type": "object",
+          "required": ["name"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "by": { "type": "string" },
+            "tagline": { "type": "string" },
+            "url": { "type": "string" },
+            "repository": { "type": "string" },
+            "licence": { "type": "string" },
+            "logo": { "$ref": "#/$defs/ref", "description": "The id of a logo asset" }
+          }
+        },
+        "claims": { "type": "array", "items": { "$ref": "#/$defs/claim" } },
+        "copy": {
+          "type": "object",
+          "description": "Named lines of on-screen text that are not claims (labels, pills, step names). A line that states a fact about the product belongs in claims instead.",
+          "propertyNames": { "$ref": "#/$defs/ref" },
+          "additionalProperties": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "array", "items": { "type": "string" } }
+            ]
+          }
+        },
+        "features": { "type": "array", "items": { "$ref": "#/$defs/feature" } },
+        "platforms": { "type": "array", "items": { "type": "string" } },
+        "cta": {
+          "type": "object",
+          "required": ["text"],
+          "additionalProperties": false,
+          "properties": { "text": { "type": "string" }, "url": { "type": "string" } }
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "description": "A sentence the film says about the product, with where it comes from. A claim with no source cannot be used.",
+      "required": ["id", "text", "source", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/ref" },
+        "text": { "type": "string", "minLength": 1 },
+        "source": {
+          "type": "object",
+          "required": ["kind", "ref"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "enum": ["doc", "url", "code", "measurement", "recording", "owner"] },
+            "ref": { "type": "string", "minLength": 1 },
+            "note": { "type": "string" }
+          }
+        },
+        "status": { "enum": ["verified", "check", "cut"], "description": "check: shown with a warning in FormPromo until someone verifies it; cut: kept on record, never used" }
+      }
+    },
+    "feature": {
+      "type": "object",
+      "description": "One feature the product shows, recorded as a take. cuts says which films it appears in and how long it may run there.",
+      "required": ["id", "title", "take", "cuts"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/ref" },
+        "title": { "type": "string", "minLength": 1 },
+        "sub": { "type": "string" },
+        "claim": { "$ref": "#/$defs/ref", "description": "The claim that backs the title or sub, when they state a fact" },
+        "kind": { "enum": ["take", "wall"], "description": "take: one recorded take; wall: a set of stills shown together. Templates may pick a different scene for each kind" },
+        "take": { "$ref": "#/$defs/ref", "description": "The id of a take or still-set asset" },
+        "wide": { "type": "boolean", "description": "The window fills the card with no zoom panel" },
+        "retitle": {
+          "type": "object",
+          "required": ["text", "at_event"],
+          "additionalProperties": false,
+          "properties": {
+            "text": { "type": "string" },
+            "at_event": { "type": "string", "description": "The label of the take's cut event where the title is retyped" }
+          }
+        },
+        "cuts": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/ref" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "bars": { "type": "integer", "minimum": 1, "description": "The bars it runs when it does not flex" },
+              "ideal": { "type": "integer", "minimum": 1 },
+              "min": { "type": "integer", "minimum": 1 },
+              "drop": { "type": ["integer", "null"], "description": "Drop order when the span is short: lower drops first, null never drops" },
+              "grow": { "type": "integer", "minimum": 0, "description": "Order in which it gains a bar when the span is long: lower grows first" }
+            }
+          }
+        }
+      }
+    },
+    "style": {
+      "type": "object",
+      "required": ["palette", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "palette": {
+          "type": "object",
+          "required": ["void", "text", "accent"],
+          "propertyNames": { "pattern": "^[a-z][a-z0-9-]{0,31}$" },
+          "additionalProperties": { "$ref": "#/$defs/colour" }
+        },
+        "type": {
+          "type": "object",
+          "required": ["display"],
+          "additionalProperties": false,
+          "properties": {
+            "display": { "type": "string" },
+            "body": { "type": "string" },
+            "mono": { "type": "string" }
+          }
+        },
+        "motion": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "character": { "enum": ["calm", "steady", "punchy"] },
+            "max_speed": { "type": "number", "minimum": 1, "maximum": 4, "description": "The fastest a take may play; 1.4 after 2 to 5 times read as jarring" },
+            "dissolve_frames": { "type": "integer", "minimum": 0, "maximum": 30 }
+          }
+        },
+        "safe_area": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "x": { "type": "number", "minimum": 0, "maximum": 0.25 },
+            "y": { "type": "number", "minimum": 0, "maximum": 0.25 }
+          }
+        }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "required": ["id", "kind", "path", "licence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/ref" },
+        "kind": { "enum": ["image", "video", "audio", "logo", "font", "take", "still-set", "session-log"] },
+        "path": { "type": "string", "minLength": 1, "description": "Relative to the kit's folder; a take or still-set is a folder" },
+        "role": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$", "description": "What a template may ask for it by, for example intro-image, backdrop, agent-session" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "Filled when the file is ingested; an asset without it is listed but not yet checked" },
+        "bytes": { "type": "integer", "minimum": 0 },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "duration": { "type": "number", "minimum": 0 },
+        "fps": { "type": "number", "minimum": 1 },
+        "licence": { "type": "string", "minLength": 1 },
+        "credit": { "type": "string" },
+        "source_url": { "type": "string" },
+        "hints": { "type": "object", "description": "Facts about this one file that a scene type may read: a camera framing for a picture, moments (in the take's own seconds) for a take or session log" }
+      }
+    },
+    "track": {
+      "type": "object",
+      "required": ["id", "asset", "bpm"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/ref" },
+        "asset": { "$ref": "#/$defs/ref" },
+        "title": { "type": "string" },
+        "bpm": { "type": "number", "exclusiveMinimum": 0 },
+        "beds": {
+          "type": "object",
+          "description": "The bed made from this track for each cut, with its markers in seconds of film time. Templates anchor scenes to marker roles such as drop1, turn, launch and close.",
+          "propertyNames": { "$ref": "#/$defs/ref" },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["seconds", "markers"],
+            "additionalProperties": false,
+            "properties": {
+              "asset": { "$ref": "#/$defs/ref" },
+              "seconds": { "type": "number", "exclusiveMinimum": 0 },
+              "bar_seconds": { "type": "number", "exclusiveMinimum": 0 },
+              "markers": {
+                "type": "object",
+                "propertyNames": { "pattern": "^[a-z][a-z0-9_]{0,31}$" },
+                "additionalProperties": { "type": "number", "minimum": 0 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "required": ["id", "cut", "aspect"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/ref" },
+        "cut": { "$ref": "#/$defs/ref" },
+        "aspect": { "enum": ["16:9", "9:16", "1:1", "4:5"] },
+        "track": { "$ref": "#/$defs/ref" },
+        "fps": { "type": "integer", "minimum": 1, "maximum": 120 },
+        "width": { "type": "integer", "minimum": 16 },
+        "height": { "type": "integer", "minimum": 16 }
+      }
+    }
+  }
+}
