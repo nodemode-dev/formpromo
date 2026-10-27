@@ -49,6 +49,15 @@ def _take(asset: dict, cache: Path, fps: int) -> dict | None:
             "events": [{k: e[k] for k in ("t", "kind", "x", "y", "label") if k in e} for e in shot.get("events", [])]}
 
 
+def _credits(doc: dict, assets: dict) -> dict:
+    used = []
+    for a in doc.get("assets", []):
+        found = assets.get(a["id"]) or {}
+        used.append({"id": a["id"], "kind": a.get("kind") or found.get("kind"), "licence": a.get("licence") or found.get("licence") or "",
+                     "credit": a.get("credit") or found.get("credit") or ""})
+    return {"assets": used, "claims": [{"text": c["text"], "source": c.get("source", "")} for c in doc.get("claims", [])]}
+
+
 def stage_film(doc: dict, kit_folder: Path, out: Path) -> Path:
     assets = asset_map(doc, kit_folder)
     cache = kit_folder / "builds" / "media"
@@ -70,9 +79,11 @@ def stage_film(doc: dict, kit_folder: Path, out: Path) -> Path:
     pal = (doc.get("style") or {}).get("palette") or {}
     data = {"width": doc["width"], "height": doc["height"], "fps": doc["fps"], "frames": doc["frames"], "bpm": doc.get("bpm") or 120,
             "markers": {k: v for k, v in (doc.get("markers") or {}).items()}, "shots": doc["shots"], "assets": table,
-            "style": {"accent": pal.get("accent") or "#f97316", "p1": pal.get("paint-1") or "#3A7BFF"}}
+            "style": {"accent": pal.get("accent") or "#f97316", "p1": pal.get("paint-1") or "#3A7BFF"},
+            "credits": _credits(doc, assets), "product": (doc.get("kit") or {}).get("name") or ""}
     out.mkdir(parents=True, exist_ok=True)
     shutil.copy2(FILM / "film.html", out / "film.html")
+    shutil.copy2(FILM / "world.js", out / "world.js")
     (out / "data.js").write_text("window.FILM=" + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
     return out
 

@@ -19,6 +19,31 @@ import sfx
 
 SHUTTER = .5
 
+
+def bands(bed: str, fps: int, frames: int, n: int = 24) -> dict:
+    sr = 24000
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", bed, "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True)
+    if r.returncode or not r.stdout:
+        return {}
+    y = np.frombuffer(r.stdout, dtype="<f4")
+    hop, win = sr // fps, 2048
+    edges = np.geomspace(60, 9000, n + 1)
+    freqs = np.fft.rfftfreq(win, 1 / sr)
+    idx = [np.where((freqs >= a) & (freqs < b))[0] for a, b in zip(edges, edges[1:])]
+    window = np.hanning(win)
+    level, spec = [], []
+    for f in range(frames):
+        seg = y[f * hop:f * hop + win]
+        if len(seg) < win:
+            seg = np.pad(seg, (0, win - len(seg)))
+        level.append(float(np.sqrt(np.mean(seg[:hop] ** 2))))
+        mag = np.abs(np.fft.rfft(seg * window))
+        spec.append([float(mag[i].mean()) if len(i) else 0.0 for i in idx])
+    lv, sp = np.array(level), np.log1p(np.array(spec))
+    lv = lv / (np.percentile(lv, 98) or 1)
+    sp = sp / (np.percentile(sp, 98, axis=0) + 1e-6)
+    return {"level": [round(min(1.0, v), 3) for v in lv], "bands": [[round(min(1.0, v), 2) for v in row] for row in sp]}
+
 ARGS = ["--no-sandbox", "--force-color-profile=srgb", "--font-render-hinting=none", "--disable-lcd-text",
         "--run-all-compositor-stages-before-draw", "--disable-threaded-animation"]
 
@@ -32,6 +57,9 @@ def main() -> int:
     stage = Path(a.stage).resolve()
     data = json.loads((stage / "data.js").read_text(encoding="utf-8").split("=", 1)[1].rstrip().rstrip(";"))
     W, H, fps, total = data["width"], data["height"], data["fps"], data["frames"]
+    if a.audio and "audio" not in data:
+        data["audio"] = bands(a.audio, fps, total)
+        (stage / "data.js").write_text("window.FILM=" + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
     frames = [int(x) for x in a.frames.split(",")] if a.frames else list(range(total))
     with sync_playwright() as pw:
         b = pw.chromium.launch(args=ARGS + [f"--window-size={W},{H}"])
