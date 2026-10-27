@@ -66,8 +66,11 @@ def cut_bed(ref: str, track_id: str, cut: str, seconds: float, replace: bool = F
         raise EngineError(f"ffmpeg could not cut the bed: {r.stderr.strip()[-300:]}")
     old = (track.get("beds", {}).get(cut) or {}).get("asset")
     if old:
-        kit["assets"] = [a for a in kit["assets"] if a["id"] != old]
         track["beds"].pop(cut)
+        shared = any(b.get("asset") == old for t in kit.get("music", []) for b in t.get("beds", {}).values()) or \
+            any(t.get("asset") == old for t in kit.get("music", []))
+        if not shared:
+            kit["assets"] = [a for a in kit["assets"] if a["id"] != old]
         kits.save(kit, folder)
     added = kits.add(ref, [str(out)], src.get("licence") or "Owner's music", in_place=True)
     kit, folder = kits.load(ref)
