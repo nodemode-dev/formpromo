@@ -92,6 +92,17 @@ To regenerate the set after editing the master: `npx tauri icon brand/formpromo_
 
 The engine also runs terminals for the window (`/api/terminal`, one shell, Claude Code, Codex or Cursor per tab, always in the agent folder; `FORMPROMO_TERMINAL=0` turns them off). An agent can open its own with `terminal_open`, which asks the person every time.
 
+## FormVFX panel
+
+`plugins/formvfx-panel` is a panel for FormVFX's extension host: pick a kit and a template inside FormVFX and the promo is laid into the open project as one undo step, or placed into the composition that is open. It talks to the running engine on a second, token-guarded loopback socket (`backend/app/panel.py`) that publishes `panel.json` beside `engine.json`; builds pass the same consent gate as an outside agent (`panel:formvfx-panel`). The panel cannot start the engine: open FormPromo first. `FORMPROMO_PANEL=0` turns the socket off.
+
+```bash
+python3 setup/build_packages.py            # writes builds/packages/formpromo-formvfx-panel.formpkg
+python3 setup/build_packages.py --check    # builds twice and fails when the bytes differ
+```
+
+Install the `.formpkg` from FormVFX's extensions panel (or FormPortal). The package is a stored zip with fixed dates, so two builds are byte identical.
+
 ## Tests
 
 ```bash
