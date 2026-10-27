@@ -52,7 +52,7 @@
   },
   "shots": [
     {
-      "id": "S01",
+      "id": "open-hold",
       "scene": "open-hold",
       "type": "plate-camera",
       "start": 0,
@@ -71,7 +71,7 @@
       }
     },
     {
-      "id": "S03",
+      "id": "reveal",
       "scene": "reveal",
       "type": "app-reveal",
       "start": 60,
@@ -154,7 +154,7 @@
       }
     },
     {
-      "id": "A3",
+      "id": "consent",
       "scene": "consent",
       "type": "consent",
       "start": 300,
@@ -183,7 +183,7 @@
       }
     },
     {
-      "id": "A5",
+      "id": "agent-at-work",
       "scene": "agent-at-work",
       "type": "agent-session",
       "start": 360,
@@ -210,7 +210,7 @@
       }
     },
     {
-      "id": "E2",
+      "id": "price",
       "scene": "price",
       "type": "headline",
       "start": 600,
@@ -226,7 +226,7 @@
       }
     },
     {
-      "id": "E3",
+      "id": "end",
       "scene": "end",
       "type": "end-card",
       "start": 660,
