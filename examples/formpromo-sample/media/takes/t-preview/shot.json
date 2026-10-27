@@ -1,17 +1,31 @@
 {
  "name": "t-preview",
  "size": [
-  1600,
-  900
+  1280,
+  720
  ],
- "length_s": 8.0,
+ "length_s": 7.6,
  "events": [
   {
    "t": 1.1,
    "kind": "click",
-   "x": 160,
-   "y": 780,
-   "label": "Play"
+   "x": 456,
+   "y": 600,
+   "label": "Seek to kits"
+  },
+  {
+   "t": 2.5,
+   "kind": "click",
+   "x": 598,
+   "y": 600,
+   "label": "Seek to templates"
+  },
+  {
+   "t": 3.9,
+   "kind": "click",
+   "x": 525,
+   "y": 600,
+   "label": "Seek to claims"
   }
  ],
  "frames": [
@@ -19,48 +33,40 @@
    "file": "00000.jpg",
    "t": 0,
    "dur": 1.2,
-   "x": 800,
-   "y": 450,
+   "x": 640,
+   "y": 360,
    "kind": "arrow"
   },
   {
    "file": "00001.jpg",
    "t": 1.2,
-   "dur": 1.2,
-   "x": 160,
-   "y": 780,
+   "dur": 1.4,
+   "x": 456,
+   "y": 600,
    "kind": "arrow"
   },
   {
    "file": "00002.jpg",
-   "t": 2.4,
+   "t": 2.6,
    "dur": 1.4,
-   "x": 160,
-   "y": 780,
+   "x": 598,
+   "y": 600,
    "kind": "arrow"
   },
   {
    "file": "00003.jpg",
-   "t": 3.8,
+   "t": 4,
    "dur": 1.4,
-   "x": 160,
-   "y": 780,
+   "x": 525,
+   "y": 600,
    "kind": "arrow"
   },
   {
    "file": "00004.jpg",
-   "t": 5.2,
-   "dur": 1.4,
-   "x": 160,
-   "y": 780,
-   "kind": "arrow"
-  },
-  {
-   "file": "00005.jpg",
-   "t": 6.6,
-   "dur": 1.4,
-   "x": 160,
-   "y": 780,
+   "t": 5.4,
+   "dur": 2.2,
+   "x": 640,
+   "y": 700,
    "kind": "arrow"
   }
  ]

@@ -2,6 +2,14 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v2.0.3 · the sample kit captured to be read
+
+- A critic found the kit's captures unreadable in the films: 1440 x 810 frames of a window whose text is 11 to 13 px, so at 1080p the screens were grey smudges; the intro still and the preview take showed the app's own player empty and black under a red "template needs marker" bar; the gallery captures showed flat colour storyboards. All eight takes and the stills were taken again, 1280 x 720 CSS px at device scale factor 1.5, so frames are 1920 x 1080 JPEGs (quality 87) and the UI text is 16 to 20 px at film size. `shot.json` `size` is [1280, 720], the coordinate space of the event and frame x, y. The kit is 6.7 MB (was 3.9 MB).
+- Staged only as a person would: kit picked, Launch film chosen with `Use`, c26 (master for the editor) built with `Build`, the three bed files made by `make_beds.py` in the audio root (Launch film pins to markers, the missing beds were the red bar), and a three-frame still render run on Outputs so a finished row shows. The workspace was `/home/demo/promo` so no scratch path appears on screen. Pass one captured on the old media, the media was assembled into the kit, then everything was captured again so the Kits, Preview and intro frames show the new pictures; the intro is the Preview page on the Templates shot of c26, with `canvas_rect` and the s02 camera centre taken from the player's box (219, 264, 1061, 597).
+- `kit.json`: only `sha256`, `bytes`, `width`, `height` of the local assets and the intro's `hints` changed (diff checked); claims, copy, features, roles and the music section are as they were. The fields were written with the engine's own `ingest.sha256`, `size` and `probe` in a scratch script because `kit add` only appends assets; this is a deviation from the by-hand rule for tracked files, taken for machine-computed hashes. `kit check` is valid, with the three notes about bed files that live in the audio root.
+- Not done: the gallery captures show the posters that were in the tree when they were taken (v2.0.2), and the new posters are drawn from this kit, whose templates feature card shows those captures; recapturing again would change the posters in turn, so one round was kept.
+- Posters drawn again from the new kit with the same `AT_FOR`; they show the app's text at a readable size.
+
 ## v2.0.3 · posters from the v2.0.2 film
 
 - All 39 posters were drawn again with `template posters --kit formpromo-sample --force` against the v2.0.2 film renderer (scene builders, soft masks, moving holds, per-aspect layouts, brighter screens), about 2.5 s each. Every poster is 640 px wide, 12 to 25 KB (limit 80 KB), at `templates/builtin/<id>/poster.webp`.

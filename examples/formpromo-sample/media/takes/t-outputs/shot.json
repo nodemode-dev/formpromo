@@ -1,34 +1,50 @@
 {
  "name": "t-outputs",
  "size": [
-  1600,
-  900
+  1280,
+  720
  ],
- "length_s": 4.6,
- "events": [],
+ "length_s": 6.8,
+ "events": [
+  {
+   "t": 2.8,
+   "kind": "click",
+   "x": 209,
+   "y": 420,
+   "label": "Render film"
+  }
+ ],
  "frames": [
   {
    "file": "00000.jpg",
    "t": 0,
    "dur": 1.4,
-   "x": 800,
-   "y": 450,
+   "x": 640,
+   "y": 360,
    "kind": "arrow"
   },
   {
    "file": "00001.jpg",
    "t": 1.4,
    "dur": 1.4,
-   "x": 800,
-   "y": 450,
+   "x": 640,
+   "y": 360,
    "kind": "arrow"
   },
   {
    "file": "00002.jpg",
    "t": 2.8,
-   "dur": 1.8,
-   "x": 800,
-   "y": 450,
+   "dur": 1.4,
+   "x": 209,
+   "y": 420,
+   "kind": "arrow"
+  },
+  {
+   "file": "00003.jpg",
+   "t": 4.2,
+   "dur": 2.6,
+   "x": 209,
+   "y": 420,
    "kind": "arrow"
   }
  ]
