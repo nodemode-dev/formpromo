@@ -1,6 +1,6 @@
 ---
 name: promo-lab-kit
-description: Builds music-synced product promo films for form* family apps (formvis, formnodal, formhub and siblings) from real recordings of the app, using the form_promo_lab repo pipeline. Use when someone wants a launch promo, feature film, 2-minute master with 67 s and 26 s cutdowns, an agent-act shot of Claude Code driving the app, a music-beat cut, a 4K render, or to swap a placeholder intro, slow down feature cards, or recut an existing form* promo. Triggers on promo, launch video, product film, cutdown, sizzle, beat-synced edit, form promo lab.
+description: Builds music-synced product promo films for form* family apps (formvis, formnodal, formhub and siblings) from real recordings of the app, using the formpromo repo pipeline. Use when someone wants a launch promo, feature film, 2-minute master with 67 s and 26 s cutdowns, an agent-act shot of Claude Code driving the app, a music-beat cut, a 4K render, or to swap a placeholder intro, slow down feature cards, or recut an existing form* promo. Triggers on promo, launch video, product film, cutdown, sizzle, beat-synced edit, formpromo, FormPromo, form promo lab.
 ---
 
 # Promo Lab Kit
