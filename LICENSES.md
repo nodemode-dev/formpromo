@@ -27,7 +27,7 @@ FormPromo is GPL-3.0-only (`LICENSE`; the short form is `NOTICE.md`). This ledge
 | PyYAML | 6.0.3 | MIT | uvicorn[standard] | yes |
 | click | 8.5.0 | BSD-3-Clause | uvicorn dependency | yes |
 | python-multipart | 0.0.32 | Apache-2.0 | uploads | yes |
-| pywinpty | 2.0.15 | MIT | terminals on Windows only (`sys_platform == "win32"`) | yes, Windows builds |
+| pywinpty | 3.0.5 | MIT | terminals on Windows only (`sys_platform == "win32"`) | yes, Windows builds |
 | pytest | 9.1.1 | MIT | the family test layers (`requirements-test.txt`) | no, development only |
 | httpx | 0.28.1 | BSD-3-Clause | the test client for the family test layers | no, development only |
 
