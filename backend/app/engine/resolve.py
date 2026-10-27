@@ -178,7 +178,10 @@ def _timeline(entries: list[Entry], markers: dict, bar: float, seconds: float, c
 
 
 def _dig(obj, path: list[str]):
-    for part in path:
+    for i, part in enumerate(path):
+        if isinstance(obj, list):
+            found = [_dig(x, path[i:]) for x in obj]
+            return [x for x in found if isinstance(x, str) and x] or None
         if not isinstance(obj, dict) or part not in obj:
             return None
         obj = obj[part]
