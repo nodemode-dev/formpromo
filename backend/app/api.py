@@ -72,8 +72,8 @@ def kit_get(kit_id: str) -> dict:
 
 
 @router.get("/kits/{kit_id}/check")
-def kit_check(kit_id: str) -> dict:
-    errors, notes = _engine(kits.check, kit_id)
+def kit_check(kit_id: str, deep: int = 0) -> dict:
+    errors, notes = _engine(kits.check, kit_id, bool(deep))
     return {"valid": not errors, "errors": errors, "notes": notes}
 
 
@@ -129,10 +129,15 @@ def template_export(template_id: str) -> FileResponse:
 
 
 @router.post("/templates/import")
-async def template_import(request: Request, file: UploadFile = File(...), replace: bool = Form(False)) -> dict:
+async def template_import(request: Request, file: UploadFile = File(...), replace: bool = Form(False), dry: int = 0) -> dict:
     require_window(request)
     with tempfile.TemporaryDirectory(prefix=f"{cfg.APP_ID}-import-") as tmp:
         saved = await _save_upload(file, Path(tmp), _max_bytes())
+        if dry:
+            try:
+                return templates.import_(saved, replace, True)
+            except EngineError as e:
+                return {"valid": False, "template": None, "errors": [str(e)], "exists": False, "files": []}
         path = _engine(templates.import_, saved, replace)
     await bus.broadcast({"type": "templates"})
     return {"imported": str(path)}
@@ -142,11 +147,14 @@ async def template_import(request: Request, file: UploadFile = File(...), replac
 async def build(request: Request) -> dict:
     require_window(request)
     body = await request.json()
-    missing = [k for k in ("kit", "template", "cut") if not isinstance(body.get(k), str) or not body.get(k)]
+    missing = [k for k in ("kit", "cut") if not isinstance(body.get(k), str) or not body.get(k)]
+    if not (isinstance(body.get("template"), str) and body["template"]) and not isinstance(body.get("document"), dict):
+        missing.insert(1, "template")
     if missing:
         raise HTTPException(400, "a build needs " + ", ".join(missing))
     out = await asyncio.get_running_loop().run_in_executor(None, _engine, _build, body)
-    await bus.broadcast({"type": "build", "key": out["key"], "document": out["document"]})
+    if out["document"]:
+        await bus.broadcast({"type": "build", "key": out["key"], "document": out["document"]})
     return out
 
 
