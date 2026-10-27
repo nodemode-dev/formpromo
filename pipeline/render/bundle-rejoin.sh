@@ -1,33 +1,38 @@
 #!/usr/bin/env bash
-# bundle-rejoin.sh: put any split download back together.
-#
-# Point it at a folder (your Downloads, say). It finds every split set in it and rebuilds each one:
-#
-#   part zips        name_part01-of-13.zip, name-part2.zip, name.part3.zip, "name (4 of 9).zip" ...
-#                    every part is checked (CRC) and all are unzipped into one folder; the result is zipped
-#                    again as one name.zip
-#   split zip        name.z01, name.z02 ... name.zip (zip -s, WinZip, 7-Zip "split zip")  -> name-rejoined.zip
-#                    (needs 7-Zip: brew install sevenzip on macOS; the other kinds need nothing extra)
-#   byte pieces      anything.000/.001/..., anything.001/.002/..., anything.part1/.part2 ...
-#                    (split, 7-Zip volumes, HJSplit) are concatenated back into the one file, both loose in the
-#                    folder and inside the unzipped bundles
-#
-# Browser duplicates such as "name_part03-of-13 (1).zip" are recognised and used only if the original is missing.
-# A checksum list found in a rebuilt folder (MANIFEST.sha256, SHA256SUMS, *.sha256; GNU or BSD format) is
-# checked file by file, and a part, a file or a checksum that is missing or wrong stops that set with the reason.
-# Nothing is written over: a result that already exists is left alone and reported.
-#
-# Usage:   bash bundle-rejoin.sh [folder] [--out folder] [--no-zip | --zip-only] [--delete-parts] [--manifest file] [--dry-run]
-#   folder          where the pieces are (default: this script's folder if it holds any, else the current folder)
-#   --out folder    where results go (default: the same folder)
-#   --no-zip        rebuild part-zip sets as a folder only, not as one zip
-#   --zip-only      keep only the one zip for part-zip sets (by default the rebuilt folder is kept beside it)
-#   --delete-parts  delete the pieces of each set that rebuilt and checked out
-#   --manifest file a checksum list to check the rebuilt files against (paths relative to the rebuilt folder)
-#   --dry-run       list what would be done, change nothing
-# macOS and Linux (bash 3.2 or later, unzip; zip or ditto for the one zip). On Windows use WSL or Git Bash.
 set -uo pipefail
 IFS=$' \t\n'
+
+usage() {
+  cat <<'EOF'
+bundle-rejoin.sh: put any split download back together.
+
+Point it at a folder (your Downloads, say). It finds every split set in it and rebuilds each one:
+
+  part zips        name_part01-of-13.zip, name-part2.zip, name.part3.zip, "name (4 of 9).zip" ...
+                   every part is checked (CRC) and all are unzipped into one folder; the result is zipped
+                   again as one name.zip
+  split zip        name.z01, name.z02 ... name.zip (zip -s, WinZip, 7-Zip "split zip")  -> name-rejoined.zip
+                   (needs 7-Zip: brew install sevenzip on macOS; the other kinds need nothing extra)
+  byte pieces      anything.000/.001/..., anything.001/.002/..., anything.part1/.part2 ...
+                   (split, 7-Zip volumes, HJSplit) are concatenated back into the one file, both loose in the
+                   folder and inside the unzipped bundles
+
+Browser duplicates such as "name_part03-of-13 (1).zip" are recognised and used only if the original is missing.
+A checksum list found in a rebuilt folder (MANIFEST.sha256, SHA256SUMS, *.sha256; GNU or BSD format) is
+checked file by file, and a part, a file or a checksum that is missing or wrong stops that set with the reason.
+Nothing is written over: a result that already exists is left alone and reported.
+
+Usage:   bash bundle-rejoin.sh [folder] [--out folder] [--no-zip | --zip-only] [--delete-parts] [--manifest file] [--dry-run]
+  folder          where the pieces are (default: this script's folder if it holds any, else the current folder)
+  --out folder    where results go (default: the same folder)
+  --no-zip        rebuild part-zip sets as a folder only, not as one zip
+  --zip-only      keep only the one zip for part-zip sets (by default the rebuilt folder is kept beside it)
+  --delete-parts  delete the pieces of each set that rebuilt and checked out
+  --manifest file a checksum list to check the rebuilt files against (paths relative to the rebuilt folder)
+  --dry-run       list what would be done, change nothing
+macOS and Linux (bash 3.2 or later, unzip; zip or ditto for the one zip). On Windows use WSL or Git Bash.
+EOF
+}
 
 SRC="" OUT="" MAKE_ZIP=1 KEEP_FOLDER=1 DELETE=0 DRY=0 MANIFEST=""
 while [ $# -gt 0 ]; do
@@ -38,7 +43,7 @@ while [ $# -gt 0 ]; do
     --delete-parts) DELETE=1 ;;
     --dry-run) DRY=1 ;;
     --manifest) MANIFEST="${2:-}"; shift ;;
-    -h|--help) sed -n '2,/^set -uo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) usage; exit 0 ;;
     -*) echo "unknown option: $1 (try --help)" >&2; exit 2 ;;
     *) SRC="$1" ;;
   esac
@@ -75,13 +80,9 @@ trap 'rm -rf "$WORK"' EXIT
 say "looking in $SRC"
 OK=0 BAD=0 FOUND=0
 
-# Strip a browser's " (1)" duplicate suffix: "a_part03-of-13 (1).zip" -> "a_part03-of-13.zip"
 undup() { printf '%s' "$1" | sed -E 's/ \([0-9]+\)(\.[A-Za-z0-9]+)$/\1/; s/ \([0-9]+\)$//'; }
 
-# ---- 1. classify the folder's files ------------------------------------------------------------------------
-# rows: kind <TAB> set key <TAB> index <TAB> total <TAB> is-duplicate <TAB> file
 LIST="$WORK/list.tsv"; : > "$LIST"
-# written case by case ([Pp]) so they behave the same in macOS's bash 3.2
 re_partof='^(.*[^._ (-])[._ (-]+[Pp][Aa][Rr][Tt][._ -]?0*([0-9]+)[._ -]*[Oo][Ff][._ -]*0*([0-9]+)\)?\.[Zz][Ii][Pp]$'
 re_of='^(.*[^._ (-])[._ (-]+0*([0-9]+)[._ -]*[Oo][Ff][._ -]*0*([0-9]+)\)?\.[Zz][Ii][Pp]$'
 re_part='^(.*[^._ (-])[._ (-]+[Pp][Aa][Rr][Tt][._ -]?0*([0-9]+)\.[Zz][Ii][Pp]$'
@@ -104,7 +105,6 @@ for f in "$SRC"/*; do
   fi
 done
 
-# the .zip that ends a split zip belongs to its set, not to anything else
 awk -F'\t' '$1=="zsplit"{print $2}' "$LIST" | sort -u | while IFS= read -r key; do
   printf 'zsplit\t%s\t999999\t0\t0\t%s\n' "$key" "$key.zip" >> "$LIST"
 done
@@ -112,8 +112,7 @@ done
 sets() { awk -F'\t' -v k="$1" '$1==k{print $2}' "$LIST" | sort -u; }
 rows() { awk -F'\t' -v k="$1" -v s="$2" '$1==k && $2==s' "$LIST" | sort -t$'\t' -k3,3n -k5,5n; }
 
-# pick one file per index (originals before browser duplicates); fills $PICKED, reports gaps in $GAPS
-pick() {  # kind key
+pick() {
   PICKED="$WORK/picked.tsv"; : > "$PICKED"; GAPS=""; local last=-1 total=0 idx tot dup file
   while IFS=$'\t' read -r _ _ idx tot dup file; do
     [ "$tot" -gt "$total" ] && total=$tot
@@ -131,7 +130,6 @@ pick() {  # kind key
   done
 }
 
-# concatenate the picked pieces into $1
 concat() {
   : > "$1"
   while IFS=$'\t' read -r idx file; do cat "$SRC/$file" >> "$1"; done < "$PICKED"
@@ -144,11 +142,10 @@ delete_pieces() {
   say "  deleted the pieces"
 }
 
-# ---- 2. join byte pieces inside a folder (recursively), after unzipping ---------------------------------------
 re_piece='^([Pp][Aa][Rr][Tt])?0*([0-9]{1,4})$'
 re_bsd='^SHA256 \((.*)\) = ([0-9a-fA-F]{64})$'
 re_gnu='^([0-9a-fA-F]{64}) [ *](.*)$'
-join_inside() {  # folder
+join_inside() {
   local dir="$1" stem p suf n first expect ok target pieces
   find "$dir" -type f | grep -Ei '\.(part)?[0-9]{1,4}$' | sed -E 's/\.([Pp][Aa][Rr][Tt])?[0-9]{1,4}$//' | sort -u | while IFS= read -r stem; do
     pieces="$WORK/inside.tsv"; : > "$pieces"
@@ -168,7 +165,6 @@ join_inside() {  # folder
     : > "$target"
     while IFS=$'\t' read -r idx p; do cat "$p" >> "$target"; done < "$pieces"
     while IFS=$'\t' read -r idx p; do rm -f "$p"; done < "$pieces"
-    # a note that only said how to join this file goes too
     for p in "$(dirname "$target")"/JOIN*.txt "$(dirname "$target")"/join*.txt; do
       [ -f "$p" ] && grep -qF "$(basename "$target")" "$p" && rm -f "$p"
     done
@@ -176,8 +172,7 @@ join_inside() {  # folder
   done
 }
 
-# ---- 3. check a rebuilt folder against any checksum list in it ----------------------------------------------
-verify_tree() {  # folder [extra-list base]; returns 1 on a mismatch
+verify_tree() {
   local dir="$1" bad=0 count=0 list base sum path got
   while IFS=$'\t' read -r list base; do
     while IFS= read -r line; do
@@ -202,7 +197,7 @@ verify_tree() {  # folder [extra-list base]; returns 1 on a mismatch
   return 0
 }
 
-zip_folder() {  # parent-folder top-name zip-path
+zip_folder() {
   local parent="$1" top="$2" zipf="$3"
   if command -v zip >/dev/null; then
     (cd "$parent" && zip -q -r -X -n .zip:.mp4:.mov:.m4v:.m4a:.mp3:.png:.jpg:.jpeg:.webp:.gif:.heic:.gz:.7z:.fmv:.psd "$zipf" "$top")
@@ -213,12 +208,10 @@ zip_folder() {  # parent-folder top-name zip-path
   fi
 }
 
-# ---- 4. the shared last step: tidy, join pieces, check, name, zip --------------------------------------------
-finish_stage() {  # stage-folder label final-zip; returns 1 on a problem
+finish_stage() {
   local stage="$1" label="$2" final_zip="$3" tops top files
   rm -rf "$stage/__MACOSX"; find "$stage" -name '.DS_Store' -type f -delete 2>/dev/null
   join_inside "$stage"
-  # one top folder inside: that is the bundle; loose files: they become a folder named after the set
   tops=$(ls -A "$stage" | wc -l | tr -d ' ')
   if [ "$tops" = 1 ] && [ -d "$stage/$(ls -A "$stage")" ]; then top="$(ls -A "$stage")"; else top="$label"; mv "$stage" "$WORK/$label.tmp"; mkdir -p "$stage"; mv "$WORK/$label.tmp" "$stage/$label"; fi
   if ! verify_tree "$stage" ${MANIFEST:+"$MANIFEST" "$stage/$top"}; then rm -rf "$stage"; fail "$label does not match its checksums"; return 1; fi
@@ -238,7 +231,6 @@ finish_stage() {  # stage-folder label final-zip; returns 1 on a problem
   return 0
 }
 
-# ---- 5. part-zip sets ---------------------------------------------------------------------------------------
 while IFS= read -r key; do
   [ -n "$key" ] || continue
   label="$(basename "$key")"
@@ -260,7 +252,6 @@ while IFS= read -r key; do
   OK=$((OK + 1))
 done < <(sets zipparts)
 
-# ---- 6. split zips (.z01 ... + .zip) ------------------------------------------------------------------------
 SEVENZ=""; for c in 7zz 7z 7za; do command -v "$c" >/dev/null && { SEVENZ="$c"; break; }; done
 while IFS= read -r key; do
   [ -n "$key" ] || continue
@@ -285,7 +276,6 @@ while IFS= read -r key; do
   delete_pieces zsplit "$key"; OK=$((OK + 1))
 done < <(sets zsplit)
 
-# ---- 7. loose byte pieces (.001 ..., .part1 ...) ------------------------------------------------------------
 while IFS= read -r key; do
   [ -n "$key" ] || continue
   label="$(basename "$key")"; pick bytes "$key"; n=$(wc -l < "$PICKED" | tr -d ' ')
