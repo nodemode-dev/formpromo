@@ -1,0 +1,175 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "fast-explainer",
+  "name": "Fast explainer",
+  "description": "A high-energy explainer cut on the beat: word groups slamming in on hard colour swaps, the takes flashing between, a closing line with a highlight sweep and a cycling word, then the call to action. Lines come from the copy keys `fast_lines`, `fast_close` and `fast_cycle`.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "explainer",
+    "kinetic",
+    "type",
+    "social"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features"
+    ]
+  },
+  "scenes": {
+    "hook": {
+      "type": "kinetic",
+      "act": "Hook",
+      "label": "Word groups slamming in on the beat",
+      "slots": {
+        "lines": {
+          "from": "info.copy.fast_lines",
+          "fallback": "One idea. Said fast."
+        },
+        "highlight": {
+          "from": "info.copy.fast_highlight",
+          "fallback": ""
+        }
+      }
+    },
+    "takes": {
+      "type": "montage",
+      "act": "Proof",
+      "label": "The takes flashing on the beat",
+      "slots": {
+        "stills": {
+          "role": "features.take",
+          "many": true
+        },
+        "title": {
+          "from": "info.copy.montage_title",
+          "fallback_from": "info.product.name"
+        }
+      }
+    },
+    "close": {
+      "type": "kinetic",
+      "act": "Close",
+      "label": "The closing line with a highlight and a cycling word",
+      "slots": {
+        "lines": {
+          "from": "info.copy.fast_close",
+          "fallback": "Say it once. Say it well."
+        },
+        "cycle": {
+          "from": "info.copy.fast_cycle",
+          "fallback": ""
+        },
+        "title": {
+          "from": "info.product.name"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address, licence and the call to action",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        },
+        "cta": {
+          "from": "info.copy.cta",
+          "fallback": ""
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "fx20",
+      "label": "20-second cut",
+      "seconds": 20,
+      "sequence": [
+        {
+          "scene": "hook",
+          "timing": {
+            "bars": 3
+          }
+        },
+        {
+          "scene": "takes",
+          "timing": {
+            "bars": 3
+          }
+        },
+        {
+          "scene": "close",
+          "timing": {
+            "bars": 2
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "fx12",
+      "label": "12-second cut",
+      "seconds": 12,
+      "sequence": [
+        {
+          "scene": "hook",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "takes",
+          "timing": {
+            "bars": 2
+          }
+        },
+        {
+          "scene": "close",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    }
+  ]
+}

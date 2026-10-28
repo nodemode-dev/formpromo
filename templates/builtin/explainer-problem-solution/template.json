@@ -1,0 +1,215 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "explainer-problem-solution",
+  "name": "Problem and solution",
+  "description": "The classic explainer: the pain stated plainly with its key words highlighted, one sourced number about it, the turn (\"So we built it\"), three steps of how it works on the kit's takes, then the end card. The kit's claims `pain` and `pain-stat` carry the problem and its number with their sources; the turn line is the copy key `turn_title`.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "explainer",
+    "problem",
+    "solution",
+    "steps"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "pain": {
+      "type": "statement",
+      "act": "Problem",
+      "label": "The pain, stated plainly",
+      "slots": {
+        "text": {
+          "claim": "pain"
+        },
+        "highlight": {
+          "from": "info.copy.pain_highlight",
+          "fallback": ""
+        }
+      }
+    },
+    "number": {
+      "type": "stat",
+      "act": "Problem",
+      "label": "One sourced number about the pain",
+      "slots": {
+        "stat": {
+          "claim": "pain-stat"
+        },
+        "label": {
+          "from": "info.copy.pain_stat_label",
+          "fallback": "Example text: what the number counts"
+        }
+      }
+    },
+    "turn": {
+      "type": "headline",
+      "act": "Turn",
+      "label": "So we built it",
+      "slots": {
+        "title": {
+          "from": "info.copy.turn_title",
+          "fallback": "So we built it."
+        }
+      }
+    },
+    "step": {
+      "type": "step-card",
+      "act": "Solution",
+      "label": "One numbered step beside its take",
+      "slots": {
+        "title": {
+          "from": "item.title"
+        },
+        "take": {
+          "role": "item.take"
+        }
+      },
+      "layouts": {
+        "16:9": {
+          "layout": "row"
+        },
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address, licence and the call to action",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        },
+        "cta": {
+          "from": "info.copy.cta",
+          "fallback": ""
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "ps46",
+      "label": "46-second cut",
+      "seconds": 46,
+      "sequence": [
+        {
+          "scene": "pain",
+          "timing": {
+            "bars": 3
+          }
+        },
+        {
+          "scene": "number",
+          "timing": {
+            "bars": 3
+          }
+        },
+        {
+          "scene": "turn",
+          "timing": {
+            "bars": 2
+          }
+        },
+        {
+          "scene": "step",
+          "each": "info.features",
+          "limit": 3,
+          "per_item": {
+            "ideal": 4,
+            "min": 2
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "ps20",
+      "label": "20-second cut",
+      "seconds": 20,
+      "sequence": [
+        {
+          "scene": "pain",
+          "timing": {
+            "bars": 2
+          }
+        },
+        {
+          "scene": "number",
+          "timing": {
+            "bars": 2
+          }
+        },
+        {
+          "scene": "turn",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "step",
+          "each": "info.features",
+          "limit": 3,
+          "per_item": {
+            "ideal": 1,
+            "min": 1
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    }
+  ]
+}
