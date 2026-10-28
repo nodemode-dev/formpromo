@@ -628,6 +628,9 @@
       "reel_payoff": "Every claim carries its source.",
       "save_cta": "Save this for later",
       "shortcuts": [
+        "Alt 1 | Kits | 1",
+        "Alt 2 | Style | 0",
+        "Alt 3 | Info and claims | 2",
         "Alt 4 | Templates | 3",
         "Alt 5 | Editor | 4",
         "Alt 6 | Preview | 5",
