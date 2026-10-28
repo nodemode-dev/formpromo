@@ -1079,8 +1079,7 @@ B['logo-morph'] = (sh, i) => {
     if (name) name.rise(t, tName, .05, out);
     if (by) by.rise(t, tBy, .04, out);
     if (nameT) set(rule, { transform: `${stack ? 'scaleX' : 'scaleY'}(${(tw(t, tShift + dShift * .55, .6, expoOut) * (1 - tw(t, out, .3, cubicIn))).toFixed(4)})` });
-    const x = tw(t, out, dur - out - 1 / FPS, cubicIn), push = tw(t, 0, dur, inOut2);
-    set(c, { opacity: (1 - x).toFixed(3), transform: `scale(${(1 + .05 * push + .03 * x).toFixed(4)})` });
+    set(c, { opacity: (1 - tw(t, out, dur - out - 1 / FPS, cubicIn)).toFixed(3) });
   } };
 };
 function appWindow5(parent, take, t0, vis, L, cx, cy) {
@@ -1217,8 +1216,8 @@ B['title-3d'] = (sh, i) => {
   const nameCY = H * (stack ? .4 : .42), subTop = nameCY + blockH / 2 + 56 * U;
   const A = rgb5(F.style.accent), rnd = prng5(4099 + i);
   const wall = el('div', 'stage', 'pointer-events:none');
-  const gA = el('div', '', `position:absolute;left:0;top:${nameCY - H * .5}px;width:${W * .9}px;height:${H}px;margin-left:${-W * .45}px;border-radius:50%;background:radial-gradient(closest-side,${hex(F.style.accent, .36)},transparent)`);
-  const gB = el('div', '', `position:absolute;left:0;top:${nameCY - H * .4}px;width:${W * .7}px;height:${H * .8}px;margin-left:${-W * .35}px;border-radius:50%;background:radial-gradient(closest-side,${hex(F.style.p1, .24)},transparent)`);
+  const gA = el('div', '', `position:absolute;left:0;top:${nameCY - Math.min(H, W * 1.1) * .5}px;width:${W * .9}px;height:${Math.min(H, W * 1.1)}px;margin-left:${-W * .45}px;border-radius:50%;background:radial-gradient(closest-side,${hex(F.style.accent, .36)},transparent)`);
+  const gB = el('div', '', `position:absolute;left:0;top:${nameCY - Math.min(H * .8, W * .9) * .5}px;width:${W * .7}px;height:${Math.min(H * .8, W * .9)}px;margin-left:${-W * .35}px;border-radius:50%;background:radial-gradient(closest-side,${hex(F.style.p1, .24)},transparent)`);
   wall.append(gB, gA); s.appendChild(wall);
   const cam = el('div', 'stage', `perspective:${1700 * U}px;perspective-origin:50% ${(nameCY / H * 100).toFixed(2)}%`);
   const world = el('div', 'stage', `transform-style:preserve-3d;transform-origin:50% ${(nameCY / H * 100).toFixed(2)}%`);

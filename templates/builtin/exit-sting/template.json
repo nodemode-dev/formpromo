@@ -46,14 +46,14 @@
         }
       },
       "slots": {
+        "take": {
+          "role": "item.take"
+        },
         "logo": {
           "role": "logo"
         },
         "name": {
           "from": "info.product.name"
-        },
-        "take": {
-          "role": "item.take"
         },
         "line": {
           "from": "info.copy.signoff",
