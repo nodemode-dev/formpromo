@@ -162,7 +162,7 @@ Cuts: cli24 (24-second command-line demo, 24 s), cli12 (12-second command-line d
 
 Needs: markers none; roles logo; lists claims.
 
-Scenes: `session` (cli-session), `result` (take-card), `install` (terminal-type), `end` (end-card).
+Scenes: `session` (cli-session), `session_short` (cli-session), `result` (take-card), `install` (cli-session), `end` (end-card).
 
 ## comparison-table · How it compares
 
@@ -272,7 +272,7 @@ Cuts: ps46 (46-second cut, 46 s), ps20 (20-second cut, 20 s). Aspects: 16:9, 9:1
 
 Needs: markers none; roles logo; lists features, claims.
 
-Scenes: `pain` (statement), `number` (stat), `turn` (headline), `step` (step-card), `end` (end-card).
+Scenes: `pain` (kinetic), `number` (stat), `turn` (headline), `step` (use-case), `end` (end-card).
 
 ## family-showcase · Family showcase
 
@@ -296,13 +296,13 @@ Scenes: `title` (headline), `faq` (faq), `end` (end-card).
 
 ## fast-explainer · Fast explainer
 
-A high-energy explainer cut on the beat: word groups slamming in on hard colour swaps, the takes flashing between, a closing line with a highlight sweep and a cycling word, then the call to action. Lines come from the copy keys `fast_lines`, `fast_close` and `fast_cycle`.
+A high-energy explainer cut on the beat: word groups slamming in on hard colour swaps, four of the kit's screens named and zoomed to the part that matters, one per beat, a closing line with a highlight sweep and a cycling word, then the call to action. Lines come from the copy keys `fast_lines`, `fast_close` and `fast_cycle`.
 
 Cuts: fx20 (20-second cut, 20 s), fx12 (12-second cut, 12 s). Aspects: 16:9, 9:16, 1:1. Outputs: preview, formcut, formvfx.
 
 Needs: markers none; roles logo; lists features.
 
-Scenes: `hook` (kinetic), `takes` (montage), `close` (kinetic), `end` (end-card).
+Scenes: `hook` (kinetic), `takes` (kinetic), `close` (kinetic), `end` (end-card).
 
 ## feature-spotlight · Feature spotlight
 
@@ -626,7 +626,7 @@ Scenes: `frame` (story-frame), `end` (end-card).
 
 ## talking-head-captions · Talking head with captions
 
-A person talking to camera, full frame, with the word-synced captions big and centred, a name lower third that slides in and out, and b-roll takes cut in over the voice (on the bed's markers when it has them, else on bar lines). With no speaker video it shows a still and the Example text tag.
+A person talking to camera, full frame, with the word-synced captions big and centred, a name lower third that slides in and out, and b-roll takes cut in over the voice (on the bed's markers when it has them, else on bar lines). With no speaker video it shows a lit stand-in picture, labelled as one, with example captions and the Example text tag.
 
 Cuts: th30 (Talking head, 30 seconds, 30 s), th15 (Talking head, 15 seconds, 15 s). Aspects: 9:16, 1:1, 16:9, 4:5. Outputs: preview, formcut, formvfx.
 
@@ -706,7 +706,7 @@ Scenes: `poster` (type-poster), `end` (end-card).
 
 ## use-case-trio · Three ways to use it
 
-Three audiences or jobs, one after the other: a rail of all three names with the current one lit, its title, a short line and its take, then one closing line that ties them together and the end card. Names and lines come from the copy lists `use_titles` and `use_lines`, paired in order with the kit's first three features (the feature's own title and line stand in when a list is missing); the closing line is `use_close`.
+Three audiences or jobs, one after the other: a rail of all three names with the current one lit, its title, a short line and its take, then one closing line that ties them together and the end card. Names and lines come from the copy lists `use_titles` and `use_lines`, paired in order with the kit's first three features (the feature's own title and line stand in when a list is missing); the copy list `use_takes` names the take each job shows (the feature's own take stands in); the closing line is `use_close`.
 
 Cuts: uc30 (30-second cut, 30 s), uc18 (18-second cut, 18 s). Aspects: 16:9, 9:16, 1:1. Outputs: preview, formcut, formvfx.
 
@@ -722,7 +722,7 @@ Cuts: wb20 (20-second webinar promo, 20 s), wb10 (10-second webinar promo, 10 s)
 
 Needs: markers none; roles logo; lists claims.
 
-Scenes: `event` (event-card), `speakers` (speaker-card), `agenda` (agenda-list), `end` (end-card).
+Scenes: `event` (event-card), `speakers` (speaker-card), `agenda` (agenda-list), `signup` (signup-card), `end` (end-card).
 
 ## website-hero-loop · Loop for a website hero
 
