@@ -1,0 +1,79 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "keyboard-shortcuts",
+  "name": "Shortcuts",
+  "description": "Keycap combos pressing down one after another, each with its action's name and its effect on a take, then the end card.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": ["shortcuts", "keyboard", "productivity", "feature"],
+  "hosts": ["preview", "formcut", "formvfx"],
+  "aspects": ["16:9", "9:16", "1:1"],
+  "needs": {
+    "markers": [],
+    "roles": ["logo"],
+    "lists": ["features", "claims"]
+  },
+  "scenes": {
+    "keys": {
+      "type": "keycaps",
+      "act": "Shortcuts",
+      "label": "Physical keycaps pressing, the action's name, its effect on a take",
+      "slots": {
+        "title": { "from": "info.copy.shortcuts_title", "fallback": "Shortcuts." },
+        "combos": { "from": "info.copy.shortcuts", "fallback": "Ctrl K | Your action" },
+        "takes": { "role": "features.take", "many": true }
+      },
+      "layouts": {
+        "1:1": { "layout": "square" }
+      }
+    },
+    "keys_short": {
+      "type": "keycaps",
+      "act": "Shortcuts",
+      "label": "The first three shortcuts",
+      "params": { "limit": 3 },
+      "slots": {
+        "title": { "from": "info.copy.shortcuts_title", "fallback": "Shortcuts." },
+        "combos": { "from": "info.copy.shortcuts", "fallback": "Ctrl K | Your action" },
+        "takes": { "role": "features.take", "many": true }
+      },
+      "layouts": {
+        "1:1": { "layout": "square" }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": { "role": "logo" },
+        "name": { "from": "info.product.name" },
+        "by": { "claim": "by-maker" },
+        "url": { "from": "info.product.url" },
+        "licence": { "claim": "licence-line" }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "kb20",
+      "label": "20-second shortcuts",
+      "seconds": 20,
+      "sequence": [
+        { "scene": "keys", "timing": { "bars": 8 } },
+        { "scene": "end", "timing": { "bars": 2 } }
+      ]
+    },
+    {
+      "id": "kb10",
+      "label": "10-second shortcuts",
+      "seconds": 10,
+      "sequence": [
+        { "scene": "keys_short", "timing": { "bars": 4 } },
+        { "scene": "end", "timing": { "bars": 1 } }
+      ]
+    }
+  ]
+}
