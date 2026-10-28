@@ -48,7 +48,7 @@
     "word": {
       "type": "keynote-word",
       "act": "Features",
-      "label": "One feature, one word, a small line under it",
+      "label": "One feature, its title large, a small line under it, its screen lit below",
       "slots": {
         "title": {
           "from": "item.title"
@@ -56,6 +56,9 @@
         "sub": {
           "from": "item.sub",
           "fallback": ""
+        },
+        "take": {
+          "role": "item.take"
         }
       }
     },

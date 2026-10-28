@@ -25,6 +25,16 @@
         "commands": { "from": "info.copy.cli_demo", "fallback": "$ your-command | The line it prints" }
       }
     },
+    "session_short": {
+      "type": "cli-session",
+      "act": "Commands",
+      "label": "The first two commands typed, each with its output",
+      "params": { "limit": 2 },
+      "slots": {
+        "title": { "from": "info.copy.cli_title", "fallback": "From the command line." },
+        "commands": { "from": "info.copy.cli_demo", "fallback": "$ your-command | The line it prints" }
+      }
+    },
     "result": {
       "type": "take-card",
       "act": "Result",
@@ -35,11 +45,11 @@
       }
     },
     "install": {
-      "type": "terminal-type",
+      "type": "cli-session",
       "act": "Install",
-      "label": "The install line typed in a terminal",
+      "label": "The install line typed in a large terminal",
       "slots": {
-        "terminal": { "from": "info.copy.install_command", "fallback": "your-install-command" },
+        "commands": { "from": "info.copy.install_command", "fallback": "your-install-command" },
         "title": { "from": "info.copy.install_title", "fallback": "Install it." }
       }
     },
@@ -73,9 +83,9 @@
       "label": "12-second command-line demo",
       "seconds": 12,
       "sequence": [
-        { "scene": "session", "timing": { "bars": 3 } },
+        { "scene": "session_short", "timing": { "bars": 2 } },
         { "scene": "result", "timing": { "bars": 1 } },
-        { "scene": "install", "timing": { "bars": 1 } },
+        { "scene": "install", "timing": { "bars": 2 } },
         { "scene": "end", "timing": { "bars": 1 } }
       ]
     }
