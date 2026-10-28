@@ -1739,7 +1739,7 @@ B['quote'] = (sh, i) => {
       return { card, val, np, txt, spark, at: .3 + k * .12, cx: x + tileW / 2, cy: y + tileH / 2 };
     });
     evidenceTag(s, evidenceOf(sh));
-    const gcx = Z.x0 + span / 2, gcy = gy + (tileH * rows + gap * (rows - 1)) / 2;
+    const lift = Math.min(.075, 1.6 * (gap + .02 * tileW) / tileW, 1.6 * (gap + .02 * tileH) / tileH) / 1.15;
     const lastAt = built.length ? built[built.length - 1].at : 0, tH = Math.min(lastAt + 3, dur * .55);
     return { root: s, cues: [{ t: 0, k: 'swell' }, { t: tH, k: 'hit' }], update(t) {
       if (title) title.rise(t, -.1, .07);
@@ -1748,7 +1748,7 @@ B['quote'] = (sh, i) => {
         const e = spring(t - o.at, 2.2, .75), g = tw(t, o.at + .15, 1.4 * P.dur, expoOut), me = k === focus;
         if (o.np) html(o.val, countHtml(o.np, g)); else html(o.val, esc(o.txt));
         set(o.val, { color: me ? mixc('#f4f4f6', F.style.accent, hl) : '#f4f4f6', opacity: clamp01(e * 2).toFixed(3) });
-        set(o.card, { opacity: (clamp01(e * 2) * (me ? 1 : 1 - .68 * hl)).toFixed(3), zIndex: me ? 5 : 1, transform: `translate(${(me ? (gcx - o.cx) * .12 * hl : 0).toFixed(2)}px,${(((1 - e) * 46 * U) + (me ? (gcy - o.cy) * .12 * hl : 0)).toFixed(2)}px) scale(${(me ? 1 + (.075 + .012 * Math.sin(t * 1.8)) * hl : 1 - .04 * hl).toFixed(4)})`,
+        set(o.card, { opacity: (clamp01(e * 2) * (me ? 1 : 1 - .68 * hl)).toFixed(3), zIndex: me ? 5 : 1, transform: `translate(0px,${((1 - e) * 46 * U).toFixed(2)}px) scale(${(me ? 1 + lift * (1 + .15 * Math.sin(t * 1.8)) * hl : 1 - .04 * hl).toFixed(4)})`,
           borderColor: me ? hex(F.style.accent, .25 + .7 * hl) : 'rgba(255,255,255,.1)', background: me ? `rgba(${Math.round(lerp(255, 30, hl))},${Math.round(lerp(255, 30, hl))},${Math.round(lerp(255, 36, hl))},${(.05 + .94 * hl).toFixed(3)})` : 'rgba(255,255,255,.05)',
           boxShadow: me ? `0 ${24 * U}px ${60 * U}px rgba(0,0,0,.45),0 0 ${(46 * U * hl * (.55 + .45 * Math.sin(t * 2.2))).toFixed(1)}px ${hex(F.style.accent, .4)}` : `0 ${24 * U}px ${60 * U}px rgba(0,0,0,.45)` });
         if (o.spark) { o.spark.pl.setAttribute('stroke', me ? mixc('#d9d9e0', F.style.accent, hl) : '#d9d9e0'); o.spark.pl.setAttribute('stroke-dashoffset', (o.spark.sl * (1 - tw(t, o.at + .2, 1.4 * P.dur, inOut2))).toFixed(2));
