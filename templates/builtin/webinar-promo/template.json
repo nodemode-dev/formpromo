@@ -51,13 +51,11 @@
         },
         "when": {
           "from": "info.copy.webinar_when",
-          "fallback_from": "info.copy.event_when",
-          "fallback": "Date and time"
+          "fallback": "Thu 12 March, 17:00 UTC"
         },
         "where": {
           "from": "info.copy.webinar_where",
-          "fallback_from": "info.copy.event_where",
-          "fallback": "Link or place"
+          "fallback": "Live online"
         }
       }
     },
@@ -123,9 +121,46 @@
         }
       }
     },
+    "signup": {
+      "type": "signup-card",
+      "act": "Sign up",
+      "label": "The date and time again, a sign-up button and the address",
+      "slots": {
+        "title": {
+          "text": "Join us live"
+        },
+        "when": {
+          "from": "info.copy.webinar_when",
+          "fallback": "Thu 12 March, 17:00 UTC"
+        },
+        "where": {
+          "from": "info.copy.webinar_where",
+          "fallback": "Live online"
+        },
+        "url": {
+          "from": "info.copy.webinar_url",
+          "fallback_from": "info.product.url",
+          "fallback": "yourdomain.com/signup"
+        },
+        "cta": {
+          "text": "Save your seat"
+        }
+      },
+      "layouts": {
+        "16:9": {
+          "layout": "row"
+        },
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      }
+    },
     "end": {
       "type": "end-card",
-      "act": "Sign up",
+      "act": "Close",
       "label": "Logo, name, the sign-up address and a call to action",
       "slots": {
         "logo": {
@@ -163,13 +198,19 @@
         {
           "scene": "speakers",
           "timing": {
-            "bars": 3
+            "bars": 2
           }
         },
         {
           "scene": "agenda",
           "timing": {
-            "bars": 3
+            "bars": 2
+          }
+        },
+        {
+          "scene": "signup",
+          "timing": {
+            "bars": 2
           }
         },
         {
@@ -194,13 +235,13 @@
         {
           "scene": "speakers",
           "timing": {
-            "bars": 2
+            "bars": 1
           }
         },
         {
           "scene": "end",
           "timing": {
-            "bars": 1
+            "bars": 2
           }
         }
       ]
