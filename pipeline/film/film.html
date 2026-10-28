@@ -723,6 +723,287 @@ B['hero-loop'] = (sh, i) => {
 };
 const slotList = (sh, n) => { const s = sh.slots && sh.slots[n]; return (Array.isArray(s) ? s : s ? [s] : []).flatMap(r => !r ? [] : Array.isArray(r.text) ? r.text : r.text ? [r.text] : []); };
 function bigLine(parent, text, size, top, opts) { const w = words(parent, text, size, 700, opts || { accentLast: true }); w.line.style.top = top + 'px'; return w; }
+const quietGround = (scene, lift) => {
+  const g = el('div', 'ground', `background:radial-gradient(ellipse 62% 46% at 50% ${lift ? 80 : 114}%,${hex(F.style.accent, lift ? .2 : .09)},transparent 72%),radial-gradient(ellipse 80% 60% at 50% -8%,rgba(255,255,255,.07),transparent 72%),var(--void)`);
+  scene.appendChild(g);
+  return g;
+};
+B['keynote-lines'] = (sh, i) => {
+  const s = el('div', 'scene'), g = quietGround(s, false);
+  const dur = sh.frames / FPS, lines = slotList(sh, 'lines').filter(Boolean), n = Math.max(1, lines.length), nameMode = (sh.params || {}).style === 'name';
+  const box = el('div', 'stage'); s.appendChild(box);
+  const seg = dur / n, size = nameMode ? (PORTRAIT ? 170 : 220) * U : (PORTRAIT ? 96 : 112) * U, top = H * .5 - size * .52;
+  const first = words.first; words.first = false;
+  const rows = lines.map((txt, k) => {
+    const w = words(box, txt, size, nameMode ? 800 : 600, { style: nameMode ? 'track' : 'blur', track: nameMode ? '-.035em' : '-.025em', accentLast: !nameMode && n > 1 && k === n - 1 });
+    w.line.style.top = top + 'px'; return w;
+  });
+  words.first = first;
+  const rule = nameMode ? el('div', '', `position:absolute;left:${W / 2 - 60 * U}px;top:${H * .5 + size * .68}px;width:${120 * U}px;height:${4 * U}px;border-radius:99px;background:var(--accent);transform-origin:50% 50%`) : null;
+  if (rule) s.appendChild(rule);
+  return { root: s, cues: nameMode ? [{ t: .1, k: 'boom' }] : [], update(t) {
+    const p = tw(t, 0, dur, inOut2);
+    set(g, { transform: `translateY(${(-p * 3).toFixed(2)}%) scale(${(1 + .04 * p).toFixed(4)})` });
+    rows.forEach((w, k) => w.rise(t, k * seg + .15, .09, k < n - 1 ? (k + 1) * seg - .6 : undefined));
+    if (rule) set(rule, { transform: `scaleX(${tw(t, .9, .8, expoOut).toFixed(4)})` });
+  } };
+};
+B['lit-plate'] = (sh, i) => {
+  const s = el('div', 'scene'), g = quietGround(s, true);
+  const dur = sh.frames / FPS, take = slotAsset(sh, 'take'), still = slotAsset(sh, 'image');
+  const hasTake = take && take.frames, pic = hasTake ? null : (still && !still.frames ? still : null);
+  if (!hasTake && !pic) return B['generic'](sh, i);
+  const asp = hasTake ? take.h / take.w : pic.h / pic.w, stack = lay(sh) === 'stack';
+  const cw = Math.min(stack ? W * .88 : W * .5, H * (stack ? .42 : .5) / asp), ch = cw * asp, cx = (W - cw) / 2, cy = (H - ch) / 2 - H * .05;
+  const cone = el('div', '', `position:absolute;left:${W / 2 - cw * .75}px;width:${cw * 1.5}px;top:0;height:${cy + ch * .6}px;clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(255,255,255,.1),transparent 85%);opacity:0`);
+  const pw = cw * 1.32, ph = cw * .15, py = cy + ch + ph * .25;
+  const plate = el('div', '', `position:absolute;left:${W / 2 - pw / 2}px;top:${py}px;width:${pw}px;height:${ph}px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.34),rgba(255,255,255,.07) 52%,#0c0c0f 74%);box-shadow:0 0 0 ${1.5 * U}px rgba(255,255,255,.14),0 ${24 * U}px ${80 * U}px rgba(0,0,0,.7),0 0 ${120 * U}px ${hex(F.style.accent, .18)}`);
+  const cam = el('div', 'stage', 'transform-origin:50% 62%');
+  cam.append(cone, plate); s.appendChild(cam);
+  let shot = null;
+  if (hasTake) shot = productShot(cam, take, 0, dur, { stack: false, w: cw, x: cx, y: cy, loupe: false, zoom: 1.15 });
+  else {
+    const c = stillCard(cam, pic, cx, cy, cw, ch, 22), wrap = c.c;
+    shot = { update(t) { cover(c.img, pic, cw, ch, 1.05 + .05 * tw(t, 0, dur)); const e = spring(t, 1.5, .9); set(wrap, { transform: `translateY(${((1 - e) * 60 * U).toFixed(2)}px) scale(${lerp(.94, 1, e).toFixed(4)})`, opacity: clamp01(e * 2).toFixed(3) }); } };
+  }
+  const box = el('div', 'stage'); s.appendChild(box);
+  const lead = slotText(sh, 'lead') ? bigLine(box, slotText(sh, 'lead'), 44 * U, Math.max(H * .07, cy - 90 * U), { track: '-.01em', accentLast: false }) : null;
+  if (lead) lead.line.style.color = 'var(--dim)';
+  return { root: s, cues: [{ t: .1, k: 'swell' }], update(t) {
+    const p = tw(t, 0, dur, inOut2);
+    set(g, { transform: `translateY(${(-p * 2).toFixed(2)}%)` });
+    set(cam, { transform: `scale(${(1 + .08 * p).toFixed(4)}) rotate(${(-.6 + 1.2 * p).toFixed(3)}deg)` });
+    set(cone, { opacity: (tw(t, 0, 1.8, expoOut) * (.85 + .15 * Math.sin(t * 1.3))).toFixed(3) });
+    set(plate, { opacity: tw(t, 0, 1.2, expoOut).toFixed(3) });
+    shot.update(t);
+    if (lead) lead.rise(t, .5, .06);
+  } };
+};
+B['keynote-word'] = (sh, i) => {
+  words.first = false;
+  const s = el('div', 'scene'), g = quietGround(s, true);
+  const dur = sh.frames / FPS, idx = ordinal(i, ['keynote-word']), total = F.shots.filter(x => x.type === 'keynote-word').length;
+  const title = slotText(sh, 'title'), sub = slotText(sh, 'sub');
+  const toks = title.split(/\s+/).map(w => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter(Boolean);
+  const num = toks.length > 1 && /^\d/.test(toks[0]);
+  const big = num ? toks[0] : toks.reduce((a, b) => b.length > a.length ? b : a, toks[0] || ''), cap = sub || (num ? toks.slice(1).join(' ') : '');
+  const size = (PORTRAIT ? 230 : 270) * U, mid = H * .5;
+  const beam = el('div', '', `position:absolute;top:0;bottom:0;width:${W * .5}px;left:${W * .25}px;background:radial-gradient(ellipse 50% 45% at 50% 50%,rgba(255,255,255,.075),transparent 100%)`);
+  s.appendChild(beam);
+  const box = el('div', 'stage'); s.appendChild(box);
+  const word = bigLine(box, big, size, mid - size * .62, { style: idx % 2 ? 'blur' : 'track', track: '-.045em', accentLast: false });
+  const note = cap ? bigLine(box, cap, (PORTRAIT ? 46 : 44) * U, mid + size * .52, { style: 'blur', track: '-.01em', accentLast: false }) : null;
+  if (note) note.line.style.color = 'var(--dim)';
+  const hair = el('div', '', `position:absolute;left:${W / 2 - 45 * U}px;top:${mid - size * .62 - 56 * U}px;width:${90 * U}px;height:${4 * U}px;border-radius:99px;background:var(--accent);transform-origin:50% 50%`);
+  s.appendChild(hair);
+  const tw0 = 36 * U, tg = 10 * U, tx0 = (W - (total * tw0 + (total - 1) * tg)) / 2, ty = SAFE ? Math.min(H * .9, SAFE.y1 - 24 * U) : H * .9;
+  const ticks = Array.from({ length: total }, (_, k) => { const e = el('i', '', `position:absolute;top:${ty}px;left:${tx0 + k * (tw0 + tg)}px;width:${tw0}px;height:${4 * U}px;border-radius:99px;background:${k === idx ? 'var(--accent)' : 'rgba(255,255,255,.18)'}`); s.appendChild(e); return e; });
+  return { root: s, cues: [{ t: .05, k: 'hit' }], update(t) {
+    const p = tw(t, 0, dur, inOut2);
+    set(g, { transform: `translateY(${(-p * 3).toFixed(2)}%)` });
+    set(beam, { transform: `translateX(${lerp(-W * .12, W * .12, p).toFixed(2)}px)` });
+    word.rise(t, .1, .05); if (note) note.rise(t, .75, .04);
+    set(hair, { transform: `scaleX(${tw(t, .05, .7, expoOut).toFixed(4)})` });
+    ticks.forEach(e => set(e, { opacity: tw(t, .3, .5).toFixed(3) }));
+  } };
+};
+B['chapter-tour'] = (sh, i) => {
+  const s = el('div', 'scene'); ground(s, i + 1);
+  const dur = sh.frames / FPS, take = slotAsset(sh, 'take'), n = ordinal(i, ['chapter-tour']) + 1, total = F.shots.filter(x => x.type === 'chapter-tour').length;
+  const L = lay(sh), stack = L === 'stack', sq = L === 'square', has = take && take.frames, tc = Math.min(dur * .45, Math.max(1.4, Math.min(2.2, dur * .3)));
+  const one = el('div', 'stage'), two = el('div', 'stage'); s.append(one, two);
+  const x = W * .07;
+  const numEl = el('div', '', `position:absolute;left:${x}px;top:${stack ? H * .08 : H * .1}px;font-size:${(stack ? 330 : 400) * U}px;font-weight:800;line-height:.9;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:${3 * U}px var(--accent)`, String(n).padStart(2, '0'));
+  const kick = el('div', 'label', `left:${x}px;top:${stack ? H * .3 : H * .54}px;font-size:${28 * U}px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)`, esc(slotText(sh, 'kicker') + ' ' + n + ' / ' + total));
+  one.append(numEl, kick);
+  const title = leftLine(one, slotText(sh, 'title'), (stack ? 100 : 104) * U, 800, x, stack ? H * .335 : H * .6, stack ? W * .86 : W * .8);
+  let peek = null;
+  if (has && !stack) {
+    const pw = el('div', 'stage', `perspective:${2400 * U}px`), pc = stillCard(pw, stillOf(take), W * .56, H * .14, W * .36, W * .36 * take.h / take.w, 18); one.appendChild(pw); peek = pc.c;
+  }
+  const head = bigLine(two, slotText(sh, 'title'), (stack ? 72 : 60) * U, H * .075);
+  const row = el('div', '', `position:absolute;left:${x}px;top:${stack ? H * .04 : H * .045}px;width:${W * .86}px;display:flex;gap:${10 * U}px;z-index:4`);
+  const segs = Array.from({ length: total }, () => { const b = el('div', '', `flex:1;height:${8 * U}px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden`); const f = el('div', '', 'width:100%;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)'); b.appendChild(f); row.appendChild(b); return f; });
+  s.appendChild(row);
+  const yCard = (stack ? H * .66 : H * .86) - (stack ? H * .04 : H * .045);
+  const aspT = has ? take.h / take.w : .5625, cwT = Math.min(W * (sq ? .86 : .68), H * .66 / aspT);
+  const vis = dur - tc;
+  const shot = has ? productShot(two, take, tc, vis, stack ? { zoom: 2.2, bottom: H * .86, y: H * .16 } : { stack: false, w: cwT, x: (W - cwT) / 2, y: sq ? H * .2 : H * .17, zoom: 1.9, loupe: false }) : null;
+  const clean = l => { const m = /has-text\(['"]([^'"]+)['"]\)/.exec(l); return m ? m[1] : /[.#:[\]]/.test(l) && !/\s/.test(l) ? '' : l.replace(/\.\.\.$|…$/, ''); };
+  const pill = el('div', 'label', `left:50%;bottom:${H * .07}px;transform:translateX(-50%);padding:${12 * U}px ${26 * U}px;border-radius:99px;font-size:${32 * U}px;background:rgba(5,5,6,.82);border:1px solid ${hex(F.style.accent, .6)}`);
+  two.appendChild(pill);
+  let marks = [];
+  if (has) { const rate = Math.min(1.6, Math.max(1, take.length / vis)), start = Math.max(0, take.length - vis * rate);
+    marks = take.events.filter(e => e.kind === 'click' && e.label).map(e => ({ at: tc + (e.t - start) / rate, label: clean(e.label) })).filter(e => e.label && e.at >= tc && e.at <= dur); }
+  return { root: s, cues: [{ t: 0, k: 'boom' }].concat(shot ? [{ t: tc, k: 'cut' }] : [], shot ? shot.clicks.map(c => ({ t: c, k: 'click' })) : []), update(t) {
+    const inTour = t >= tc && shot;
+    set(one, { display: inTour ? 'none' : 'block' }); set(two, { display: inTour ? 'block' : 'none' });
+    const e = spring(t, 1.4, .8);
+    set(numEl, { transform: `translateY(${((1 - e) * 120 * U).toFixed(2)}px)`, opacity: clamp01(e * 1.5).toFixed(3) });
+    set(kick, { opacity: tw(t, .2, .3).toFixed(3) });
+    if (!inTour) title.rise(t, .25, .06);
+    if (peek) { const q = spring(t - .3, 1.5, .85); set(peek, { transform: `translateY(${((1 - q) * 70 * U + Math.sin(t * 1.1) * 6 * U).toFixed(2)}px) rotateY(${lerp(-26, -14, tw(t, 0, tc, inOut2)).toFixed(3)}deg)`, opacity: (.6 * clamp01(q * 2)).toFixed(3) }); }
+    if (inTour) { shot.update(t); head.rise(t, tc, .05); }
+    const m = shot ? tw(t, tc - .35, .7, inOut3) : 0;
+    set(row, { transform: `translateY(${((1 - m) * yCard).toFixed(2)}px)` });
+    segs.forEach((f, k) => set(f, { transform: `scaleX(${(k < n - 1 ? tw(t, 0, .5 + .04 * k, expoOut) : k === n - 1 ? tw(t, .3, dur - .5, inOut2) : 0).toFixed(4)})` }));
+    const cur = marks.filter(mk => mk.at - .4 <= t).pop(), html = cur && inTour ? esc(cur.label) : '';
+    if (pill.__h !== html) { pill.__h = html; pill.innerHTML = html; }
+    const kk = cur ? spring(t - cur.at + .4, 2.4, .8) : 0;
+    set(pill, { opacity: (html ? clamp01(kk * 2) : 0).toFixed(3), transform: `translateX(-50%) translateY(${((1 - kk) * 30 * U).toFixed(2)}px)` });
+  } };
+};
+B['cli-session'] = (sh, i) => {
+  const s = el('div', 'scene'); ground(s, i); s.appendChild(el('div', 'glow'));
+  const stack = lay(sh) === 'stack', dur = sh.frames / FPS;
+  const items = slotList(sh, 'commands').map(l => String(l).split(' | ').map(x => x.trim())).filter(a => a[0]);
+  const box = el('div', 'stage'); s.appendChild(box);
+  const sq = Math.abs(W - H) < 2;
+  const head = bigLine(box, slotText(sh, 'title'), (stack ? 100 : sq ? 76 : 92) * U, H * (stack ? .1 : sq ? .07 : .075));
+  const cw = stack ? W * .92 : W * .8, ch = stack ? H * .58 : sq ? H * .62 : H * .68, cx = (W - cw) / 2, cy = H * (stack ? .24 : sq ? .27 : .2);
+  const fs = (stack ? 31 : 40) * U, lh = fs * 1.5, padX = 36 * U, padT = 74 * U, padB = 28 * U;
+  const cpr = Math.max(10, Math.floor((cw - padX * 2) / (fs * .6) * .9)), cap = Math.max(3, Math.floor((ch - padT - padB) / lh));
+  const sched = []; let tt = 0;
+  items.forEach(([cmd, ...outs]) => {
+    sched.push({ kind: 'cmd', text: cmd, a: tt, b: tt + cmd.length / 34 }); tt += cmd.length / 34 + .45;
+    outs.forEach(o => { sched.push({ kind: 'out', text: o, a: tt, b: tt }); tt += .24; }); tt += .5;
+  });
+  const k0 = Math.min(1, (dur * .86 - .5) / Math.max(.1, tt));
+  sched.forEach(x => { x.a = .5 + x.a * k0; x.b = .5 + x.b * k0; x.rows = Math.max(1, Math.ceil(((x.kind === 'cmd' ? 2 : 0) + x.text.length) / cpr)); });
+  const term = el('div', 'card', `left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;border-radius:${18 * U}px;background:#0b0b0e;box-shadow:0 ${30 * U}px ${80 * U}px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.1)`);
+  const dots = el('div', '', `position:absolute;left:${24 * U}px;top:${22 * U}px;display:flex;gap:${10 * U}px;z-index:2`);
+  ['#ff5f57', '#febc2e', '#28c840'].forEach(c => dots.appendChild(el('div', '', `width:${14 * U}px;height:${14 * U}px;border-radius:50%;background:${c};opacity:.85`)));
+  const view = el('div', '', `position:absolute;left:${padX}px;right:${padX}px;top:${padT}px;bottom:${padB}px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 5%,#000 95%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 5%,#000 95%,transparent 100%)`);
+  const body = el('div', 'mono', `font-size:${fs}px;line-height:${lh}px;color:#e2e2e8;white-space:pre-wrap;overflow-wrap:anywhere`);
+  view.appendChild(body); term.append(dots, view);
+  const wrap = el('div', 'stage', `perspective:${2400 * U}px`); wrap.appendChild(term); s.appendChild(wrap);
+  return { root: s, cues: [{ t: 0, k: 'whoosh' }], update(t) {
+    head.rise(t, 0, .06);
+    let html = '', rows = 0, lastOn = null;
+    sched.forEach((x, k) => {
+      if (t < x.a) return;
+      lastOn = k;
+      if (x.kind === 'cmd') {
+        const p = x.b > x.a ? clamp01((t - x.a) / (x.b - x.a)) : 1, nch = Math.round(x.text.length * p);
+        html += `<span style="color:var(--accent)">$</span> ${esc(x.text.slice(0, nch))}\n`; rows += Math.max(1, Math.ceil((2 + nch) / cpr));
+      } else {
+        const o = tw(t, x.a, .2); html += `<span style="color:#a4a4b0;opacity:${o.toFixed(3)}">${esc(x.text)}</span>\n`; rows += x.rows * o;
+      }
+    });
+    if (lastOn === null) html = '<span style="color:var(--accent)">$</span> ';
+    html += `<span class="caret" style="opacity:${Math.floor(t * 2) % 2 ? 0 : 1}"></span>`;
+    if (body.__h !== html) { body.__h = html; body.innerHTML = html; }
+    set(body, { transform: `translateY(${(-Math.max(0, rows - cap + 1) * lh).toFixed(2)}px)` });
+    const e = spring(t, 1.7, .85);
+    set(term, { transform: `translateY(${((1 - e) * 50 * U + Math.sin(t * 1.1) * 5 * U).toFixed(2)}px) rotateX(${lerp(8, 2, tw(t, 0, dur, inOut2)).toFixed(3)}deg) scale(${lerp(.95, 1, e).toFixed(4)})`, opacity: clamp01(e * 2).toFixed(3) });
+  } };
+};
+B['keycaps'] = (sh, i) => {
+  words.first = false;
+  const s = el('div', 'scene'); ground(s, i);
+  const L = lay(sh), col = L !== 'row', dur = sh.frames / FPS, prm = sh.params || {};
+  const all = slotList(sh, 'combos').map(l => { const p = String(l).split(' | '); return { combo: p[0].trim(), action: p.slice(1).join(' | ').trim() }; }).filter(x => x.combo);
+  const items = prm.limit ? all.slice(0, +prm.limit) : all, n = Math.max(1, items.length), seg = dur / n;
+  const takes = slotAssets(sh, 'takes').filter(a => a.frames), wide = !col && takes.length > 0;
+  const box = el('div', 'stage'); s.appendChild(box);
+  const head = bigLine(box, slotText(sh, 'title'), (col ? 72 : 64) * U, col ? H * .06 : H * .08, { track: '-.01em', accentLast: false }); head.line.style.color = 'var(--dim)';
+  const keyH = (col ? 170 : 210) * U, depth = 16 * U, gap = 24 * U, plusW = 48 * U;
+  const colW = wide ? W * .4 : W * .86, colX = W * .07;
+  const keysY = col ? H * (takes.length ? (L === 'square' ? .14 : .25) : .34) : H * (wide ? .36 : .34), actionY = keysY + keyH + 64 * U;
+  const asp = takes.length ? takes[0].h / takes[0].w : .5625;
+  const cw = wide ? W * .44 : W * (L === 'square' ? .76 : .9), ch = cw * asp, cx = wide ? W * .5 : (W - cw) / 2, cy = wide ? (H - ch) / 2 + 20 * U : H * (L === 'square' ? .5 : .49);
+  const pressAt = (t, a, b) => cubicOut(clamp01((t - a) / .07)) * (1 - tw(t, b, .16, cubicOut));
+  const sets = items.map((it, k) => {
+    const sk = k * seg, labels = it.combo.split(/\s*\+\s*|\s+/).filter(Boolean), m = labels.length;
+    const widths = labels.map(l => (l.toLowerCase() === 'space' ? 480 : Math.max(keyH / U, 78 + l.length * 42)) * U);
+    const total = widths.reduce((a, b) => a + b, 0) + (m - 1) * (gap * 2 + plusW), sc = Math.min(1, colW / total);
+    const gx = wide ? colX : (W - total * sc) / 2;
+    const outer = el('div', '', `position:absolute;left:${gx}px;top:${keysY}px;width:${total}px;height:${keyH + depth}px;transform:scale(${sc.toFixed(4)});transform-origin:0 0`);
+    const grp = el('div', '', 'position:absolute;inset:0'); outer.appendChild(grp);
+    const mainTp = sk + Math.min(.75, Math.max(.55, seg * .3)), rel = sk + seg * .62;
+    let px = 0;
+    const keys = labels.map((lab, j) => {
+      const w = widths[j], main = j === m - 1, tp = main ? mainTp : mainTp - (m - 1 - j) * .2 - .15;
+      const k0 = el('div', '', `position:absolute;left:${px}px;top:0;width:${w}px;height:${keyH + depth}px`);
+      const base = el('div', '', `position:absolute;left:0;top:${depth}px;width:100%;height:${keyH}px;border-radius:${24 * U}px;background:#09090b;box-shadow:0 ${10 * U}px ${26 * U}px rgba(0,0,0,.6),0 0 0 ${1.5 * U}px rgba(255,255,255,.06)`);
+      const face = el('div', '', `position:absolute;left:0;top:0;width:100%;height:${keyH}px;border-radius:${24 * U}px;background:linear-gradient(180deg,#3a3a42,#25252b);border:${2 * U}px solid rgba(255,255,255,.13);box-shadow:inset 0 ${3 * U}px 0 rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:${(lab.length > 1 ? 56 : 104) * U}px;font-weight:700;letter-spacing:-.02em;color:var(--ink);transform-origin:50% 100%`, esc(lab));
+      k0.append(base, face);
+      const halo = main ? el('div', '', `position:absolute;left:${px - w * .3}px;top:${-keyH * .3}px;width:${w * 1.6}px;height:${keyH * 1.7}px;background:radial-gradient(ellipse 50% 50% at 50% 50%,${hex(F.style.accent, .5)},transparent 70%);opacity:0`) : null;
+      const ring = main ? el('div', '', `position:absolute;left:${px}px;top:0;width:${w}px;height:${keyH}px;border-radius:${24 * U}px;border:${3 * U}px solid var(--accent);opacity:0`) : null;
+      if (halo) grp.append(halo); grp.appendChild(k0); if (ring) grp.appendChild(ring);
+      const o = { k0, face, halo, ring, tp, tr: rel + j * .04, main, j, w, x: px };
+      if (!main) k0.appendChild(el('div', '', `position:absolute;left:${w + gap}px;top:0;width:${plusW}px;height:${keyH}px;display:flex;align-items:center;justify-content:center;font-size:${54 * U}px;font-weight:600;color:var(--dim)`, '+'));
+      px += w + (main ? 0 : gap * 2 + plusW);
+      return o;
+    });
+    s.appendChild(outer);
+    const txt = it.action || '';
+    const act = wide ? leftLine(box, txt, 96 * U, 700, colX, actionY, colW, { accentLast: false }) : bigLine(box, txt, (col ? 84 : 100) * U, actionY, { accentLast: false });
+    const take = takes.length ? takes[k % takes.length] : null;
+    let card = null, img = null;
+    if (take) {
+      card = el('div', 'card', `left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;border-radius:${20 * U}px;display:none`);
+      img = el('img'); card.appendChild(img); s.appendChild(card);
+    }
+    return { sk, outer, grp, keys, act, take, card, img, mainTp, last: k === n - 1 };
+  });
+  sets.forEach((o, k) => { o.nextTp = k < n - 1 ? sets[k + 1].mainTp : 1e9; });
+  return { root: s, cues: sets.map(o => ({ t: o.mainTp, k: 'hit' })), update(t) {
+    head.rise(t, 0, .06);
+    sets.forEach(o => {
+      const on = t >= o.sk - .05 && t < o.sk + seg + .05;
+      set(o.outer, { display: on ? 'block' : 'none' });
+      if (o.card) {
+        const shownCard = t >= o.mainTp - .02 && t < o.nextTp + .45;
+        set(o.card, { display: shownCard ? 'block' : 'none' });
+        if (shownCard) {
+          const lt = t - o.mainTp, e = spring(lt, 2.6, .7), pulse = Math.max(0, 1 - lt / .6), rate = Math.min(1.8, Math.max(1, o.take.length / (seg * .9)));
+          src(o.img, o.take.dir + '/' + takeAt(o.take, Math.min(o.take.length, Math.max(0, lt) * rate)).file); cover(o.img, o.take, cw, ch);
+          set(o.card, { transform: `translateY(${((1 - e) * 40 * U).toFixed(2)}px) scale(${lerp(.94, 1, e).toFixed(4)})`, opacity: clamp01(e * 3).toFixed(3),
+            boxShadow: `0 ${40 * U}px ${90 * U}px rgba(0,0,0,.65),0 0 0 ${2 * U}px rgba(255,255,255,.09),0 0 ${(80 * pulse).toFixed(1)}px ${hex(F.style.accent, .55 * pulse)}` });
+        }
+      }
+      const exitAt = o.last ? undefined : o.sk + seg - .3;
+      o.act.rise(t, on ? o.mainTp + .05 : 1e9, .05, exitAt);
+      if (!on) return;
+      const out = o.last ? 0 : tw(t, o.sk + seg - .28, .28);
+      o.keys.forEach(kk => {
+        const arr = spring(t - o.sk - .02 - kk.j * .07, 2.2, .75), pr = pressAt(t, kk.tp, kk.tr), bump = t >= kk.tp && t < kk.tp + .22 ? Math.sin(Math.PI * (t - kk.tp) / .22) : 0;
+        set(kk.k0, { opacity: (clamp01(arr * 1.6) * (1 - out)).toFixed(3), transform: `translateY(${((1 - arr) * 50 * U).toFixed(2)}px)` });
+        set(kk.face, { transform: `translateY(${(pr * depth).toFixed(2)}px) scale(${(1 + .035 * bump).toFixed(4)},${(1 - .06 * bump).toFixed(4)})`, color: kk.main && pr > .5 ? 'var(--accent)' : 'var(--ink)', borderColor: kk.main && pr > .5 ? 'var(--accent)' : 'rgba(255,255,255,.13)' });
+        if (kk.halo) set(kk.halo, { opacity: (pr * .7 * (1 - out)).toFixed(3) });
+        if (kk.ring) { const e = t >= kk.tp ? tw(t, kk.tp, .55, expoOut) : 0; set(kk.ring, { opacity: (e > 0 ? (1 - e) * .7 : 0).toFixed(3), transform: `translateY(${depth}px) scale(${lerp(1, 1.5, e).toFixed(4)})` }); }
+      });
+    });
+  } };
+};
+B['countdown-beat'] = (sh, i) => {
+  words.first = false;
+  const s = el('div', 'scene'); ground(s, i); s.appendChild(el('div', 'glow'));
+  const dur = sh.frames / FPS, n = Math.max(1, Math.min(9, +((sh.params || {}).from || 5)));
+  const step = Math.min(beat, (dur - .6) / n), t0 = dur - n * step, N = PORTRAIT ? 520 : 460;
+  const ring = el('div', '', `position:absolute;left:50%;top:50%;width:${N * 1.25 * U}px;height:${N * 1.25 * U}px;margin:${-N * .625 * U}px 0 0 ${-N * .625 * U}px;border-radius:50%;border:${4 * U}px solid var(--accent)`);
+  s.appendChild(ring);
+  const digits = [];
+  for (let k = n; k >= 1; k--) {
+    const m = el('div', '', `position:absolute;left:0;right:0;top:${H / 2 - N * U * .62}px;text-align:center;font-size:${N * U}px;font-weight:800;letter-spacing:-.06em;line-height:1;font-variant-numeric:tabular-nums;overflow:hidden;height:${N * U * 1.05}px`);
+    const sp = el('span', '', 'display:inline-block', String(k)); m.appendChild(sp); s.appendChild(m); digits.push({ m, sp });
+  }
+  const box = el('div', 'stage'); s.appendChild(box);
+  const pre = bigLine(box, slotText(sh, 'title'), (PORTRAIT ? 96 : 104) * U, H / 2 - 56 * U, { style: 'blur', accentLast: true });
+  const flash = el('div', 'stage', 'background:#fff;opacity:0'); s.appendChild(flash);
+  return { root: s, cues: digits.map((d, k) => ({ t: t0 + k * step, k: 'cut' })).concat([{ t: dur - .02, k: 'boom' }]), update(t) {
+    pre.rise(t, .1, .06, Math.max(.4, t0 - .3));
+    digits.forEach((d, k) => {
+      const a = t0 + k * step, inn = spring(t - a, 2.8, .7), out = tw(t, a + step - .1, .1, cubicIn), on = t >= a - .05 && t < a + step;
+      set(d.m, { display: on ? 'block' : 'none' });
+      set(d.sp, { transform: `translateY(${((1 - inn) * 100 - out * 60).toFixed(2)}%) scale(${lerp(1.3, 1, inn).toFixed(4)})`, color: k === digits.length - 1 ? 'var(--accent)' : 'var(--ink)' });
+    });
+    const r = t < t0 ? 0 : clamp01(((t - t0) % step) / step);
+    set(ring, { opacity: (t >= t0 ? .65 * (1 - r) : 0).toFixed(3), transform: `scale(${lerp(.82, 1.15, cubicOut(r)).toFixed(4)})` });
+    set(flash, { opacity: (.35 * tw(t, dur - .1, .1)).toFixed(3) });
+  } };
+};
 B['countdown'] = (sh, i) => {
   const s = el('div', 'scene'); ground(s, i); s.appendChild(el('div', 'glow'));
   const dur = sh.frames / FPS, n = Math.max(1, Math.min(9, +((sh.params || {}).from || 3)));
