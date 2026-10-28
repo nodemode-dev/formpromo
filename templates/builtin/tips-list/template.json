@@ -1,0 +1,178 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "tips-list",
+  "name": "Tips list",
+  "description": "Numbered tips, one at a time: a big outline number, the tip in one line, a short detail and the take that matches it, with a progress row along the top, then a save-this call to action that recaps the list. Tips come from a kit copy list, one 'tip | detail | take' line each.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "tips",
+    "list",
+    "social",
+    "educational"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "9:16",
+    "1:1",
+    "4:5",
+    "16:9"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": []
+  },
+  "scenes": {
+    "list": {
+      "type": "list-reveal",
+      "act": "Tips",
+      "label": "Up to six numbered tips, then save this",
+      "params": {
+        "max": 6
+      },
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "4:5": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "row"
+        },
+        "16:9": {
+          "layout": "row"
+        }
+      },
+      "slots": {
+        "title": {
+          "from": "info.copy.tips_title",
+          "fallback": "Tips"
+        },
+        "items": {
+          "from": "info.copy.tips",
+          "fallback": "The first tip | A line that says why it helps.\nThe second tip | A line that says why it helps.\nThe third tip | A line that says why it helps."
+        },
+        "stills": {
+          "role": "features.take",
+          "many": true
+        },
+        "cta": {
+          "from": "info.copy.save_cta",
+          "fallback": "Save this"
+        }
+      }
+    },
+    "list_short": {
+      "type": "list-reveal",
+      "act": "Tips",
+      "label": "The first three tips, then save this",
+      "params": {
+        "max": 3
+      },
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "4:5": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "row"
+        },
+        "16:9": {
+          "layout": "row"
+        }
+      },
+      "slots": {
+        "title": {
+          "from": "info.copy.tips_title",
+          "fallback": "Tips"
+        },
+        "items": {
+          "from": "info.copy.tips",
+          "fallback": "The first tip | A line that says why it helps.\nThe second tip | A line that says why it helps.\nThe third tip | A line that says why it helps."
+        },
+        "stills": {
+          "role": "features.take",
+          "many": true
+        },
+        "cta": {
+          "from": "info.copy.save_cta",
+          "fallback": "Save this"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "tl25",
+      "label": "Tips list, 25 seconds",
+      "seconds": 25,
+      "sequence": [
+        {
+          "scene": "list",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "tl12",
+      "label": "Three tips, 12 seconds",
+      "seconds": 12,
+      "sequence": [
+        {
+          "scene": "list_short",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}
