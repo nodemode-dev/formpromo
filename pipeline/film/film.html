@@ -1405,10 +1405,10 @@ B['quote'] = (sh, i) => {
     const s = el('div', 'scene'); ground(s, i + 2); s.appendChild(el('div', 'glow'));
     const cl = grow(sh, 'claim'), data = cl.data, pts = data ? data.points : [], n = pts.length, unit = data && data.unit ? data.unit : '';
     const dur = sh.frames / FPS, stack = lay(sh) !== 'row', Z = zoneOf(), box = el('div', 'stage'); s.appendChild(box);
-    const head = bigLine(box, slotText(sh, 'title') || (data && data.title) || cl.text || '', (stack ? 70 : 62) * U, H * (stack ? .1 : .115));
-    const yA = H * (stack ? .24 : .26), yB = H * (stack ? .68 : .67), rowH = (yB - yA) / Math.max(1, n), span = Z.x1 - Z.x0;
-    const valW = 190 * U, labW = stack ? 0 : span * .22, gap = 24 * U, x0 = Z.x0 + labW + (stack ? 0 : gap), maxLen = Math.max(40 * U, Z.x1 - valW - x0);
-    const barH = Math.max(8 * U, Math.min(stack ? rowH - 62 * U : rowH * .6, 64 * U));
+    const head = bigLine(box, slotText(sh, 'title') || (data && data.title) || cl.text || '', (stack ? 74 : 84) * U, H * (stack ? .1 : .11));
+    const yA = H * (stack ? .25 : .27), yB = H * (stack ? .71 : .72), rowH = (yB - yA) / Math.max(1, n), span = Z.x1 - Z.x0;
+    const valW = (stack ? 200 : 250) * U, labW = stack ? 0 : span * .21, gap = 24 * U, x0 = Z.x0 + labW + (stack ? 0 : gap), maxLen = Math.max(40 * U, Z.x1 - valW - x0);
+    const barH = Math.max(8 * U, Math.min(stack ? rowH - 70 * U : rowH * .72, stack ? 80 * U : 110 * U));
     const vals = pts.map(p => Math.max(0, p.value)), vmax = Math.max(1e-9, ...vals);
     const want = String(slotText(sh, 'subject')).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
     let sub = want ? pts.findIndex(p => { const l = p.label.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); return l === want || (l && (l.includes(want) || want.includes(l))); }) : -1;
@@ -1417,25 +1417,27 @@ B['quote'] = (sh, i) => {
     const cueTxt = lowerBetter ? (/^(s|sec|secs|ms|min|mins|h|hr|hrs|seconds?|minutes?|hours?)$/i.test(unit.trim()) || /\b(time|seconds|minutes|hours)\b/i.test(ttl) ? 'Shorter bar is faster' : 'Lower is better') : '';
     const cue = el('div', '', `position:absolute;left:${Z.x0}px;width:${span}px;top:${yA - 62 * U}px;text-align:center;font-size:${30 * U}px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);white-space:nowrap;opacity:0`, esc(cueTxt));
     box.appendChild(cue);
-    const T = Math.min(5.4, dur * .45), t0 = .55, step = Math.min(.09, .6 / Math.max(1, n));
+    const T = Math.min(4.6, dur * .4), t0 = .55, step = Math.min(.09, .6 / Math.max(1, n));
     const rows = pts.map((p, k) => {
-      const y = yA + rowH * k + (rowH - (stack ? barH + 52 * U : barH)) / 2, yBar = y + (stack ? 52 * U : 0), len = Math.max(6 * U, vals[k] / vmax * maxLen), me = k === sub;
-      const fs = fitPx(p.label, me ? 700 : 600, (stack ? 40 : 42) * U, stack ? span : labW, 22 * U);
+      const y = yA + rowH * k + (rowH - (stack ? barH + 58 * U : barH)) / 2, yBar = y + (stack ? 58 * U : 0), len = Math.max(6 * U, vals[k] / vmax * maxLen), me = k === sub;
+      const fs = fitPx(p.label, me ? 700 : 600, (stack ? 46 : 58) * U, stack ? span : labW, 22 * U);
       const lab = el('div', '', `position:absolute;left:${Z.x0}px;top:${stack ? y : yBar + barH / 2 - fs * .62}px;font-size:${fs}px;font-weight:${me ? 700 : 600};color:${me ? 'var(--ink)' : '#b4b4be'};white-space:nowrap;line-height:1.2`, esc(p.label));
       const glow = el('div', '', `position:absolute;left:${x0 - 6 * U}px;top:${yBar - 6 * U}px;width:${len + 12 * U}px;height:${barH + 12 * U}px;border-radius:${barH / 2 + 6 * U}px;background:${hex(F.style.accent, .5)};filter:blur(${18 * U}px);opacity:0`);
       const bar = el('div', '', `position:absolute;left:${x0}px;top:${yBar}px;width:${len}px;height:${barH}px;border-radius:${barH / 2}px;transform-origin:0 50%;transform:scaleX(0);` +
-        (me ? `background:linear-gradient(90deg,${hex(F.style.accent, .7)},var(--accent))` : 'background:linear-gradient(90deg,rgba(255,255,255,.1),rgba(255,255,255,.26))'));
-      const vs = Math.min((stack ? 52 : 52) * U, barH * 1.05 + 8 * U);
+        (me ? `overflow:hidden;background:linear-gradient(90deg,${hex(F.style.accent, .7)},var(--accent))` : 'background:linear-gradient(90deg,rgba(255,255,255,.1),rgba(255,255,255,.26))'));
+      const sheen = me ? el('div', '', 'position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);opacity:0') : null;
+      if (sheen) bar.appendChild(sheen);
+      const vs = Math.min((stack ? 60 : 76) * U, barH * 1.05 + 8 * U);
       const val = el('div', '', `position:absolute;left:${x0 + len + 18 * U}px;top:${yBar + barH / 2 - vs * .6}px;width:${valW}px;font-size:${vs}px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2;color:${me ? 'var(--accent)' : 'var(--ink)'}`);
       box.append(glow, lab, bar, val);
       const txt = pointText(p, unit), np = numParts(txt);
-      return { lab, glow, bar, val, len, txt, np, me, dk: T * (.55 + .45 * vals[k] / vmax), at: t0 + k * step };
+      return { lab, glow, bar, sheen, val, len, txt, np, me, dk: T * (.55 + .45 * vals[k] / vmax), at: t0 + k * step };
     });
     const tEnd = Math.max(...rows.map(r => r.at + r.dk), t0);
-    const src = slotText(sh, 'source'), srcEl = el('div', '', `position:absolute;left:${Z.x0}px;top:${yB + 22 * U}px;width:${span}px;font-size:${fitPx(src, 500, 32 * U, span - 120 * U, 22 * U)}px;font-weight:500;color:var(--dim);white-space:nowrap;line-height:1.3`,
+    const src = slotText(sh, 'source'), srcEl = el('div', '', `position:absolute;left:${Z.x0}px;top:${yB + 22 * U}px;width:${span}px;font-size:${fitPx(src, 500, 38 * U, span - 120 * U, 22 * U)}px;font-weight:500;color:var(--dim);white-space:nowrap;line-height:1.3`,
       src ? `<span style="color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78em;margin-right:.9em">Source</span>${esc(src)}` : '');
     box.appendChild(srcEl);
-    const take = bigLine(box, slotText(sh, 'takeaway'), (stack ? 60 : 56) * U, H * (stack ? .775 : .795));
+    const take = bigLine(box, slotText(sh, 'takeaway'), (stack ? 64 : 68) * U, H * (stack ? .82 : .83));
     evidenceTag(s, evidenceOf(sh));
     return { root: s, cues: [{ t: 0, k: 'swell' }, { t: tEnd, k: 'boom' }], update(t) {
       head.rise(t, -.1, .07);
@@ -1450,8 +1452,9 @@ B['quote'] = (sh, i) => {
         set(r.val, { transform: `translateX(${(r.len * (g - 1)).toFixed(2)}px) scale(${(r.me ? 1 + .1 * dim : 1).toFixed(4)})`, transformOrigin: '0 50%', opacity: ((r.np ? tw(t, r.at, .2) : g) * fade).toFixed(3) });
         if (r.me) set(r.glow, { opacity: (tw(t, tEnd - .1, .6) * (.55 + .2 * Math.sin(t * 2.1)) * (1 + .5 * dim)).toFixed(3) });
       });
-      set(srcEl, { opacity: tw(t, tEnd + .1, .5).toFixed(3), transform: `translateY(${((1 - tw(t, tEnd + .1, .5, expoOut)) * 14 * U).toFixed(2)}px)` });
-      take.rise(t, tEnd + .55 + lead(i), .05);
+      set(srcEl, { opacity: tw(t, tEnd - .5, .5).toFixed(3), transform: `translateY(${((1 - tw(t, tEnd - .5, .5, expoOut)) * 14 * U).toFixed(2)}px)` });
+      take.rise(t, tEnd + .1 + lead(i), .05);
+      rows.forEach(r => { if (!r.sheen) return; const q = Math.max(0, t - tEnd - .9) / 2.4, fr = q - Math.floor(q); set(r.sheen, { left: lerp(-40, 120, inOut2(fr)).toFixed(2) + '%', opacity: (tw(t, tEnd + .9, .4) * Math.sin(fr * Math.PI)).toFixed(3) }); });
     } };
   };
   const mixc = (a, b, p) => { const A = parseInt(a.slice(1), 16), C = parseInt(b.slice(1), 16), ch = k => Math.round(lerp(A >> k & 255, C >> k & 255, p)); return `rgb(${ch(16)},${ch(8)},${ch(0)})`; };
@@ -1461,14 +1464,15 @@ B['quote'] = (sh, i) => {
     const s = el('div', 'scene'); ground(s, i + 1); s.appendChild(el('div', 'glow'));
     const cl = grow(sh, 'claim'), data = cl.data, pts = data ? data.points : [], n = pts.length, unit = data && data.unit ? data.unit : '', target = cl.evidence === 'target';
     const dur = sh.frames / FPS, stack = lay(sh) !== 'row', Z = zoneOf(), box = el('div', 'stage'); s.appendChild(box);
-    const head = bigLine(box, slotText(sh, 'title') || (data && data.title) || cl.text || '', (stack ? 60 : 50) * U, H * (stack ? .085 : .09), { track: '-.03em', accentLast: false });
+    const head = bigLine(box, slotText(sh, 'title') || (data && data.title) || cl.text || '', (stack ? 60 : 56) * U, H * (stack ? .085 : .09), { track: '-.03em', accentLast: false });
     head.line.style.color = '#c9c9d2';
-    const lastTxt = n ? pointText(pts[n - 1], unit) : '', np = numParts(lastTxt);
-    const numSize = fitPx(lastTxt, 800, (stack ? 230 : 200) * U, (Z.x1 - Z.x0) * .86, 60 * U), numTop = H * (stack ? .14 : .15);
-    const num = el('div', '', `position:absolute;left:0;right:0;top:${numTop}px;text-align:center;font-size:${numSize}px;font-weight:800;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--accent)`);
+    const wideF = !stack && W > H * 1.3, lastTxt = n ? pointText(pts[n - 1], unit) : '', np = numParts(lastTxt);
+    const numSize = fitPx(lastTxt, 800, (stack ? 230 : wideF ? 250 : 200) * U, (Z.x1 - Z.x0) * (wideF ? .4 : .86), 60 * U), numTop = H * (stack ? .14 : wideF ? .165 : .15), nL = Z.x0 + 56 * U;
+    const num = el('div', '', `position:absolute;left:${wideF ? nL : 0}px;right:0;top:${numTop}px;text-align:${wideF ? 'left' : 'center'};font-size:${numSize}px;font-weight:800;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--accent)`);
     box.appendChild(num);
-    const lab = bigLine(box, slotText(sh, 'label'), (stack ? 46 : 40) * U, numTop + numSize * 1.06, { track: '-.01em', accentLast: false }); lab.line.style.color = '#c9c9d2';
-    const px0 = Z.x0 + 56 * U, px1 = Z.x1 - 56 * U, yTop = H * (stack ? .45 : .5), yBase = H * (stack ? .78 : .84);
+    const lab = bigLine(box, slotText(sh, 'label'), (stack ? 46 : wideF ? 48 : 40) * U, numTop + numSize * 1.06, { track: '-.01em', accentLast: false }); lab.line.style.color = '#c9c9d2';
+    if (wideF) { lab.line.style.textAlign = 'left'; lab.line.style.left = nL + 'px'; }
+    const px0 = Z.x0 + 56 * U, px1 = Z.x1 - 56 * U, yTop = H * (stack ? .43 : wideF ? .4 : .47), yBase = H * (stack ? .83 : wideF ? .85 : .84);
     const vals = pts.map(p => p.value), vmin = Math.min(0, ...vals), vmax = Math.max(1e-9, ...vals), vspan = Math.max(1e-9, vmax - vmin);
     const xs = pts.map((_, k) => n > 1 ? px0 + (px1 - px0) * k / (n - 1) : (px0 + px1) / 2), ys = vals.map(v => yBase - (v - vmin) / vspan * (yBase - yTop));
     const SEG = 28;
@@ -1523,11 +1527,14 @@ B['quote'] = (sh, i) => {
       if (k >= 0 && !found.some(f => f.k === k)) found.push({ k, text: rest.join(' | ') });
     });
     loose.forEach((txt, j) => { const k = Math.round(loose.length > 1 ? j * (n - 1) / (loose.length - 1) : n - 1); if (n && !found.some(f => f.k === k)) found.push({ k, text: txt }); });
-    const fsV = (stack ? 38 : 40) * U, fsT = (stack ? 34 : 32) * U, cardMax = Math.min(460 * U, (Z.x1 - Z.x0) * (stack ? .62 : .32));
+    const fsV = (stack ? 38 : wideF ? 46 : 40) * U, fsT = (stack ? 34 : wideF ? 38 : 32) * U, cardMax = Math.min(520 * U, (Z.x1 - Z.x0) * (stack ? .62 : .32));
     const plan = found.slice(0, 3).sort((a, b) => a.k - b.k).map(({ k, text }) => {
       const vt = pointText(pts[k], unit), ft = fitPx(text, 600, fsT, cardMax - 44 * U, 18 * U), w = Math.min(cardMax, Math.max(measure(vt, 800, fsV), measure(text, 600, ft)) + 44 * U), h = fsV * 1.2 + ft * 1.25 + 28 * U;
+      const lastP = k === n - 1 && n > 2, labBot = numTop + numSize * 1.06 + (stack ? 46 : 48) * U * 1.5;
+      if (lastP && (!stack || ys[k] - h - 12 * U > labBot)) return { k, text, vt, ft, w, h, above: true, side: true, left: Math.max(Z.x0, xs[k] - w - 34 * U), top: ys[k] - h - 12 * U };
       const above = ys[k] - h - 44 * U > yTop - 50 * U, cx = Math.min(Math.max(xs[k], Z.x0 + w / 2), Z.x1 - w / 2);
-      return { k, text, vt, ft, w, h, above, left: cx - w / 2, top: above ? ys[k] - h - 44 * U : ys[k] + 44 * U };
+      const lx = cx - w / 2, riseY = Math.min(ys[k], ...curve.filter(q => q[0] >= lx - 4 * U && q[0] <= lx + w + 4 * U).map(q => q[1]));
+      return { k, text, vt, ft, w, h, above, left: lx, top: above ? Math.min(ys[k] - h - 44 * U, riseY - h - 22 * U) : ys[k] + 44 * U };
     });
     for (let a = 1; a < plan.length; a++) {
       const p = plan[a - 1], q = plan[a], clash = Math.min(p.top + p.h, q.top + q.h) - Math.max(p.top, q.top) > 0 && p.left + p.w + 16 * U - q.left > 0;
@@ -1535,16 +1542,16 @@ B['quote'] = (sh, i) => {
       const d = p.left + p.w + 16 * U - q.left, room = Math.max(0, Z.x1 - (q.left + q.w)), mv = Math.min(d, room);
       q.left += mv; p.left = Math.max(Z.x0, p.left - (d - mv));
     }
-    const notes = plan.map(({ k, text, vt, ft, w, h, above, left, top }) => {
+    const notes = plan.map(({ k, text, vt, ft, w, h, above, left, top, side }) => {
       const card = el('div', '', `position:absolute;left:${left}px;top:${top}px;width:${w}px;height:${h}px;border-radius:${18 * U}px;background:rgba(13,13,16,.92);border:${2 * U}px solid ${hex(F.style.accent, .55)};text-align:center;padding-top:${12 * U}px;box-shadow:0 ${14 * U}px ${40 * U}px rgba(0,0,0,.5)`,
         `<div style="font-size:${fsV}px;font-weight:800;color:var(--accent);line-height:1.2;white-space:nowrap">${esc(vt)}</div><div style="font-size:${ft}px;font-weight:600;color:var(--ink);line-height:1.25;white-space:nowrap">${esc(text)}</div>`);
-      const stem = el('div', '', `position:absolute;left:${xs[k] - 1 * U}px;top:${above ? ys[k] - 44 * U : ys[k] + 12 * U}px;width:${2 * U}px;height:${32 * U}px;background:${hex(F.style.accent, .7)}`);
-      box.append(stem, card); return { card, stem, at: dots[k].at + .12, above };
+      const stem = el('div', '', side ? `position:absolute;left:${left + w}px;top:${top + h - 1 * U}px;width:${Math.max(0, xs[k] - 8 * U - left - w)}px;height:${2 * U}px;background:${hex(F.style.accent, .7)};opacity:0` : `position:absolute;left:${xs[k] - 1 * U}px;top:${above ? top + h : ys[k] + 12 * U}px;width:${2 * U}px;height:${above ? Math.max(0, ys[k] - 12 * U - top - h) : 32 * U}px;background:${hex(F.style.accent, .7)}`);
+      box.append(stem, card); return { card, stem, at: dots[k].at + .12, above, side };
     });
     const gr = 11 * U, glint = el('div', '', `position:absolute;left:${-gr}px;top:${-gr}px;width:${2 * gr}px;height:${2 * gr}px;border-radius:50%;background:#fff;box-shadow:0 0 ${28 * U}px ${10 * U}px ${hex(F.style.accent, .8)};opacity:0`);
     box.appendChild(glint);
     evidenceTag(s, evidenceOf(sh));
-    const cs = t0 + T * .5, ce = tEnd + .3;
+    const cs = t0, ce = tEnd + .3;
     return { root: s, cues: [{ t: 0, k: 'swell' }, { t: ce, k: 'boom' }], update(t) {
       head.rise(t, -.1, .07);
       grid.forEach((g, k) => set(g, { opacity: tw(t, .05 * k, .5).toFixed(3) }));
@@ -1563,10 +1570,10 @@ B['quote'] = (sh, i) => {
         set(o.d, { transform: `scale(${clamp01(e).toFixed(4)})` });
         if (o.ring) { const q = ((t - o.at) * .8) % 1; set(o.ring, { opacity: (t > o.at + .3 ? .5 * (1 - q) : 0).toFixed(3), transform: `scale(${(.6 + .8 * q).toFixed(4)})` }); }
       });
-      notes.forEach(o => { const e = spring(t - o.at, 2.2, .7);
-        set(o.card, { opacity: clamp01(e * 1.6).toFixed(3), transform: `translateY(${((1 - e) * (o.above ? 18 : -18) * U).toFixed(2)}px)` });
+      notes.forEach((o, ni) => { const e = spring(t - o.at, 2.2, .7), qn = Math.max(0, t - ce - .8) / 1.7, em = notes.length > 1 && qn > 0 && Math.floor(qn) % notes.length === ni ? Math.sin((qn - Math.floor(qn)) * Math.PI) : 0;
+        set(o.card, { opacity: clamp01(e * 1.6).toFixed(3), borderColor: hex(F.style.accent, .55 + .45 * em), transform: `translateY(${((1 - e) * (o.above ? 18 : -18) * U).toFixed(2)}px) scale(${(1 + .06 * em).toFixed(4)})` });
         set(o.stem, { opacity: clamp01(e * 1.6).toFixed(3) }); });
-      const g = tw(t, cs, ce - cs, expoOut), land = t > ce ? .06 * Math.exp(-(t - ce) * 6) * Math.cos((t - ce) * 16) : 0;
+      const hy = vis.length ? vis[vis.length - 1][1] : yBase, hv = vmin + (yBase - hy) / Math.max(1e-9, yBase - yTop) * vspan, g = vals[n - 1] > 0 ? clamp01(hv / vals[n - 1]) : tw(t, cs, ce - cs, expoOut), land = t > ce ? .06 * Math.exp(-(t - ce) * 6) * Math.cos((t - ce) * 16) : 0;
       if (np) html(num, countHtml(np, g)); else html(num, esc(lastTxt));
       set(num, { opacity: tw(t, cs - .1, .4).toFixed(3), transform: `translateY(${((1 - tw(t, cs - .1, .6, expoOut)) * 40 * U).toFixed(2)}px) scale(${(1 + land).toFixed(4)})` });
       lab.rise(t, cs + .3 + lead(i), .05);
@@ -1577,9 +1584,9 @@ B['quote'] = (sh, i) => {
     const tiles = [1, 2, 3, 4, 5, 6].map(k => grow(sh, 'tile' + k)).filter(c => c.text !== undefined), n = tiles.length;
     const dur = sh.frames / FPS, mode = lay(sh), stack = mode === 'stack', Z = zoneOf(), span = Z.x1 - Z.x0, box = el('div', 'stage'); s.appendChild(box);
     const hasTitle = !!slotText(sh, 'title'), title = hasTitle ? bigLine(box, slotText(sh, 'title'), (stack ? 64 : 56) * U, H * (stack ? .09 : .095)) : null;
-    const top = H * (hasTitle ? (stack ? .2 : .22) : .12), bottom = H * (stack ? .86 : .85), gap = 26 * U;
+    const top = H * (hasTitle ? (stack ? .2 : .2) : .12), bottom = H * (stack ? .88 : .9), gap = 28 * U;
     const cols = stack ? 2 : n <= 3 ? Math.max(1, n) : n === 4 ? 2 : 3, rows = Math.max(1, Math.ceil(n / cols));
-    const tileW = (span - gap * (cols - 1)) / cols, tileH = Math.min((bottom - top - gap * (rows - 1)) / rows, stack ? tileW * 1.05 : tileW * 1.1);
+    const tileW = (span - gap * (cols - 1)) / cols, tileH = Math.min((bottom - top - gap * (rows - 1)) / rows, stack ? tileW * 1.05 : tileW * 1.3);
     const gy = top + ((bottom - top) - (tileH * rows + gap * (rows - 1))) / 2, wide = tileW > tileH * 2.05, pad = 28 * U;
     const want = nrm(slotText(sh, 'focus')); let focus = want ? tiles.findIndex(c => { const t0 = nrm((c.data && c.data.title) || c.text); return t0 === want || t0.includes(want) || want.includes(t0); }) : -1; if (focus < 0) focus = 0;
     const ns = 'http://www.w3.org/2000/svg';
@@ -1589,9 +1596,9 @@ B['quote'] = (sh, i) => {
       if (!data && np) { label = np.post.trim() || c.text; np = { ...np, post: '' }; txt = np.pre + String(np.n); }
       const x = Z.x0 + (k % cols) * (tileW + gap), y = gy + Math.floor(k / cols) * (tileH + gap);
       const card = el('div', '', `position:absolute;left:${x}px;top:${y}px;width:${tileW}px;height:${tileH}px;border-radius:${28 * U}px;background:rgba(255,255,255,.05);border:${2 * U}px solid rgba(255,255,255,.1);box-shadow:0 ${24 * U}px ${60 * U}px rgba(0,0,0,.45)`);
-      const lw = wide ? tileW * .5 - pad : tileW - 2 * pad, lf = fitPx(label, 600, 40 * U, lw, 24 * U);
+      const lw = wide ? tileW * .5 - pad : tileW - 2 * pad, lf = fitPx(label, 600, (stack ? 42 : 50) * U, lw, 24 * U);
       const lb = el('div', '', `position:absolute;left:${pad}px;top:${pad}px;font-size:${lf}px;font-weight:600;color:#a4a4b0;white-space:nowrap;letter-spacing:-.01em`, esc(label));
-      const vs = fitPx(txt, 800, Math.min(tileH * .4, 150 * U), (wide ? tileW * .5 : tileW) - 2 * pad, 36 * U);
+      const vs = fitPx(txt, 800, Math.min(tileH * .42, stack ? 150 * U : 190 * U), (wide ? tileW * .5 : tileW) - 2 * pad, 36 * U);
       const val = el('div', '', `position:absolute;left:${pad}px;top:${wide ? (tileH - vs) / 2 + 14 * U : pad + lf * 1.5}px;font-size:${vs}px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap`);
       card.append(lb, val);
       let spark = null;
@@ -1605,9 +1612,10 @@ B['quote'] = (sh, i) => {
         card.appendChild(sv); spark = { sv, pl: sv.querySelector('polyline'), dot: sv.querySelector('circle'), sl };
       }
       box.appendChild(card);
-      return { card, val, np, txt, spark, at: .3 + k * .12 };
+      return { card, val, np, txt, spark, at: .3 + k * .12, cx: x + tileW / 2, cy: y + tileH / 2 };
     });
     evidenceTag(s, evidenceOf(sh));
+    const gcx = Z.x0 + span / 2, gcy = gy + (tileH * rows + gap * (rows - 1)) / 2;
     const lastAt = built.length ? built[built.length - 1].at : 0, tH = Math.min(lastAt + 3, dur * .55);
     return { root: s, cues: [{ t: 0, k: 'swell' }, { t: tH, k: 'hit' }], update(t) {
       if (title) title.rise(t, -.1, .07);
@@ -1616,8 +1624,8 @@ B['quote'] = (sh, i) => {
         const e = spring(t - o.at, 2.2, .75), g = tw(t, o.at + .15, 1.4 * P.dur, expoOut), me = k === focus;
         if (o.np) html(o.val, countHtml(o.np, g)); else html(o.val, esc(o.txt));
         set(o.val, { color: me ? mixc('#f4f4f6', F.style.accent, hl) : '#f4f4f6', opacity: clamp01(e * 2).toFixed(3) });
-        set(o.card, { opacity: (clamp01(e * 2) * (me ? 1 : 1 - .55 * hl)).toFixed(3), transform: `translateY(${((1 - e) * 46 * U).toFixed(2)}px) scale(${(me ? 1 + (.07 + .012 * Math.sin(t * 1.8)) * hl : 1 - .03 * hl).toFixed(4)})`,
-          borderColor: me ? hex(F.style.accent, .25 + .7 * hl) : 'rgba(255,255,255,.1)', background: me ? `rgba(255,255,255,${(.05 + .04 * hl).toFixed(3)})` : 'rgba(255,255,255,.05)',
+        set(o.card, { opacity: (clamp01(e * 2) * (me ? 1 : 1 - .68 * hl)).toFixed(3), zIndex: me ? 5 : 1, transform: `translate(${(me ? (gcx - o.cx) * .12 * hl : 0).toFixed(2)}px,${(((1 - e) * 46 * U) + (me ? (gcy - o.cy) * .12 * hl : 0)).toFixed(2)}px) scale(${(me ? 1 + (.075 + .012 * Math.sin(t * 1.8)) * hl : 1 - .04 * hl).toFixed(4)})`,
+          borderColor: me ? hex(F.style.accent, .25 + .7 * hl) : 'rgba(255,255,255,.1)', background: me ? `rgba(${Math.round(lerp(255, 30, hl))},${Math.round(lerp(255, 30, hl))},${Math.round(lerp(255, 36, hl))},${(.05 + .94 * hl).toFixed(3)})` : 'rgba(255,255,255,.05)',
           boxShadow: me ? `0 ${24 * U}px ${60 * U}px rgba(0,0,0,.45),0 0 ${(46 * U * hl * (.55 + .45 * Math.sin(t * 2.2))).toFixed(1)}px ${hex(F.style.accent, .4)}` : `0 ${24 * U}px ${60 * U}px rgba(0,0,0,.45)` });
         if (o.spark) { o.spark.pl.setAttribute('stroke', me ? mixc('#d9d9e0', F.style.accent, hl) : '#d9d9e0'); o.spark.pl.setAttribute('stroke-dashoffset', (o.spark.sl * (1 - tw(t, o.at + .2, 1.4 * P.dur, inOut2))).toFixed(2));
           o.spark.dot.setAttribute('opacity', tw(t, o.at + 1.35, .3).toFixed(3)); }
@@ -1631,7 +1639,7 @@ B['quote'] = (sh, i) => {
     if (base) { const sm = base.post.match(/^([KkMmBb%+]{1,2})(?=\s|$)(.*)$/); np = { ...base, post: sm ? sm[1] : '' }; rest = (sm ? sm[2] : base.post).trim(); }
     const finalTxt = np ? np.pre + np.n.toLocaleString('en-US', { useGrouping: np.comma, minimumFractionDigits: np.dec, maximumFractionDigits: np.dec }) + np.post : raw;
     const dur = sh.frames / FPS, stack = lay(sh) !== 'row', Z = zoneOf(), span = Z.x1 - Z.x0;
-    const N = fitPx(finalTxt, 800, (stack ? 340 : 380) * U, span * .9, 90 * U), cy = H * (stack ? .44 : .42), cx = W / 2;
+    const N = fitPx(finalTxt, 800, (stack ? 340 : 470) * U, span * .9, 90 * U), cy = H * (stack ? .44 : .4), cx = W / 2;
     const sky = Array.from({ length: 70 }, (_, k) => { const r = 2 + rnd(k + 3) * 3.2;
       const d = el('div', '', `position:absolute;left:${(rnd(k + 11) * W).toFixed(1)}px;top:${(rnd(k + 51) * H).toFixed(1)}px;width:${r * U}px;height:${r * U}px;border-radius:50%;background:#fff;opacity:0`); s.appendChild(d); return { d, ph: rnd(k + 91) * 6.28, sp: .5 + rnd(k + 7) }; });
     const burst = el('div', '', 'position:absolute;inset:0'); s.appendChild(burst);
@@ -1645,7 +1653,7 @@ B['quote'] = (sh, i) => {
     s.appendChild(num);
     const box = el('div', 'stage'); s.appendChild(box);
     const lab = bigLine(box, slotText(sh, 'label') || rest, (stack ? 66 : 64) * U, cy + N * .52 + 24 * U, { track: '-.01em', accentLast: false }); lab.line.style.color = '#c9c9d2';
-    const thanks = bigLine(box, slotText(sh, 'thanks'), (stack ? 64 : 68) * U, H * (stack ? .74 : .79));
+    const thanks = bigLine(box, slotText(sh, 'thanks'), (stack ? 64 : 72) * U, H * (stack ? .74 : .81));
     evidenceTag(s, evidenceOf(sh));
     const cnt = Math.min(2.4, dur * .4), t0 = .35, tb = t0 + cnt;
     return { root: s, cues: [{ t: 0, k: 'swell' }, { t: tb, k: 'boom' }], update(t) {
@@ -1671,8 +1679,8 @@ B['quote'] = (sh, i) => {
     const hasTitle = !!slotText(sh, 'title'), hasTake = !!slotText(sh, 'takeaway');
     const title = hasTitle ? bigLine(box, slotText(sh, 'title'), (stack ? 66 : 58) * U, H * (stack ? .09 : .1)) : null;
     const sq = lay(sh) === 'square', featW = nC === 1 ? span * .62 : span * (sq ? .5 : stack ? (nC >= 3 ? .36 : .44) : (nC >= 3 ? .34 : .4)), colW = (span - featW) / nC;
-    const top = H * (hasTitle ? (stack ? .2 : .2) : .12), bottom = H * (hasTake ? (stack ? .8 : .79) : (stack ? .86 : .87));
-    const hdrH = 74 * U, rowH = Math.min((stack ? 150 : 112) * U, (bottom - top - hdrH) / Math.max(1, n)), total = hdrH + rowH * n, y0 = top + ((bottom - top) - total) / 2;
+    const top = H * (hasTitle ? (stack ? .2 : .19) : .12), bottom = H * (hasTake ? (stack ? .79 : .77) : (stack ? .86 : .87));
+    const hdrH = 70 * U, rowH = Math.min((stack ? 150 : 120) * U, (bottom - top - hdrH) / Math.max(1, n)), total = hdrH + rowH * n, y0 = top + ((bottom - top) - total) / 2;
     const ns = 'http://www.w3.org/2000/svg', ic = Math.min(46 * U, rowH * .46), x1 = Z.x0 + featW;
     const band = el('div', '', `position:absolute;left:${x1 + 6 * U}px;top:${y0 - 8 * U}px;width:${colW - 12 * U}px;height:${total + 16 * U}px;border-radius:${26 * U}px;background:${hex(F.style.accent, .1)};border:${2 * U}px solid ${hex(F.style.accent, .5)};transform-origin:50% 0;transform:scaleY(0)`);
     box.appendChild(band);
@@ -1680,9 +1688,10 @@ B['quote'] = (sh, i) => {
     box.appendChild(sweep);
     const heads = cols.map((c, j) => { const fs = fitPx(c, 700, 38 * U, colW - 24 * U, 22 * U);
       const d = el('div', '', `position:absolute;left:${x1 + colW * j}px;width:${colW}px;top:${y0 + hdrH / 2 - fs * .62}px;text-align:center;font-size:${fs}px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;line-height:1.2;color:${j ? '#b4b4be' : 'var(--accent)'}`, esc(c)); box.appendChild(d); return d; });
+    const rowFit = c => (stack || sq) ? fitPx(c.text, 600, Math.min(42 * U, rowH * .36), (featW - 36 * U) * 1.75, 22 * U) : fitPx(c.text, 600, Math.min(46 * U, rowH * .44), featW - 36 * U, 30 * U), fsRows = rows.length ? Math.min(...rows.map(rowFit)) : 30 * U;
     const per = Math.min(1.15, Math.max(.45, (dur * .62 - .7) / Math.max(1, n)));
     const built = rows.map((c, k) => {
-      const y = y0 + hdrH + rowH * k, fs = fitPx(c.text, 600, Math.min(42 * U, rowH * .4), (featW - 36 * U) * 1.75, 22 * U), at = .7 + k * per;
+      const y = y0 + hdrH + rowH * k, fs = fsRows, at = .7 + k * per;
       const sep = el('div', '', `position:absolute;left:${Z.x0}px;top:${y}px;width:${span}px;height:${1.5 * U}px;background:rgba(255,255,255,.1);transform-origin:0 50%;transform:scaleX(0)`);
       const ft = el('div', '', `position:absolute;left:${Z.x0 + 12 * U}px;top:${y}px;width:${featW - 36 * U}px;height:${rowH}px;display:flex;align-items:center;font-size:${fs}px;font-weight:600;line-height:1.12;letter-spacing:-.015em`, esc(c.text));
       box.append(sep, ft);
@@ -1701,7 +1710,7 @@ B['quote'] = (sh, i) => {
       return { sep, ft, cells, at };
     });
     const tEnd = built.length ? built[built.length - 1].at + .3 + nC * .15 + .5 : 1;
-    const take = hasTake ? bigLine(box, slotText(sh, 'takeaway'), (stack ? 56 : 56) * U, H * (stack ? .855 : .865)) : null;
+    const take = hasTake ? bigLine(box, slotText(sh, 'takeaway'), (stack ? 56 : 62) * U, H * (stack ? .84 : .835)) : null;
     evidenceTag(s, evidenceOf(sh));
     return { root: s, cues: [{ t: 0, k: 'swell' }, { t: tEnd, k: 'boom' }], update(t) {
       if (title) title.rise(t, -.1, .07);
