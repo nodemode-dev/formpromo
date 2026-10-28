@@ -44,7 +44,7 @@ class FormCut(Output):
         colour = palette.get("text") or "#ffffff"
         media, notes = {}, list(layout["notes"])
         if any(layer["kind"] == "shape" for layer in layout["layers"]):
-            notes.append("FormCut has no shape clip, so the chart's bars are not drawn; each value sits at the height of its bar with its label under it")
+            notes.append("FormCut has no shape clip, so the bars, points and tiles are not drawn; each value sits where its bar, point or tile is, with its label beside or under it")
         for layer in layout["layers"]:
             ref = layer.get("asset")
             if not ref or ref in media:
