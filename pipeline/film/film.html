@@ -2584,10 +2584,10 @@ B['logo-morph'] = (sh, i) => {
   } };
 };
 function appWindow5(parent, take, t0, vis, L, cx, cy) {
-  const tall = H > W * .9, cw = tall ? W * .94 : Math.min(W * .9, H * .88 * take.w / take.h), ch = tall ? Math.min(H * .7, cw * 1.3) : cw * take.h / take.w, x = (W - cw) / 2, y = (H - ch) / 2;
+  const tall = H > W * .9, cw = tall ? W * .94 : Math.min(W * .9, H * .88 * take.w / take.h), ch = tall ? Math.min(H * .58, cw * 1.08) : cw * take.h / take.w, x = (W - cw) / 2, y = (H - ch) / 2;
   const host = el('div', 'stage');
   parent.appendChild(host);
-  const shot = productShot(host, take, t0, vis, { stack: false, w: cw, h: ch, x, y, loupe: false, zoom: tall ? 1.45 : 1.18});
+  const shot = productShot(host, take, t0, vis, { stack: false, w: cw, h: ch, x, y, loupe: false, zoom: tall ? 1.05 : 1.18});
   const sq = Math.min(cw, ch), s0 = L * .88 / sq, sideX = (cw - sq) / 2, sideY = (ch - sq) / 2;
   return { host, shot, place(p, dim) {
     const e = inOut2(p) * .35 + cubicOut(p) * .65, ew = cubicOut(clamp01(p / .85)), f = inOut2(clamp01((p - .55) / .45)), s = lerp(s0, 1, e);
@@ -2604,7 +2604,7 @@ B['boot-splash'] = (sh, i) => {
   const s = el('div', 'scene'); ground(s, i);
   const dur = sh.frames / FPS, sc = Math.min(1.3, Math.max(.62, dur / 6)), la = slotAsset(sh, 'logo'), take = slotAsset(sh, 'take'), has = !!(take && take.frames);
   const stack = lay(sh) === 'stack', room = SAFE ? Math.min(W * .84, (SAFE.x1 - SAFE.x0) * .96) : W * .84;
-  const L = (stack ? 300 : 300) * U, cx = W / 2, cy = stack ? H * .36 : H * .37, nameT = slotText(sh, 'name');
+  const L = (stack ? 400 : 300) * U, cx = W / 2, cy = stack ? H * .4 : H * .37, nameT = slotText(sh, 'name');
   const stat = slotList(sh, 'status'), labels = stat.length ? stat : ['Starting', 'Loading', 'Ready'];
   const c = el('div', 'stage'); s.appendChild(c);
   const amb = ambient(null, cy, i + 1); c.appendChild(amb.root);
