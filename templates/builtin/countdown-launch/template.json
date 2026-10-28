@@ -1,0 +1,121 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "countdown-launch",
+  "name": "Countdown to launch",
+  "description": "A quiet line, then a countdown from five on the beat that lands on the product reveal, then the launch line, when and where it is available, and the end card. The short cut counts from three and carries the launch line on the reveal.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": ["launch", "countdown", "teaser", "social"],
+  "hosts": ["preview", "formcut", "formvfx"],
+  "aspects": ["16:9", "9:16", "1:1"],
+  "needs": {
+    "markers": [],
+    "roles": ["logo"],
+    "lists": ["claims"]
+  },
+  "scenes": {
+    "count5": {
+      "type": "countdown-beat",
+      "act": "Count",
+      "label": "A quiet line, then five numerals on the beat that land on the cut",
+      "params": { "from": 5 },
+      "slots": {
+        "title": { "from": "info.copy.countdown_title", "fallback": "Almost here." }
+      }
+    },
+    "count3": {
+      "type": "countdown-beat",
+      "act": "Count",
+      "label": "A quiet line, then three numerals on the beat that land on the cut",
+      "params": { "from": 3 },
+      "slots": {
+        "title": { "from": "info.copy.countdown_title", "fallback": "Almost here." }
+      }
+    },
+    "reveal": {
+      "type": "app-reveal",
+      "act": "Reveal",
+      "label": "Pull back to the whole picture; the window floats out; the name",
+      "slots": {
+        "image": { "role": "intro-image" },
+        "take": { "role": "opener-take" },
+        "lead": { "from": "info.copy.meet", "fallback": "Meet" },
+        "name": { "from": "info.product.name" },
+        "by": { "claim": "by-maker" }
+      },
+      "params": { "name_suffix": "." }
+    },
+    "line": {
+      "type": "headline",
+      "act": "Launch",
+      "label": "The launch line",
+      "slots": {
+        "title": { "from": "info.copy.launch_line", "fallback_from": "info.product.tagline", "fallback": "Launching soon." }
+      }
+    },
+    "reveal_line": {
+      "type": "app-reveal",
+      "act": "Reveal",
+      "label": "The same reveal with the launch line as its lead",
+      "slots": {
+        "image": { "role": "intro-image" },
+        "take": { "role": "opener-take" },
+        "lead": { "from": "info.copy.launch_line", "fallback_from": "info.product.tagline", "fallback": "Launching soon." },
+        "name": { "from": "info.product.name" },
+        "by": { "claim": "by-maker" }
+      },
+      "params": { "name_suffix": "." }
+    },
+    "when": {
+      "type": "event-card",
+      "act": "Availability",
+      "label": "When and where it is available",
+      "slots": {
+        "backdrop": { "role": "backdrop" },
+        "kicker": { "text": "Available" },
+        "title": { "from": "info.copy.available_when", "fallback": "Date or availability" },
+        "when": { "from": "info.copy.available_where", "fallback": "Where to get it" },
+        "where": { "text": "" }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": { "role": "logo" },
+        "name": { "from": "info.product.name" },
+        "by": { "claim": "by-maker" },
+        "url": { "from": "info.product.url" },
+        "licence": { "claim": "licence-line" }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "cl16",
+      "label": "16-second countdown to launch",
+      "seconds": 16,
+      "sequence": [
+        { "scene": "count5", "timing": { "bars": 2 } },
+        { "scene": "reveal", "timing": { "bars": 2 } },
+        { "scene": "line", "timing": { "bars": 1 } },
+        { "scene": "when", "timing": { "bars": 2 } },
+        { "scene": "end", "timing": { "bars": 1 } }
+      ]
+    },
+    {
+      "id": "cl10",
+      "label": "10-second countdown to launch",
+      "seconds": 10,
+      "sequence": [
+        { "scene": "count3", "timing": { "bars": 1 } },
+        { "scene": "reveal_line", "timing": { "bars": 1 } },
+        { "scene": "when", "timing": { "bars": 2 } },
+        { "scene": "end", "timing": { "bars": 1 } }
+      ]
+    }
+  ]
+}
