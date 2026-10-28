@@ -212,10 +212,81 @@ def _end_card(shot_id: str, start: float, seconds: float, fps: int, pictures: li
     return out
 
 
+EVIDENCE_LABEL = {"sample": "Illustrative data", "target": "Target, not a result"}
+CHART = {"left": -38.0, "width": 76.0, "base": 24.0, "height": 34.0, "title": -34.0, "label": -26.0, "claim": -21.0}
+CAPTION_Y = (36.0, 18.0)
+
+
+def _number(value) -> str:
+    if isinstance(value, float) and value == int(value):
+        value = int(value)
+    return str(value)
+
+
+def _chart(shot: dict, start: float, seconds: float, fade_in: float, fade_out: float, W: int, H: int) -> tuple[list[dict], list[str]]:
+    sid = shot["id"]
+    claim = next((r for r in _refs((shot.get("slots") or {}).get("claim")) if isinstance(r.get("data"), dict)), None)
+    points = [p for p in ((claim or {}).get("data") or {}).get("points", []) if isinstance(p, dict) and isinstance(p.get("value"), (int, float))]
+    if not claim or not points:
+        return [], [f"{sid}: the chart scene has no data points, so only its text is carried"]
+    data = claim["data"]
+    unit = data.get("unit") or ""
+    sentence = claim.get("text") if isinstance(claim.get("text"), str) else ""
+    title = data.get("title") or sentence
+    n = len(points)
+    top = max(max(p["value"] for p in points), 0)
+    step = CHART["width"] / n
+    wide = min(step * 0.62, 12.0)
+    label_size = round(max(1.8, min(2.8, 22.0 / n)), 2)
+    out = []
+
+    def text(slot, value, size, x, y, lane, tone="text", delay=0.0, claimed=None):
+        late = min(delay, seconds / 2)
+        out.append({"shot": sid, "kind": "text", "lane": lane, "slot": slot, "text": value, "claim": claimed, "start": start + late, "duration": seconds - late,
+                    "size": size, "x": x, "y": y, "fade_in": max(fade_in, 0.3 if late else 0), "fade_out": fade_out,
+                    "tone": tone, "typed": False, "rise": None, "fixed": True})
+
+    text("title", title, 6.0, 0, CHART["title"], "title", claimed=claim.get("claim") or "chart")
+    note = EVIDENCE_LABEL.get(claim.get("evidence"), "")
+    if note:
+        text("evidence", note, 3.0, 0, CHART["label"], "line", "dim")
+    if sentence and sentence != title:
+        text("claim", sentence, 3.4, 0, CHART["claim"], "line", "dim", claimed=claim.get("claim") or "chart")
+    for k, p in enumerate(points):
+        cx = CHART["left"] + step * (k + 0.5)
+        height = CHART["height"] * max(p["value"], 0) / top if top > 0 else 0
+        delay = 0.4 + k * min(0.18, 1.2 / n)
+        shown = p["shown"] if isinstance(p.get("shown"), str) else _number(p["value"]) + (f" {unit}" if unit else "")
+        last = k == n - 1
+        if height > 0:
+            late = min(delay, seconds / 2)
+            out.append({"shot": sid, "kind": "shape", "lane": "bars", "slot": f"bar {k + 1}", "start": start + late, "duration": seconds - late,
+                        "x": cx, "y": CHART["base"] - height / 2, "w": wide, "h": height, "fade_in": 0.3, "fade_out": fade_out,
+                        "tone": "accent" if last else "bar", "target": claim.get("evidence") == "target"})
+        text(f"value {k + 1}", shown, 3.6, cx, CHART["base"] - height - 3.4, "line", "accent" if last else "text", delay)
+        text(f"label {k + 1}", str(p.get("label", "")), label_size, cx, CHART["base"] + 3.2, "line", "dim", delay)
+    return out, []
+
+
+def _captions(doc: dict) -> list[dict]:
+    pages = (doc.get("captions") or {}).get("pages") or []
+    y = CAPTION_Y[1] if doc["height"] > doc["width"] else CAPTION_Y[0]
+    out = []
+    for i, page in enumerate(pages):
+        words = " ".join(w["w"] for w in page.get("words", []) if w.get("w"))
+        if not words or page["t1"] <= page["t0"]:
+            continue
+        out.append({"shot": "captions", "kind": "text", "lane": "caption", "slot": f"caption {i + 1}", "text": words, "claim": None, "start": page["t0"],
+                    "duration": page["t1"] - page["t0"], "size": 4.2, "x": 0, "y": y,
+                    "fade_in": 0, "fade_out": 0, "tone": "text", "typed": False, "rise": None, "fixed": True})
+    return out
+
+
 def plan(doc: dict) -> dict:
     fps = doc["fps"]
     kinds = {a["id"]: a["kind"] for a in doc.get("assets", [])}
     layers = []
+    notes = []
     for n, shot in enumerate(doc["shots"]):
         start, seconds = shot["start"] / fps, shot["frames"] / fps
         ahead = doc["shots"][n + 1]["type"] if n + 1 < len(doc["shots"]) else None
@@ -234,6 +305,13 @@ def plan(doc: dict) -> dict:
         if shot["type"] == "end-card":
             layers += _end_card(shot["id"], start, seconds, fps, pictures, texts, fade_out, doc["width"], doc["height"])
             continue
+        if shot["type"] == "chart":
+            drawn, why = _chart(shot, start, seconds, fade_in, fade_out, doc["width"], doc["height"])
+            notes += why
+            if drawn:
+                layers += drawn
+                continue
+        before = len(layers)
         base = [p for p in pictures if p[0] != inset_slot]
         inset = [p for p in pictures if p[0] == inset_slot]
         if not base and inset and shot["type"] != "end-card":
@@ -253,7 +331,14 @@ def plan(doc: dict) -> dict:
                            "fade_in": fade_in, "fade_out": fade_out, "typed": typed and first, "rise": None if typed and first else round(i * .07, 3)})
             if typed and first:
                 layers[-1].update(size=HEADLINE[0], y=HEADLINE[1] * min(doc["width"], doc["height"]) / doc["height"], fade_in=0)
+        if len(layers) == before:
+            label = str(shot["type"]).replace("-", " ").capitalize()
+            layers.append({"shot": shot["id"], "kind": "text", "lane": "title", "slot": "placeholder", "text": label, "claim": None, "start": start,
+                           "duration": seconds, "size": 8, "x": 0, "y": 0, "fade_in": fade_in, "fade_out": fade_out, "tone": "dim", "typed": False,
+                           "rise": None, "fixed": True})
+            notes.append(f"{shot['id']}: the {shot['type']} scene has no drawing in this host, so a titled placeholder stands in for it")
+    layers += _captions(doc)
     bed = doc.get("bed")
     if bed and kinds.get(bed) == "audio":
         layers.append({"shot": None, "kind": "audio", "lane": "music", "asset": bed, "start": 0, "duration": doc["frames"] / fps, "fade_in": 0, "fade_out": 0})
-    return {"seconds": doc["frames"] / fps, "fps": fps, "width": doc["width"], "height": doc["height"], "layers": layers}
+    return {"seconds": doc["frames"] / fps, "fps": fps, "width": doc["width"], "height": doc["height"], "layers": layers, "notes": notes}

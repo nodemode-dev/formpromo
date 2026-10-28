@@ -10,8 +10,8 @@ PEER = Peer("formcut", "FormCut", 8040, "x-formcut-local", [
     lambda: Path(os.environ["FORMCUT_DATA_DIR"]) / "engine.json" if os.environ.get("FORMCUT_DATA_DIR") else None,
     lambda: _platform_data("formcut") / "engine.json",
 ])
-LANES = ("title", "line", "inset", "base", "music")
-NAMES = {"title": "Titles", "line": "Lines", "inset": "Insets", "base": "Picture", "music": "Music"}
+LANES = ("caption", "title", "line", "inset", "base", "music")
+NAMES = {"caption": "Captions", "title": "Titles", "line": "Lines", "inset": "Insets", "base": "Picture", "music": "Music"}
 
 
 def _transform(scale: float, x: float, y: float) -> dict:
@@ -42,7 +42,9 @@ class FormCut(Output):
         cache = kit_folder / "builds" / "media"
         palette = (doc.get("style") or {}).get("palette") or {}
         colour = palette.get("text") or "#ffffff"
-        media, notes = {}, []
+        media, notes = {}, list(layout["notes"])
+        if any(layer["kind"] == "shape" for layer in layout["layers"]):
+            notes.append("FormCut has no shape clip, so the chart's bars are not drawn; each value sits at the height of its bar with its label under it")
         for layer in layout["layers"]:
             ref = layer.get("asset")
             if not ref or ref in media:
@@ -58,13 +60,15 @@ class FormCut(Output):
         short = min(doc["width"], doc["height"]) / doc["height"]
         tracks = {lane: [] for lane in LANES}
         for n, layer in enumerate(layout["layers"]):
-            clip = {"id": f"fp{n:04d}", "start": round(layer["start"], 4), "duration": round(layer["duration"], 4)}
+            if layer["kind"] == "shape":
+                continue
+            clip ={"id": f"fp{n:04d}", "start": round(layer["start"], 4), "duration": round(layer["duration"], 4)}
             if layer["fade_in"]:
                 clip["fadeIn"] = round(layer["fade_in"], 4)
             if layer["fade_out"]:
                 clip["fadeOut"] = round(layer["fade_out"], 4)
             if layer["kind"] == "text":
-                tone = {"dim": palette.get("dim") or "#8b8b96", "mono": "#e2e2e8"}.get(layer.get("tone"), colour)
+                tone = {"dim": palette.get("dim") or "#8b8b96", "mono": "#e2e2e8", "accent": palette.get("accent") or colour}.get(layer.get("tone"), colour)
                 clip.update(kind="text", label=layer["slot"], transform=_transform(100, layer["x"], layer["y"]),
                             textStyle={"content": layer["text"], "size": round(layer["size"] * short, 3), "color": tone, "bold": layer["lane"] == "title",
                                        "align": "center", "wrapWidth": 86, **({"letterSpacing": 8} if layer.get("tone") == "mono" else {})})
