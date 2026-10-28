@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.0.7 · 2026-10-28
+
+- The Kits page sets the kit's motion profile and safe zone, each claim's evidence kind and chart points, and a transcript's caption offset and cuts
+- Editing a claim on the Info page keeps its evidence and chart data
+- FormCut and FormVFX projects draw the chart scene (title, "Illustrative data" or target label, values and labels; bars in FormVFX) and the caption pages; a scene a host cannot draw becomes a titled placeholder with a note instead of nothing
+- The form-motiongraphic skill ships with FormPromo: 27 motion recipes tailored for FormPromo and the Form family, routed through FormPromo's own tools first, with MIT material from lottiefiles, howseen-ai, Barty-Bart, charlie947 and haidrrrry attributed in its NOTICE and in LICENSES.md, and its royalty-free sound bank, fonts and demo clips
+
 ## v2.0.6 · 2026-10-28
 
 - Motion profiles (calm, crisp, lively) set the eases, holds and overshoot of every scene from one kit field

@@ -853,7 +853,7 @@ dependencies = [
 
 [[package]]
 name = "formpromo"
-version = "2.0.6"
+version = "2.0.7"
 dependencies = [
  "objc2",
  "objc2-app-kit",
