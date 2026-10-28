@@ -34,7 +34,7 @@
   },
   "scenes": {
     "event": {
-      "type": "event-card",
+      "type": "session-card",
       "act": "Session",
       "label": "The session's title, date and time, and where",
       "slots": {
