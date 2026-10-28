@@ -2339,6 +2339,7 @@ B['logo-morph'] = (sh, i) => {
   const dur = sh.frames / FPS, sc = Math.min(1.3, Math.max(.6, dur / 6)), la = slotAsset(sh, 'logo');
   const stack = lay(sh) === 'stack', room = SAFE ? Math.min(W * .84, (SAFE.x1 - SAFE.x0) * .96) : W * .84;
   const L = (stack ? 320 : 340) * U, nameT = slotText(sh, 'name'), byT = slotText(sh, 'by'), gap = stack ? 0 : 70 * U;
+  const CS = stack ? 1.2 : 1.85;
   let fs = (stack ? 132 : 184) * U;
   const nWof = () => textW5(nameT, fs, 800) * 1.03 + fs * .12, avail = stack ? room : room - L - gap;
   while (nameT && nWof() > avail && fs > 36 * U) fs *= .96;
@@ -2351,10 +2352,10 @@ B['logo-morph'] = (sh, i) => {
   const halo = el('div', '', `position:absolute;left:0;top:0;width:${L * 2.7}px;height:${L * 2.7}px;margin:${-L * 1.35}px 0 0 ${-L * 1.35}px;border-radius:50%;background:radial-gradient(circle,${hex(F.style.accent, .34)},${hex(F.style.p1, .1)} 46%,transparent 70%)`);
   const ringCss = a => `position:absolute;left:0;top:0;width:${L}px;height:${L}px;margin:${-L / 2}px 0 0 ${-L / 2}px;border-radius:${L * .24}px;border:${a * U}px solid var(--accent)`;
   const ring = el('div', '', ringCss(3)), ring2 = el('div', '', ringCss(2));
-  const goo = `goo5-${i}`; gooFilter5(goo, 10 * U, 22, 9);
+  const goo = `goo5-${i}`; gooFilter5(goo, 10 * U * Math.pow(CS, .7), 22, 9);
   const blob = el('div', 'stage', `filter:url(#${goo})`);
   const palette = [F.style.accent, F.style.p1, '#9A5CFF'], rnd = prng5(1013 + i * 17);
-  const cell = L * .8 / 3, w1 = cell * 1.32, R0 = Math.hypot(W, H) * .6, a0 = rnd() * Math.PI * 2;
+  const cell = L * .8 * CS / 3, w1 = cell * 1.32, R0 = Math.hypot(W, H) * .6, a0 = rnd() * Math.PI * 2;
   const ringK = [0, 1, 2, 5, 8, 7, 6, 3], order = [0, 4, 2, 6, 1, 5, 3, 7];
   const tF0 = .18 * sc, stag = .085 * sc, fd = .95 * sc, tH = 2.5 * sc;
   const prims = ringK.concat([4]).map((g, j) => {
@@ -2401,15 +2402,15 @@ B['logo-morph'] = (sh, i) => {
       set(p.node, { transform: `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${ang.toFixed(4)}rad) scale(${st.toFixed(4)},${(1 / Math.sqrt(st)).toFixed(4)}) rotate(${(-ang + sp).toFixed(4)}rad) scale(${sx.toFixed(4)},${sy.toFixed(4)})`,
         background: mixc5(p.col, F.style.accent, .7 * fuse) });
     });
-    const qL = tw(t, tH + .05 * sc, .5 * sc, expoOut), m = inOut3(tw(t, tShift, dShift));
+    const qL = tw(t, tH, .3 * sc, expoOut), m = inOut3(tw(t, tShift, dShift));
     const mx = lerp(cx0, cxF, m), my = lerp(cy0, cyF, m), k = spring(t - tH, 2.1, .6), breath = Math.sin(t * 1.3);
-    set(blob, { opacity: (la ? 1 - tw(t, tH + .2 * sc, .35 * sc, inOut2) : 1).toFixed(3) });
-    set(logo, { transform: `translate(${mx.toFixed(2)}px,${(my + breath * -6 * U).toFixed(2)}px) scale(${(lerp(.84, 1, k) + .012 * breath).toFixed(4)}) rotate(${((1 - k) * -7).toFixed(3)}deg)`,
+    set(blob, { opacity: (la ? 1 - tw(t, tH + .1 * sc, .25 * sc, inOut2) : 1).toFixed(3) });
+    set(logo, { transform: `translate(${mx.toFixed(2)}px,${(my + breath * -6 * U).toFixed(2)}px) scale(${((lerp(.84, 1, k) + .012 * breath) * lerp(CS, 1, m)).toFixed(4)}) rotate(${((1 - k) * -7).toFixed(3)}deg)`,
       clipPath: qL >= 1 ? 'none' : `inset(${((1 - qL) * 50).toFixed(2)}% round ${lerp(L * .5, L * .22, qL).toFixed(2)}px)`, opacity: qL > 0 ? '1' : '0' });
     const r = tw(t, tH, .9, expoOut), q2 = ((t - tH - 1.2) / 2.2) % 1, rq = t >= tH + 1.2 ? cubicOut(q2 < 0 ? q2 + 1 : q2) : 1;
-    set(ring, { transform: `translate(${mx.toFixed(2)}px,${my.toFixed(2)}px) scale(${lerp(.9, 2.2, r).toFixed(4)})`, opacity: (t >= tH ? (1 - r) * .85 : 0).toFixed(3) });
-    set(ring2, { transform: `translate(${mx.toFixed(2)}px,${my.toFixed(2)}px) scale(${lerp(.95, 1.9, rq).toFixed(4)})`, opacity: (t >= tH + 1.2 ? (1 - rq) * .35 : 0).toFixed(3) });
-    set(halo, { transform: `translate(${mx.toFixed(2)}px,${my.toFixed(2)}px) scale(${(lerp(.6, 1, gather) + .05 * breath).toFixed(4)})`, opacity: (.12 + .38 * gather + .5 * Math.exp(-Math.max(0, t - tH) * 2.4) * (t >= tH ? 1 : 0) + .08 * breath).toFixed(3) });
+    set(ring, { transform: `translate(${mx.toFixed(2)}px,${my.toFixed(2)}px) scale(${(lerp(.9, 2.2, r) * lerp(CS, 1, m)).toFixed(4)})`, opacity: (t >= tH ? (1 - r) * .85 : 0).toFixed(3) });
+    set(ring2, { transform: `translate(${mx.toFixed(2)}px,${my.toFixed(2)}px) scale(${(lerp(.95, 1.9, rq) * lerp(CS, 1, m)).toFixed(4)})`, opacity: (t >= tH + 1.2 ? (1 - rq) * .35 : 0).toFixed(3) });
+    set(halo, { transform: `translate(${mx.toFixed(2)}px,${my.toFixed(2)}px) scale(${((lerp(.6, 1, gather) + .05 * breath) * lerp(CS, 1, m)).toFixed(4)})`, opacity: (.2 + .4 * gather + .5 * Math.exp(-Math.max(0, t - tH) * 2.4) * (t >= tH ? 1 : 0) + .08 * breath).toFixed(3) });
     amb.update(t, .2 + .8 * tw(t, 0, tH));
     if (name) name.rise(t, tName, .05, out);
     if (by) by.rise(t, tBy, .04, out);
@@ -2418,10 +2419,10 @@ B['logo-morph'] = (sh, i) => {
   } };
 };
 function appWindow5(parent, take, t0, vis, L, cx, cy) {
-  const tall = H > W * .9, cw = tall ? W * .94 : Math.min(W * .9, H * .88 * take.w / take.h), ch = tall ? Math.min(H * .64, cw * 1.1) : cw * take.h / take.w, x = (W - cw) / 2, y = (H - ch) / 2;
+  const tall = H > W * .9, cw = tall ? W * .94 : Math.min(W * .9, H * .88 * take.w / take.h), ch = tall ? Math.min(H * .7, cw * 1.3) : cw * take.h / take.w, x = (W - cw) / 2, y = (H - ch) / 2;
   const host = el('div', 'stage');
   parent.appendChild(host);
-  const shot = productShot(host, take, t0, vis, { stack: false, w: cw, h: ch, x, y, loupe: false, zoom: tall ? 1 : 1.18 });
+  const shot = productShot(host, take, t0, vis, { stack: false, w: cw, h: ch, x, y, loupe: false, zoom: tall ? 1.45 : 1.18});
   const sq = Math.min(cw, ch), s0 = L * .88 / sq, sideX = (cw - sq) / 2, sideY = (ch - sq) / 2;
   return { host, shot, place(p, dim) {
     const e = inOut2(p) * .35 + cubicOut(p) * .65, ew = cubicOut(clamp01(p / .85)), f = inOut2(clamp01((p - .55) / .45)), s = lerp(s0, 1, e);
@@ -2429,7 +2430,7 @@ function appWindow5(parent, take, t0, vis, L, cx, cy) {
     const l = lerp(x + sideX * (1 - ew), 0, f), rt = lerp(W - x - cw + sideX * (1 - ew), 0, f), tp = lerp(y + sideY * (1 - ew), 0, f), bt = lerp(H - y - ch + sideY * (1 - ew), 0, f);
     set(host, { display: 'block', transform: `translate(${((cx - W / 2) * (1 - e)).toFixed(2)}px,${((cy - H / 2) * (1 - e)).toFixed(2)}px) scale(${s.toFixed(5)})`,
       clipPath: f >= 1 ? 'none' : `inset(${tp.toFixed(2)}px ${rt.toFixed(2)}px ${bt.toFixed(2)}px ${l.toFixed(2)}px round ${r.toFixed(2)}px)`,
-      filter: dim < .999 ? `brightness(${dim.toFixed(3)})` : 'none' });
+      filter: Math.abs(dim - 1) > .001 ? `brightness(${dim.toFixed(3)})` : 'none' });
   } };
 }
 const KEYS5 = [[0, 0], [.22, .18], [.36, .21], [.64, .72], [.76, .76], [1, 1]];
@@ -2449,17 +2450,17 @@ B['boot-splash'] = (sh, i) => {
   c.append(halo, logo, ring);
   const segN = 28, segGap = 7 * U, bw = Math.min(room * .8, W * (stack ? .76 : .52)), segW = (bw - segGap * (segN - 1)) / segN, barY = cy + L / 2 + 90 * U, barX = (W - bw) / 2;
   const segs = Array.from({ length: segN }, (_, k) => {
-    const d = el('div', '', `position:absolute;left:${barX + k * (segW + segGap)}px;top:${barY}px;width:${segW}px;height:${22 * U}px;border-radius:${5 * U}px;background:rgba(255,255,255,.1)`);
+    const d = el('div', '', `position:absolute;left:${barX + k * (segW + segGap)}px;top:${barY}px;width:${segW}px;height:${28 * U}px;border-radius:${6 * U}px;background:rgba(255,255,255,.1)`);
     const lit = el('div', '', `position:absolute;inset:0;border-radius:inherit;background:var(--accent);box-shadow:0 0 ${14 * U}px ${hex(F.style.accent, .55)};opacity:0`);
     d.appendChild(lit); c.appendChild(d); return { d, lit };
   });
-  const stTxt = el('div', 'label', `left:${barX}px;top:${barY + 44 * U}px;font-size:${36 * U}px;color:#c9c9d2;letter-spacing:.03em`);
-  const pcTxt = el('div', 'label mono', `left:${barX}px;width:${bw}px;text-align:right;top:${barY + 44 * U}px;font-size:${36 * U}px;color:#f4f4f6;font-variant-numeric:tabular-nums`);
+  const stTxt = el('div', 'label', `left:${barX}px;top:${barY + 52 * U}px;font-size:${46 * U}px;color:#c9c9d2;letter-spacing:.03em`);
+  const pcTxt = el('div', 'label mono', `left:${barX}px;width:${bw}px;text-align:right;top:${barY + 52 * U}px;font-size:${46 * U}px;color:#f4f4f6;font-variant-numeric:tabular-nums`);
   c.append(stTxt, pcTxt);
   const fs = (stack ? 112 : 132) * U, wf = words.first; words.first = false;
   const nameBox = el('div', 'stage'); c.appendChild(nameBox);
   const name = nameT ? words(nameBox, nameT, fs, 800, { style: 'track' }) : null;
-  if (name) name.line.style.top = (barY + 11 * U - fs * .525) + 'px';
+  if (name) name.line.style.top = (barY + 14 * U - fs * .525) + 'px';
   words.first = wf;
   const tb0 = .75 * sc, tbE = 2.8 * sc, tHand = has ? tbE + .95 * sc : dur + 1, dExp = Math.max(.8, 1.05 * sc), out = Math.max(tbE + 1.2, dur - .45);
   const win = has ? appWindow5(s, take, tHand, dur - tHand, L, cx, cy) : null;
@@ -2484,7 +2485,7 @@ B['boot-splash'] = (sh, i) => {
     amb.update(t, .25 + .75 * clamp01(t / 1.2));
     const xo = has ? 0 : tw(t, out, dur - out - 1 / FPS, cubicIn);
     set(c, { opacity: (1 - xo).toFixed(3), transform: `translateY(${(gone * 14 * U).toFixed(2)}px)` });
-    if (win) { const p = tw(t, tHand, dExp); if (p > 0) { win.shot.update(t); win.place(p, 1); } else set(win.host, { display: 'none' }); }
+    if (win) { const p = tw(t, tHand, dExp); if (p > 0) { win.shot.update(t); win.place(p, 1 + .9 * clamp01(p * 2)); } else set(win.host, { display: 'none' }); }
   } };
 };
 B['exit-sting'] = (sh, i) => {
@@ -2515,7 +2516,7 @@ B['exit-sting'] = (sh, i) => {
   s.append(hole, black);
   return { root: s, cues: [{ t: 0, k: 'swell' }, { t: tM, k: 'boom' }], update(t) {
     const sp = tw(t, tS, dS, inOut3);
-    if (win) { if (t < tM + .05) { win.shot.update(t); win.place(1 - sp, 1 - .3 * sp); } else set(win.host, { display: 'none' }); }
+    if (win) { if (t < tM + .05) { win.shot.update(t); win.place(1 - sp, 2 - .5 * sp); } else set(win.host, { display: 'none' }); }
     const lo = tw(t, tM - .35 * sc, .3), k = spring(t - tM + .1, 2.1, .6), breath = Math.sin(t * 1.3), r = tw(t, tM, 1.1, expoOut);
     set(logo, { transform: `translateY(${(breath * -4 * U).toFixed(2)}px) scale(${((lerp(.9, 1, k) + .01 * breath) * (1 - .35 * tw(t, tC + .6 * dC, .4 * dC - .05, cubicIn))).toFixed(4)})`, opacity: lo.toFixed(3) });
     set(ring, { transform: `scale(${lerp(.95, 1.9, r).toFixed(4)})`, opacity: (t >= tM ? (1 - r) * .5 : 0).toFixed(3) });
@@ -2542,11 +2543,17 @@ B['title-3d'] = (sh, i) => {
   const s = el('div', 'scene'); ground(s, i + 2);
   const dur = sh.frames / FPS, sc = Math.min(1.25, Math.max(.6, dur / 10)), title = slotText(sh, 'title'), sub = slotText(sh, 'sub');
   const stack = lay(sh) === 'stack', room = (SAFE ? Math.min(W * .84, (SAFE.x1 - SAFE.x0) * .96) : W * .84) * .93;
-  let fs = (stack ? 230 : 290) * U, rows = lines5(title, fs, 800, room);
+  let fs = (stack ? 280 : 290) * U, rows = lines5(title, fs, 800, room);
   while ((rows.length > 2 || rows.some(r => textW5(r, fs, 800) > room)) && fs > 50 * U) { fs *= .94; rows = lines5(title, fs, 800, room); }
   const nW = Math.max(...rows.map(r => textW5(r, fs, 800))) * 1.02 + fs * .1, blockH = rows.length * fs * .98 + fs * .14;
   let subFs = (stack ? 64 : 76) * U, subRows = sub ? lines5(sub, subFs, 600, room) : [];
   while (subRows.length > 2 && subFs > 30 * U) { subFs *= .94; subRows = lines5(sub, subFs, 600, room); }
+  if (subRows.length === 2) {
+    const ws = sub.split(' ');
+    let bestRows = subRows, bestW = Infinity;
+    for (let q = 1; q < ws.length; q++) { const a = ws.slice(0, q).join(' '), b = ws.slice(q).join(' '), m = Math.max(textW5(a, subFs, 600), textW5(b, subFs, 600)); if (m < bestW) { bestW = m; bestRows = [a, b]; } }
+    subRows = bestRows;
+  }
   const sW = subRows.length ? Math.max(...subRows.map(r => textW5(r, subFs, 600))) * 1.04 + subFs * .6 : 0, sH = subRows.length * subFs * 1.18 + subFs * .3;
   const nameCY = H * (stack ? .4 : .42), subTop = nameCY + blockH / 2 + 56 * U;
   const A = rgb5(F.style.accent), rnd = prng5(4099 + i);
@@ -2557,10 +2564,10 @@ B['title-3d'] = (sh, i) => {
   const cam = el('div', 'stage', `perspective:${1700 * U}px;perspective-origin:50% ${(nameCY / H * 100).toFixed(2)}%`);
   const world = el('div', 'stage', `transform-style:preserve-3d;transform-origin:50% ${(nameCY / H * 100).toFixed(2)}%`);
   cam.appendChild(world); s.appendChild(cam);
-  const D = Math.min(fs * .7, 230 * U), n = 60, dz = D / (n - 1), html = rows.map(esc).join('<br>');
+  const D = Math.min(fs * .95, 360 * U), n = 80, dz = D / (n - 1), html = rows.map(esc).join('<br>');
   const css = col => `position:absolute;left:0;right:0;top:0;text-align:center;font-size:${fs}px;font-weight:800;letter-spacing:-.04em;line-height:.98;white-space:nowrap;color:${col}`;
   const nameG = el('div', '', `position:absolute;left:${(W - nW) / 2}px;top:${nameCY - blockH / 2}px;width:${nW}px;height:${blockH}px;transform-style:preserve-3d`);
-  const sideCol = (j, hot) => { const t = 1 - j / (n - 1), k = Math.pow(t, 1.5) * (.62 + .38 * hot), w = 150 * hot * Math.pow(t, 3); return `rgb(${[0, 1, 2].map(c => Math.round(Math.min(255, lerp(9, A[c], k) + w))).join(',')})`; };
+  const sideCol = (j, hot) => { const t = 1 - j / (n - 1), k = Math.pow(t, 1.1) * (.8 + .3 * hot), w = (70 + 150 * hot) * Math.pow(t, 3); return `rgb(${[0, 1, 2].map(c => Math.round(Math.min(255, lerp(9, A[c], k) + w))).join(',')})`; };
   const layers = [];
   for (let j = n - 1; j >= 0; j--) { const d = el('div', '', css(j ? sideCol(j, 0) : 'transparent'), html); nameG.appendChild(d); layers[j] = d; }
   const faceLow = mixc5(F.style.accent, '#ffffff', .55);
@@ -2577,10 +2584,10 @@ B['title-3d'] = (sh, i) => {
   const tB = .3 * sc, tT = Math.max(2.2, dur * .44);
   return { root: s, cues: [{ t: 0, k: 'swell' }, { t: tB + .9 * sc, k: 'boom' }].concat(subRows.length ? [{ t: tT, k: 'hit' }] : []), update(t) {
     const lin = t / dur, cp = lerp(lin, inOut2(lin), .45), op = inOut2(tw(t, 0, dur * .85));
-    const zc = lerp(stack ? -420 : -760, stack ? 120 : 150, cp) * U, ry = lerp(-40, 24, op) + 1.2 * Math.sin(t * .5), rx = lerp(13, 3, op);
-    set(world, { transform: `translateZ(${zc.toFixed(2)}px) rotateY(${ry.toFixed(3)}deg) rotateX(${rx.toFixed(3)}deg)` });
+    const zc = lerp(stack ? -150 : -230, stack ? 90 : 80, cp) * U, ry = lerp(-38, 28, op) + 4 * Math.sin(t * .9) * op, rx = lerp(14, 7, op);
+    set(world, { transform: `translateX(${(D * .8 * Math.sin(ry * Math.PI / 180)).toFixed(2)}px) translateZ(${zc.toFixed(2)}px) rotateY(${ry.toFixed(3)}deg) rotateX(${rx.toFixed(3)}deg)` });
     const lp = t < dur * .5 ? lerp(-1.5, 1.5, inOut2(tw(t, .4 * sc, dur * .42))) : lerp(1.5, -.3, inOut2(tw(t, dur * .55, dur * .42))), b = tw(t, tB, 1.4 * sc, expoOut);
-    const face = `linear-gradient(105deg,rgba(255,255,255,0) ${(50 + lp * 62 - 15).toFixed(1)}%,rgba(255,255,255,.95) ${(50 + lp * 62).toFixed(1)}%,rgba(255,255,255,0) ${(50 + lp * 62 + 15).toFixed(1)}%),linear-gradient(180deg,#ffffff 0%,#eceaf2 46%,${faceLow} 100%)`;
+    const face = `linear-gradient(105deg,rgba(255,255,255,0) ${(50 + lp * 62 - 6).toFixed(1)}%,rgba(255,255,255,1) ${(50 + lp * 62).toFixed(1)}%,rgba(255,255,255,0) ${(50 + lp * 62 + 6).toFixed(1)}%),linear-gradient(180deg,#ffffff 0%,#eceaf2 46%,${faceLow} 100%)`;
     set(layers[0], { backgroundImage: face, webkitBackgroundClip: 'text', backgroundClip: 'text', opacity: tw(t, 0, .5).toFixed(3) });
     const hot = Math.exp(-Math.pow(lp - ry * .035, 2) * 2.2);
     for (let j = 1; j < n; j++) {
@@ -2784,15 +2791,15 @@ B['palette'] = (sh, i) => {
     const cols = n > 6 ? 3 : n > 4 ? 3 : 2, rws = Math.ceil(n / cols), top = Math.max(H * .22, z.y0 + H * .02 + 150 * U), gw = Math.min(zw, W * .86), cw = (gw - gap * (cols - 1)) / cols, ch = Math.min(260 * U, (bottom - top - gap * (rws - 1)) / rws);
     sw.forEach((o, k) => geo.push({ x: (W - gw) / 2 + (k % cols) * (cw + gap), y: top + Math.floor(k / cols) * (ch + gap), w: cw, h: ch }));
   } else {
-    const top = H * .3, gw = Math.min(zw * .98, W * .9, n * (260 * U + gap)), cw = (gw - gap * (n - 1)) / n, extra = H * .045;
-    sw.forEach((o, k) => { const acc = /accent/i.test(o.key); geo.push({ x: (W - gw) / 2 + k * (cw + gap), y: top - (acc ? extra : 0), w: cw, h: bottom - top + (acc ? extra : 0) }); });
+    const top = H * .27, cols = n > 4 ? Math.ceil(n / 2) : n, rws = Math.ceil(n / cols), gw = Math.min(zw * .98, W * .92, cols * (420 * U + gap)), cw = (gw - gap * (cols - 1)) / cols, ch = (bottom - top - gap * (rws - 1)) / rws;
+    sw.forEach((o, k) => geo.push({ x: (W - gw) / 2 + (k % cols) * (cw + gap), y: top + Math.floor(k / cols) * (ch + gap), w: cw, h: ch }));
   }
   const cards = sw.map((o, k) => {
     const g = geo[k], ink = onColour(o.hex), tall = L === 'row';
     const d = el('div', '', `position:absolute;left:${g.x}px;top:${g.y}px;width:${g.w}px;height:${g.h}px;border-radius:${16 * U}px;background:${o.hex};box-shadow:0 ${20 * U}px ${50 * U}px rgba(0,0,0,.45);border:${1.5 * U}px solid rgba(255,255,255,.16);overflow:hidden;transform-origin:${L === 'stack' ? '0 50%' : L === 'row' ? '50% 100%' : '50% 50%'}`);
     const pad = (tall ? 18 : 28) * U, avail = g.w - pad * 2 - (L === 'stack' ? g.w * .4 : 0);
-    const nf = Math.min((L === 'stack' ? 46 : 40) * U, g.h * (L === 'stack' ? .36 : .14), fitPx(o.name, 'Inter', 700, 40 * U, g.w - pad * 2));
-    const hf = Math.min((L === 'stack' ? 36 : 28) * U, g.h * (L === 'stack' ? .3 : .1), fitPx(o.hex, 'monospace', 500, 28 * U, g.w - pad * 2));
+    const nf = Math.min((L === 'stack' ? 46 : tall ? 52 : 40) * U, g.h * (L === 'stack' ? .36 : tall ? .17 : .14), fitPx(o.name, 'Inter', 700, (tall ? 52 : 40) * U, g.w - pad * 2));
+    const hf = Math.min((L === 'stack' ? 36 : tall ? 36 : 28) * U, g.h * (L === 'stack' ? .3 : tall ? .13 : .1), fitPx(o.hex, 'monospace', 500, (tall ? 36 : 28) * U, g.w - pad * 2));
     const inner = el('div', '', `position:absolute;left:${pad}px;right:${pad}px;top:0;bottom:0;display:flex;${L === 'stack' ? 'flex-direction:row;align-items:center;justify-content:space-between' : (tall ? 'flex-direction:column;justify-content:flex-start;padding-top:' : 'flex-direction:column;justify-content:flex-end;padding-bottom:') + pad + 'px'};color:${ink}`);
     const nm = el('div', '', `font-weight:700;font-size:${nf}px;letter-spacing:-.01em;white-space:nowrap`, esc(o.name));
     const hx = el('div', 'mono', `font-weight:500;font-size:${hf}px;letter-spacing:.04em;opacity:.85;margin-top:${L === 'stack' ? 0 : 6 * U}px;white-space:nowrap`, esc(o.hex));
@@ -2828,22 +2835,22 @@ B['type-specimen'] = (sh, i) => {
   const head = bigLine(box, slotText(sh, 'title'), (L === 'row' ? 72 : 80) * U, z.y0 + H * .02);
   const bottom = Math.min(z.y1 - H * .03, H * .93), top = L === 'row' ? H * .27 : Math.max(H * .2, z.y0 + H * .02 + 150 * U), wide = L === 'row';
   const ph = wide ? bottom - top : Math.min(wide ? 99999 : 680 * U, (bottom - top - gap * (n - 1)) / n);
-  const gw = Math.min(zw * .98, W * .9), pw = wide ? Math.min(780 * U, (gw - gap * (n - 1)) / n) : gw, x0 = wide ? (W - (pw * n + gap * (n - 1))) / 2 : (W - gw) / 2;
+  const gw = Math.min(zw * .98, W * .9), pw = wide ? Math.min(900 * U, (gw - gap * (n - 1)) / n) : gw, x0 = wide ? (W - (pw * n + gap * (n - 1))) / 2 : (W - gw) / 2;
   const y0 = wide ? top : top + Math.max(0, (bottom - top - (ph * n + gap * (n - 1))) / 2);
   const panels = faces.map((f, k) => {
     const fam = `"${f.fam}",Inter,sans-serif`, ok = hasFont(f.fam), x = wide ? x0 + k * (pw + gap) : x0, y = wide ? y0 : y0 + k * (ph + gap);
     const card = el('div', '', `position:absolute;left:${x}px;top:${y}px;width:${pw}px;height:${ph}px;border-radius:${22 * U}px;background:rgba(255,255,255,.045);border:${1.5 * U}px solid rgba(255,255,255,.12);box-shadow:0 ${30 * U}px ${70 * U}px rgba(0,0,0,.5);overflow:hidden`);
     const pad = 28 * U, inner = el('div', '', `position:absolute;left:${pad}px;right:${pad}px;top:${pad}px;bottom:${pad}px;display:flex;flex-direction:${wide ? 'column' : 'row'};gap:${(wide ? 14 : 30) * U}px;align-items:${wide ? 'stretch' : 'center'}`);
     const role = el('div', 'mono', `font-size:${28 * U}px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;white-space:nowrap`, esc(f.roles.join(' + ')));
-    const aaSize = wide ? Math.min(pw * .36, ph * .27) : ph * .5;
+    const aaSize = wide ? Math.min(pw * .36, ph * .21) : ph * .5;
     const aa = el('div', '', `font-family:${fam};font-weight:700;font-size:${aaSize}px;line-height:1;letter-spacing:-.04em;white-space:nowrap;transform-origin:0 60%;${wide ? '' : `width:${aaSize * 1.7}px;flex:none`}`, 'Aa');
     const col = el('div', '', `display:flex;flex-direction:column;gap:${(wide ? 10 : 8) * U}px;min-width:0;${wide ? '' : 'flex:1'}`);
-    const fs = fitPx(f.fam, fam, 700, (wide ? 42 : 40) * U, (wide ? pw : pw - aaSize * 1.7 - 90 * U) - pad * 2);
+    const fs = fitPx(f.fam, fam, 700, (wide ? 44 : 40) * U, (wide ? pw : pw - aaSize * 1.7 - 90 * U) - pad * 2);
     const fam1 = el('div', '', `font-family:${fam};font-weight:700;font-size:${fs}px;letter-spacing:-.02em;white-space:nowrap`, esc(f.fam));
     const note = ok ? null : el('div', 'mono', `font-size:${22 * U}px;color:var(--dim)`, 'Stand-in face in this preview');
     const ramp = (wide ? [400, 600, 800] : [400, 800]).map(w => {
       const r = el('div', '', `display:flex;justify-content:space-between;align-items:baseline;gap:${12 * U}px;border-top:${1.5 * U}px solid rgba(255,255,255,.1);padding-top:${6 * U}px`);
-      const fz = fitPx(sample, fam, w, (wide ? 52 : 50) * U, (wide ? pw : pw - aaSize * 1.7 - 90 * U) - pad * 2 - 90 * U);
+      const fz = fitPx(sample, fam, w, (wide ? 44 : 50) * U, (wide ? pw : pw - aaSize * 1.7 - 90 * U) - pad * 2 - 90 * U);
       r.append(el('span', '', `font-family:${fam};font-weight:${w};font-size:${fz}px;letter-spacing:-.01em;white-space:nowrap`, esc(sample)), el('span', 'mono', `font-size:${24 * U}px;color:var(--dim)`, String(w)));
       return r;
     });
@@ -2872,10 +2879,10 @@ B['dont-list'] = (sh, i) => {
   const lines = slotList(sh, 'lines').flatMap(x => String(x).split('\n')).map(x => x.trim()).filter(Boolean).slice(0, 6), n = Math.max(1, lines.length);
   const box = el('div', 'stage'); s.appendChild(box);
   const row = L === 'row', bottom = Math.min(z.y1 - H * .04, H * .92), top = row ? H * .2 : H * .3;
-  const colX = row ? W * .43 : z.x0 + W * .02, colW = row ? z.x1 - colX : zw - W * .04;
-  const head = row ? leftLine(box, slotText(sh, 'title'), 150 * U, 800, z.x0 + W * .015, H * .4, W * .3) : bigLine(box, slotText(sh, 'title'), (L === 'stack' ? 128 : 110) * U, z.y0 + H * (L === 'stack' ? .06 : .035));
-  const rh = Math.min((row ? 170 : 230) * U, (bottom - top) / n), maxLen = Math.max(1, ...lines.map(x => x.length));
-  const chip = Math.min(rh * .5, 74 * U), fs = Math.min((row ? 68 : 72) * U, rh / 2.4,(colW - chip - 40 * U) * 1.9 / (maxLen * .55));
+  const colX = row ? W * .37 : z.x0 + W * .02, colW = row ? z.x1 - colX : zw - W * .04;
+  const head = row ? leftLine(box, slotText(sh, 'title'), 150 * U, 800, z.x0 + W * .015, H * .4, W * .26) : bigLine(box, slotText(sh, 'title'), (L === 'stack' ? 128 : 110) * U, z.y0 + H * (L === 'stack' ? .06 : .035));
+  const rh = Math.min((row ? 190 : 230) * U, (bottom - top) / n), maxLen = Math.max(1, ...lines.map(x => x.length));
+  const chip = Math.min(rh * .5, 74 * U), fs = Math.min((row ? 78 : 72) * U, rh / 2.3,(colW - chip - 40 * U) * 1.9 / (maxLen * .55));
   const y0 = top + Math.max(0, ((bottom - top) - rh * n) / 2);
   const rows = lines.map((tx, k) => {
     const y = y0 + k * rh;
@@ -2934,7 +2941,7 @@ B['icon-grid'] = (sh, i) => {
   const gy0 = z.y0 + H * .05, gh = z.y1 - gy0 - H * .05, gw = zw * .96;
   let best = { cell: 0, cols: 4 };
   for (let c = 2; c <= 12; c++) { const cell = Math.min(gw / c, gh / Math.ceil(n / c)); if (cell > best.cell) best = { cell, cols: c }; }
-  const cols = best.cols, rws = Math.ceil(n / cols), cell = best.cell, tile = cell * .86, gx0 = (W - cell * cols) / 2 + (cell - tile) / 2, gyy = gy0 + (gh - cell * rws) / 2 + (cell - tile) / 2;
+  const cols = best.cols, rws = Math.ceil(n / cols), cell = best.cell, tile = cell * .9, gx0 = (W - cell * cols) / 2 + (cell - tile) / 2, gyy = gy0 + (gh - cell * rws) / 2 + (cell - tile) / 2;
   const grid = el('div', 'stage'); s.appendChild(grid);
   const pos = items.map((o, k) => ({ x: gx0 + (k % cols) * cell, y: gyy + Math.floor(k / cols) * cell }));
   const iconHtml = o => o.body ? `<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${o.body}</svg>` : '';
@@ -2943,12 +2950,12 @@ B['icon-grid'] = (sh, i) => {
     if (o.a) { const im = el('img', '', 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain'); src(im, o.a.url); d.appendChild(im); }
     host.appendChild(d); return d;
   };
-  const cx = W / 2, cy = H * (L === 'row' ? .43 : .42), S = Math.min(W, H) * (L === 'row' ? .4 : L === 'stack' ? .5 : .4);
+  const cx = W / 2, cy = H * (L === 'row' ? .43 : .42), S = Math.min(W, H) * (L === 'row' ? .46 : L === 'stack' ? .5 : .4);
   const centre = items.map((o, k) => Math.hypot(pos[k].x + tile / 2 - cx, pos[k].y + tile / 2 - H / 2));
   const rank = items.map((o, k) => centre.filter(v => v < centre[k] - 1e-6).length);
   const tiles = items.map((o, k) => {
     const d = el('div', '', `position:absolute;left:${pos[k].x}px;top:${pos[k].y}px;width:${tile}px;height:${tile}px;border-radius:${tile * .24}px;background:rgba(255,255,255,.05);border:${1.5 * U}px solid rgba(255,255,255,.12);color:var(--ink)`);
-    mkIcon(o, d, 52); grid.appendChild(d); return d;
+    mkIcon(o, d, 62); grid.appendChild(d); return d;
   });
   const box = el('div', 'stage'); s.appendChild(box);
   const asm = .5 + n * .035 + .5, ts = asm + .1, cl = text ? Math.max(1.5, dur * .2) : .3, te = Math.max(ts + 1, dur - cl);
@@ -2958,7 +2965,7 @@ B['icon-grid'] = (sh, i) => {
     const h = el('div', '', `position:absolute;left:${cx - S / 2}px;top:${cy - S / 2}px;width:${S}px;height:${S}px;border-radius:${S * .24}px;background:linear-gradient(160deg,#25252c,#121216);border:${3 * U}px solid var(--accent);box-shadow:0 0 ${70 * U}px ${hex(F.style.accent, .35)},0 ${40 * U}px ${90 * U}px rgba(0,0,0,.55);color:var(--accent);opacity:0`);
     mkIcon(items[k], h, 54);
     const nm = el('div', '', `position:absolute;left:0;right:0;top:${cy + S / 2 + 36 * U}px;text-align:center;font-size:${Math.min(76 * U, W * .9 / Math.max(6, items[k].name.length) / .6)}px;font-weight:800;letter-spacing:-.03em;opacity:0;white-space:nowrap`, esc(items[k].name));
-    const no = el('div', 'mono', `position:absolute;left:0;right:0;top:${cy + S / 2 + 36 * U + 118 * U}px;text-align:center;font-size:${30 * U}px;letter-spacing:.14em;color:#c9c9d2;opacity:0`, `${String(k + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`);
+    const no = el('div', 'mono', `position:absolute;left:0;right:0;top:${cy + S / 2 + 36 * U + 118 * U}px;text-align:center;font-size:${36 * U}px;letter-spacing:.14em;color:#c9c9d2;opacity:0`, `${String(k + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`);
     box.append(h, nm, no); return { h, nm, no, k };
   });
   const head = text ? bigLine(box, text, (L === 'row' ? 84 : 92) * U, cy - 60 * U) : null;
@@ -2970,7 +2977,7 @@ B['icon-grid'] = (sh, i) => {
       presence = Math.max(presence, clamp01(pe * 1.6));
       const sx = lerp(p0.x + tile / 2 - cx, 0, pe), sy = lerp(p0.y + tile / 2 - cy, 0, pe), sc = lerp(tile / S, 1, pe);
       set(o.h, { opacity: (lt < 0 || lt > sl ? 0 : clamp01(pe * 3)).toFixed(3), transform: `translate(${sx.toFixed(2)}px,${sy.toFixed(2)}px) scale(${sc.toFixed(4)})` });
-      const tn = clamp01((lt - .15) / .35) * (1 - out);
+      const tn = clamp01((lt - .15) / .35) * (1 - tw(lt, sl - .6, .22, cubicIn));
       set(o.nm, { opacity: tn.toFixed(3), transform: `translateY(${((1 - tn) * 20 * U).toFixed(2)}px)` });
       set(o.no, { opacity: (tn * .9).toFixed(3) });
     });
@@ -2981,7 +2988,7 @@ B['icon-grid'] = (sh, i) => {
       set(d, { opacity: clamp01(e * 2).toFixed(3), transform: `translateY(${((1 - e) * 24 * U + Math.sin(t * 1.2 + k * .7) * 3 * U).toFixed(2)}px) scale(${lerp(.7, 1, Math.min(e, 1.05)).toFixed(4)})`,
         borderColor: act ? F.style.accent : 'rgba(255,255,255,.12)', color: act ? F.style.accent : '' });
     });
-    if (head) head.rise(t, te + .4 + (i === 0 ? .9 : 0), .06);
+    if (head) head.rise(t, te + .15 + (i === 0 ? .9 : 0), .06);
   } };
 };
 B['theme-wipe'] = (sh, i) => {
@@ -3012,8 +3019,8 @@ B['theme-wipe'] = (sh, i) => {
   const fill = (host, th, w, h) => { if (th.a) { const im = el('img'); src(im, th.a.url); if (th.fx) im.style.filter = th.fx; host.appendChild(im); return im; } host.appendChild(mock(w, h, th.dark)); return null; };
   const row = L === 'row' || n > 1 && L === 'square';
   let cw, ch;
-  if (L === 'stack') { cw = W * .92; ch = cw / Math.min(ar, 1.3); } else { cw = Math.min(W * (L === 'row' ? .84 : .9), H * (L === 'row' ? .68 : .6) * ar); ch = cw / ar; }
-  const zc = (z.y0 + z.y1) / 2, mx = (W - cw) / 2, blockH = ch + 150 * U, my = Math.max(z.y0 + H * .03, zc - blockH / 2 + H * .01);
+  if (L === 'stack') { cw = W * .94; ch = cw / ar; } else { cw = Math.min(W * (L === 'row' ? .9 : .9), H * (L === 'row' ? .62 : .6) * ar); ch = cw / ar; }
+  const zc = (z.y0 + z.y1) / 2, mx = (W - cw) / 2, blockH = ch + (L === 'row' ? 210 : 150) * U, my = Math.max(z.y0 + H * .03, zc - blockH / 2 + H * .01);
   const wrap = el('div', 'stage', `perspective:${2400 * U}px`); s.appendChild(wrap);
   const card = el('div', 'card', `left:${mx}px;top:${my}px;width:${cw}px;height:${ch}px;border-radius:${22 * U}px;box-shadow:0 ${40 * U}px ${90 * U}px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.09)`);
   wrap.appendChild(card);
@@ -3023,20 +3030,20 @@ B['theme-wipe'] = (sh, i) => {
   const lab = themes.map((th, k) => {
     const d = el('div', '', `position:absolute;left:0;right:0;top:${my + ch + 34 * U}px;text-align:center;opacity:0`);
     d.append(el('div', 'mono', `font-size:${24 * U}px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600`, `Theme ${String(k + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`),
-      el('div', '', `margin-top:${6 * U}px;font-size:${Math.min((L === 'stack' ? 124 : 88) * U, W * .8 / Math.max(5, th.name.length) / .58)}px;font-weight:800;letter-spacing:-.03em;white-space:nowrap`, esc(th.name)));
+      el('div', '', `margin-top:${6 * U}px;font-size:${Math.min((L === 'stack' ? 140 : L === 'row' ? 118 : 96) * U, W * .8 / Math.max(5, th.name.length) / .58)}px;font-weight:800;letter-spacing:-.03em;white-space:nowrap`, esc(th.name)));
     box.appendChild(d); return d;
   });
-  const head = n > 1 && title ? bigLine(box, title, (L === 'row' ? 70 : 80) * U, z.y0 + H * .03) : null;
+  const head = n > 1 && title ? bigLine(box, title, (L === 'row' ? 84 : 88) * U, z.y0 + H * .03 + (L === 'square' ? 96 * U : 0)) : null;
   const gap = 26 * U, side = [];
   if (n > 1) {
     let sw, shh, sx0, sy0;
-    if (row) { sw = Math.min((W * .87 - gap * (n - 1)) / n, H * .5 * ar); shh = sw / ar; sx0 = (W - (sw * n + gap * (n - 1))) / 2; sy0 = zc - (shh + 90 * U) / 2 + (head ? H * .05 : 0); }
+    if (row) { sw = Math.min((W * .92 - gap * (n - 1)) / n, H * .58 * ar); shh = sw / ar; sx0 = (W - (sw * n + gap * (n - 1))) / 2; sy0 = zc - (shh + 90 * U) / 2 + (head ? H * .05 : 0); }
     else { const tp = z.y0 + H * (head ? .11 : .03), avail = z.y1 - H * .02 - tp; shh = Math.min((avail - n * 90 * U - gap * (n - 1)) / n, W * .86 / ar); sw = shh * ar; sx0 = (W - sw) / 2; sy0 = tp + Math.max(0, (avail - (n * (shh + 90 * U) + gap * (n - 1))) / 2); }
     themes.forEach((th, k) => {
       const x = row ? sx0 + k * (sw + gap) : sx0, y = row ? sy0 : sy0 + k * (shh + gap + 90 * U);
       const c = el('div', 'card', `left:${x}px;top:${y}px;width:${sw}px;height:${shh}px;border-radius:${16 * U}px;box-shadow:0 ${30 * U}px ${70 * U}px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.1)`);
       const inner = el('div', '', 'position:absolute;inset:0;overflow:hidden'); c.appendChild(inner); const im = fill(inner, th, sw, shh); box.appendChild(c);
-      const nm = el('div', '', `position:absolute;left:${x}px;width:${sw}px;top:${y + shh + 14 * U}px;text-align:center;font-size:${Math.min(52 * U, sw * .8 / Math.max(5, th.name.length) / .58)}px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;opacity:0`, esc(th.name));
+      const nm = el('div', '', `position:absolute;left:${x}px;width:${sw}px;top:${y + shh + 14 * U}px;text-align:center;font-size:${Math.min((L === 'row' ? 72 : 60) * U, sw * .8 / Math.max(5, th.name.length) / .58)}px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;opacity:0`, esc(th.name));
       box.appendChild(nm); side.push({ c, im, nm, sw, shh });
     });
   }
@@ -3065,7 +3072,7 @@ B['micro-ui'] = (sh, i) => {
   const s = el('div', 'scene'); ground(s, i + 3); s.appendChild(el('div', 'glow'));
   const dur = sh.frames / FPS, kind = (sh.params && sh.params.kind) || 'toggle', z = zoneOf(), acc = F.style.accent, ink = onColour(acc);
   const wideBox = kind === 'toggle' || kind === 'button', vw = wideBox ? 400 : 300, vh = wideBox ? 240 : 300;
-  const bw = Math.min(W * (PORTRAIT ? .82 : .62), H * (PORTRAIT ? (wideBox ? .3 : .38) : .5) * vw / vh), bh = bw * vh / vw, k = bw / vw;
+  const bw = Math.min(W * (PORTRAIT ? .82 : .62), H * (PORTRAIT ? (wideBox ? .3 : .38) : .54) * vw / vh), bh = bw * vh / vw, k = bw / vw;
   const cy = H * (PORTRAIT ? .42 : .43), left = (W - bw) / 2, top = cy - bh / 2;
   const halo = el('div', '', `position:absolute;left:${W / 2 - bw * .6}px;top:${cy - bw * .6}px;width:${bw * 1.2}px;height:${bw * 1.2}px;border-radius:50%;background:radial-gradient(closest-side,${hex(acc, .26)},transparent)`);
   s.appendChild(halo);
@@ -3097,7 +3104,7 @@ B['micro-ui'] = (sh, i) => {
       sa(kb, { rx: 64 * st, ry: 64 * (1 - .05 * (st - 1) / .22) }); sa(knob, { transform: `translate(${x.toFixed(2)} 120)` });
       sa(ck, { 'stroke-dashoffset': (90 * (1 - clamp01(val * 1.4 - .3))).toFixed(2) });
       const pu = te >= 0 && to === 1 ? tw(t, te, .65, expoOut) : 0; sa(ring, { r: 64 + 56 * pu, opacity: (1 - pu) * .9 * (pu > 0 ? 1 : 0) });
-      place(t, [330, 262], [215, 150], Math.max(.3, first - .1), ev.map(q => q.t));
+      place(t, [380, 290], [310, 222], Math.max(.3, first - .1), ev.map(q => q.t));
     };
   } else if (kind === 'button') {
     const pt = Math.min(.85, Math.max(.45, dur * .2)), ms = pt + .12, ts0 = ms + .4, tc = ts0 + Math.min(1.1, Math.max(.6, dur * .28));
@@ -3153,7 +3160,7 @@ B['micro-ui'] = (sh, i) => {
   return { root: s, update(t) {
     head.rise(t, -.05, .06);
     tick(t);
-    const fade = tw(t, 0, .22) * (1 - tw(t, dur - .26, .22, cubicIn));
+    const fade = (.35 + .65 * tw(t, 0, .2)) * (1 - tw(t, dur - .26, .22, cubicIn));
     set(box, { opacity: fade.toFixed(3) });
     set(halo, { opacity: ((.6 + .25 * Math.sin(t * 1.6)) * fade).toFixed(3), transform: `scale(${(1 + .04 * Math.sin(t * 1.2)).toFixed(4)})` });
   } };
