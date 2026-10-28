@@ -3,7 +3,7 @@
   "format_version": 1,
   "id": "fast-explainer",
   "name": "Fast explainer",
-  "description": "A high-energy explainer cut on the beat: word groups slamming in on hard colour swaps, the takes flashing between, a closing line with a highlight sweep and a cycling word, then the call to action. Lines come from the copy keys `fast_lines`, `fast_close` and `fast_cycle`.",
+  "description": "A high-energy explainer cut on the beat: word groups slamming in on hard colour swaps, four of the kit's screens named and zoomed to the part that matters, one per beat, a closing line with a highlight sweep and a cycling word, then the call to action. Lines come from the copy keys `fast_lines`, `fast_close` and `fast_cycle`.",
   "origin": "builtin",
   "version": "1.0.0",
   "wave": 5,
@@ -49,17 +49,20 @@
       }
     },
     "takes": {
-      "type": "montage",
+      "type": "kinetic",
       "act": "Proof",
-      "label": "The takes flashing on the beat",
+      "label": "Four screens, each named and zoomed to what it does, on the beat",
+      "params": {
+        "takes": true,
+        "max": 4
+      },
       "slots": {
+        "lines": {
+          "from": "info.features.title"
+        },
         "stills": {
           "role": "features.take",
           "many": true
-        },
-        "title": {
-          "from": "info.copy.montage_title",
-          "fallback_from": "info.product.name"
         }
       }
     },
