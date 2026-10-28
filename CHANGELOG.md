@@ -1,5 +1,26 @@
 # Changelog
 
+## v2.0.6 · 2026-10-28
+
+- Motion profiles (calm, crisp, lively) set the eases, holds and overshoot of every scene from one kit field
+- Text effects: a highlight sweep behind a word and a cycling word in a fixed line
+- A chart scene that draws numeric claims, each marked measured, target or sample; sample data carries an "Illustrative data" label
+- Safe-zone presets for feed, stories, YouTube and App Store frames; text scenes stay inside the zone, `lint` checks it and `--safe-overlay` shades it on stills
+- Word-synced captions from an SRT or VTT transcript, drawn in the film with the spoken word lit, and written as `.srt` and `.vtt` beside the export
+- Placeholder copy in a kit is labelled "Example text" on screen until it is replaced
+- The launch film's music stays up under the end card: `formpromo music ending` lands the track's own close on the cut's last hit
+- The 15 second What's new cut builds again on fixed feature bars
+- The repository's history no longer carries attribution trailers on four early commits; tags v1.0.0 and v1.1.0 moved with them
+
+## v2.0.5 · 2026-10-28
+
+- `formpromo lint` and `check-film` (also MCP `lint` and `check_film`) catch pops, jumps, frozen or blank stretches, a bad loop seam or ending, a weak mix or mono fold, a loud muted layer, and export settings a channel rejects
+- Contact sheets by beat, strip, overview, phone or named frames; a beat grid for any track; loop exports as GIF and WebM
+- Brand intake: a never list, reference frames, palette origin, licence classes, channels, and credits written beside every export; a brief and a scored review ladder in the harness
+- Two of the owner's skills ship with the app: intro-ai-skillset for stings and intros, ui-ux-icons-skills for the window's theme and icons
+- The window has a smoke test (F7) in CI
+- The sample kit is copied into your kits folder on first use and shows a configured product; motion blur takes as many sub-frames as each move needs; holds keep moving; tall frames are filled
+
 ## v2.0.4 · 2026-10-27
 
 - Click a template in the gallery to watch it in every size it makes, side by side, each cut selectable, from your kit or the sample kit
