@@ -1,0 +1,181 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "kpi-dashboard",
+  "name": "Numbers at a glance",
+  "description": "A grid of KPI tiles, each a measured claim counting up to its figure beside a small sparkline drawing itself, then one tile lifted while the others dim. The full cut shows six tiles (claims kpi-1 to kpi-6), the short cut four (kpi-1 to kpi-4); the copy key `kpi_focus` names the tile to lift by its title.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "dashboard",
+    "kpi",
+    "numbers",
+    "data"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "tiles6": {
+      "type": "kpi-tiles",
+      "act": "Numbers",
+      "label": "Six KPI tiles counting up with sparklines, one lifted at the end",
+      "slots": {
+        "title": {
+          "from": "info.copy.kpi_title",
+          "fallback": ""
+        },
+        "tile1": {
+          "claim": "kpi-1"
+        },
+        "tile2": {
+          "claim": "kpi-2"
+        },
+        "tile3": {
+          "claim": "kpi-3"
+        },
+        "tile4": {
+          "claim": "kpi-4"
+        },
+        "tile5": {
+          "claim": "kpi-5"
+        },
+        "tile6": {
+          "claim": "kpi-6"
+        },
+        "focus": {
+          "from": "info.copy.kpi_focus",
+          "fallback": ""
+        }
+      },
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "row"
+        },
+        "16:9": {
+          "layout": "row"
+        }
+      }
+    },
+    "tiles4": {
+      "type": "kpi-tiles",
+      "act": "Numbers",
+      "label": "Four KPI tiles counting up with sparklines, one lifted at the end",
+      "slots": {
+        "title": {
+          "from": "info.copy.kpi_title",
+          "fallback": ""
+        },
+        "tile1": {
+          "claim": "kpi-1"
+        },
+        "tile2": {
+          "claim": "kpi-2"
+        },
+        "tile3": {
+          "claim": "kpi-3"
+        },
+        "tile4": {
+          "claim": "kpi-4"
+        },
+        "focus": {
+          "from": "info.copy.kpi_focus",
+          "fallback": ""
+        }
+      },
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "row"
+        },
+        "16:9": {
+          "layout": "row"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "kpi16",
+      "label": "16-second dashboard",
+      "seconds": 16,
+      "sequence": [
+        {
+          "scene": "tiles6",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kpi8",
+      "label": "8-second dashboard",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "tiles4",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}
