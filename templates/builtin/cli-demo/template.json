@@ -1,0 +1,83 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "cli-demo",
+  "name": "Command-line demo",
+  "description": "A terminal typing real commands with their output lines appearing, then the result in the app, the install line typed out, and the end card.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": ["cli", "developer", "terminal", "demo"],
+  "hosts": ["preview", "formcut", "formvfx"],
+  "aspects": ["16:9", "9:16", "1:1"],
+  "needs": {
+    "markers": [],
+    "roles": ["logo"],
+    "lists": ["claims"]
+  },
+  "scenes": {
+    "session": {
+      "type": "cli-session",
+      "act": "Commands",
+      "label": "A terminal typing each command, its output lines appearing under it",
+      "slots": {
+        "title": { "from": "info.copy.cli_title", "fallback": "From the command line." },
+        "commands": { "from": "info.copy.cli_demo", "fallback": "$ your-command | The line it prints" }
+      }
+    },
+    "result": {
+      "type": "take-card",
+      "act": "Result",
+      "label": "The result in the app: its title, then the take",
+      "slots": {
+        "take": { "role": "cli-result", "fallback_role": "opener-take" },
+        "title": { "from": "info.copy.cli_result_title", "fallback": "Then, in the app." }
+      }
+    },
+    "install": {
+      "type": "terminal-type",
+      "act": "Install",
+      "label": "The install line typed in a terminal",
+      "slots": {
+        "terminal": { "from": "info.copy.install_command", "fallback": "your-install-command" },
+        "title": { "from": "info.copy.install_title", "fallback": "Install it." }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": { "role": "logo" },
+        "name": { "from": "info.product.name" },
+        "by": { "claim": "by-maker" },
+        "url": { "from": "info.product.url" },
+        "licence": { "claim": "licence-line" }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "cli24",
+      "label": "24-second command-line demo",
+      "seconds": 24,
+      "sequence": [
+        { "scene": "session", "timing": { "bars": 5 } },
+        { "scene": "result", "timing": { "bars": 3 } },
+        { "scene": "install", "timing": { "bars": 2 } },
+        { "scene": "end", "timing": { "bars": 2 } }
+      ]
+    },
+    {
+      "id": "cli12",
+      "label": "12-second command-line demo",
+      "seconds": 12,
+      "sequence": [
+        { "scene": "session", "timing": { "bars": 3 } },
+        { "scene": "result", "timing": { "bars": 1 } },
+        { "scene": "install", "timing": { "bars": 1 } },
+        { "scene": "end", "timing": { "bars": 1 } }
+      ]
+    }
+  ]
+}
