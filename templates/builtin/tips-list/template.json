@@ -47,7 +47,7 @@
           "layout": "stack"
         },
         "1:1": {
-          "layout": "row"
+          "layout": "stack"
         },
         "16:9": {
           "layout": "row"
@@ -87,7 +87,7 @@
           "layout": "stack"
         },
         "1:1": {
-          "layout": "row"
+          "layout": "stack"
         },
         "16:9": {
           "layout": "row"
