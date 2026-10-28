@@ -1,0 +1,196 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "annotated-explainer",
+  "name": "Annotated explainer",
+  "description": "A documentary-style explainer: the question set big, then each feature as a frozen frame of its take with hand-drawn marks (a highlighter over the key words, circles drawn round each control the take clicks, numbered labels joined by arrows), the claim and its source on screen, a pull-quote of a claim with its source, then the end card. The labels are the take's own click labels, so nothing is invented.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "explainer",
+    "documentary",
+    "annotated",
+    "claims"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features",
+      "claims"
+    ]
+  },
+  "scenes": {
+    "question": {
+      "type": "statement",
+      "act": "Question",
+      "label": "The question, set big",
+      "slots": {
+        "text": {
+          "from": "info.copy.explain_question",
+          "fallback": "The question this film answers."
+        },
+        "highlight": {
+          "from": "info.copy.explain_highlight",
+          "fallback": ""
+        }
+      }
+    },
+    "note": {
+      "type": "annotate",
+      "act": "Evidence",
+      "label": "A frame of the take with marks, the claim and its source",
+      "slots": {
+        "title": {
+          "from": "item.title"
+        },
+        "claim": {
+          "claim": "item.claim"
+        },
+        "take": {
+          "role": "item.take"
+        },
+        "source": {
+          "from": "info.copy.annotate_source",
+          "fallback": ""
+        }
+      },
+      "layouts": {
+        "16:9": {
+          "layout": "row"
+        },
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      }
+    },
+    "pull": {
+      "type": "quote",
+      "act": "Claim",
+      "label": "A pull-quote of a claim and its source",
+      "slots": {
+        "quote": {
+          "claim": "quote"
+        },
+        "by": {
+          "from": "info.copy.quote_by",
+          "fallback": ""
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "an40",
+      "label": "40-second cut",
+      "seconds": 40,
+      "sequence": [
+        {
+          "scene": "question",
+          "timing": {
+            "bars": 2
+          }
+        },
+        {
+          "scene": "note",
+          "each": "info.features",
+          "limit": 3,
+          "per_item": {
+            "ideal": 4,
+            "min": 3
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "pull",
+          "timing": {
+            "bars": 3
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "an22",
+      "label": "22-second cut",
+      "seconds": 22,
+      "sequence": [
+        {
+          "scene": "question",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "note",
+          "each": "info.features",
+          "limit": 2,
+          "per_item": {
+            "ideal": 3,
+            "min": 3
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "pull",
+          "timing": {
+            "bars": 2
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    }
+  ]
+}
