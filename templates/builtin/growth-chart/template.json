@@ -1,0 +1,132 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "growth-chart",
+  "name": "Growth over time",
+  "description": "A line and the area under it drawing itself across time on a measured claim, two or three points annotated as the line reaches them, and the headline number counting up as it lands. The kit's claim `growth` carries the points; the copy key `growth_notes` lists the annotations as \"point label | note\" lines.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "growth",
+    "chart",
+    "data",
+    "social"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "line": {
+      "type": "line-growth",
+      "act": "Growth",
+      "label": "A line drawing itself across time, annotated points, the headline number counting up",
+      "slots": {
+        "title": {
+          "from": "info.copy.growth_title",
+          "fallback": ""
+        },
+        "label": {
+          "from": "info.copy.growth_label",
+          "fallback": ""
+        },
+        "notes": {
+          "from": "info.copy.growth_notes",
+          "fallback": "Last point | A note on the last point"
+        },
+        "claim": {
+          "claim": "growth"
+        }
+      },
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "row"
+        },
+        "16:9": {
+          "layout": "row"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "grow20",
+      "label": "20-second growth chart",
+      "seconds": 20,
+      "sequence": [
+        {
+          "scene": "line",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "grow10",
+      "label": "10-second growth chart",
+      "seconds": 10,
+      "sequence": [
+        {
+          "scene": "line",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

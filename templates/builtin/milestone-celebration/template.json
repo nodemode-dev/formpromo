@@ -1,0 +1,128 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "milestone-celebration",
+  "name": "Milestone",
+  "description": "One big number (users, stars, downloads, releases) counting up to its value and landing on the hit with a tasteful burst of rings, rays and dots, its label rising under it, a thank-you line, then the end card. The kit's claim `milestone` carries the number and its source; the copy keys `milestone_label` and `milestone_thanks` carry the label and the thanks.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "milestone",
+    "celebration",
+    "number",
+    "social"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "number": {
+      "type": "milestone-burst",
+      "act": "Milestone",
+      "label": "The number counting up, a burst on the landing, the label and the thanks",
+      "slots": {
+        "stat": {
+          "claim": "milestone"
+        },
+        "label": {
+          "from": "info.copy.milestone_label",
+          "fallback": ""
+        },
+        "thanks": {
+          "from": "info.copy.milestone_thanks",
+          "fallback": "Thank you."
+        }
+      },
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "row"
+        },
+        "16:9": {
+          "layout": "row"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "mile10",
+      "label": "10-second milestone",
+      "seconds": 10,
+      "sequence": [
+        {
+          "scene": "number",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "mile6",
+      "label": "6-second milestone",
+      "seconds": 6,
+      "sequence": [
+        {
+          "scene": "number",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

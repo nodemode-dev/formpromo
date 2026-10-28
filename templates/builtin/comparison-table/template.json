@@ -1,0 +1,181 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "comparison-table",
+  "name": "How it compares",
+  "description": "A feature table of the product against the usual way (or named alternatives from the kit), the rows checking in one by one, every row a sourced claim whose data points are the columns: the first point is the product, the others its alternatives. The full cut shows six rows (claims cmp-1 to cmp-6), the short cut four (cmp-1 to cmp-4).",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "comparison",
+    "table",
+    "features",
+    "versus"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "table6": {
+      "type": "compare-table",
+      "act": "Compare",
+      "label": "Six feature rows checking in one by one, the product against the alternatives",
+      "slots": {
+        "title": {
+          "from": "info.copy.table_title",
+          "fallback": ""
+        },
+        "takeaway": {
+          "from": "info.copy.table_takeaway",
+          "fallback": ""
+        },
+        "row1": {
+          "claim": "cmp-1"
+        },
+        "row2": {
+          "claim": "cmp-2"
+        },
+        "row3": {
+          "claim": "cmp-3"
+        },
+        "row4": {
+          "claim": "cmp-4"
+        },
+        "row5": {
+          "claim": "cmp-5"
+        },
+        "row6": {
+          "claim": "cmp-6"
+        }
+      },
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "row"
+        },
+        "16:9": {
+          "layout": "row"
+        }
+      }
+    },
+    "table4": {
+      "type": "compare-table",
+      "act": "Compare",
+      "label": "Four feature rows checking in one by one, the product against the alternatives",
+      "slots": {
+        "title": {
+          "from": "info.copy.table_title",
+          "fallback": ""
+        },
+        "takeaway": {
+          "from": "info.copy.table_takeaway",
+          "fallback": ""
+        },
+        "row1": {
+          "claim": "cmp-1"
+        },
+        "row2": {
+          "claim": "cmp-2"
+        },
+        "row3": {
+          "claim": "cmp-3"
+        },
+        "row4": {
+          "claim": "cmp-4"
+        }
+      },
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "row"
+        },
+        "16:9": {
+          "layout": "row"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "cmp20",
+      "label": "20-second comparison",
+      "seconds": 20,
+      "sequence": [
+        {
+          "scene": "table6",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmp12",
+      "label": "12-second comparison",
+      "seconds": 12,
+      "sequence": [
+        {
+          "scene": "table4",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

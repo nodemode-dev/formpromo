@@ -1,0 +1,135 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "benchmark-race",
+  "name": "Benchmark race",
+  "description": "Horizontal bars racing to their values on a measured claim, the product's bar in the accent, every label and value counting up, then the line saying where the numbers come from and the takeaway. The kit's claim `race` carries the figures with their evidence; sample figures wear an illustrative label on every frame. The copy keys `race_source` and `race_takeaway` carry the two closing lines.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "benchmark",
+    "chart",
+    "comparison",
+    "data"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "race": {
+      "type": "bar-race",
+      "act": "Benchmark",
+      "label": "Bars racing to their values, the product's bar in the accent, then the source and the takeaway",
+      "slots": {
+        "title": {
+          "from": "info.copy.race_title",
+          "fallback": ""
+        },
+        "takeaway": {
+          "from": "info.copy.race_takeaway",
+          "fallback": "The takeaway, in one line."
+        },
+        "source": {
+          "from": "info.copy.race_source",
+          "fallback": "Where these numbers come from, in one line."
+        },
+        "claim": {
+          "claim": "race"
+        },
+        "subject": {
+          "from": "info.product.name"
+        }
+      },
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "row"
+        },
+        "16:9": {
+          "layout": "row"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "bench16",
+      "label": "16-second benchmark",
+      "seconds": 16,
+      "sequence": [
+        {
+          "scene": "race",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "bench8",
+      "label": "8-second benchmark",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "race",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}
