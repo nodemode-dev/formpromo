@@ -158,7 +158,7 @@ function mountGallery(host: HTMLElement, ctx: PanelCtx): PanelHandle {
   let posterJob: string | null = null;
 
   const wave = segmented<string>(
-    [{ value: 'all', label: 'All' }, { value: '1', label: '1' }, { value: '2', label: '2' }, { value: '3', label: '3' }, { value: '4', label: '4' }, { value: 'user', label: 'User' }],
+    [{ value: 'all', label: 'All' }, { value: '1', label: '1' }, { value: '2', label: '2' }, { value: '3', label: '3' }, { value: '4', label: '4' }, { value: '5', label: '5' }, { value: 'user', label: 'User' }],
     (v) => {
       filters.wave = v;
       render();
