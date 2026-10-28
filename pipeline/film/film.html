@@ -3723,8 +3723,8 @@ B['issue-stack'] = (sh, i) => {
   const s = el('div', 'scene'); ground(s, i + 2);
   const Z = G7.zone(), dur = sh.frames / FPS, L = lay(sh), tall = L !== 'row', zw = Z.x1 - Z.x0, zh = Z.y1 - Z.y0;
   const iss = G7.rows(sh, 'issues').slice(0, 4).reverse(), n = Math.max(1, iss.length);
-  const fan = tall ? { x: Z.x0, y: Z.y0 + 70 * U, w: zw, h: zh * (L === 'square' ? .5 : .46) } : { x: Z.x0, y: Z.y0 + 40 * U, w: zw * .66, h: zh - 70 * U };
-  const cw = Math.min((tall ? 560 : 760) * U, fan.w / (1 + (n - 1) * .7) * .88, fan.h / 1.3 * .86), ch = cw * 1.3, step = cw * .7;
+  const fan = tall ? { x: Z.x0, y: Z.y0 + 70 * U, w: zw, h: zh * (L === 'square' ? .5 : .46) } : { x: Z.x0, y: Z.y0 + 40 * U, w: zw * .62, h: zh - 70 * U };
+  const cw = Math.min((tall ? 560 : 760) * U, fan.w / (1 + (n - 1) * .82) * (tall ? .8 : .9), fan.h / 1.3 * .86), ch = cw * 1.3, step = cw * .82;
   const fcx = fan.x + fan.w / 2, fcy = fan.y + fan.h / 2 + 10 * U;
   let shiftY = 0;
   const cards = iss.map((r, k) => {
@@ -3734,7 +3734,7 @@ B['issue-stack'] = (sh, i) => {
     c.appendChild(el('div', 'mono', `position:absolute;left:${pd}px;top:${pd * 1.1}px;font-size:${cw * .058}px;letter-spacing:.18em;color:var(--dim)`, 'ISSUE'));
     const nf = G7.fit(num, cw * .26, 800, cw - 2 * pd, 1, cw * .1);
     c.appendChild(el('div', '', `position:absolute;left:${pd}px;top:${pd * 1.1 + cw * .09}px;font-size:${nf.size}px;line-height:1.1;font-weight:800;letter-spacing:-.04em;color:${newest ? 'var(--accent)' : 'var(--ink)'};white-space:nowrap`, esc(num)));
-    const tw0 = newest ? cw - 2 * pd : Math.max(cw * .3, step - pd * 1.5), tf = G7.fit(r[1] || '', cw * .092, 700, tw0, 5, cw * .05);
+    const tw0 = newest ? cw - 2 * pd : Math.max(cw * .3, step - pd * 2.2), tf = G7.fit(r[1] || '', cw * .092, 700, tw0, 5, cw * .05);
     c.appendChild(el('div', '', `position:absolute;left:${pd}px;top:${ch * .46}px;font-size:${tf.size}px;line-height:1.18;font-weight:700;letter-spacing:-.02em`, tf.lines.map(esc).join('<br>')));
     if (r[2]) c.appendChild(el('div', 'mono', `position:absolute;left:${pd}px;bottom:${pd}px;font-size:${cw * .066}px;letter-spacing:.06em;color:#c4c4cc;white-space:nowrap`, esc(r[2])));
     const sheen = el('div', '', 'position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.07),transparent);transform:translateX(-300%)'); if (newest) c.appendChild(sheen);
@@ -3742,7 +3742,7 @@ B['issue-stack'] = (sh, i) => {
     c.style.zIndex = String(k + 1); s.appendChild(c);
     return { c, k, rel, newest, sheen };
   });
-  const tx = tall ? Z.x0 : Z.x0 + zw * .69, tw1 = tall ? zw : zw * .31, al = tall ? 'center' : 'left';
+  const tx = tall ? Z.x0 : Z.x0 + zw * .65, tw1 = tall ? zw : zw * .35, al = tall ? 'center' : 'left';
   let ls = (tall ? 64 : 84) * U, lf = G7.fit(slotText(sh, 'line'), ls, 700, tw1 * .98, 3, 28 * U);
   const total = () => 30 * U + 36 * U + lf.lines.length * lf.size * 1.14 + 44 * U + 70 * U;
   const gapT = 110 * U, room = () => tall ? ch + gapT + total() : total();
@@ -3751,7 +3751,7 @@ B['issue-stack'] = (sh, i) => {
   if (tall) shiftY = startY + ch / 2 - fcy;
   const kick = G7.kick(s, slotText(sh, 'title'), tx, y0, tw1, al);
   const line = G7.lines(s, lf.lines, lf.size, 700, `left:${tx}px;width:${tw1}px;top:${y0 + 66 * U}px;text-align:${al}`, { tail: true });
-  const pill = G7.pill(s, slotText(sh, 'url'), tx, y0 + 66 * U + line.h + 44 * U, tw1, al, (tall ? 32 : 36) * U);
+  const pill = G7.pill(s, slotText(sh, 'url'), tx, y0 + 66 * U + line.h + 44 * U, tw1, al, Math.max(20 * U, Math.min((tall ? 32 : 36) * U, (tw1 - 68 * U) / (Math.max(1, slotText(sh, 'url').length) * .7))));
   const landed = .3 + (n - 1) * .1 + .5, tFan = .4 + (n - 1) * .1;
   return { root: s, cues: [{ t: 0, k: 'swell' }].concat(cards.map(o => ({ t: .3 + o.k * .1, k: 'tick' })), [{ t: landed, k: 'boom' }]), update(t) {
     cards.forEach(o => {
@@ -3771,10 +3771,12 @@ B['agenda-list'] = (sh, i) => {
   const s = el('div', 'scene'); ground(s, i + 2);
   const Z = G7.zone(), dur = sh.frames / FPS, stack = lay(sh) === 'stack', zw = Z.x1 - Z.x0;
   const items = G7.rows(sh, 'items').map(r => r[0]).slice(0, 4), n = Math.max(1, items.length);
-  const hf = G7.fit(slotText(sh, 'title'), (stack ? 84 : 72) * U, 700, zw * .9, 1, 30 * U);
-  const head = G7.lines(s, hf.lines, hf.size, 700, `left:${Z.x0}px;width:${zw}px;top:${Z.y0 + 70 * U}px;text-align:center`, { tail: true });
-  const top0 = Z.y0 + 70 * U + head.h + 70 * U, rowH = Math.min((stack ? 270 : 190) * U, (Z.y1 - 60 * U - top0) / n), d = Math.min((stack ? 110 : 88) * U, rowH * .56), top = top0 + Math.max(0, (Z.y1 - 60 * U - top0 - n * rowH) / 2) * .7;
-  const x0 = Z.x0 + zw * (stack ? .06 : .13), textW = zw * (stack ? .88 : .76) - d - 40 * U, per = Math.min(.7, Math.max(.3, (dur - 1.6) / n));
+  const wideA = !stack && W / H > 1.3;
+  const hf = G7.fit(slotText(sh, 'title'), (stack ? 84 : wideA ? 110 : 72) * U, 700, wideA ? zw * .34 : zw * .9, wideA ? 3 : 1, 30 * U);
+  const hTop = wideA ? Z.y0 + Math.max(60 * U, (Z.y1 - Z.y0 - hf.lines.length * hf.size * 1.14) / 2) : Z.y0 + 70 * U;
+  const head = G7.lines(s, hf.lines, hf.size, 700, `left:${wideA ? Z.x0 + zw * .04 : Z.x0}px;width:${wideA ? zw * .36 : zw}px;top:${hTop}px;text-align:${wideA ? 'left' : 'center'}`, { tail: true });
+  const top0 = wideA ? Z.y0 + 70 * U : Z.y0 + 70 * U + head.h + 70 * U, rowH = Math.min((stack ? 270 : wideA ? 240 : 190) * U, (Z.y1 - 60 * U - top0) / n), d = Math.min((stack ? 110 : 88) * U, rowH * .56), top = top0 + Math.max(0, (Z.y1 - 60 * U - top0 - n * rowH) / 2) * (wideA ? 1 : .7);
+  const x0 = Z.x0 + zw * (stack ? .06 : wideA ? .46 : .13), textW = zw * (stack ? .88 : wideA ? .5 : .76) - d - 40 * U, per = Math.min(.7, Math.max(.3, (dur - 1.6) / n));
   const fs0 = Math.min((stack ? 62 : 78) * U, ...items.map(txt => G7.fit(txt, (stack ? 62 : 78) * U, 700, textW, 2, 26 * U).size));
   const rows = items.map((txt, k) => {
     const cy = top + k * rowH + rowH / 2;
@@ -3840,7 +3842,7 @@ B['signup-card'] = (sh, i) => {
 B['session-card'] = (sh, i) => {
   const s = el('div', 'scene'), bg = slotAsset(sh, 'backdrop'), dur = sh.frames / FPS;
   let img = null;
-  if (bg && !bg.frames) { img = el('img', 'fill'); src(img, bg.url); s.appendChild(img); s.appendChild(el('div', 'stage', 'background:linear-gradient(90deg,rgba(5,5,6,.9) 0%,rgba(5,5,6,.72) 55%,rgba(5,5,6,.4) 100%)')); } else ground(s, i + 2);
+  if (bg && !bg.frames) { img = el('img', 'fill'); src(img, bg.url); img.style.filter = `blur(${22 * U}px) brightness(.55)`; s.appendChild(img); s.appendChild(el('div', 'stage', W / H > 1.3 ? 'background:linear-gradient(90deg,rgba(5,5,6,.94) 0%,rgba(5,5,6,.84) 60%,rgba(5,5,6,.6) 100%)' : 'background:rgba(5,5,6,.9)')); } else ground(s, i + 2);
   const glow = el('div', 'stage', `background:radial-gradient(ellipse 45% 50% at 78% 62%,${hex(F.style.accent, .2)},transparent 70%)`); s.appendChild(glow);
   const Z = G7.zone(), zw = Z.x1 - Z.x0, zh = Z.y1 - Z.y0, stack = lay(sh) === 'stack', sq = !stack && W / H < 1.3, wide = !stack && !sq;
   const x = Z.x0 + zw * (wide ? .04 : .03), tW = zw * (wide ? .72 : .93);
@@ -4271,7 +4273,7 @@ B['transition'] = (sh, i) => {
   const cnt = Math.max(1, Math.min(+(prm.count || 3), names.length)), L = dur / cnt, f4 = 4 / L, first = +(prm.first_style || 0);
   const kicker = slotText(sh, 'kicker') || 'Chapter', pad = v => String(v).padStart(2, '0');
   const x = SAFE ? Math.max(SAFE.x0, W * .08) : W * .08, room = Math.min(SAFE ? SAFE.x1 : W * .94, W * .94) - x;
-  const yNum = PORTRAIT ? H * .29 : H * .15, nSize = (PORTRAIT ? 340 : 400) * U;
+  const yNum = PORTRAIT ? H * .29 : H * .15, nSize = (PORTRAIT ? 340 : H > W * .8 ? 290 : 400) * U;
   const chs = names.slice(0, cnt).map((nm, c) => {
     const col = pal[c % pal.length], g = el('div', 'stage', 'display:none;opacity:0');
     const plate = el('div', 'ground', `background:radial-gradient(ellipse 60% 50% at ${c % 2 ? '78% 28%' : '22% 72%'},${hex(col, .2)},transparent 70%),radial-gradient(ellipse 50% 45% at ${c % 2 ? '20% 80%' : '82% 22%'},${hex(pal[(c + 1) % pal.length], .13)},transparent 70%),#08080b`);
@@ -4279,7 +4281,7 @@ B['transition'] = (sh, i) => {
     const num = el('div', '', `position:absolute;left:${x}px;top:${yNum}px;font-size:${nSize}px;font-weight:800;line-height:.9;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:${4 * U}px var(--accent);` +
       `background:linear-gradient(180deg,${hex(F.style.accent, .5)},${hex(F.style.accent, .04)});-webkit-background-clip:text;background-clip:text`, pad(c + 1));
     const title = leftLine(g, nm, (PORTRAIT ? 104 : 140) * U, 800, x, yNum + nSize * .98, PORTRAIT ? room : Math.min(room, W * (cnt > 1 ? .46 : .6)));
-    const segW = Math.min(room, W * (PORTRAIT ? .6 : .34)), gap = 10 * U, sw = (segW - gap * (cnt - 1)) / cnt, sy = Math.min(SAFE ? SAFE.y1 - 20 * U : H * .93, yNum + nSize * .98 + (PORTRAIT ? 330 * U : Math.max(270 * U, title.h + 56 * U)));
+    const segW = Math.min(room, W * (PORTRAIT ? .6 : .34)), gap = 10 * U, sw = (segW - gap * (cnt - 1)) / cnt, sy = Math.min(SAFE ? SAFE.y1 - 20 * U : H * .93, yNum + nSize * .98 + (PORTRAIT ? 330 * U : Math.max((H > W * .8 ? 400 : 330) * U, title.h + 120 * U)));
     const segs = Array.from({ length: cnt }, (_, k) => { const b = el('div', '', `position:absolute;left:${x + k * (sw + gap)}px;top:${sy}px;width:${sw}px;height:${5 * U}px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden`);
       const f = el('div', '', 'position:absolute;inset:0;background:var(--accent);transform-origin:0 50%'); b.appendChild(f); return { b, f }; });
     g.prepend(plate); g.append(kick, num); segs.forEach(o => g.appendChild(o.b));
@@ -4295,8 +4297,8 @@ B['transition'] = (sh, i) => {
   chs.forEach((_, c) => { cues.push({ t: c * L, k: 'whoosh' }, { t: c * L + .66 / f4, k: 'hit' }, { t: c * L + 3 / f4, k: 'whoosh' }); });
   return { root: s, cues, update(t) {
     const c = Math.min(cnt - 1, Math.floor(t / L)), lt = t - c * L, tt = lt * f4, st = (first + c) % 3;
-    const dA = g8Mix(F.style.accent, '#000000', .5), dP = g8Mix(F.style.p1, '#000000', .5);
-    const cols = [[F.style.p1, dA, F.style.accent], [dP, F.style.accent, F.style.p1], [dA, F.style.p1, F.style.accent]][c % 3].concat(BLACK);
+    const vd = /^#[0-9a-f]{6}$/i.test(F.style.void || '') ? F.style.void : '#0b0b0e', sd = [.74, .56, .38];
+    const cols = [0, 1, 2].map(j => g8Mix(F.style.accent, vd, sd[(j + c) % 3])).concat(BLACK);
     chs.forEach((o, k) => set(o.g, { display: k === c ? 'block' : 'none', opacity: k === c && tt >= .62 ? '1' : '0' }));
     const o = chs[c], e = spring(lt - .75 / f4, 1.5, .8);
     set(o.num, { transform: `translateY(${((1 - e) * 130 * U).toFixed(2)}px) translateX(${(-26 * U * tt / 4).toFixed(2)}px)`, opacity: clamp01(e * 1.6).toFixed(3) });
@@ -4355,7 +4357,8 @@ B['screenshot-frame'] = (sh, i) => {
   const bzf = .045;
   const whole = stack || W / H < 1.3;
   let fh = availH * .92 / (1 + 2 * bzf), fw = fh / asp;
-  if (whole) { fw = availW / (1 + 2 * bzf); fh = fw * asp; if (fh > availH * .94 / (1 + 2 * bzf)) { fh = availH * .94 / (1 + 2 * bzf); fw = fh / asp; } }
+  if (stack) { fw = availW / (1 + 2 * bzf); fh = Math.min(availH * .94 / (1 + 2 * bzf), fw * 1.55); }
+  else if (whole) { fw = availW / (1 + 2 * bzf); fh = fw * asp; if (fh > availH * .94 / (1 + 2 * bzf)) { fh = availH * .94 / (1 + 2 * bzf); fw = fh / asp; } }
   else if (fw > availW / (1 + 2 * bzf)) { fw = availW / (1 + 2 * bzf); fh = fw * asp; }
   const gf = g8Glass(a, fw, fh), lift = stack ? Math.max(0, availH - gf.h) * .5 : 0, fy = stack ? top + lift : top + (availH - gf.h) / 2;
   if (lift) { head.line.style.top = (parseFloat(head.line.style.top) + lift) + 'px'; if (sb) sb.line.style.top = (subY + lift) + 'px'; }
@@ -4367,7 +4370,7 @@ B['screenshot-frame'] = (sh, i) => {
     set(g, { transform: `translate(${(20 * U * Math.sin(t * .5 + k)).toFixed(2)}px,${(12 * U * Math.cos(t * .4)).toFixed(2)}px)` });
     const e = spring(t - .08, 1.6, .85), fl = Math.sin(t * 1.1);
     set(rig, { transform: `translateY(${((1 - e) * 160 * U + 6 * U * fl).toFixed(2)}px) rotateX(${lerp(16, 3, e).toFixed(3)}deg) rotateY(${(-3 + 3.4 * Math.sin(t * .6 + k)).toFixed(3)}deg) scale(${lerp(.9, 1, e).toFixed(4)})`, opacity: clamp01(e * 2.2).toFixed(3) });
-    if (a) cover(gf.img, a, fw, fh, whole ? 1 + .05 * tw(t, 0, dur, inOut2) : 1.1 + .1 * tw(t, 0, dur, inOut2), whole ? .5 : .25, whole ? .5 : .12);
+    if (a) cover(gf.img, a, fw, fh, stack ? 1 + .06 * tw(t, 0, dur, inOut2) : whole ? 1 + .05 * tw(t, 0, dur, inOut2) : 1.1 + .1 * tw(t, 0, dur, inOut2), stack ? .02 + .6 * tw(t, 0, dur, inOut2) : whole ? .5 : .25, whole ? .5 : .12);
     set(gf.gloss, { transform: `translateX(${lerp(-110, 110, tw(t, .5, 1.5, inOut2)).toFixed(2)}%)` });
     head.rise(t, .12, .06);
     if (sb) sb.rise(t, .42, .035);
