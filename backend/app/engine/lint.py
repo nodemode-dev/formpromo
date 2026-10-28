@@ -12,13 +12,14 @@ STAGGER_BUDGET = 0.5
 STAGGER_SHARE = 0.4
 SKIP_READ = {"credits", "changelog", "story-frame", "audiogram", "terminal-type", "agent-session", "map", "milestones"}
 SKIP_SLOTS = {"url", "licence", "terminal", "log", "tag", "backs", "coords"}
-LOOPS = {"hero-loop", "ambient-loop"}
+LOOPS = {"hero-loop", "ambient-loop", "cover-loop"}
+SEQUENTIAL = {"quote-reel": "quotes"}
 FLASH = {"montage", "bumper", "countdown", "launch-burst", "logo-sting", "yt-intro"}
 HOLD_LIMIT = {"end-card": 8.0, "end-screen": 25.0, "plate-camera": 8.0, "logo-sting": 6.0, "bumper": 6.0, "quote": 8.0}
 SETTLED = {"headline", "quote", "headline-pills", "end-card", "end-screen", "logo-sting", "bumper", "plate-camera"}
 LIST_SLOTS = {"lines", "names", "labels", "pills", "items", "apps", "stills", "platforms"}
 CONTINUOUS = {"hero-loop", "ambient-loop", "montage", "launch-burst", "zoom-tour", "agent-session", "agent-chat", "story-frame", "app-capture", "credits",
-              "changelog", "audiogram", "terminal-type"}
+              "changelog", "audiogram", "terminal-type", "talking-head", "list-reveal", "cli-session", "keycaps", "countdown-beat"}
 DEFAULT_HOLD = 4.0
 SHORT_SECONDS = 0.5
 VERY_SHORT_SECONDS = 0.25
@@ -26,6 +27,14 @@ EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿\U0001F000-\U0001F2FF⭐⭕️]
 VERTICAL = {"9:16", "886:1920"}
 STEP_BAND = (0.03, 0.12)
 FADE_SECONDS = 0.3
+
+
+def _listed(text) -> list[str] | None:
+    if isinstance(text, list):
+        return text
+    if isinstance(text, str) and "\n" in text.strip():
+        return [x for x in text.split("\n") if x.strip()]
+    return None
 
 
 def _texts(shot: dict) -> list[tuple[str, str]]:
@@ -51,8 +60,8 @@ def _stagger(shot: dict, prof: dict) -> list[tuple[str, float]]:
     for name, value in (shot.get("slots") or {}).items():
         if name in SKIP_SLOTS or not isinstance(value, dict) or "text" not in value:
             continue
-        if isinstance(value["text"], list):
-            out.append((name, max(0, len(value["text"]) - 1) * LIST_STEP, True))
+        if _listed(value["text"]) is not None:
+            out.append((name, max(0, len(_listed(value["text"])) - 1) * LIST_STEP, True))
         elif isinstance(value["text"], str):
             words = len(value["text"].split())
             total = max(0, words - 1) * WORD_STEP.get(name, DEFAULT_STEP) * prof["step"]
@@ -95,7 +104,7 @@ def lint(doc: dict, waive: list[str] | None = None) -> dict:
         if not _has_content(s):
             add("no-hero", "critical", sid, f"{sid} ({t}) has no text, picture or colour filled in, so nothing leads the moment", "bind a slot in the template or give the kit the missing field")
         if t not in SKIP_READ:
-            groups = [(n, x) for n, x in _texts(s) if n not in SKIP_SLOTS | LIST_SLOTS and not isinstance((s["slots"][n] or {}).get("text"), list)]
+            groups = [(n, x) for n, x in _texts(s) if n not in SKIP_SLOTS | LIST_SLOTS and _listed((s["slots"][n] or {}).get("text")) is None]
             chars = sum(len(x) for _, x in groups)
             if chars:
                 need = READ_LEAD + chars / READ_CPS
@@ -104,6 +113,17 @@ def lint(doc: dict, waive: list[str] | None = None) -> dict:
                     add("read-time", "high", sid, f"{sid} shows {chars} characters for {visible:.2f} s; reading them takes about {need:.2f} s", "lengthen the shot, shorten the words, or split the text over two shots", s["start"])
                 elif visible < need:
                     add("read-time", "medium", sid, f"{sid} shows {chars} characters for {visible:.2f} s, a little under the {need:.2f} s they take to read", "hold the shot a few frames longer", s["start"])
+        if t in SEQUENTIAL:
+            rows = _listed(((s["slots"].get(SEQUENTIAL[t]) or {}).get("text"))) or []
+            rows = rows[:max(1, int((s.get("params") or {}).get("max") or len(rows) or 1))]
+            if rows:
+                each = (seconds - 0.4) / len(rows)
+                worst = max(len(r.split("|")[0].strip()) for r in rows)
+                need = READ_LEAD + worst / READ_CPS
+                if each < need * 0.7:
+                    add("read-time", "high", sid, f"{sid} gives each of its {len(rows)} items {each:.2f} s; the longest has {worst} characters and takes about {need:.2f} s to read", "lengthen the shot, show fewer items, or shorten the words", s["start"])
+                elif each < need:
+                    add("read-time", "medium", sid, f"{sid} gives each item {each:.2f} s, a little under the {need:.2f} s the longest takes to read", "hold the shot a few frames longer", s["start"])
         if t not in FLASH and t not in CONTINUOUS:
             if seconds < VERY_SHORT_SECONDS:
                 add("shot-too-short", "high", sid, f"{sid} lasts {seconds:.2f} s, too short to register", "merge it with a neighbour or give it a beat", s["start"])
@@ -138,7 +158,8 @@ def lint(doc: dict, waive: list[str] | None = None) -> dict:
         add("first-half-second", "high", shots[0]["id"], f"the film opens with a {shots[0]['transition']['in']}-frame fade from black, so nothing moves in the first half second", "start on motion; shorten the fade-in", 0)
     if total / fps > 20:
         holds = [s for s in shots if s["type"] not in CONTINUOUS and s["frames"] / fps >= 1.5]
-        if len(holds) < 3:
+        moving = sum(s["frames"] for s in shots if s["type"] in CONTINUOUS)
+        if len(holds) < 3 and moving * 2 < total:
             add("too-few-holds", "high", None, f"a {total / fps:.0f} s film has {len(holds)} real holds; at least three stills of stillness make the motion read", "lengthen a few shots so they settle")
     if sum(1 for s in shots if s["type"] in LOOPS) and any(s["type"] not in LOOPS for s in shots):
         add("loop-mixed", "high", None, "a loop cut holds shots that are not loop scenes, so its last frame cannot meet its first", "use only loop scenes in a loop cut")
