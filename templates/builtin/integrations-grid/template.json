@@ -1,0 +1,133 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "integrations-grid",
+  "name": "Works with",
+  "description": "The tools a product works with orbiting in around its mark and settling into a ring, lines drawing to the centre, then the end card. Tools come from the kit's copy list integrations (one name per line) and, when the kit holds logos of them as assets with the role integration, their pictures; otherwise plain name tiles.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "integrations",
+    "ecosystem",
+    "partners"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "ring": {
+      "type": "logo-grid",
+      "act": "Integrations",
+      "label": "Tool tiles orbiting into a ring around the product mark",
+      "slots": {
+        "title": {
+          "text": "Works with"
+        },
+        "names": {
+          "from": "info.copy.integrations",
+          "fallback": "Tool one\nTool two\nTool three\nTool four\nTool five\nTool six"
+        },
+        "logos": {
+          "role": "integration",
+          "many": true
+        },
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        }
+      },
+      "layouts": {
+        "16:9": {
+          "layout": "row"
+        },
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "ig12",
+      "label": "12-second works-with",
+      "seconds": 12,
+      "sequence": [
+        {
+          "scene": "ring",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ig8",
+      "label": "8-second works-with",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "ring",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}
