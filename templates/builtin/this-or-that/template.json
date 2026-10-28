@@ -1,0 +1,148 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "this-or-that",
+  "name": "This or that",
+  "description": "A split choice: a question, two options side by side (stacked in tall frames) with their pictures, a deciding ring while the options take turns to glow, then a reveal that lifts the answer and dims the other, and the answer line. Generic shapes only, no platform poll look and no vote numbers.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "choice",
+    "poll",
+    "comparison",
+    "social"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "9:16",
+    "1:1",
+    "4:5",
+    "16:9"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": []
+  },
+  "scenes": {
+    "choice": {
+      "type": "choice",
+      "act": "Choice",
+      "label": "Question, two options, the deciding ring, the reveal and the answer",
+      "params": {
+        "winner": "right"
+      },
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "4:5": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "row"
+        },
+        "16:9": {
+          "layout": "row"
+        }
+      },
+      "slots": {
+        "title": {
+          "from": "info.copy.choice_title",
+          "fallback": "Which would you pick?"
+        },
+        "left": {
+          "role": "choice-a",
+          "fallback_role": "compare-a"
+        },
+        "right": {
+          "role": "choice-b",
+          "fallback_role": "compare-b"
+        },
+        "left_label": {
+          "from": "info.copy.choice_a",
+          "fallback_from": "info.copy.compare_a_label",
+          "fallback": "The old way"
+        },
+        "right_label": {
+          "from": "info.copy.choice_b",
+          "fallback_from": "info.copy.compare_b_label",
+          "fallback": "The new way"
+        },
+        "answer": {
+          "from": "info.copy.choice_answer",
+          "fallback": "The answer goes here."
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "tt12",
+      "label": "This or that, 12 seconds",
+      "seconds": 12,
+      "sequence": [
+        {
+          "scene": "choice",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "tt8",
+      "label": "This or that, 8 seconds",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "choice",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

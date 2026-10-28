@@ -1101,6 +1101,366 @@ B['slide'] = (sh, i) => {
     ds.forEach((d, k) => set(d, { width: ((k === idx ? lerp(10, 44, e) : 10) * U).toFixed(2) + 'px' }));
   } };
 };
+const g4Zone = () => {
+  const b = SAFE || { x0: W * .05, x1: W * .95, y0: H * .05, y1: H * .95 };
+  return H / W > 1.6 ? { x0: Math.max(b.x0, W * .05), x1: Math.min(b.x1, W * .95), y0: Math.max(b.y0, H * .14), y1: Math.min(b.y1, H * .78) } : b;
+};
+const g4Lines = (sh, n) => slotList(sh, n).flatMap(x => String(x).split('\n')).map(x => x.trim()).filter(Boolean);
+function g4Media(img, a, t, w, h, zoom, fx, fy, from, rate) {
+  if (!a) return;
+  if (a.frames) src(img, a.dir + '/' + takeAt(a, Math.min(a.length, (from || 0) + Math.max(0, t) * (rate || 1))).file);
+  else src(img, a.url);
+  cover(img, a, w, h, zoom, fx, fy);
+}
+function g4Focus(a, w, h, zm, px, py) {
+  const s = Math.max(w / a.w, h / a.h) * zm, fw = w - a.w * s, fh = h - a.h * s;
+  return [fw >= -1e-6 ? .5 : clamp01((w / 2 - px * a.w * s) / fw), fh >= -1e-6 ? .5 : clamp01((h / 2 - py * a.h * s) / fh)];
+}
+const g4Click = a => { const c = a && a.frames ? (a.events || []).find(e => e.kind === 'click') : null; return c ? [c.x / a.vw, c.y / a.vh] : [.5, .4]; };
+const g4Rows = (text, size, weight, width) => {
+  const ctx = (g4Fit.c = g4Fit.c || document.createElement('canvas').getContext('2d'));
+  ctx.font = `${weight} ${size}px Inter`;
+  let rows = 1, line = '';
+  text.split(/\s+/).forEach(w => { const next = line ? line + ' ' + w : w; if (line && ctx.measureText(next).width * 1.04 > width) { rows++; line = w; } else line = next; });
+  return rows;
+};
+const g4Fit = (text, size, weight, width) => {
+  const ctx = (g4Fit.c = g4Fit.c || document.createElement('canvas').getContext('2d'));
+  ctx.font = `${weight} ${size}px Inter`;
+  return Math.min(size, size * width / Math.max(1, ctx.measureText(text).width * 1.03));
+};
+const g4Pill = (text, size, css) => el('div', 'label', `padding:${size * .38}px ${size * .8}px;border-radius:99px;font-size:${size}px;letter-spacing:.1em;text-transform:uppercase;${css || ''}`, esc(text));
+B['reel-hook'] = (sh, i) => {
+  const s = el('div', 'scene'), dur = sh.frames / FPS, z = g4Zone(), hook = ((sh.params || {}).kind || 'hook') === 'hook';
+  const media = hook ? (slotAsset(sh, 'take') || slotAsset(sh, 'image')) : null;
+  ground(s, hook ? i + 1 : i + 3);
+  const img = el('img', 'fill', media ? '' : 'display:none'); s.appendChild(img);
+  if (hook) s.appendChild(el('div', 'stage', 'background:linear-gradient(180deg,rgba(5,5,6,.78),rgba(5,5,6,.58) 50%,rgba(5,5,6,.88))'));
+  const text = slotText(sh, 'title'), fx = fxOf(sh), parts = text.split(/\s+/).filter(Boolean);
+  if (!hook && !fx.highlight && parts.length > 2) fx.highlight = parts.slice(-2).join(' ');
+  const ring = hook ? null : el('div', '', `position:absolute;left:50%;top:${(z.y0 + z.y1) / 2}px;width:${W * .9}px;height:${W * .9}px;margin:${-W * .45}px 0 0 ${-W * .45}px;border-radius:50%;border:${4 * U}px solid var(--accent)`);
+  if (ring) s.appendChild(ring);
+  const box = el('div', 'stage'); s.appendChild(box);
+  const size = hook ? (PORTRAIT ? 138 : 124) * U : (PORTRAIT ? 120 : 108) * U;
+  const cy = (z.y0 + z.y1) / 2 - (PORTRAIT ? 30 * U : 0);
+  const big = words(box, text, size, 800, { accentLast: hook, ...fx });
+  big.line.style.top = (cy - size * .525) + 'px';
+  const rule = el('div', '', `position:absolute;left:${W / 2 - 80 * U}px;top:${Math.min(z.y1 - 90 * U, cy + big.h / 2 + 34 * U)}px;width:${160 * U}px;height:${6 * U}px;border-radius:99px;background:var(--accent);transform-origin:0 50%`);
+  s.appendChild(rule);
+  let track = null, prog = null;
+  if (hook) {
+    track = el('div', '', `position:absolute;left:${z.x0}px;right:${W - z.x1}px;top:${z.y1 - 30 * U}px;height:${6 * U}px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden`);
+    prog = el('div', '', 'position:absolute;inset:0;background:#fff;transform-origin:0 50%'); track.appendChild(prog); s.appendChild(track);
+  }
+  return { root: s, cues: [{ t: 0, k: 'hit' }], update(t) {
+    if (media) g4Media(img, media, t, W, H, 1.14 - .08 * tw(t, 0, dur, cubicOut), .5, .4, media.frames ? Math.max(0, media.length - dur) : 0, 1);
+    big.rise(t, .04, .06);
+    set(rule, { transform: `scaleX(${tw(t, .5, .5, expoOut).toFixed(4)})` });
+    if (prog) set(prog, { transform: `scaleX(${clamp01(t / dur).toFixed(4)})` });
+    if (ring) { const q = tw(t, 0, 1.3, cubicOut); set(ring, { opacity: (.55 * (1 - q)).toFixed(3), transform: `scale(${lerp(.55, 1.2, q).toFixed(4)})` }); }
+  } };
+};
+B['reel-take'] = (sh, i) => {
+  const s = el('div', 'scene'), dur = sh.frames / FPS, z = g4Zone();
+  const idx = ordinal(i, ['reel-take']), count = F.shots.filter(x => x.type === 'reel-take').length;
+  const media = slotAsset(sh, 'take') || slotAsset(sh, 'still');
+  ground(s, i);
+  const img = el('img', 'fill', (media ? '' : 'display:none;') + `filter:blur(${34 * U}px) brightness(.5) saturate(1.2)`); s.appendChild(img);
+  const zw = z.x1 - z.x0, zh = z.y1 - z.y0, cy0 = z.y0 + 150 * U, ch = Math.min(zh * .47, zw * .8, Math.min(z.y1, H * (PORTRAIT ? .76 : .92)) - 24 * U - 280 * U - cy0);
+  const card = el('div', 'card', `left:${z.x0}px;top:${cy0}px;width:${zw}px;height:${ch}px;border-radius:${24 * U}px;box-shadow:0 ${36 * U}px ${80 * U}px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.1);${media ? '' : 'display:none'}`);
+  const cimg = el('img'); card.appendChild(cimg); s.appendChild(card);
+  const click = media && media.frames ? (media.events || []).find(e => e.kind === 'click') : null;
+  const chip = el('div', 'mono', `position:absolute;right:${W - z.x1}px;top:${z.y0}px;padding:${8 * U}px ${16 * U}px;border-radius:99px;font-size:${22 * U}px;letter-spacing:.1em;color:rgba(255,255,255,.85);background:rgba(5,5,6,.55)`,
+    `${String(idx + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}`);
+  s.appendChild(chip);
+  const sizes = PORTRAIT ? [112, 66] : [92, 56], texts = [slotText(sh, 'title'), slotText(sh, 'sub')].filter(Boolean);
+  const two = texts.length > 1 && dur >= 2.4, split = two ? dur * .52 : dur;
+  const yb = Math.min(z.y1, H * (PORTRAIT ? .76 : .92)) - 24 * U;
+  const host = el('div', '', `position:absolute;left:${z.x0}px;right:${W - z.x1}px;top:${yb}px;height:0`);
+  s.appendChild(host);
+  const pages = (two ? texts.slice(0, 2) : texts.slice(0, 1)).map((tx, k) => {
+    const ws = tx.split(/\s+/).filter(Boolean), a = k ? split : 0, b = k ? dur : split, step = Math.max(.1, Math.min(.24, (b - a - .35) * .7 / Math.max(1, ws.length)));
+    const pg = el('div', '', `position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:${sizes[k] * U}px;font-weight:${k ? 700 : 800};line-height:1.08;letter-spacing:-.025em;text-shadow:0 ${4 * U}px ${22 * U}px rgba(0,0,0,.7)`);
+    const spans = ws.map(w => el('span', '', 'display:inline-block;will-change:auto', esc(w)));
+    spans.forEach((sp, j) => { pg.appendChild(sp); if (j < spans.length - 1) pg.appendChild(document.createTextNode(' ')); sp.style.margin = `0 ${.05 * sizes[k] * U}px`; });
+    host.appendChild(pg);
+    return { pg, spans, a, b, at: ws.map((_, j) => a + .06 + j * step) };
+  });
+  return { root: s, cues: [{ t: 0, k: 'cut' }], update(t) {
+    if (media) {
+      const from = media.frames ? Math.max(0, media.length - dur * 1.4) : 0;
+      g4Media(img, media, t, W, H, 1.3, .5, .4, from, 1.4);
+      const zm = lerp(1.9, 1.5, tw(t, 0, dur, cubicOut)), [fx, fy] = g4Focus(media, zw, ch, zm, click ? click.x / media.vw : .5, click ? click.y / media.vh : .4);
+      g4Media(cimg, media, t, zw, ch, zm, fx, fy, from, 1.4);
+      const e = spring(t, 2.2, .78);
+      set(card, { opacity: clamp01(e * 2).toFixed(3), transform: `translateY(${((1 - e) * 40 * U).toFixed(2)}px) scale(${lerp(.95, 1, e).toFixed(4)})` });
+    }
+    pages.forEach((p, k) => {
+      const on = t >= p.a - 1e-6 && (k === pages.length - 1 || t < p.b);
+      set(p.pg, { opacity: (on ? 1 - (k < pages.length - 1 ? tw(t, p.b - .08, .08) : 0) : 0).toFixed(3) });
+      p.spans.forEach((sp, j) => {
+        const e = spring(t - p.at[j], 3.2, .66), nxt = j < p.at.length - 1 ? p.at[j + 1] : p.at[j] + 99, cur = t >= p.at[j] && t < nxt && t < p.at[j] + .7;
+        set(sp, { opacity: clamp01(e * 3).toFixed(3), color: cur ? 'var(--accent)' : 'var(--ink)', transform: `translateY(${((1 - e) * 20 * U).toFixed(2)}px) scale(${(lerp(.72, 1, e) * (cur ? 1.04 : 1)).toFixed(4)})` });
+      });
+    });
+  } };
+};
+B['talking-head'] = (sh, i) => {
+  const s = el('div', 'scene'), dur = sh.frames / FPS, z = g4Zone();
+  const spk = slotAsset(sh, 'speaker'), broll = slotAssets(sh, 'broll');
+  ground(s, i);
+  const img = el('img', 'fill', (spk ? '' : 'display:none;') + (spk && !spk.frames ? `filter:blur(${9 * U}px) brightness(.55) saturate(.9)` : '')); s.appendChild(img);
+  const wide = W / H > 1.3, zw = z.x1 - z.x0, zh = z.y1 - z.y0, ch = wide ? H : Math.min(zh * .5, zw * .8), cy0 = wide ? 0 : H * .44 - ch / 2;
+  const cg = el('div', 'stage', 'display:none'); s.appendChild(cg);
+  const cbg = el('img', 'fill', `filter:blur(${34 * U}px) brightness(.5) saturate(1.2);${wide ? 'display:none' : ''}`);
+  const ccard = el('div', 'card', `left:${wide ? 0 : z.x0}px;top:${cy0}px;width:${wide ? W : zw}px;height:${ch}px;border-radius:${wide ? 0 : 24 * U}px;${wide ? '' : `box-shadow:0 ${36 * U}px ${80 * U}px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.1)`}`);
+  const cim = el('img'); ccard.appendChild(cim); cg.append(cbg, ccard);
+  s.appendChild(el('div', 'stage', 'background:linear-gradient(180deg,rgba(5,5,6,.35) 0%,transparent 26%,transparent 50%,rgba(5,5,6,.72) 100%)'));
+  const marks = Object.values(F.markers || {}).map(m => (m - sh.start) / FPS).filter(x => x > 5.6 && x < dur - 2.6).sort((a, b) => a - b), picks = [];
+  marks.forEach(x => { if (!picks.length || x - picks[picks.length - 1] >= 4.4) picks.push(x); });
+  let wins = picks.slice(0, 4);
+  if (!wins.length && broll.length) {
+    const n = Math.max(1, Math.min(broll.length, Math.floor((dur - 5.6) / 5.4))), gap = (dur - 5.6 - 2.2) / n;
+    wins = Array.from({ length: n }, (_, k) => 5.6 + k * gap);
+  }
+  const CUTLEN = 2;
+  const name = slotText(sh, 'name'), role = slotText(sh, 'role');
+  const nx = z.x0 + 20 * U, ny = PORTRAIT ? Math.max(z.y0 + 140 * U, H * .5) : Math.min(H * .62, z.y1 - 300 * U);
+  const nsize = g4Fit(name, 64 * U, 800, z.x1 - nx - 30 * U);
+  const lbar = el('div', '', `position:absolute;left:${nx}px;top:${ny}px;width:${8 * U}px;height:${nsize * 1.1 + 52 * U}px;border-radius:${4 * U}px;background:var(--accent);transform-origin:50% 0`);
+  const lname = el('div', '', `position:absolute;left:${nx + 30 * U}px;top:${ny - 4 * U}px;font-size:${nsize}px;font-weight:800;letter-spacing:-.03em;line-height:1.1;white-space:nowrap;text-shadow:0 ${3 * U}px ${18 * U}px rgba(0,0,0,.7)`, esc(name));
+  const lrole = el('div', '', `position:absolute;left:${nx + 32 * U}px;top:${ny + nsize * 1.1 + 6 * U}px;font-size:${32 * U}px;color:#d4d4dc;white-space:nowrap;text-shadow:0 ${3 * U}px ${14 * U}px rgba(0,0,0,.7)`, esc(role));
+  s.append(lbar, lname, lrole);
+  const pagesOf = () => {
+    const out = [], given = g4Lines(sh, 'lines'), lines = given.length || (spk && spk.frames) ? given : ['Say it in a few short lines.', 'Each word lights up as it is said.'], total = lines.join(' ').length || 1;
+    let at = .6;
+    const span = Math.max(1, dur - 1);
+    lines.forEach(l => {
+      const ws = l.split(/\s+/).filter(Boolean), chunks = Math.ceil(ws.length / 4), per = Math.ceil(ws.length / chunks);
+      for (let c = 0; c < ws.length; c += per) {
+        const part = ws.slice(c, c + per), len = part.join(' ').length / total * span;
+        out.push({ words: part, t0: at, t1: at + len }); at += len;
+      }
+    });
+    return out;
+  };
+  const own = F.captions && F.captions.pages.length ? [] : pagesOf();
+  const csize = (PORTRAIT ? 88 : 68) * U, cw = Math.min(z.x1 - z.x0, W * (PORTRAIT ? .92 : .74));
+  const chost = el('div', '', `position:absolute;left:${(z.x0 + z.x1) / 2 - cw / 2}px;width:${cw}px;text-align:center;font-size:${csize}px;font-weight:800;letter-spacing:-.02em;line-height:1.14;pointer-events:none;top:0`);
+  const cin = el('div', '', `display:inline-block;padding:${.22 * csize}px ${.5 * csize}px;border-radius:${.55 * csize}px;background:rgba(5,5,6,.62);text-shadow:0 ${.04 * csize}px ${.16 * csize}px rgba(0,0,0,.6)`);
+  chost.appendChild(cin); s.appendChild(chost);
+  let cat = -1, cspans = [];
+  return { root: s, cues: wins.map(w => ({ t: w, k: 'cut' })), update(t) {
+    if (spk) g4Media(img, spk, t, W, H, spk.frames ? 1 : 1.05 + .05 * tw(t, 0, dur, inOut2), .5, .34, 0, 1);
+    const w = wins.findIndex(x => t >= x && t < x + CUTLEN), b = w >= 0 && broll.length ? broll[w % broll.length] : null;
+    set(cg, { display: b ? 'block' : 'none' });
+    if (b) {
+      const lt = t - wins[w], from = b.frames ? b.length * .3 : 0, click = b.frames ? (b.events || []).find(e => e.kind === 'click') : null;
+      const zm = wide ? 1.1 - .06 * tw(lt, 0, CUTLEN, cubicOut) : lerp(1.9, 1.5, tw(lt, 0, CUTLEN, cubicOut)), cw = wide ? W : zw;
+      const [fx, fy] = wide ? [.5, .35] : g4Focus(b, cw, ch, zm, click ? click.x / b.vw : .5, click ? click.y / b.vh : .4);
+      if (!wide) g4Media(cbg, b, lt, W, H, 1.3, .5, .4, from, 1);
+      g4Media(cim, b, lt, cw, ch, zm, fx, fy, from, 1);
+    }
+    const lin = spring(t - .9, 2.2, .8), lout = tw(t, 5, .35, cubicIn), lv = clamp01(lin * 1.4) * (1 - lout);
+    set(lbar, { transform: `scaleY(${clamp01(lin).toFixed(4)})`, opacity: (1 - lout).toFixed(3) });
+    set(lname, { opacity: lv.toFixed(3), transform: `translateX(${((1 - lin) * -40 * U - lout * 30 * U).toFixed(2)}px)` });
+    const ro = spring(t - 1.05, 2.2, .8);
+    set(lrole, { opacity: clamp01(ro * 1.4 * (1 - lout)).toFixed(3), transform: `translateX(${((1 - ro) * -40 * U - lout * 30 * U).toFixed(2)}px)` });
+    if (!own.length) { set(chost, { opacity: '0' }); return; }
+    const pi = own.findIndex(p => t >= p.t0 - 1e-6 && t < p.t1 - 1e-6);
+    if (pi < 0) { set(chost, { opacity: '0' }); cat = -1; return; }
+    if (pi !== cat) {
+      cat = pi; cin.innerHTML = '';
+      cspans = own[pi].words.map((x, k) => { const sp = el('span', '', 'display:inline-block;white-space:pre;color:var(--ink)', esc(x) + (k < own[pi].words.length - 1 ? ' ' : '')); cin.appendChild(sp); return sp; });
+      const h = chost.offsetHeight, ideal = H * (PORTRAIT ? .68 : .86) - h / 2;
+      chost.style.top = Math.min(Math.max(ideal, z.y0), Math.max(z.y0, z.y1 - h)) + 'px';
+    }
+    const p = own[pi], e = spring(t - p.t0, 3.2, .8), out = tw(t, p.t1 - .08, .08), n = p.words.length;
+    set(chost, { opacity: (clamp01(e * 2) * (1 - out)).toFixed(3), transform: `translateY(${((1 - e) * 14 * U).toFixed(2)}px) scale(${lerp(.94, 1, e).toFixed(4)})` });
+    cspans.forEach((sp, k) => {
+      const a = p.t0 + (p.t1 - p.t0) * k / n, bb = p.t0 + (p.t1 - p.t0) * (k + 1) / n, lit = t >= a, now = lit && t < bb;
+      set(sp, { color: now ? 'var(--accent)' : 'var(--ink)', opacity: lit ? '1' : '.55', transform: now ? 'scale(1.07)' : 'scale(1)' });
+    });
+  } };
+};
+B['list-reveal'] = (sh, i) => {
+  const s = el('div', 'scene'), dur = sh.frames / FPS, z = g4Zone(), stack = lay(sh) !== 'row';
+  ground(s, i + 2);
+  const raw = g4Lines(sh, 'items').slice(0, (sh.params || {}).max || 6);
+  const stills = slotAssets(sh, 'stills');
+  const tips = raw.map((l, k) => {
+    const [title, detail, id] = l.split('|').map(x => x.trim());
+    return { title: title || l, detail: detail || '', media: (id && F.assets[id]) || (stills.length ? stills[k % stills.length] : null) };
+  });
+  const n = Math.max(1, tips.length), intro = Math.min(1.6, dur * .14), save = Math.min(3.4, dur * .22), per = (dur - intro - save) / n;
+  const zw = z.x1 - z.x0, zh = z.y1 - z.y0;
+  const head = slotText(sh, 'title'), kick = el('div', 'label', `left:${z.x0}px;top:${z.y0}px;font-size:${26 * U}px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);opacity:0`, esc(head));
+  const count = el('div', 'mono', `position:absolute;right:${W - z.x1}px;top:${z.y0}px;font-size:${26 * U}px;letter-spacing:.1em;color:rgba(255,255,255,.8);opacity:0`);
+  const rowY = z.y0 + 58 * U;
+  const row = el('div', '', `position:absolute;left:${z.x0}px;right:${W - z.x1}px;top:${rowY}px;display:flex;gap:${10 * U}px;opacity:0`);
+  const segs = tips.map(() => { const b = el('div', '', `flex:1;height:${8 * U}px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden`); const f = el('div', '', 'height:100%;background:var(--accent);transform-origin:0 50%'); b.appendChild(f); row.appendChild(b); return f; });
+  s.append(kick, count, row);
+  const ibox = el('div', 'stage'); s.appendChild(ibox);
+  const ititle = words(ibox, head, (PORTRAIT ? 112 : 104) * U, 800, { accentLast: true });
+  ititle.line.style.top = ((z.y0 + z.y1) / 2 - 60 * U) + 'px';
+  const numSize = (stack ? 230 : 270) * U, numX = z.x0, numY = rowY + 56 * U;
+  const colW = stack ? zw : zw * .46, titleSize = (stack ? 72 : 64) * U;
+  const titleX = stack ? z.x0 + numSize * 1.34 : z.x0, titleW = stack ? z.x1 - titleX : colW, titleY = stack ? numY + 10 * U : numY + numSize * 1.04;
+  const groups = tips.map((tp, k) => {
+    const g = el('div', 'stage', 'display:none'); s.appendChild(g);
+    const num = el('div', '', `position:absolute;left:${numX}px;top:${numY}px;font-size:${numSize}px;font-weight:800;line-height:.95;letter-spacing:-.06em;color:${hex(F.style.accent, .1)};-webkit-text-stroke:${3.5 * U}px var(--accent)`, String(k + 1).padStart(2, '0'));
+    const tl = leftLine(g, tp.title, titleSize, 800, titleX, titleY, titleW, { accentLast: false });
+    const th = g4Rows(tp.title, titleSize, 800, titleW) * titleSize * 1.05;
+    const detY = stack ? Math.max(numY + numSize * 1.02, titleY + th) + 16 * U : titleY + th + 16 * U;
+    const det = el('div', '', `position:absolute;left:${z.x0}px;top:${detY}px;width:${colW}px;font-size:${(stack ? 36 : 32) * U}px;line-height:1.3;color:#c4c4cc`, esc(tp.detail));
+    let cx, cy, cw, ch;
+    if (stack) { cw = zw; cy = detY + (tp.detail ? 100 * U : 20 * U); ch = Math.max(120 * U, Math.min(z.y1 - cy, cw * .95)); cx = z.x0; }
+    else { cw = zw * .5; ch = Math.min(cw * .62, zh * .8); cx = z.x1 - cw; cy = (z.y0 + z.y1) / 2 - ch / 2 + 30 * U; }
+    const card = el('div', 'card', `left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;border-radius:${24 * U}px;box-shadow:0 ${36 * U}px ${80 * U}px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.1)`);
+    const im = el('img'); card.appendChild(im);
+    if (!tp.media) card.style.background = `linear-gradient(135deg,${hex(F.style.accent, .35)},${hex(F.style.p1, .3)})`;
+    g.append(num, det, card);
+    return { g, num, tl, det, card, im, media: tp.media, cw, ch };
+  });
+  const sv = el('div', 'stage', 'display:none'); s.appendChild(sv);
+  const gsz = 150 * U, gy = Math.max(rowY + 60 * U, z.y0 + zh * (stack ? .1 : .04));
+  const mark = el('div', '', `position:absolute;left:${W / 2 - gsz / 2}px;top:${gy}px;width:${gsz}px;height:${gsz}px`,
+    `<svg viewBox="0 0 100 100" width="100%" height="100%"><path d="M28 12h44a4 4 0 0 1 4 4v74L50 70 24 90V16a4 4 0 0 1 4-4z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" style="color:var(--accent)"/></svg>`);
+  const cta = words(sv, slotText(sh, 'cta'), (PORTRAIT ? 120 : 100) * U, 800, { accentLast: true });
+  cta.line.style.top = (gy + gsz + 40 * U) + 'px';
+  const rec = el('div', '', `position:absolute;left:${z.x0}px;right:${W - z.x1}px;top:${gy + gsz + 40 * U + cta.h + 50 * U}px;display:flex;flex-direction:column;align-items:center;gap:${(stack ? 14 : 8) * U}px`);
+  const recs = tips.map((tp, k) => { const r = el('div', '', `font-size:${(stack ? 38 : 30) * U}px;font-weight:600;color:#e4e4ea;white-space:nowrap;opacity:0`, `<span class="mono" style="color:var(--accent);margin-right:.7em">${String(k + 1).padStart(2, '0')}</span>${esc(tp.title)}`); rec.appendChild(r); return r; });
+  sv.append(mark, rec);
+  const tA = k => intro + k * per, sA = dur - save;
+  return { root: s, cues: [{ t: intro, k: 'cut' }, { t: sA, k: 'boom' }], update(t) {
+    ititle.rise(t, .05, .06, intro - .35);
+    set(ibox, { display: t < intro ? 'block' : 'none' });
+    const ui = tw(t, intro - .2, .35, cubicOut);
+    set(kick, { opacity: ui.toFixed(3) }); set(row, { opacity: ui.toFixed(3) });
+    const cur = Math.max(0, Math.min(n - 1, Math.floor((t - intro) / per)));
+    const ctext = t >= sA ? '' : `${String(cur + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+    if (count.__h !== ctext) { count.__h = ctext; count.textContent = ctext; }
+    set(count, { opacity: (ui * (t >= sA ? 0 : 1)).toFixed(3) });
+    segs.forEach((f, k) => set(f, { transform: `scaleX(${(t >= sA || k < cur ? 1 : k > cur ? 0 : tw(t - tA(k), 0, per, inOut2)).toFixed(4)})` }));
+    groups.forEach((o, k) => {
+      const lt = t - tA(k), on = t >= tA(k) - .02 && t < tA(k) + per && t < sA;
+      set(o.g, { display: on ? 'block' : 'none' });
+      if (!on) return;
+      const q = tw(lt, per - .3, .3, cubicIn), e = spring(lt, 2.4, .72), c = spring(lt - .2, 1.8, .85);
+      set(o.num, { opacity: (clamp01(e * 1.5) * (1 - q)).toFixed(3), transform: `translateX(${((1 - e) * -70 * U).toFixed(2)}px) translateY(${(-q * 40 * U).toFixed(2)}px)` });
+      o.tl.rise(lt, .12, .05, per - .3);
+      set(o.det, { opacity: (tw(lt, .45, .3) * (1 - q)).toFixed(3), transform: `translateY(${(-q * 30 * U).toFixed(2)}px)` });
+      if (o.media) {
+        const zm = o.media.frames ? lerp(1.7, 1.4, tw(lt, 0, per, cubicOut)) : 1.03 + .03 * tw(lt, 0, per), [px, py] = g4Click(o.media), [fx, fy] = g4Focus(o.media, o.cw, o.ch, zm, px, py);
+        g4Media(o.im, o.media, lt, o.cw, o.ch, zm, fx, fy, o.media.frames ? o.media.length * .1 : 0, 1.1);
+      }
+      set(o.card, { opacity: (clamp01(c * 1.6) * (1 - q)).toFixed(3), transform: `translateY(${(((1 - c) * 90 - q * 60) * U).toFixed(2)}px) scale(${lerp(.93, 1, c).toFixed(4)})` });
+    });
+    const sl = t - sA;
+    set(sv, { display: sl >= -.02 ? 'block' : 'none' });
+    if (sl >= -.02) {
+      const m = spring(sl, 2.2, .7);
+      set(mark, { opacity: clamp01(m * 1.5).toFixed(3), transform: `translateY(${((1 - m) * 60 * U + 8 * U * Math.sin(t * 2)).toFixed(2)}px) scale(${lerp(.7, 1, m).toFixed(4)})` });
+      cta.rise(sl, .15, .07);
+      recs.forEach((r, k) => { const p = tw(sl, .7 + k * .12, .35, expoOut); set(r, { opacity: p.toFixed(3), transform: `translateY(${((1 - p) * 24 * U).toFixed(2)}px)` }); });
+    }
+  } };
+};
+B['choice'] = (sh, i) => {
+  const s = el('div', 'scene'), dur = sh.frames / FPS, z = g4Zone(), stack = lay(sh) !== 'row', win = (sh.params || {}).winner === 'left' ? 0 : 1;
+  ground(s, i + 1);
+  const zw = z.x1 - z.x0, gap = (stack ? 56 : 64) * U, bsz = 96 * U, qsize = (PORTRAIT ? 92 : 80) * U;
+  const box = el('div', 'stage'); s.appendChild(box);
+  const q = words(box, slotText(sh, 'title'), qsize, 800, { accentLast: false });
+  q.line.style.top = (z.y0 + 14 * U + (q.h - qsize * 1.05) / 2) + 'px';
+  const qBottom = z.y0 + 14 * U + q.h;
+  const pick = g4Pill('Pick one', 22 * U, `left:${W / 2}px;top:${qBottom + 10 * U}px;color:#d4d4dc;background:rgba(255,255,255,.08);transform:translateX(-50%);opacity:0`);
+  s.appendChild(pick);
+  const panelsTop = qBottom + (stack ? 70 : 64) * U, ansH = (PORTRAIT ? 200 : 150) * U;
+  const sides = [[slotAsset(sh, 'left'), slotText(sh, 'left_label'), 'A'], [slotAsset(sh, 'right'), slotText(sh, 'right_label'), 'B']];
+  const ps = sides.map(([a, label, letter], k) => {
+    const c = el('div', 'card', `border-radius:${30 * U}px;box-shadow:0 ${36 * U}px ${80 * U}px rgba(0,0,0,.6);background:linear-gradient(150deg,${hex(k ? F.style.p1 : F.style.accent, .5)},#0d0d10)`);
+    const im = el('img', '', a ? '' : 'display:none'); c.appendChild(im);
+    c.appendChild(el('div', 'stage', 'background:linear-gradient(180deg,rgba(5,5,6,.2) 0%,transparent 35%,rgba(5,5,6,.82) 100%)'));
+    const dim = el('div', 'stage', 'background:#050506;opacity:0');
+    const lab = el('div', '', `position:absolute;left:${28 * U}px;right:${28 * U}px;bottom:${24 * U}px;font-size:${(PORTRAIT ? 64 : 54) * U}px;font-weight:800;letter-spacing:-.03em;line-height:1.05;text-shadow:0 ${3 * U}px ${16 * U}px rgba(0,0,0,.6)`, esc(label));
+    const tag0 = el('div', '', `position:absolute;left:${24 * U}px;top:${24 * U}px;width:${64 * U}px;height:${64 * U}px;border-radius:50%;background:rgba(5,5,6,.7);border:${3 * U}px solid rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;font-size:${30 * U}px;font-weight:800`, letter);
+    const ok = el('div', '', `position:absolute;right:${24 * U}px;top:${24 * U}px;width:${72 * U}px;height:${72 * U}px;border-radius:50%;background:var(--accent);opacity:0`,
+      `<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M6.5 12.5l3.6 3.6 7.4-7.7" fill="none" stroke="#0b0b0e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
+    const edge = el('div', 'stage', `border-radius:${30 * U}px;border:${5 * U}px solid var(--accent);opacity:0`);
+    c.append(dim, lab, tag0, ok, edge); s.appendChild(c);
+    return { c, im, a, dim, ok, edge };
+  });
+  const badge = el('div', '', `position:absolute;width:${bsz}px;height:${bsz}px;margin:${-bsz / 2}px 0 0 ${-bsz / 2}px;border-radius:50%;background:var(--accent);color:#0b0b0e;display:flex;align-items:center;justify-content:center;font-size:${40 * U}px;font-weight:800;box-shadow:0 0 0 ${8 * U}px rgba(5,5,6,.9)`, 'or');
+  const R = bsz * .5 + 16 * U, circ = 2 * Math.PI * R, box2 = R * 2 + 12 * U;
+  const timer = el('div', '', `position:absolute;width:${box2}px;height:${box2}px;margin:${-box2 / 2}px 0 0 ${-box2 / 2}px`,
+    `<svg viewBox="0 0 ${box2} ${box2}" width="100%" height="100%" style="transform:rotate(-90deg)"><circle cx="${box2 / 2}" cy="${box2 / 2}" r="${R}" fill="none" stroke="#fff" stroke-width="${5 * U}" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="0"/></svg>`);
+  const arc = timer.querySelector('circle');
+  s.append(timer, badge);
+  const asize = (PORTRAIT ? 78 : 66) * U, ans = words(box, slotText(sh, 'answer'), asize, 800, { accentLast: true });
+  ans.line.style.top = (z.y1 - ansH / 2 - asize * .525) + 'px';
+  const tIn = dur * .14, vA = dur * .3, vB = dur * .58, rv = dur * .6, tAns = rv + Math.max(.5, dur * .1);
+  return { root: s, cues: [{ t: tIn, k: 'cut' }, { t: rv, k: 'boom' }], update(t) {
+    q.rise(t, .05, .06);
+    const r = tw(t, rv, .6, expoOut), vote = tw(t, vA, .3) * (1 - tw(t, rv - .1, .25));
+    set(pick, { opacity: (vote * .9).toFixed(3) });
+    const free = z.y1 - panelsTop - r * (ansH + 24 * U), share = lerp(.5, win === 0 ? .66 : .34, r);
+    const rects = [];
+    if (stack) { const hA = (free - gap) * share; rects.push([z.x0, panelsTop, zw, hA], [z.x0, panelsTop + hA + gap, zw, free - gap - hA]); }
+    else { const wA = (zw - gap) * share; rects.push([z.x0, panelsTop, wA, free], [z.x0 + wA + gap, panelsTop, zw - gap - wA, free]); }
+    ps.forEach((p, k) => {
+      const e = spring(t - tIn - k * .08, 1.8, .82), [x, y, w, h] = rects[k];
+      const off = (1 - e) * (k ? 1 : -1) * W * .7, isWin = k === win;
+      const pulse = vote * clamp01(.5 + .5 * Math.sin(2 * Math.PI * t * 1.1 + (k ? Math.PI : 0)));
+      set(p.c, { left: x.toFixed(2) + 'px', top: y.toFixed(2) + 'px', width: w.toFixed(2) + 'px', height: h.toFixed(2) + 'px', transform: `translateX(${off.toFixed(2)}px) scale(${(isWin ? 1 + .02 * r : 1 - .015 * r).toFixed(4)})` });
+      if (p.a) g4Media(p.im, p.a, t, w, h, 1.05 + .03 * tw(t, 0, dur), .5, .25, p.a.frames ? p.a.length * .2 : 0, 1);
+      set(p.dim, { opacity: (isWin ? 0 : .62 * r).toFixed(3) });
+      set(p.ok, { opacity: (isWin ? clamp01(r * 1.6) : 0).toFixed(3), transform: `scale(${(isWin ? spring(t - rv - .05, 2.6, .6) : 0).toFixed(4)})` });
+      set(p.edge, { opacity: (isWin ? r : .55 * pulse).toFixed(3) });
+    });
+    const be = spring(t - tIn - .2, 2, .7), bo = (1 - r) * clamp01(be * 1.5);
+    const bx = stack ? W / 2 : z.x0 + rects[0][2] + gap / 2, by = stack ? panelsTop + rects[0][3] + gap / 2 : panelsTop + free / 2;
+    set(badge, { left: bx.toFixed(2) + 'px', top: by.toFixed(2) + 'px', opacity: bo.toFixed(3), transform: `scale(${(lerp(.5, 1, be) * (1 - .3 * r)).toFixed(4)})` });
+    set(timer, { left: bx.toFixed(2) + 'px', top: by.toFixed(2) + 'px', opacity: (vote * (1 - r)).toFixed(3) });
+    arc.setAttribute('stroke-dashoffset', (circ * tw(t, vA, vB - vA)).toFixed(2));
+    ans.rise(t, tAns, .07);
+  } };
+};
+B['cover-loop'] = (sh, i) => {
+  const s = el('div', 'scene', 'background:var(--void)'), dur = sh.frames / FPS, M = Math.min(W, H);
+  const cols = [F.style.accent, F.style.p1, '#9A5CFF', '#FF4F7A', '#FFAE2B'];
+  const bands = [[1, 1, 0, 1, .2, 0], [2, 1, 1.7, 1, 1.1, 1], [1, 2, 3.1, 2, 2.4, 2], [1, 1, 4.4, 1, 3.3, 3], [2, 2, 5.6, 1, 4.1, 4], [1, 1, 2.2, 2, 5.2, 0]].map(([h1, h2, o1, h3, o3, c], k) => {
+    const w = M * (1.35 + .15 * (k % 3)), h = M * (.5 + .08 * (k % 2)), a = cols[c], b = cols[(c + 1) % cols.length];
+    const e = el('div', '', `position:absolute;left:0;top:0;width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px;border-radius:50%;opacity:${k % 2 ? .36 : .46};` +
+      `background:linear-gradient(90deg,transparent 0%,${hex(a, .95)} 35%,${hex(b, .95)} 65%,transparent 100%);filter:blur(${M * .045}px);mix-blend-mode:screen`);
+    s.appendChild(e); return { e, h1, h2, o1, h3, o3, k };
+  });
+  s.appendChild(el('div', 'stage', 'background:radial-gradient(circle at 50% 50%,rgba(5,5,6,.78) 0%,rgba(5,5,6,.45) 38%,rgba(5,5,6,.1) 62%,transparent 78%)'));
+  const rings = el('div', 'stage', '', `<svg viewBox="-500 -500 1000 1000" width="${M}" height="${M}" style="position:absolute;left:${(W - M) / 2}px;top:${(H - M) / 2}px"><circle class="r1" r="400" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2.5" stroke-dasharray="3 22" stroke-linecap="round"/><circle class="r2" r="448" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2" stroke-dasharray="90 60"/></svg>`);
+  s.appendChild(rings);
+  const r1 = rings.querySelector('.r1'), r2 = rings.querySelector('.r2');
+  const la = slotAsset(sh, 'logo'), nameText = slotText(sh, 'name');
+  const lsz = la ? M * .3 : 0, nsz = g4Fit(nameText, M * (la ? .085 : .15), 800, M * .56);
+  const block = el('div', '', `position:absolute;left:${W / 2}px;top:${H / 2}px;width:0;height:0`); s.appendChild(block);
+  const halo = el('div', '', `position:absolute;width:${lsz * 2.2}px;height:${lsz * 2.2}px;left:${-lsz * 1.1}px;top:${-lsz * 1.1 - M * .03}px;border-radius:50%;background:radial-gradient(circle,${hex(F.style.accent, .5)},transparent 68%);display:${la ? 'block' : 'none'}`);
+  const logo = el('img', '', `position:absolute;left:${-lsz / 2}px;top:${-lsz / 2 - M * .03}px;width:${lsz}px;height:${lsz}px;display:${la ? 'block' : 'none'}`); if (la) src(logo, la.url);
+  const nm = el('div', '', `position:absolute;left:${-M * .3}px;width:${M * .6}px;top:${la ? lsz / 2 - M * .03 + M * .035 : -nsz * .6}px;text-align:center;font-size:${nsz}px;font-weight:800;letter-spacing:-.035em;line-height:1.15;color:transparent;-webkit-background-clip:text;background-clip:text;` +
+    `background-image:linear-gradient(100deg,#dcdce4 0%,#dcdce4 35%,#fff 50%,#dcdce4 65%,#dcdce4 100%);background-size:${M * .6 * 2}px 100%;background-repeat:repeat-x`, esc(nameText));
+  block.append(halo, logo, nm);
+  return { root: s, update(t) {
+    const ph = 2 * Math.PI * t / dur;
+    bands.forEach(b => {
+      const x = W / 2 + Math.cos(ph * b.h1 + b.o1) * M * .34, y = H / 2 + Math.sin(ph * b.h2 + b.o1 * 1.3) * M * .3, rot = (b.k * 31) % 180 + 24 * Math.sin(ph * b.h3 + b.o3);
+      set(b.e, { transform: `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${rot.toFixed(3)}deg)` });
+    });
+    r1.setAttribute('transform', `rotate(${(360 * t / dur).toFixed(3)})`);
+    r2.setAttribute('transform', `rotate(${(-360 * t / dur).toFixed(3)})`);
+    set(halo, { opacity: (.7 + .3 * Math.sin(ph)).toFixed(3), transform: `scale(${(1 + .06 * Math.sin(ph)).toFixed(4)})` });
+    set(logo, { transform: `scale(${(1 + .025 * Math.sin(ph + 1)).toFixed(4)})` });
+    set(nm, { backgroundPosition: `${(-M * .6 * 2 * t / dur).toFixed(2)}px 0` });
+    set(s, { transform: 'none' });
+  } };
+};
 B['story-frame'] = (sh, i) => {
   const s = el('div', 'scene');
   const dur = sh.frames / FPS, idx = ordinal(i, ['story-frame']), count = F.shots.filter(x => x.type === 'story-frame').length;
