@@ -1,0 +1,129 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "newsletter-promo",
+  "name": "Newsletter",
+  "description": "The latest issues as cards stacked and fanning out, the line that asks for a subscription and the address to do it at, then the end card. Issues come from the kit's copy list newsletter_issues as \"number | title | date\" lines, the line from newsletter_line and the address from newsletter_url (else the product's address).",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "newsletter",
+    "subscribe",
+    "social"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "issues": {
+      "type": "issue-stack",
+      "act": "Issues",
+      "label": "Issue cards fanning out, the subscribe line and the address",
+      "slots": {
+        "title": {
+          "text": "Latest issues"
+        },
+        "issues": {
+          "from": "info.copy.newsletter_issues",
+          "fallback": "12 | Title of the latest issue | Date\n11 | Title of the issue before | Date\n10 | Title of an earlier issue | Date"
+        },
+        "line": {
+          "from": "info.copy.newsletter_line",
+          "fallback": "Subscribe to get every issue."
+        },
+        "url": {
+          "from": "info.copy.newsletter_url",
+          "fallback_from": "info.product.url",
+          "fallback": "yourdomain.com/newsletter"
+        }
+      },
+      "layouts": {
+        "16:9": {
+          "layout": "row"
+        },
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "nl15",
+      "label": "15-second newsletter promo",
+      "seconds": 15,
+      "sequence": [
+        {
+          "scene": "issues",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "nl8",
+      "label": "8-second newsletter promo",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "issues",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

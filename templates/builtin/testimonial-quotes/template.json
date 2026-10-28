@@ -1,0 +1,154 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "testimonial-quotes",
+  "name": "What people say",
+  "description": "Up to three quotes from real people, one at a time in large type with the person's name and role under it, then the end card. Quotes come from the kit's copy list testimonials as \"quote | name | role\" lines, each one recorded in the kit with where it was said; a kit without them shows the example wording, labelled, never invented people.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "testimonial",
+    "social-proof",
+    "quotes"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "reel": {
+      "type": "quote-reel",
+      "act": "Proof",
+      "label": "Quotes set large with the person's name and role",
+      "slots": {
+        "title": {
+          "text": "What people say"
+        },
+        "quotes": {
+          "from": "info.copy.testimonials",
+          "fallback": "Their own words about what changed, in one or two sentences. | Customer name | Role, company\nWhat they liked most, said plainly. | Customer name | Role, company\nWhy they would tell a colleague. | Customer name | Role, company"
+        }
+      },
+      "params": {
+        "max": 3
+      },
+      "layouts": {
+        "16:9": {
+          "layout": "row"
+        },
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      }
+    },
+    "reel_short": {
+      "type": "quote-reel",
+      "act": "Proof",
+      "label": "Quotes set large with the person's name and role",
+      "slots": {
+        "title": {
+          "text": "What people say"
+        },
+        "quotes": {
+          "from": "info.copy.testimonials",
+          "fallback": "Their own words about what changed, in one or two sentences. | Customer name | Role, company\nWhat they liked most, said plainly. | Customer name | Role, company\nWhy they would tell a colleague. | Customer name | Role, company"
+        }
+      },
+      "params": {
+        "max": 2
+      },
+      "layouts": {
+        "16:9": {
+          "layout": "row"
+        },
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "tq20",
+      "label": "20-second quotes",
+      "seconds": 20,
+      "sequence": [
+        {
+          "scene": "reel",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "tq10",
+      "label": "10-second quotes",
+      "seconds": 10,
+      "sequence": [
+        {
+          "scene": "reel_short",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}
