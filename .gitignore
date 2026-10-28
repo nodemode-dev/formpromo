@@ -12,6 +12,7 @@ builds/
 .thumbs/
 backend/venv/
 .claude/worktrees/
+build_app.log
 src-tauri/target/
 src-tauri/binaries/
 src-tauri/gen/

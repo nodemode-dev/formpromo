@@ -2,6 +2,11 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## build_app in the root folder
+
+- Asked for by the owner: "it needs to have the actual build_app shebang in the main root folder like the other form family apps do". `build_app` (bash, macOS and Linux) and `build_app.bat` (Windows) follow formvfx's and formskills' scripts: the same flags (`--no-install`, `--install`, `--open`, `--clean`, `--bundles`), the same log (`build_app.log`, gitignored), Rust installed with rustup when missing, the Linux WebKit packages named per distribution, a retry after a failed Rust compile, a disk image and a copy into Applications on macOS, and a .deb by default on Linux. FormPromo's own steps sit in the middle: `formpromo_oc_install`, `setup/install_desktop`, `setup/build_frontend`, `setup/freeze_backend`, then `tauri build`. Python 3.11 is the floor because `setup/doctor.py` says so; ffmpeg and Claude Code are noted, not required.
+- Checked on Linux in this container: `./build_app --bundles deb` ran start to finish in 402 s and made `FormPromo_2.0.8_amd64.deb` (132 MiB) holding `usr/bin/formpromo`, `usr/bin/formpromo-engine`, the desktop entry and `LICENSES.md`. The macOS and Windows paths were not run here. `./formpromo install-desktop` and `desktop build`, which formcompiler runs, are unchanged.
+
 ## Unreleased · music fit: any track, cut on its own bars
 
 - Why: `music cut` assumes a fixed tempo (`bar = 240 / bpm`) and a master bed with hand-set `drop1` and `hit`. The TidalMap films used generated tracks (a 117.5 BPM bluegrass march with a long near-silent stretch before its drop) and wrote `conform_bed.py`, kept in four copies, which takes BPM, the first beat, the bar to keep up to and where the music resumes, all measured by ear for each track. The aiReceptionist promo had no cleared track at all and synthesised its bed.
