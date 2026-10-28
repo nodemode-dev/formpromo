@@ -926,10 +926,10 @@ const quietGround = (scene, lift) => {
   return g;
 };
 B['keynote-lines'] = (sh, i) => {
-  const s = el('div', 'scene'), g = quietGround(s, false);
+  const s = el('div', 'scene'), g = quietGround(s, true);
   const dur = sh.frames / FPS, lines = slotList(sh, 'lines').filter(Boolean), n = Math.max(1, lines.length), nameMode = (sh.params || {}).style === 'name';
   const box = el('div', 'stage'); s.appendChild(box);
-  const seg = dur / n, size = nameMode ? (PORTRAIT ? 170 : 220) * U : (PORTRAIT ? 96 : 112) * U, top = H * .5 - size * .52;
+  const seg = dur / n, size = nameMode ? (PORTRAIT ? 190 : 260) * U : (PORTRAIT ? 124 : Math.abs(W - H) < 2 ? 112 : 150) * U, top = H * .5 - size * .52;
   const first = words.first; words.first = false;
   const rows = lines.map((txt, k) => {
     const w = words(box, txt, size, nameMode ? 800 : 600, { style: nameMode ? 'track' : 'blur', track: nameMode ? '-.035em' : '-.025em', accentLast: !nameMode && n > 1 && k === n - 1 });
@@ -951,20 +951,20 @@ B['lit-plate'] = (sh, i) => {
   const hasTake = take && take.frames, pic = hasTake ? null : (still && !still.frames ? still : null);
   if (!hasTake && !pic) return B['generic'](sh, i);
   const asp = hasTake ? take.h / take.w : pic.h / pic.w, stack = lay(sh) === 'stack';
-  const cw = Math.min(stack ? W * .88 : W * .5, H * (stack ? .42 : .5) / asp), ch = cw * asp, cx = (W - cw) / 2, cy = (H - ch) / 2 - H * .05;
-  const cone = el('div', '', `position:absolute;left:${W / 2 - cw * .75}px;width:${cw * 1.5}px;top:0;height:${cy + ch * .6}px;clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(255,255,255,.1),transparent 85%);opacity:0`);
+  const cw = Math.min(stack ? W * .92 : W * .68, H * (stack ? .5 : .6) / asp), ch = cw * asp, cx = (W - cw) / 2, cy = (H - ch) / 2 - H * .03;
+  const cone = el('div', '', `position:absolute;left:${W / 2 - cw * .75}px;width:${cw * 1.5}px;top:0;height:${cy + ch * .6}px;clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(255,255,255,.17),transparent 85%);opacity:0`);
   const pw = cw * 1.32, ph = cw * .15, py = cy + ch + ph * .25;
   const plate = el('div', '', `position:absolute;left:${W / 2 - pw / 2}px;top:${py}px;width:${pw}px;height:${ph}px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.34),rgba(255,255,255,.07) 52%,#0c0c0f 74%);box-shadow:0 0 0 ${1.5 * U}px rgba(255,255,255,.14),0 ${24 * U}px ${80 * U}px rgba(0,0,0,.7),0 0 ${120 * U}px ${hex(F.style.accent, .18)}`);
-  const cam = el('div', 'stage', 'transform-origin:50% 62%');
-  cam.append(cone, plate); s.appendChild(cam);
+  const cam = el('div', 'stage', 'transform-origin:50% 62%'), lit = el('div', 'stage', 'filter:brightness(1.2) contrast(1.04)');
+  cam.append(cone, plate, lit); s.appendChild(cam);
   let shot = null;
-  if (hasTake) shot = productShot(cam, take, 0, dur, { stack: false, w: cw, x: cx, y: cy, loupe: false, zoom: 1.15 });
+  if (hasTake) shot = productShot(lit, take, 0, dur, { stack: false, w: cw, x: cx, y: cy, loupe: false, zoom: 1.15 });
   else {
-    const c = stillCard(cam, pic, cx, cy, cw, ch, 22), wrap = c.c;
+    const c = stillCard(lit, pic, cx, cy, cw, ch, 22), wrap = c.c;
     shot = { update(t) { cover(c.img, pic, cw, ch, 1.05 + .05 * tw(t, 0, dur)); const e = spring(t, 1.5, .9); set(wrap, { transform: `translateY(${((1 - e) * 60 * U).toFixed(2)}px) scale(${lerp(.94, 1, e).toFixed(4)})`, opacity: clamp01(e * 2).toFixed(3) }); } };
   }
   const box = el('div', 'stage'); s.appendChild(box);
-  const lead = slotText(sh, 'lead') ? bigLine(box, slotText(sh, 'lead'), 44 * U, Math.max(H * .07, cy - 90 * U), { track: '-.01em', accentLast: false }) : null;
+  const lead = slotText(sh, 'lead') ? bigLine(box, slotText(sh, 'lead'), 72 * U, Math.max(H * .06, cy - 120 * U), { track: '-.01em', accentLast: false }) : null;
   if (lead) lead.line.style.color = 'var(--dim)';
   return { root: s, cues: [{ t: .1, k: 'swell' }], update(t) {
     const p = tw(t, 0, dur, inOut2);
@@ -980,27 +980,38 @@ B['keynote-word'] = (sh, i) => {
   words.first = false;
   const s = el('div', 'scene'), g = quietGround(s, true);
   const dur = sh.frames / FPS, idx = ordinal(i, ['keynote-word']), total = F.shots.filter(x => x.type === 'keynote-word').length;
-  const title = slotText(sh, 'title'), sub = slotText(sh, 'sub');
-  const toks = title.split(/\s+/).map(w => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter(Boolean);
-  const num = toks.length > 1 && /^\d/.test(toks[0]);
-  const big = num ? toks[0] : toks.reduce((a, b) => b.length > a.length ? b : a, toks[0] || ''), cap = sub || (num ? toks.slice(1).join(' ') : '');
-  const size = (PORTRAIT ? 230 : 270) * U, mid = H * .5;
-  const beam = el('div', '', `position:absolute;top:0;bottom:0;width:${W * .5}px;left:${W * .25}px;background:radial-gradient(ellipse 50% 45% at 50% 50%,rgba(255,255,255,.075),transparent 100%)`);
+  const title = slotText(sh, 'title'), sub = slotText(sh, 'sub'), take = slotAsset(sh, 'take'), has = take && take.frames;
+  const sq = Math.abs(W - H) < 2, S = (PORTRAIT ? 112 : sq ? 112 : 150) * U;
+  const zy0 = SAFE ? SAFE.y0 : H * .05, zy1 = SAFE ? Math.min(SAFE.y1, H * .95) : H * .94;
+  const beam = el('div', '', `position:absolute;top:0;bottom:0;width:${W * .7}px;left:${W * .15}px;background:radial-gradient(ellipse 50% 45% at 50% 40%,rgba(255,255,255,.1),transparent 100%)`);
   s.appendChild(beam);
   const box = el('div', 'stage'); s.appendChild(box);
-  const word = bigLine(box, big, size, mid - size * .62, { style: idx % 2 ? 'blur' : 'track', track: '-.045em', accentLast: false });
-  const note = cap ? bigLine(box, cap, (PORTRAIT ? 46 : 44) * U, mid + size * .52, { style: 'blur', track: '-.01em', accentLast: false }) : null;
-  if (note) note.line.style.color = 'var(--dim)';
-  const hair = el('div', '', `position:absolute;left:${W / 2 - 45 * U}px;top:${mid - size * .62 - 56 * U}px;width:${90 * U}px;height:${4 * U}px;border-radius:99px;background:var(--accent);transform-origin:50% 50%`);
-  s.appendChild(hair);
-  const tw0 = 36 * U, tg = 10 * U, tx0 = (W - (total * tw0 + (total - 1) * tg)) / 2, ty = SAFE ? Math.min(H * .9, SAFE.y1 - 24 * U) : H * .9;
-  const ticks = Array.from({ length: total }, (_, k) => { const e = el('i', '', `position:absolute;top:${ty}px;left:${tx0 + k * (tw0 + tg)}px;width:${tw0}px;height:${4 * U}px;border-radius:99px;background:${k === idx ? 'var(--accent)' : 'rgba(255,255,255,.18)'}`); s.appendChild(e); return e; });
-  return { root: s, cues: [{ t: .05, k: 'hit' }], update(t) {
+  const ty = zy0 + 34 * U, titleTop = has ? ty + 26 * U : H * .5 - S * .9;
+  const word = bigLine(box, title, S, titleTop, { style: idx % 2 ? 'blur' : 'track', track: '-.035em', accentLast: true });
+  const rowsOfW = w => Math.max(1, Math.round(w.h / (parseFloat(w.line.style.fontSize) * 1.05)));
+  const wr = rowsOfW(word), wfs = parseFloat(word.line.style.fontSize);
+  word.line.style.top = (titleTop + (wr - 1) * wfs * .525) + 'px';
+  const subTop = titleTop + wr * wfs * 1.05 + 14 * U, subSize = (PORTRAIT ? 52 : 50) * U;
+  const note = sub ? bigLine(box, sub, subSize, subTop, { style: 'blur', track: '-.01em', accentLast: false }) : null;
+  let subRows = 0;
+  if (note) { note.line.style.color = 'var(--dim)'; subRows = rowsOfW(note); note.line.style.top = (subTop + (subRows - 1) * parseFloat(note.line.style.fontSize) * .525) + 'px'; }
+  const regTop = subTop + (sub ? subRows * subSize * 1.05 : 0) + 34 * U, regH = zy1 - regTop;
+  const cw = has ? Math.min(W * (PORTRAIT || sq ? .9 : .7), regH * (PORTRAIT ? 1.1 : 1.7)) : 0, ch = has ? Math.min(regH, PORTRAIT ? cw * 1.1 : sq ? cw / 1.4 : cw / 1.6) : 0;
+  const cx = (W - cw) / 2, cy = regTop + (regH - ch) / 2;
+  const lit = el('div', 'stage', 'filter:brightness(1.2) contrast(1.04)');
+  const under = has ? el('div', '', `position:absolute;left:${cx - cw * .1}px;width:${cw * 1.2}px;top:${cy + ch - ch * .08}px;height:${ch * .3}px;background:radial-gradient(ellipse 50% 50% at 50% 30%,${hex(F.style.accent, .3)},transparent 72%)`) : null;
+  const shot = has ? productShot(lit, take, .3, dur - .3, { stack: false, w: cw, h: ch, x: cx, y: cy, loupe: false, zoom: 1.5 }) : null;
+  if (under) s.appendChild(under);
+  s.appendChild(lit);
+  const tw0 = 36 * U, tg = 10 * U, tx0 = (W - (total * tw0 + (total - 1) * tg)) / 2;
+  const ticks = Array.from({ length: total }, (_, k) => { const e = el('i', '', `position:absolute;top:${ty - 12 * U}px;left:${tx0 + k * (tw0 + tg)}px;width:${tw0}px;height:${6 * U}px;border-radius:99px;background:${k === idx ? 'var(--accent)' : 'rgba(255,255,255,.22)'}`); s.appendChild(e); return e; });
+  return { root: s, cues: [{ t: .05, k: 'hit' }].concat(shot ? shot.clicks.map(c => ({ t: c, k: 'click' })) : []), update(t) {
     const p = tw(t, 0, dur, inOut2);
     set(g, { transform: `translateY(${(-p * 3).toFixed(2)}%)` });
-    set(beam, { transform: `translateX(${lerp(-W * .12, W * .12, p).toFixed(2)}px)` });
-    word.rise(t, .1, .05); if (note) note.rise(t, .75, .04);
-    set(hair, { transform: `scaleX(${tw(t, .05, .7, expoOut).toFixed(4)})` });
+    set(beam, { transform: `translateX(${lerp(-W * .08, W * .08, p).toFixed(2)}px)` });
+    word.rise(t, .1, .05); if (note) note.rise(t, .6, .04);
+    if (shot) shot.update(t);
+    if (under) set(under, { opacity: (tw(t, .3, .8, expoOut) * (.8 + .2 * Math.sin(t * 1.2))).toFixed(3) });
     ticks.forEach(e => set(e, { opacity: tw(t, .3, .5).toFixed(3) }));
   } };
 };
@@ -1008,26 +1019,28 @@ B['chapter-tour'] = (sh, i) => {
   const s = el('div', 'scene'); ground(s, i + 1);
   const dur = sh.frames / FPS, take = slotAsset(sh, 'take'), n = ordinal(i, ['chapter-tour']) + 1, total = F.shots.filter(x => x.type === 'chapter-tour').length;
   const L = lay(sh), stack = L === 'stack', sq = L === 'square', has = take && take.frames, tc = Math.min(dur * .45, Math.max(1.4, Math.min(2.2, dur * .3)));
-  const one = el('div', 'stage'), two = el('div', 'stage'); s.append(one, two);
+  const one = el('div', 'stage'), two = el('div', 'stage', 'filter:brightness(1.16) contrast(1.03)'); s.append(one, two);
   const x = W * .07;
-  const numEl = el('div', '', `position:absolute;left:${x}px;top:${stack ? H * .08 : H * .1}px;font-size:${(stack ? 330 : 400) * U}px;font-weight:800;line-height:.9;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:${3 * U}px var(--accent)`, String(n).padStart(2, '0'));
-  const kick = el('div', 'label', `left:${x}px;top:${stack ? H * .3 : H * .54}px;font-size:${28 * U}px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)`, esc(slotText(sh, 'kicker') + ' ' + n + ' / ' + total));
+  const numEl = el('div', '', `position:absolute;left:${x}px;top:${stack ? H * .08 : H * .1}px;font-size:${(stack ? 380 : sq ? 370 : 440) * U}px;font-weight:800;line-height:.9;letter-spacing:-.06em;color:${hex(F.style.accent, .2)};-webkit-text-stroke:${5 * U}px var(--accent)`, String(n).padStart(2, '0'));
+  const kick = el('div', 'label', `left:${x}px;top:${stack ? H * .3 : H * .55}px;font-size:${(stack ? 40 : 44) * U}px;letter-spacing:.14em;text-transform:uppercase;color:#c9c9d2`, esc(slotText(sh, 'kicker') + ' ' + n + ' / ' + total));
   one.append(numEl, kick);
-  const title = leftLine(one, slotText(sh, 'title'), (stack ? 100 : 104) * U, 800, x, stack ? H * .335 : H * .6, stack ? W * .86 : W * .8);
+  const title = leftLine(one, slotText(sh, 'title'), (stack ? 120 : 132) * U, 800, x, stack ? H * .335 : H * .62, stack ? W * .86 : W * .86);
   let peek = null;
-  if (has && !stack) {
-    const pw = el('div', 'stage', `perspective:${2400 * U}px`), pc = stillCard(pw, stillOf(take), W * .56, H * .14, W * .36, W * .36 * take.h / take.w, 18); one.appendChild(pw); peek = pc.c;
+  const pk = stack ? [-7, -2] : sq ? [-18, -10] : [-26, -14];
+  if (has) {
+    const px = stack ? W * .13 : sq ? W * .55 : W * .5, py = stack ? H * .7 : sq ? H * .1 : H * .12, pww = stack ? W * .74 : sq ? W * .35 : W * .44;
+    const pw = el('div', 'stage', `perspective:${2400 * U}px;filter:brightness(1.2)`), pc = stillCard(pw, stillOf(take), px, py, pww, pww * take.h / take.w, 18); one.appendChild(pw); peek = pc.c;
   }
-  const head = bigLine(two, slotText(sh, 'title'), (stack ? 72 : 60) * U, H * .075);
-  const row = el('div', '', `position:absolute;left:${x}px;top:${stack ? H * .04 : H * .045}px;width:${W * .86}px;display:flex;gap:${10 * U}px;z-index:4`);
-  const segs = Array.from({ length: total }, () => { const b = el('div', '', `flex:1;height:${8 * U}px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden`); const f = el('div', '', 'width:100%;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)'); b.appendChild(f); row.appendChild(b); return f; });
+  const head = bigLine(two, slotText(sh, 'title'), (stack ? 84 : 76) * U, H * (stack ? .085 : .09));
+  const row = el('div', '', `position:absolute;left:${x}px;top:${stack ? H * .04 : H * .045}px;width:${W * .86}px;display:flex;gap:${12 * U}px;z-index:4`);
+  const segs = Array.from({ length: total }, () => { const b = el('div', '', `flex:1;height:${16 * U}px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden`); const f = el('div', '', 'width:100%;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)'); b.appendChild(f); row.appendChild(b); return f; });
   s.appendChild(row);
   const yCard = (stack ? H * .66 : H * .86) - (stack ? H * .04 : H * .045);
-  const aspT = has ? take.h / take.w : .5625, cwT = Math.min(W * (sq ? .86 : .68), H * .66 / aspT);
+  const aspT = has ? take.h / take.w : .5625, cwT = Math.min(W * (sq ? .86 : .72), H * (sq ? .6 : .62) / aspT);
   const vis = dur - tc;
-  const shot = has ? productShot(two, take, tc, vis, stack ? { zoom: 2.2, bottom: H * .86, y: H * .16 } : { stack: false, w: cwT, x: (W - cwT) / 2, y: sq ? H * .2 : H * .17, zoom: 1.9, loupe: false }) : null;
+  const shot = has ? productShot(two, take, tc, vis, stack ? { zoom: 2.2, bottom: H * .86, y: H * .16 } : { stack: false, w: cwT, x: (W - cwT) / 2, y: sq ? H * .24 : H * .21, zoom: 1.9, loupe: false }) : null;
   const clean = l => { const m = /has-text\(['"]([^'"]+)['"]\)/.exec(l); return m ? m[1] : /[.#:[\]]/.test(l) && !/\s/.test(l) ? '' : l.replace(/\.\.\.$|…$/, ''); };
-  const pill = el('div', 'label', `left:50%;bottom:${H * .07}px;transform:translateX(-50%);padding:${12 * U}px ${26 * U}px;border-radius:99px;font-size:${32 * U}px;background:rgba(5,5,6,.82);border:1px solid ${hex(F.style.accent, .6)}`);
+  const pill = el('div', 'label', `left:50%;bottom:${H * .07}px;transform:translateX(-50%);padding:${14 * U}px ${32 * U}px;border-radius:99px;font-size:${44 * U}px;background:rgba(5,5,6,.82);border:1px solid ${hex(F.style.accent, .6)}`);
   two.appendChild(pill);
   let marks = [];
   if (has) { const rate = Math.min(1.6, Math.max(1, take.length / vis)), start = Math.max(0, take.length - vis * rate);
@@ -1039,7 +1052,7 @@ B['chapter-tour'] = (sh, i) => {
     set(numEl, { transform: `translateY(${((1 - e) * 120 * U).toFixed(2)}px)`, opacity: clamp01(e * 1.5).toFixed(3) });
     set(kick, { opacity: tw(t, .2, .3).toFixed(3) });
     if (!inTour) title.rise(t, .25, .06);
-    if (peek) { const q = spring(t - .3, 1.5, .85); set(peek, { transform: `translateY(${((1 - q) * 70 * U + Math.sin(t * 1.1) * 6 * U).toFixed(2)}px) rotateY(${lerp(-26, -14, tw(t, 0, tc, inOut2)).toFixed(3)}deg)`, opacity: (.6 * clamp01(q * 2)).toFixed(3) }); }
+    if (peek) { const q = spring(t - .3, 1.5, .85); set(peek, { transform: `translateY(${((1 - q) * 70 * U + Math.sin(t * 1.1) * 6 * U).toFixed(2)}px) rotateY(${lerp(pk[0], pk[1], tw(t, 0, tc, inOut2)).toFixed(3)}deg)`, opacity: (.92 * clamp01(q * 2)).toFixed(3) }); }
     if (inTour) { shot.update(t); head.rise(t, tc, .05); }
     const m = shot ? tw(t, tc - .35, .7, inOut3) : 0;
     set(row, { transform: `translateY(${((1 - m) * yCard).toFixed(2)}px)` });
@@ -1053,13 +1066,20 @@ B['chapter-tour'] = (sh, i) => {
 B['cli-session'] = (sh, i) => {
   const s = el('div', 'scene'); ground(s, i); s.appendChild(el('div', 'glow'));
   const stack = lay(sh) === 'stack', dur = sh.frames / FPS;
-  const items = slotList(sh, 'commands').map(l => String(l).split(' | ').map(x => x.trim())).filter(a => a[0]);
+  const items = slotList(sh, 'commands').map(l => String(l).split(' | ').map(x => x.trim())).filter(a => a[0]).slice(0, +((sh.params || {}).limit) || 99);
   const box = el('div', 'stage'); s.appendChild(box);
   const sq = Math.abs(W - H) < 2;
-  const head = bigLine(box, slotText(sh, 'title'), (stack ? 100 : sq ? 76 : 92) * U, H * (stack ? .1 : sq ? .07 : .075));
-  const cw = stack ? W * .92 : W * .8, ch = stack ? H * .58 : sq ? H * .62 : H * .68, cx = (W - cw) / 2, cy = H * (stack ? .24 : sq ? .27 : .2);
-  const fs = (stack ? 31 : 40) * U, lh = fs * 1.5, padX = 36 * U, padT = 74 * U, padB = 28 * U;
-  const cpr = Math.max(10, Math.floor((cw - padX * 2) / (fs * .6) * .9)), cap = Math.max(3, Math.floor((ch - padT - padB) / lh));
+  const headSize = (stack ? 100 : sq ? 80 : 96) * U, headTop = H * (stack ? .1 : sq ? .06 : .07);
+  const head = bigLine(box, slotText(sh, 'title'), headSize, headTop);
+  const zx0 = SAFE ? SAFE.x0 : W * .04, zx1 = SAFE ? SAFE.x1 : W * .96, zy1 = SAFE ? Math.min(SAFE.y1, H * .95) : H * .94;
+  const cw = Math.min(zx1 - zx0, W * (stack ? .94 : .9)), cx = (W - cw) / 2, yMin = headTop + headSize * 1.3, availH = Math.max(H * .3, zy1 - yMin);
+  const padX = 40 * U, padT = 84 * U, padB = 36 * U;
+  const rowsFor = (f) => { const c = Math.max(10, Math.floor((cw - padX * 2) / (f * .6) * .93)); return items.reduce((a, [cmd, ...outs]) => a + Math.ceil((2 + cmd.length) / c) + outs.reduce((b, o) => b + Math.ceil(o.length / c), 0), 0); };
+  let fs = (stack ? 62 : sq ? 64 : 84) * U;
+  const fsMin = (stack ? 38 : 40) * U;
+  while (fs > fsMin && rowsFor(fs) > Math.floor((availH - padT - padB) / (fs * 1.5)) - 1) fs -= 2 * U;
+  const lh = fs * 1.5, cpr = Math.max(10, Math.floor((cw - padX * 2) / (fs * .6) * .93)), need = rowsFor(fs) + 1;
+  const ch = Math.min(availH, Math.max(H * (stack ? .34 : .3), need * lh + padT + padB)), cy = yMin + (availH - ch) / 2, cap = Math.max(3, Math.floor((ch - padT - padB) / lh));
   const sched = []; let tt = 0;
   items.forEach(([cmd, ...outs]) => {
     sched.push({ kind: 'cmd', text: cmd, a: tt, b: tt + cmd.length / 34 }); tt += cmd.length / 34 + .45;
@@ -1068,8 +1088,8 @@ B['cli-session'] = (sh, i) => {
   const k0 = Math.min(1, (dur * .86 - .5) / Math.max(.1, tt));
   sched.forEach(x => { x.a = .5 + x.a * k0; x.b = .5 + x.b * k0; x.rows = Math.max(1, Math.ceil(((x.kind === 'cmd' ? 2 : 0) + x.text.length) / cpr)); });
   const term = el('div', 'card', `left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;border-radius:${18 * U}px;background:#0b0b0e;box-shadow:0 ${30 * U}px ${80 * U}px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.1)`);
-  const dots = el('div', '', `position:absolute;left:${24 * U}px;top:${22 * U}px;display:flex;gap:${10 * U}px;z-index:2`);
-  ['#ff5f57', '#febc2e', '#28c840'].forEach(c => dots.appendChild(el('div', '', `width:${14 * U}px;height:${14 * U}px;border-radius:50%;background:${c};opacity:.85`)));
+  const dots = el('div', '', `position:absolute;left:${30 * U}px;top:${28 * U}px;display:flex;gap:${14 * U}px;z-index:2`);
+  ['#ff5f57', '#febc2e', '#28c840'].forEach(c => dots.appendChild(el('div', '', `width:${20 * U}px;height:${20 * U}px;border-radius:50%;background:${c};opacity:.85`)));
   const view = el('div', '', `position:absolute;left:${padX}px;right:${padX}px;top:${padT}px;bottom:${padB}px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 5%,#000 95%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 5%,#000 95%,transparent 100%)`);
   const body = el('div', 'mono', `font-size:${fs}px;line-height:${lh}px;color:#e2e2e8;white-space:pre-wrap;overflow-wrap:anywhere`);
   view.appendChild(body); term.append(dots, view);
@@ -1099,16 +1119,17 @@ B['keycaps'] = (sh, i) => {
   words.first = false;
   const s = el('div', 'scene'); ground(s, i);
   const L = lay(sh), col = L !== 'row', dur = sh.frames / FPS, prm = sh.params || {};
-  const all = slotList(sh, 'combos').map(l => { const p = String(l).split(' | '); return { combo: p[0].trim(), action: p.slice(1).join(' | ').trim() }; }).filter(x => x.combo);
+  const all = slotList(sh, 'combos').map(l => { const p = String(l).split(' | '); return { combo: p[0].trim(), action: (p[1] || '').trim(), tk: /^\d+$/.test((p[2] || '').trim()) ? +p[2] - 1 : -1 }; }).filter(x => x.combo);
   const items = prm.limit ? all.slice(0, +prm.limit) : all, n = Math.max(1, items.length), seg = dur / n;
   const takes = slotAssets(sh, 'takes').filter(a => a.frames), wide = !col && takes.length > 0;
   const box = el('div', 'stage'); s.appendChild(box);
-  const head = bigLine(box, slotText(sh, 'title'), (col ? 72 : 64) * U, col ? H * .06 : H * .08, { track: '-.01em', accentLast: false }); head.line.style.color = 'var(--dim)';
-  const keyH = (col ? 170 : 210) * U, depth = 16 * U, gap = 24 * U, plusW = 48 * U;
-  const colW = wide ? W * .4 : W * .86, colX = W * .07;
-  const keysY = col ? H * (takes.length ? (L === 'square' ? .14 : .25) : .34) : H * (wide ? .36 : .34), actionY = keysY + keyH + 64 * U;
+  const head = bigLine(box, slotText(sh, 'title'), (col ? (L === 'square' ? 56 : 80) : 88) * U, col ? H * .06 : H * .075, { track: '-.01em', accentLast: false }); head.line.style.color = 'var(--dim)';
+  const tall = L === 'stack', keyH = (col ? (tall ? 230 : 170) : 250) * U, depth = 16 * U, gap = 24 * U, plusW = 48 * U;
+  const colW = wide ? W * .4 : W * .86, colX = W * .06;
+  const keysY = col ? H * (takes.length ? (L === 'square' ? .14 : .25) : .34) : H * (wide ? .31 : .34), actionY = keysY + keyH + 64 * U;
   const asp = takes.length ? takes[0].h / takes[0].w : .5625;
-  const cw = wide ? W * .44 : W * (L === 'square' ? .76 : .9), ch = cw * asp, cx = wide ? W * .5 : (W - cw) / 2, cy = wide ? (H - ch) / 2 + 20 * U : H * (L === 'square' ? .5 : .49);
+  const cw = wide ? W * .55 : W * (L === 'square' ? .76 : .9), ch = wide ? cw / 1.5 : cw * asp, cx = wide ? W * .4 : (W - cw) / 2, cy = wide ? (H - ch) / 2 + 50 * U : H * (L === 'square' ? .5 : .49);
+  const zoomT = wide ? 1.14 : 1;
   const pressAt = (t, a, b) => cubicOut(clamp01((t - a) / .07)) * (1 - tw(t, b, .16, cubicOut));
   const sets = items.map((it, k) => {
     const sk = k * seg, labels = it.combo.split(/\s*\+\s*|\s+/).filter(Boolean), m = labels.length;
@@ -1123,7 +1144,7 @@ B['keycaps'] = (sh, i) => {
       const w = widths[j], main = j === m - 1, tp = main ? mainTp : mainTp - (m - 1 - j) * .2 - .15;
       const k0 = el('div', '', `position:absolute;left:${px}px;top:0;width:${w}px;height:${keyH + depth}px`);
       const base = el('div', '', `position:absolute;left:0;top:${depth}px;width:100%;height:${keyH}px;border-radius:${24 * U}px;background:#09090b;box-shadow:0 ${10 * U}px ${26 * U}px rgba(0,0,0,.6),0 0 0 ${1.5 * U}px rgba(255,255,255,.06)`);
-      const face = el('div', '', `position:absolute;left:0;top:0;width:100%;height:${keyH}px;border-radius:${24 * U}px;background:linear-gradient(180deg,#3a3a42,#25252b);border:${2 * U}px solid rgba(255,255,255,.13);box-shadow:inset 0 ${3 * U}px 0 rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:${(lab.length > 1 ? 56 : 104) * U}px;font-weight:700;letter-spacing:-.02em;color:var(--ink);transform-origin:50% 100%`, esc(lab));
+      const face = el('div', '', `position:absolute;left:0;top:0;width:100%;height:${keyH}px;border-radius:${24 * U}px;background:linear-gradient(180deg,#3a3a42,#25252b);border:${2 * U}px solid rgba(255,255,255,.13);box-shadow:inset 0 ${3 * U}px 0 rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:${(lab.length > 1 ? (col ? (tall ? 76 : 56) : 76) : (col ? (tall ? 140 : 104) : 132)) * U}px;font-weight:700;letter-spacing:-.02em;color:var(--ink);transform-origin:50% 100%`, esc(lab));
       k0.append(base, face);
       const halo = main ? el('div', '', `position:absolute;left:${px - w * .3}px;top:${-keyH * .3}px;width:${w * 1.6}px;height:${keyH * 1.7}px;background:radial-gradient(ellipse 50% 50% at 50% 50%,${hex(F.style.accent, .5)},transparent 70%);opacity:0`) : null;
       const ring = main ? el('div', '', `position:absolute;left:${px}px;top:0;width:${w}px;height:${keyH}px;border-radius:${24 * U}px;border:${3 * U}px solid var(--accent);opacity:0`) : null;
@@ -1135,12 +1156,12 @@ B['keycaps'] = (sh, i) => {
     });
     s.appendChild(outer);
     const txt = it.action || '';
-    const act = wide ? leftLine(box, txt, 96 * U, 700, colX, actionY, colW, { accentLast: false }) : bigLine(box, txt, (col ? 84 : 100) * U, actionY, { accentLast: false });
-    const take = takes.length ? takes[k % takes.length] : null;
+    const act = wide ? leftLine(box, txt, 124 * U, 700, colX, actionY, colW, { accentLast: false }) : bigLine(box, txt, (col ? (tall ? 112 : 84) : 100) * U, actionY, { accentLast: false });
+    const take = takes.length ? takes[(it.tk >= 0 ? it.tk : k) % takes.length] : null;
     let card = null, img = null;
     if (take) {
       card = el('div', 'card', `left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;border-radius:${20 * U}px;display:none`);
-      img = el('img'); card.appendChild(img); s.appendChild(card);
+      img = el('img', '', 'filter:brightness(1.22) contrast(1.05)'); card.appendChild(img); s.appendChild(card);
     }
     return { sk, outer, grp, keys, act, take, card, img, mainTp, last: k === n - 1 };
   });
@@ -1155,7 +1176,7 @@ B['keycaps'] = (sh, i) => {
         set(o.card, { display: shownCard ? 'block' : 'none' });
         if (shownCard) {
           const lt = t - o.mainTp, e = spring(lt, 2.6, .7), pulse = Math.max(0, 1 - lt / .6), rate = Math.min(1.8, Math.max(1, o.take.length / (seg * .9)));
-          src(o.img, o.take.dir + '/' + takeAt(o.take, Math.min(o.take.length, Math.max(0, lt) * rate)).file); cover(o.img, o.take, cw, ch);
+          src(o.img, o.take.dir + '/' + takeAt(o.take, Math.min(o.take.length, Math.max(0, lt) * rate)).file); cover(o.img, o.take, cw, ch, zoomT, wide ? .12 : .5, wide ? .1 : .5);
           set(o.card, { transform: `translateY(${((1 - e) * 40 * U).toFixed(2)}px) scale(${lerp(.94, 1, e).toFixed(4)})`, opacity: clamp01(e * 3).toFixed(3),
             boxShadow: `0 ${40 * U}px ${90 * U}px rgba(0,0,0,.65),0 0 0 ${2 * U}px rgba(255,255,255,.09),0 0 ${(80 * pulse).toFixed(1)}px ${hex(F.style.accent, .55 * pulse)}` });
         }
@@ -1178,27 +1199,33 @@ B['countdown-beat'] = (sh, i) => {
   words.first = false;
   const s = el('div', 'scene'); ground(s, i); s.appendChild(el('div', 'glow'));
   const dur = sh.frames / FPS, n = Math.max(1, Math.min(9, +((sh.params || {}).from || 5)));
-  const step = Math.min(beat, (dur - .6) / n), t0 = dur - n * step, N = PORTRAIT ? 520 : 460;
-  const ring = el('div', '', `position:absolute;left:50%;top:50%;width:${N * 1.25 * U}px;height:${N * 1.25 * U}px;margin:${-N * .625 * U}px 0 0 ${-N * .625 * U}px;border-radius:50%;border:${4 * U}px solid var(--accent)`);
-  s.appendChild(ring);
+  const step = Math.min(beat, (dur - .6) / n), t0 = dur - n * step, N = PORTRAIT ? 640 : 600;
+  const R = N * 1.2 * U;
+  const disc = el('div', '', `position:absolute;left:50%;top:50%;width:${R}px;height:${R}px;margin:${-R / 2}px 0 0 ${-R / 2}px;border-radius:50%;background:radial-gradient(circle,${hex(F.style.accent, .22)},transparent 68%);opacity:0`);
+  const track = el('div', '', `position:absolute;left:50%;top:50%;width:${R}px;height:${R}px;margin:${-R / 2}px 0 0 ${-R / 2}px;border-radius:50%;border:${5 * U}px solid rgba(255,255,255,.14);opacity:0`);
+  const ring = el('div', '', `position:absolute;left:50%;top:50%;width:${R}px;height:${R}px;margin:${-R / 2}px 0 0 ${-R / 2}px;border-radius:50%;border:${6 * U}px solid var(--accent)`);
+  s.append(disc, track, ring);
   const digits = [];
   for (let k = n; k >= 1; k--) {
-    const m = el('div', '', `position:absolute;left:0;right:0;top:${H / 2 - N * U * .62}px;text-align:center;font-size:${N * U}px;font-weight:800;letter-spacing:-.06em;line-height:1;font-variant-numeric:tabular-nums;overflow:hidden;height:${N * U * 1.05}px`);
+    const m = el('div', '', `position:absolute;left:0;right:0;top:${H / 2 - N * U * .6}px;text-align:center;font-size:${N * U}px;font-weight:800;letter-spacing:-.04em;line-height:1.2;font-variant-numeric:tabular-nums;height:${N * U * 1.2}px;display:none`);
     const sp = el('span', '', 'display:inline-block', String(k)); m.appendChild(sp); s.appendChild(m); digits.push({ m, sp });
   }
+  const dg = 22 * U, dots = Array.from({ length: n }, (_, k) => { const e = el('i', '', `position:absolute;top:${H / 2 + R / 2 + 44 * U}px;left:${W / 2 + (k - (n - 1) / 2) * dg * 2}px;width:${dg}px;height:${dg}px;margin-left:${-dg / 2}px;border-radius:50%;background:rgba(255,255,255,.2)`); s.appendChild(e); return e; });
   const box = el('div', 'stage'); s.appendChild(box);
-  const pre = bigLine(box, slotText(sh, 'title'), (PORTRAIT ? 96 : 104) * U, H / 2 - 56 * U, { style: 'blur', accentLast: true });
-  const flash = el('div', 'stage', 'background:#fff;opacity:0'); s.appendChild(flash);
+  const pre = bigLine(box, slotText(sh, 'title'), (PORTRAIT ? 120 : 140) * U, H / 2 - 74 * U, { style: 'blur', accentLast: true });
   return { root: s, cues: digits.map((d, k) => ({ t: t0 + k * step, k: 'cut' })).concat([{ t: dur - .02, k: 'boom' }]), update(t) {
     pre.rise(t, .1, .06, Math.max(.4, t0 - .3));
     digits.forEach((d, k) => {
-      const a = t0 + k * step, inn = spring(t - a, 2.8, .7), out = tw(t, a + step - .1, .1, cubicIn), on = t >= a - .05 && t < a + step;
+      const a = t0 + k * step, inn = spring(t - a, 2.6, .62), last = k === digits.length - 1, on = t >= a && t < a + step + (last ? 1 : 0);
       set(d.m, { display: on ? 'block' : 'none' });
-      set(d.sp, { transform: `translateY(${((1 - inn) * 100 - out * 60).toFixed(2)}%) scale(${lerp(1.3, 1, inn).toFixed(4)})`, color: k === digits.length - 1 ? 'var(--accent)' : 'var(--ink)' });
+      const out = last ? 0 : tw(t, a + step - .06, .06);
+      set(d.sp, { transform: `scale(${lerp(1.35, 1, inn).toFixed(4)})`, opacity: (1 - out).toFixed(3), color: last ? 'var(--accent)' : 'var(--ink)' });
     });
     const r = t < t0 ? 0 : clamp01(((t - t0) % step) / step);
-    set(ring, { opacity: (t >= t0 ? .65 * (1 - r) : 0).toFixed(3), transform: `scale(${lerp(.82, 1.15, cubicOut(r)).toFixed(4)})` });
-    set(flash, { opacity: (.35 * tw(t, dur - .1, .1)).toFixed(3) });
+    set(ring, { opacity: (t >= t0 ? .8 * (1 - r) : 0).toFixed(3), transform: `scale(${lerp(.9, 1.22, cubicOut(r)).toFixed(4)})` });
+    set(track, { opacity: tw(t, t0 - .2, .2).toFixed(3) });
+    set(disc, { opacity: (tw(t, t0 - .1, .3) * (.55 + .45 * Math.sin(Math.PI * Math.min(1, r * 2)))).toFixed(3) });
+    dots.forEach((e, k) => { const lit = t >= t0 + k * step - 1e-6; set(e, { background: lit ? 'var(--accent)' : 'rgba(255,255,255,.2)', opacity: tw(t, t0 - .2, .2).toFixed(3) }); });
   } };
 };
 B['countdown'] = (sh, i) => {
