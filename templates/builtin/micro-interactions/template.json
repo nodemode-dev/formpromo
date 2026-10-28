@@ -53,7 +53,7 @@
       },
       "slots": {
         "label": {
-          "text": "Press"
+          "text": "Button"
         }
       }
     },
@@ -66,7 +66,7 @@
       },
       "slots": {
         "label": {
-          "text": "Done"
+          "text": "Checkmark"
         }
       }
     },
