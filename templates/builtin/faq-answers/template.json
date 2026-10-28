@@ -1,0 +1,162 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "faq-answers",
+  "name": "Questions answered",
+  "description": "Three common questions, each a numbered question card and then its answer: a short line beside the feature's take, with progress dots. Questions and answers come from the copy lists `faq_questions` and `faq_answers`, paired in order with the kit's first three features; with no lists the feature's own title and line stand in.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "faq",
+    "explainer",
+    "questions",
+    "support"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features"
+    ]
+  },
+  "scenes": {
+    "title": {
+      "type": "headline",
+      "act": "Open",
+      "label": "The promise",
+      "slots": {
+        "title": {
+          "from": "info.copy.faq_title",
+          "fallback": "Questions, answered."
+        }
+      }
+    },
+    "faq": {
+      "type": "faq",
+      "act": "Questions",
+      "label": "A numbered question, then its answer beside the take",
+      "slots": {
+        "title": {
+          "from": "item.title"
+        },
+        "sub": {
+          "from": "item.sub",
+          "fallback": ""
+        },
+        "take": {
+          "role": "item.take"
+        },
+        "questions": {
+          "from": "info.copy.faq_questions"
+        },
+        "answers": {
+          "from": "info.copy.faq_answers"
+        }
+      },
+      "layouts": {
+        "16:9": {
+          "layout": "row"
+        },
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "qa30",
+      "label": "30-second cut",
+      "seconds": 30,
+      "sequence": [
+        {
+          "scene": "title",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "faq",
+          "each": "info.features",
+          "limit": 3,
+          "per_item": {
+            "ideal": 4,
+            "min": 3
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "qa16",
+      "label": "16-second cut",
+      "seconds": 16,
+      "sequence": [
+        {
+          "scene": "faq",
+          "each": "info.features",
+          "limit": 3,
+          "per_item": {
+            "ideal": 2,
+            "min": 2
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    }
+  ]
+}
