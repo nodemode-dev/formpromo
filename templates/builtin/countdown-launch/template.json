@@ -67,14 +67,12 @@
       "layouts": { "1:1": { "layout": "square" } }
     },
     "when": {
-      "type": "event-card",
+      "type": "keynote-word",
       "act": "Availability",
-      "label": "When and where it is available",
+      "label": "When and where it is available, centred",
       "slots": {
-        "kicker": { "text": "Available" },
         "title": { "from": "info.copy.available_when", "fallback": "Date or availability" },
-        "when": { "from": "info.copy.available_where", "fallback": "Where to get it" },
-        "where": { "text": "" }
+        "sub": { "from": "info.copy.available_where", "fallback": "Where to get it" }
       }
     },
     "end": {
