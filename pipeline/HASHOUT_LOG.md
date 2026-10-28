@@ -2,6 +2,15 @@
 
 Context for the pipeline scripts, kept here instead of in code comments. Newest first.
 
+## v2.0.8 · wave 5 integration
+
+- Before: the 37 wave 5 templates added 43 scene types to `film.html` and the groups left the shared lists to the lead. `STEADY` holds the scenes whose drift transform is skipped, `PRODUCT` holds the scenes a seam zooms or whips into, `FADES` names the last scenes that get the global fade over the final eight frames, and `seamKind` picks the seam from the next scene.
+- `STEADY` now also holds kinetic, broll-drift, transition, logo-morph, boot-splash, exit-sting, title-3d and cover-loop. Each of them moves itself, and the drift would stack a four percent zoom on a loop that must meet its first frame or on a scene with its own camera. `PRODUCT` gains annotate, faq and use-case, which show a take, so a seam into them zooms or whips as it does into feature-card.
+- `FADES` is unchanged on purpose. logo-morph and exit-sting end themselves (the morph fades to black over its last 0.45 s and the exit sting closes an iris and covers to black), so adding them would fade a frame that is already black and dim the held mark twice.
+- `seamKind`: a scene that follows another and is logo-morph, boot-splash, exit-sting, title-3d, keynote-lines, lit-plate or keynote-word gets a dip, so the previous scene darkens and the new one starts clean with no smear of quiet type or of a built mark. reel-take, reel-hook and choice get a hard cut because they are bar-timed beats of a vertical reel. The end-card dip is still checked first.
+- Declined: the request to add screenshot-frame to `PRODUCT` (every slide has its own tinted ground, so the default alternating blur and whip reads as a page turn and a product zoom would pull the framed capture), and to add the five data scenes of G3 (bar-race, line-growth, kpi-tiles, milestone-burst, compare-table) to `STEADY` (G3 left them drifting like chart and stat, and a four percent drift under counting numbers is the house look).
+- Checked: `node --check` of the script block of `film.html`; a sheet of cover-loop cl6 and keynote-reveal kn30 renders with no page error.
+
 ## v2.0.6 · whats-new n15 back to fixed feature bars
 
 - The v2.0.5 `grow: 1` on whats-new's 15 s cut made it fail to build: 7.5 bars at 120 BPM, 4 of them fixed, so the fit step's target rounds 3.5 up to 4 and growing features fill it, 16 s against 15. Without `grow` the three features keep 1 bar each and the last piece takes the half bar, as before v2.0.5. The 30 s cut keeps `grow`. The full build sweep (80 cuts from the shipped sample kit) is clean again.
