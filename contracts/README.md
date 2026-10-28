@@ -123,7 +123,7 @@ Wave 3 (v1.10.0) and the three that follow it (wave 4) added fifteen more:
 
 Added within version 1 without a wave: `chart` (slots `claim`, `title`, `label`; a claim with `data` drawn as bars with counting numbers that turn into a line, `evidence` setting the label and the dashed target style).
 
-Wave 5 (v2.0.8) added the 37 templates and forty-four scene types below. A list slot (a `list` of strings, or `each` over `info.copy.<key>`) takes one item per entry, and a row such as "title | detail | take" is split on the bar by the type that reads it. Lists, second pictures, the chart-like types and the table are drawn by the FormCut and FormVFX plan; the rest draw their text and pictures only.
+Wave 5 (v2.0.8) added the 37 templates and forty-five scene types below. A list slot (a `list` of strings, or `each` over `info.copy.<key>`) takes one item per entry, and a row such as "title | detail | take" is split on the bar by the type that reads it. Lists, second pictures, the chart-like types and the table are drawn by the FormCut and FormVFX plan; the rest draw their text and pictures only.
 
 | Type | What it shows | Slots |
 | --- | --- | --- |

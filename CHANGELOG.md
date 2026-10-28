@@ -1,5 +1,23 @@
 # Changelog
 
+## v2.0.8 · 2026-10-28
+
+- 76 built-in templates: 37 new ones in wave 5, each shaped by a recipe from the form-motiongraphic, intro-ai-skillset or ui-ux-icons-skills skills, in 16:9, 9:16 and 1:1 (and 4:5 where it suits), with FormCut and FormVFX output
+  - Explainers: Problem and solution, Annotated explainer, Fast explainer, Questions answered, Three ways to use it
+  - Launch: Keynote reveal, Countdown to launch, Feature tour in chapters, Command-line demo, Shortcuts
+  - Data: Benchmark race, Growth over time, Numbers at a glance, Milestone, How it compares
+  - Social: Reel with a hook, Talking head with captions, Tips list, This or that, Cover loop
+  - Brand: Logo morph, Boot splash, Exit sting, 3D title sequence, Brand style reel, Icon set, Themes, Micro-interactions
+  - Community: What people say, Roadmap, Newsletter, Webinar or live session, Thank you contributors, Works with
+  - Pieces: B-roll drift, Chapter transitions, Screenshot showcase
+- 45 new scene types in the film renderer; SVG logos, icons and stills reach the film (unsafe SVG is refused with a note); the full palette, type and never list reach every scene
+- FormCut and FormVFX draw list text, both pictures of a choice, bar races, growth lines, KPI tiles and comparison tables
+- Every new template was judged by three rounds of independent critics on contact sheets and fixed after each round; the last round's findings were fixed and checked frame by frame, not judged again by a critic
+- Lint reads list slots as lists, checks quotes one at a time and skips the holds rule for films that are mostly continuous; the cover loop joins the loop checks
+- A long title on the event card no longer prints over its date
+- The sample kit is captured again from the v2.0.8 window with all 76 templates, and every gallery poster is drawn again from it; its copy and claims cover the new templates, with Example text where FormPromo has no such content (testimonials, webinars, newsletters) and Illustrative data on sample numbers
+- The gallery's wave filter has wave 5
+
 ## v2.0.7 · 2026-10-28
 
 - The Kits page sets the kit's motion profile and safe zone, each claim's evidence kind and chart points, and a transcript's caption offset and cuts
