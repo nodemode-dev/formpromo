@@ -686,6 +686,203 @@ B['lower-third'] = (sh, i) => {
     set(s1, { transform: `translateY(${((1 - r1) * 140 + q * -140).toFixed(2)}%)` }); set(s2, { transform: `translateY(${((1 - r2) * 140 + q * -140).toFixed(2)}%)` });
   } };
 };
+const rowsOf = (text, size, weight, wd) => {
+  const c = (words.c = words.c || document.createElement('canvas').getContext('2d')); c.font = `${weight} ${size}px Inter`;
+  const sp = c.measureText(' ').width; let rows = 1, cur = 0;
+  for (const w of String(text).split(' ')) { const ww = c.measureText(w).width * .97; if (cur && cur + sp + ww > wd * 1.02) { rows++; cur = ww; } else cur += (cur ? sp : 0) + ww; }
+  return rows;
+};
+function textCol(parent, L, items, pic, top) {
+  const row = L === 'row', sq = L === 'square', pick = o => o.sz[row ? 0 : sq ? 2 : 1] * U;
+  const x = row && pic ? W * .05 : W * (row ? .12 : .07), wd = row ? (pic ? W * .29 : W * .76) : W * .86;
+  const hs = items.map(o => rowsOf(o.text, pick(o), o.weight, wd) * pick(o) * 1.07 + o.gap * U);
+  const total = hs.reduce((a, b) => a + b, 0) - items[items.length - 1].gap * U;
+  let y = row ? top + (H * .94 - top - total) / 2 : top;
+  if (SAFE) y = Math.max(y, SAFE.y0);
+  const lines = items.map((o, k) => {
+    const w = leftLine(parent, o.text, pick(o), o.weight, x, y, wd, o.opts || { accentLast: false });
+    if (o.color) w.line.style.color = o.color;
+    y += hs[k]; return w;
+  });
+  const end = y - items[items.length - 1].gap * U, asp = pic ? pic.h / pic.w : .5625, moving = !!(pic && pic.frames);
+  let geo = null;
+  if (pic && row) { const w = Math.min(W * .56, H * .84 / asp), h = w * asp; geo = { w, h, x: W * .93 - w, y: (top + H * .96 - h) / 2, from: 1 }; }
+  else if (pic && (sq || !moving)) { const w = Math.min(W * (sq ? .82 : .86), (H * .93 - end - 30 * U) / asp); geo = { w, h: w * asp, x: (W - w) / 2, y: end + 30 * U, from: 0 }; }
+  else if (pic) geo = { stack: true, region: [end + 34 * U, H * .93] };
+  return { lines, end, geo, x, wd };
+}
+const svgOf = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+const inkLayer = parent => { const v = svgOf('svg', { width: W, height: H }); v.style.cssText = 'position:absolute;left:0;top:0;overflow:visible;pointer-events:none'; parent.appendChild(v); return v; };
+const inkPath = (layer, color, wpx) => { const p = svgOf('path', { fill: 'none', stroke: color, 'stroke-width': wpx, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 1, 'stroke-dasharray': '1 1', 'stroke-dashoffset': 1, opacity: 0 }); layer.appendChild(p); return p; };
+const inkSet = (p, d, prog) => { if (p.__d !== d) { p.__d = d; p.setAttribute('d', d); } const o = prog > 0 ? '1' : '0', q = (1 - prog).toFixed(4); if (p.__o !== o) { p.__o = o; p.setAttribute('opacity', o); } if (p.__q !== q) { p.__q = q; p.setAttribute('stroke-dashoffset', q); } };
+const handCircle = (cx, cy, rx, ry, seed) => {
+  const pts = [];
+  for (let k = 0; k <= 44; k++) { const a = -2.4 + k / 44 * Math.PI * 2.2, w = 1 + .05 * Math.sin(3 * a + seed) + .035 * Math.sin(5 * a + seed * 2) + .07 * k / 44; pts.push((cx + Math.cos(a) * rx * w).toFixed(1) + ',' + (cy + Math.sin(a) * ry * w).toFixed(1)); }
+  return 'M' + pts.join(' L');
+};
+B['annotate'] = (sh, i) => {
+  const s = el('div', 'scene'); ground(s, i + 1);
+  const dur = sh.frames / FPS, L = lay(sh), row = L === 'row', sq = L === 'square';
+  const take = slotAsset(sh, 'take'), still0 = slotAsset(sh, 'image') || (take && !take.frames ? take : null);
+  const clicks = take && take.frames ? take.events.filter(e => e.kind === 'click' && e.label).filter((e, k, a) => a.findIndex(x => x.label === e.label) === k).slice(0, 3) : [];
+  let pic = still0;
+  if (take && take.frames) { const at = clicks.length ? Math.min(take.length, Math.max(...clicks.map(e => e.t)) + .5) : take.length; pic = { url: take.dir + '/' + takeAt(take, at).file, w: take.w, h: take.h }; }
+  const notes = slotList(sh, 'notes');
+  let marks = clicks.map(e => ({ x: e.x * take.w / take.vw, y: e.y * take.h / take.vh, label: e.label }));
+  if (!marks.length && pic) marks = [[.28, .34], [.66, .5], [.42, .72]].slice(0, notes.length).map(([fx, fy]) => ({ x: fx * pic.w, y: fy * pic.h, label: '' }));
+  marks = marks.map((m, k) => ({ ...m, label: notes[k] || m.label })).filter(m => m.label).sort((a, b) => row ? a.y - b.y : a.x - b.x);
+  const titleText = slotText(sh, 'title'), cs = sh.slots && sh.slots.claim, claimText = cs && typeof cs.text === 'string' ? cs.text : '';
+  const cl = ((F.credits || {}).claims || []).find(c => c.text === claimText), srcText = (cl && cl.source) || slotText(sh, 'source');
+  const x0 = W * (row ? .06 : .07), wd = W * (row ? .88 : .86), sz = (row ? 64 : sq ? 56 : 72) * U;
+  const y0 = Math.max(H * (row ? .09 : .075), SAFE ? SAFE.y0 : 0), yEnd = SAFE ? SAFE.y1 : H * .95;
+  const svgH = inkLayer(s);
+  const title = leftLine(s, titleText, sz, 800, x0, y0, wd, { accentLast: false });
+  let yy = y0 + rowsOf(titleText, sz, 800, wd) * sz * 1.07 + 12 * U, sub = null;
+  if (claimText && claimText !== titleText) { const ss = (row ? 32 : 34) * U; sub = leftLine(s, claimText, ss, 500, x0, yy, wd, { track: '-.01em', accentLast: false }); sub.line.style.color = 'var(--dim)'; yy += rowsOf(claimText, ss, 500, wd) * ss * 1.07 + 12 * U; } else yy += (row ? 32 : 34) * U * 1.07 + 12 * U;
+  const srcBox = srcText ? el('div', '', `position:absolute;left:${x0}px;width:${wd}px;bottom:${H - yEnd + 6 * U}px;display:flex;gap:${16 * U}px;align-items:flex-start;font-size:${23 * U}px;line-height:1.3;color:var(--dim)`) : null;
+  if (srcBox) { srcBox.appendChild(el('span', 'mono', 'flex:none;color:var(--accent);letter-spacing:.14em;text-transform:uppercase;font-weight:700', 'Source')); srcBox.appendChild(el('span', '', 'flex:1', esc(srcText.length > 150 ? srcText.slice(0, 147) + '...' : srcText))); s.appendChild(srcBox); }
+  const top = yy + 20 * U, bottom = yEnd - (srcBox ? 96 * U : 24 * U), asp = pic ? pic.h / pic.w : .5625, n = marks.length;
+  const bandH = !row && n ? 150 * U : 0, availH = Math.max(100 * U, bottom - top - bandH);
+  let cw = 0, ch = 0, cx = 0;
+  let cy = top;
+  if (pic) { if (row) { ch = Math.min(availH, W * .58 * asp); cw = ch / asp; cx = x0; } else { cw = W * (sq ? .8 : .88); ch = Math.max(100 * U, Math.min(availH, cw * asp * 1.45)); cx = (W - cw) / 2; cy = top + Math.max(0, availH - ch) * .45; } }
+  const card = pic ? stillCard(s, pic, cx, cy, cw, ch, 20) : null;
+  const base = pic ? Math.max(cw / pic.w, ch / pic.h) : 1;
+  let zz = 1, vx = pic ? pic.w / 2 : 0, vy = pic ? pic.h / 2 : 0;
+  if (pic && !row && marks.length) {
+    const xs = marks.map(m => m.x), ys = marks.map(m => m.y);
+    vx = (Math.min(...xs) + Math.max(...xs)) / 2; vy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  }
+  const svgA = inkLayer(s), lsz = (row ? 34 : sq ? 28 : 32) * U, lx = cx + cw + W * .05, lw = row ? Math.max(W * .2, Math.min(W * .93, SAFE ? SAFE.x1 : W) - lx) : cw / Math.max(1, n) - 18 * U;
+  const labs = marks.map((m, k) => {
+    const lh = rowsOf(m.label, lsz, 600, Math.max(60 * U, lw - lsz * 2)) * lsz * 1.25;
+    const px = row ? lx : cx + k * (cw / Math.max(1, n)), py = row ? cy + (k + .5) * ch / n - lh / 2 : cy + ch + 44 * U;
+    const d = el('div', '', `position:absolute;left:${px}px;top:${py}px;width:${lw}px;font-size:${lsz}px;font-weight:600;line-height:1.25;letter-spacing:-.01em`,
+      `<span style="display:inline-block;width:1.5em;height:1.5em;line-height:1.5em;border-radius:50%;background:var(--accent);color:#0b0b0e;text-align:center;font-size:.8em;font-weight:800;margin-right:.5em;vertical-align:.08em">${k + 1}</span>${esc(m.label)}`);
+    s.appendChild(d);
+    return { d, S: row ? [px - 16 * U, py + lh / 2] : [px + lsz * .8, py - 14 * U], circ: inkPath(svgA, F.style.accent, 6 * U), arr: inkPath(svgA, '#f4f4f6', 4 * U), head: inkPath(svgA, '#f4f4f6', 4 * U) };
+  });
+  const parts = titleText.split(' '), hlPhrase = slotText(sh, 'highlight') || (sh.params && sh.params.highlight) || '';
+  let want = hlPhrase ? hlSet(parts, hlPhrase) : new Set();
+  if (!want.size && parts.length) want = new Set([parts.reduce((a, b, k) => b.replace(/\W/g, '').length > parts[a].replace(/\W/g, '').length ? k : a, 0)]);
+  const hlA = [0, 1, 2].map(() => inkPath(svgH, hex(F.style.accent, .5), sz * .72)), hlB = [0, 1, 2].map(() => inkPath(svgH, hex(F.style.accent, .34), sz * .2));
+  return { root: s, cues: [{ t: 0, k: 'whoosh' }].concat(marks.map((_, k) => ({ t: 1 + k * .6, k: 'swish' }))), update(t) {
+    title.rise(t, -.05, .05); if (sub) sub.rise(t, .15, .04);
+    const segs = [], lf = title.line.offsetLeft, lt0 = title.line.offsetTop;
+    [...want].sort((a, b) => a - b).forEach(ix => { const m = title.spans[ix] && title.spans[ix].parentElement; if (!m) return; const last = segs[segs.length - 1];
+      if (last && Math.abs(last.top - m.offsetTop) < 4 && Math.abs(last.r - m.offsetLeft) < sz * .5) { last.r = m.offsetLeft + m.offsetWidth; last.top = m.offsetTop; } else segs.push({ l: m.offsetLeft, r: m.offsetLeft + m.offsetWidth, top: m.offsetTop, h: m.offsetHeight }); });
+    hlA.forEach((p, q) => { const g = segs[q]; if (!g) { inkSet(p, 'M0,0', 0); inkSet(hlB[q], 'M0,0', 0); return; }
+      const l = lf + g.l - sz * .08, r = lf + g.r - sz * .24, yc = lt0 + g.top + g.h * .5;
+      inkSet(p, `M${l.toFixed(1)},${(yc + sz * .03).toFixed(1)} L${r.toFixed(1)},${(yc - sz * .03).toFixed(1)}`, tw(t, .5 + q * .2, .5, expoOut));
+      inkSet(hlB[q], `M${(l + sz * .12).toFixed(1)},${(yc + sz * .22).toFixed(1)} L${(r - sz * .05).toFixed(1)},${(yc + sz * .19).toFixed(1)}`, tw(t, .65 + q * .2, .4, expoOut)); });
+    const z = 1.03 + .04 * tw(t, 0, dur, inOut2), e = spring(t - .05, 1.7, .85);
+    const sc = base * zz * z, ox = pic ? Math.min(0, Math.max(cw - pic.w * sc, cw / 2 - vx * sc)) : 0, oy = pic ? Math.min(0, Math.max(ch - pic.h * sc, ch / 2 - vy * sc)) : 0, rx = Math.max(54 * U, cw * .055) * Math.max(1, zz * .75), ry = rx * .62;
+    if (card) { set(card.img, { width: pic.w + 'px', height: pic.h + 'px', transform: `translate(${ox.toFixed(2)}px,${oy.toFixed(2)}px) scale(${sc.toFixed(5)})` }); set(card.c, { transform: `translateY(${((1 - e) * 70 * U).toFixed(2)}px)`, opacity: clamp01(e * 2).toFixed(3) }); }
+    if (srcBox) set(srcBox, { opacity: tw(t, .3, .5).toFixed(3) });
+    marks.forEach((m, k) => {
+      const o = labs[k], m0 = 1 + k * .6, qx = cx + ox + m.x * sc, qy = cy + oy + m.y * sc, boil = k * 1.7 + (Math.floor(t * 8) % 3) * .3;
+      inkSet(o.circ, handCircle(qx, qy, rx, ry, boil), tw(t, m0, .5, cubicOut));
+      const dx = o.S[0] - qx, dy = o.S[1] - qy, dist = Math.hypot(dx, dy) || 1, ex = qx + dx / dist * rx * 1.2, ey = qy + dy / dist * ry * 1.35;
+      const mx = (o.S[0] + ex) / 2 - dy / dist * dist * .16, my = (o.S[1] + ey) / 2 + dx / dist * dist * .16, pa = tw(t, m0 + .4, .35, cubicOut);
+      inkSet(o.arr, `M${o.S[0].toFixed(1)},${o.S[1].toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`, pa);
+      const ang = Math.atan2(ey - my, ex - mx), hl2 = 24 * U;
+      inkSet(o.head, `M${(ex - Math.cos(ang - .5) * hl2).toFixed(1)},${(ey - Math.sin(ang - .5) * hl2).toFixed(1)} L${ex.toFixed(1)},${ey.toFixed(1)} L${(ex - Math.cos(ang + .5) * hl2).toFixed(1)},${(ey - Math.sin(ang + .5) * hl2).toFixed(1)}`, tw(t, m0 + .72, .15));
+      const p = tw(t, m0 - .1, .4, expoOut);
+      set(o.d, { opacity: p.toFixed(3), transform: row ? `translateX(${((1 - p) * -24 * U).toFixed(2)}px)` : `translateY(${((1 - p) * 18 * U).toFixed(2)}px)` });
+    });
+  } };
+};
+B['kinetic'] = (sh, i) => {
+  const s = el('div', 'scene', 'background:var(--void)');
+  const dur = sh.frames / FPS, fx = fxOf(sh), raw = slotList(sh, 'lines').filter(Boolean), texts = raw.length ? raw : [slotText(sh, 'title') || ' '];
+  const found = texts.findIndex(x => x.includes('{}')), cyIdx = fx.cycle ? (found >= 0 ? found : texts.length - 1) : -1;
+  const hlIdx = fx.highlight ? texts.findIndex(x => hlSet(x.split(' '), fx.highlight).size) : -1;
+  const budget = Math.max(texts.length, Math.floor((dur - .3) / beat));
+  const u = texts.map((x, k) => k === cyIdx ? 4 : x.split(' ').length <= 2 ? 1 : 2), sum = () => u.reduce((a, b) => a + b, 0);
+  while (sum() > budget && u.some(v => v > 1)) u[u.findIndex(v => v > 1)]--;
+  for (let k = 0; sum() < budget && k < 64; k++) { const q = texts.length - 1 - k % texts.length; if (u[q] < 4) u[q]++; }
+  const unit = sum() * beat > dur ? dur / sum() : beat, st = [], en = [];
+  u.reduce((a, v, k) => { st[k] = a; en[k] = k === u.length - 1 ? dur + 1 : a + v * unit; return a + v * unit; }, 0);
+  const size = (PORTRAIT ? 215 : 190) * U, skin = [
+    { bg: '', css: '' },
+    { bg: F.style.accent, css: 'color:#0b0b0e;--ink:#0b0b0e;--accent:#ffffff' },
+    { bg: F.style.p1, css: 'color:#ffffff;--ink:#ffffff;--accent:#0b0b0e' }];
+  const groups = texts.map((tx, k) => {
+    const sk = skin[k === hlIdx || k === cyIdx ? 0 : k % 3], g = el('div', 'stage', `${sk.bg ? 'background:' + sk.bg + ';' : ''}${sk.css}`);
+    if (!sk.bg) ground(g, i + k);
+    const box = el('div', 'stage'); g.appendChild(box);
+    const plain = k !== hlIdx && k !== cyIdx, extra = k === cyIdx ? { cycle: fx.cycle, per: Math.max(.6, Math.min(1.1, (en[k] - st[k] - 1) / fx.cycle.length)) } : k === hlIdx ? { highlight: fx.highlight } : {};
+    const w = words(box, tx, size, 800, { accentLast: k === cyIdx || k === texts.length - 1, style: plain ? 'blur' : 'rise', ...extra });
+    w.line.style.top = (H / 2 - size * .56) + 'px';
+    const flash = el('div', 'stage', 'background:#fff;opacity:0'); g.appendChild(flash);
+    const cnt = el('div', 'mono', `position:absolute;right:${SAFE ? W - SAFE.x1 : W * .04}px;bottom:${SAFE ? H - SAFE.y1 : H * .04}px;font-size:${22 * U}px;letter-spacing:.1em;opacity:.7`, `${String(k + 1).padStart(2, '0')} / ${String(texts.length).padStart(2, '0')}`);
+    g.appendChild(cnt); s.appendChild(g);
+    return { g, box, w, flash };
+  });
+  return { root: s, cues: st.map((a, k) => ({ t: a, k: k === 0 ? 'hit' : 'cut' })), update(t) {
+    groups.forEach((o, k) => {
+      const on = t >= st[k] - 1e-6 && t < en[k]; set(o.g, { display: on ? 'block' : 'none' });
+      if (!on) return;
+      const lt = t - st[k], p = spring(lt, 3.4, .55), punch = lt >= beat ? .03 * (1 - tw(lt, beat, .2)) : 0;
+      set(o.box, { transform: `scale(${(lerp(1.45, 1, p) * (1 + .04 * tw(lt, 0, en[k] - st[k]) + punch)).toFixed(4)})` });
+      o.w.rise(lt, 0, .035);
+      set(o.flash, { opacity: (.45 * (1 - tw(lt, 0, 5 / FPS))).toFixed(3) });
+    });
+  } };
+};
+B['faq'] = (sh, i) => {
+  const n = ordinal(i, ['faq']), total = F.shots.filter(x => x.type === 'faq').length;
+  const s = el('div', 'scene'); ground(s, i + 2);
+  const dur = sh.frames / FPS, L = lay(sh), row = L === 'row', tall = !row;
+  const q = slotList(sh, 'questions')[n] || slotText(sh, 'title'), a = slotList(sh, 'answers')[n] || slotText(sh, 'sub');
+  const take = slotAsset(sh, 'take'), still = take && take.frames ? null : stillOf(take) || slotAsset(sh, 'image'), qEnd = Math.min(3, Math.max(1.3, dur * .36));
+  const box1 = el('div', 'stage'); s.appendChild(box1);
+  const bigSize = (tall ? 96 : 108) * U, num = el('div', '', `position:absolute;left:0;right:0;top:${H * (tall ? .18 : .15)}px;text-align:center;font-size:${(tall ? 190 : 210) * U}px;font-weight:800;letter-spacing:-.05em;line-height:1;color:transparent;-webkit-text-stroke:${2 * U}px var(--accent)`, 'Q' + (n + 1));
+  box1.appendChild(num);
+  const big = words(box1, q, bigSize, 800, { accentLast: true }); big.line.style.top = (H * (tall ? .4 : .46) - bigSize * .3) + 'px';
+  const prod = el('div', 'stage'); s.appendChild(prod);
+  const pic = take || still, kickY = Math.max(H * (tall ? .075 : .13), SAFE ? SAFE.y0 : 0);
+  const kick = el('div', 'label', `left:${row && pic ? W * .05 : tall ? W * .07 : W * .12}px;top:${kickY}px;font-size:${28 * U}px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)`, 'Q' + (n + 1) + ' / ' + total);
+  prod.appendChild(kick);
+  const col = textCol(prod, L, [{ text: q, sz: [44, 44, 40], weight: 600, gap: 26, color: 'var(--dim)', opts: { track: '-.01em', accentLast: false } }, { text: a, sz: [78, 80, 66], weight: 800, gap: 0 }], pic, kickY + 54 * U);
+  const shot = take && take.frames && col.geo ? productShot(prod, take, qEnd, dur - qEnd, col.geo) : null;
+  const sc = still && col.geo && col.geo.w ? stillCard(prod, still, col.geo.x, col.geo.y, col.geo.w, col.geo.h, 18) : null;
+  const dots = Array.from({ length: total }, (_, k) => el('div', '', `position:absolute;bottom:${(SAFE ? H - SAFE.y1 : H * .04) + 6 * U}px;left:${W / 2 + (k - (total - 1) / 2) * 36 * U - 7 * U}px;width:${14 * U}px;height:${14 * U}px;border-radius:99px;background:${k === n ? 'var(--accent)' : 'rgba(255,255,255,.22)'}`));
+  dots.forEach(d => s.appendChild(d));
+  return { root: s, cues: [{ t: 0, k: 'whoosh' }, { t: qEnd, k: 'boom' }].concat(shot ? shot.clicks.map(c => ({ t: c, k: 'click' })) : []), update(t) {
+    const one = t < qEnd + .05;
+    set(box1, { display: one ? 'block' : 'none' }); set(prod, { display: one ? 'none' : 'block' });
+    if (one) { const e = spring(t, 1.8, .7); set(num, { opacity: clamp01(e * 1.5).toFixed(3), transform: `translateY(${((1 - e) * 60 * U).toFixed(2)}px)` }); big.rise(t, .12, .07, qEnd - .3); return; }
+    set(kick, { opacity: tw(t, qEnd, .3).toFixed(3) });
+    col.lines[0].rise(t, qEnd, .03); col.lines[1].rise(t, qEnd + .18, .05);
+    if (shot) shot.update(t);
+    if (sc) { const e = spring(t - qEnd - .1, 1.7, .85); cover(sc.img, sc.a, sc.w, sc.h, 1.03 + .04 * tw(t, qEnd, dur - qEnd)); set(sc.c, { transform: `translateY(${((1 - e) * 60 * U).toFixed(2)}px)`, opacity: clamp01(e * 2).toFixed(3) }); }
+  } };
+};
+B['use-case'] = (sh, i) => {
+  const n = ordinal(i, ['use-case']), all = F.shots.filter(x => x.type === 'use-case');
+  const nameOf = (x, k) => (slotList(x, 'names')[k] || slotText(x, 'title')).replace(/\.$/, '');
+  const s = el('div', 'scene'); ground(s, i + n);
+  const dur = sh.frames / FPS, L = lay(sh), row = L === 'row';
+  const title = nameOf(sh, n), line = slotList(sh, 'lines')[n] || slotText(sh, 'sub');
+  const take = slotAsset(sh, 'take'), still = take && take.frames ? null : stillOf(take) || slotAsset(sh, 'image');
+  const px = W * (row ? .06 : .07), pw = W * (row ? .88 : .86), py = Math.max(H * .06, SAFE ? SAFE.y0 : 0), ph = (row ? 54 : 50) * U;
+  const rail = el('div', '', `position:absolute;left:${px}px;width:${pw}px;top:${py}px;height:${ph}px;display:flex;gap:${14 * U}px`);
+  const pills = all.map((x, k) => { const p = el('div', '', `position:relative;flex:1 1 0;min-width:0;height:${ph}px;line-height:${ph - 4 * U}px;border-radius:99px;border:${2 * U}px solid ${k === n ? 'var(--accent)' : 'rgba(255,255,255,.18)'};overflow:hidden;text-align:center;white-space:nowrap;text-overflow:ellipsis;padding:0 ${16 * U}px;font-size:${(row ? 26 : 23) * U}px;font-weight:600;color:var(--dim)`);
+    const fill = el('i', '', 'position:absolute;left:0;right:0;top:0;bottom:0;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)'), lab = el('span', '', 'position:relative', esc(nameOf(x, k)));
+    p.append(fill, lab); rail.appendChild(p); return { p, fill, lab, on: k === n }; });
+  s.appendChild(rail);
+  const pic = take || still, col = textCol(s, L, [{ text: title, sz: [88, 92, 74], weight: 800, gap: 22, opts: { accentLast: true } }, { text: line, sz: [38, 44, 34], weight: 500, gap: 0, color: 'var(--dim)', opts: { track: '-.01em', accentLast: false } }], pic, py + ph + 34 * U);
+  const shot = take && take.frames && col.geo ? productShot(s, take, .2, dur - .2, col.geo) : null;
+  const sc = still && col.geo && col.geo.w ? stillCard(s, still, col.geo.x, col.geo.y, col.geo.w, col.geo.h, 18) : null;
+  return { root: s, cues: [{ t: 0, k: 'whoosh' }].concat(shot ? shot.clicks.map(c => ({ t: c, k: 'click' })) : []), update(t) {
+    pills.forEach((o, k) => { const f = o.on ? tw(t, .2, .5, expoOut) : 0; set(o.fill, { transform: `scaleX(${f.toFixed(4)})` }); set(o.lab, { color: o.on && f > .5 ? '#0b0b0e' : o.on ? 'var(--ink)' : 'var(--dim)' });
+      const e = spring(t - k * .06, 2, .8); set(o.p, { opacity: clamp01(e * 2).toFixed(3), transform: `translateY(${((1 - e) * -20 * U).toFixed(2)}px)` }); });
+    col.lines[0].rise(t, 0, .06); col.lines[1].rise(t, .25, .035);
+    if (shot) shot.update(t);
+    if (sc) { const e = spring(t - .15, 1.7, .85); cover(sc.img, sc.a, sc.w, sc.h, 1.03 + .04 * tw(t, 0, dur)); set(sc.c, { transform: `translateY(${((1 - e) * 60 * U).toFixed(2)}px)`, opacity: clamp01(e * 2).toFixed(3) }); }
+  } };
+};
 B['step-card'] = (sh, i) => {
   const take = slotAsset(sh, 'take');
   const n = ordinal(i, ['step-card']) + 1;
