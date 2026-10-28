@@ -1,0 +1,137 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "screenshot-showcase",
+  "name": "Screenshot showcase",
+  "description": "A store screenshot set as a video: each feature's picture in a clean generic device frame with its caption above, one after another on a tinted ground, then all of them together in an overview. No store badges.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "screenshots",
+    "store",
+    "device",
+    "features"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [],
+    "lists": [
+      "features"
+    ]
+  },
+  "scenes": {
+    "shot": {
+      "type": "screenshot-frame",
+      "act": "Screens",
+      "label": "One picture in a device frame with its caption",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "row"
+        }
+      },
+      "slots": {
+        "take": {
+          "role": "item.take"
+        },
+        "title": {
+          "from": "item.title"
+        },
+        "sub": {
+          "from": "item.sub"
+        }
+      }
+    },
+    "overview": {
+      "type": "screenshot-overview",
+      "act": "Overview",
+      "label": "Every screen together in small device frames",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "row"
+        }
+      },
+      "slots": {
+        "title": {
+          "from": "info.copy.showcase_title",
+          "fallback_from": "info.product.name"
+        },
+        "stills": {
+          "role": "features.take",
+          "many": true
+        },
+        "names": {
+          "from": "info.features.title"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "ss20",
+      "label": "20-second set, four screens and the overview",
+      "seconds": 20,
+      "sequence": [
+        {
+          "scene": "shot",
+          "each": "info.features",
+          "limit": 4,
+          "per_item": {
+            "ideal": 2,
+            "min": 1
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "overview",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ss10",
+      "label": "10-second set, two screens and the overview",
+      "seconds": 10,
+      "sequence": [
+        {
+          "scene": "shot",
+          "each": "info.features",
+          "limit": 2,
+          "per_item": {
+            "ideal": 2,
+            "min": 1
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "overview",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

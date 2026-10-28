@@ -1,0 +1,97 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "chapter-transitions",
+  "name": "Chapter transitions",
+  "description": "Section dividers for a longer video: a numbered title card that wipes in with a shape in the kit's colours, holds, and wipes out to black. Three different wipes across the chapters (bars, an iris, a diagonal sweep); the chapter names come from the kit's copy, or from its feature titles.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "chapter",
+    "divider",
+    "transition",
+    "long-form"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [],
+    "lists": [
+      "features"
+    ]
+  },
+  "scenes": {
+    "set": {
+      "type": "transition",
+      "act": "Chapters",
+      "label": "Three numbered chapter cards, three wipes",
+      "params": {
+        "count": 3
+      },
+      "slots": {
+        "kicker": {
+          "text": "Chapter"
+        },
+        "names": {
+          "from": "info.copy.chapter_names",
+          "fallback_from": "info.features.title"
+        }
+      }
+    },
+    "one": {
+      "type": "transition",
+      "act": "Chapter",
+      "label": "One numbered chapter card",
+      "params": {
+        "count": 1
+      },
+      "slots": {
+        "kicker": {
+          "text": "Chapter"
+        },
+        "names": {
+          "from": "info.copy.chapter_names",
+          "fallback_from": "info.features.title"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "ct12",
+      "label": "12-second set, three chapters",
+      "seconds": 12,
+      "sequence": [
+        {
+          "scene": "set",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ct4",
+      "label": "4-second single chapter",
+      "seconds": 4,
+      "sequence": [
+        {
+          "scene": "one",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    }
+  ]
+}
