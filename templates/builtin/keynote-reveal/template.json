@@ -1,0 +1,124 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "keynote-reveal",
+  "name": "Keynote reveal",
+  "description": "Slow, dark and sure of itself: a few quiet lines of type one at a time, the product revealed on a lit plate under a slow camera, one feature per beat as a single word, the name, the end card. Restraint over effects.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": ["keynote", "launch", "premium", "reveal"],
+  "hosts": ["preview", "formcut", "formvfx"],
+  "aspects": ["16:9", "9:16", "1:1"],
+  "needs": {
+    "markers": [],
+    "roles": ["logo"],
+    "lists": ["features", "claims"]
+  },
+  "scenes": {
+    "lines": {
+      "type": "keynote-lines",
+      "act": "Setup",
+      "label": "Quiet lines of type, one at a time, the last in the accent",
+      "slots": {
+        "lines": {
+          "from": "info.copy.keynote_lines",
+          "fallback_from": "info.product.tagline",
+          "fallback": "Say it plainly."
+        }
+      }
+    },
+    "plate": {
+      "type": "lit-plate",
+      "act": "Reveal",
+      "label": "The product on a lit plate under a slow camera",
+      "slots": {
+        "take": {
+          "role": "opener-take"
+        },
+        "image": {
+          "role": "intro-image"
+        },
+        "lead": {
+          "from": "info.copy.meet",
+          "fallback": "Meet"
+        }
+      }
+    },
+    "word": {
+      "type": "keynote-word",
+      "act": "Features",
+      "label": "One feature, one word, a small line under it",
+      "slots": {
+        "title": {
+          "from": "item.title"
+        },
+        "sub": {
+          "from": "item.sub",
+          "fallback": ""
+        }
+      }
+    },
+    "name": {
+      "type": "keynote-lines",
+      "act": "Name",
+      "label": "The name, set large, tracking in",
+      "params": {
+        "style": "name"
+      },
+      "slots": {
+        "lines": {
+          "from": "info.product.name"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "kn60",
+      "label": "60-second keynote reveal",
+      "seconds": 60,
+      "sequence": [
+        { "scene": "lines", "timing": { "bars": 4 } },
+        { "scene": "plate", "timing": { "bars": 5 } },
+        { "scene": "word", "each": "info.features", "limit": 5, "per_item": { "ideal": 3, "min": 2 }, "timing": { "fit": "item" } },
+        { "scene": "name", "timing": { "bars": 2 } },
+        { "scene": "end", "timing": { "bars": 4 } }
+      ]
+    },
+    {
+      "id": "kn30",
+      "label": "30-second keynote reveal",
+      "seconds": 30,
+      "sequence": [
+        { "scene": "lines", "timing": { "bars": 3 } },
+        { "scene": "plate", "timing": { "bars": 3 } },
+        { "scene": "word", "each": "info.features", "limit": 3, "per_item": { "ideal": 2, "min": 2 }, "timing": { "fit": "item" } },
+        { "scene": "name", "timing": { "bars": 2 } },
+        { "scene": "end", "timing": { "bars": 1 } }
+      ]
+    }
+  ]
+}
