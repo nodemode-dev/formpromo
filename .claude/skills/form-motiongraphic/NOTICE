@@ -1,0 +1,96 @@
+form-motiongraphic (FormPromo edition)
+
+This skill pulls material from five open-source repositories, all under the MIT
+licence, into the owner's form-motiongraphic pack, and tailors it for FormPromo
+and the other Form family apps. The material belongs to its authors. Each
+repository's LICENSE file is kept unchanged beside its sub-skill.
+
+Sources, commits and copyright lines
+
+  lottiefiles/motion-design-skill
+    https://github.com/lottiefiles/motion-design-skill
+    commit f9a8a041b851 (2026-05-18)
+    MIT, Copyright (c) 2025 LottieFiles
+    License: sub-skills/lottie-motion-design/LICENSE
+
+  howseen-ai/claude-motion-design
+    https://github.com/howseen-ai/claude-motion-design
+    commit 3d90d349ef3f (2026-10-02)
+    MIT, Copyright (c) 2026 Howseen AI (Raphaël Aubry)
+    License: sub-skills/howseen-motion-design/LICENSE
+
+  Barty-Bart/motion-graphics
+    https://github.com/Barty-Bart/motion-graphics
+    commit 3d83d987d658 (2026-10-13)
+    MIT, Copyright (c) 2026 Bart
+    License: sub-skills/barty-motion-graphics/LICENSE
+    Used by: barty-motion-graphics, explainer-default, explainer-engaging,
+    explainer-high-energy, motion-broll, object-separation, sound-effects
+
+  charlie947/motion-graphics-skills
+    https://github.com/charlie947/motion-graphics-skills
+    commit 229022ebca76 (2026-10-11)
+    MIT, Copyright (c) 2026 Charlie Hills
+    License: sub-skills/charlie-motion-graphics/LICENSE
+    Used by: charlie-motion-graphics, brand-intake, motion-brief-writer,
+    motion-prompt-writer, reference-to-motion, motion-effects, launch-video,
+    apple-launch-film, vox-explainer, animated-chart, milestone-reveal,
+    title-sequence-3d, model-showdown, newsletter-promo, loop-cover, reel-export
+
+  haidrrrry/claude-remotion-skill
+    https://github.com/haidrrrry/claude-remotion-skill
+    commit 1dcbe5e3fc6c (2026-08-12)
+    MIT, Copyright (c) 2025 haidrrrry
+    License: sub-skills/remotion-motion-graphics/LICENSE
+
+The two owner skills that the original pack also merged, intro-ai-skillset and
+ui-ux-icons-skills, are the standalone skills beside this one in
+.claude/skills. They are not repeated here.
+
+What was changed
+
+  Tailored for FormPromo. The router (SKILL.md and sub-skills/motion-director)
+  was rewritten to route to FormPromo first: kits, templates, ./formpromo
+  commands and the MCP tools, with FormCut, FormVFX and FormEncoder as hosts,
+  driven by the formpromo-harness skill. Every upstream-derived sub-skill opens
+  with an In FormPromo section saying how its ideas map onto FormPromo and what
+  does not apply, and a few upstream lines carry an inline note where they
+  contradicted FormPromo's standing rules (no clicks, ticks, whooshes or swishes
+  in a mix; the owner's white cursor with drop shadow; sourced claims and
+  Illustrative data labels; one render or Chromium at a time). Upstream wording
+  is otherwise kept. The evaluations were rewritten.
+
+  Deduplicated. The pack's copies of the owner's intro-ai-skillset and
+  ui-ux-icons-skills material (their hubs, thirteen sub-skills, the catalogs,
+  templates, scripts, repository bundles and icon data) were left out, because
+  the standalone skills in this repository already carry them.
+
+  Earlier pack work, kept as recorded in provenance/source-map.md: Markdown was
+  text-cleaned (no em dash, no emoji, tag-shaped code moved to snippet files),
+  small upstream documents were merged, example trees were stored as text
+  bundles, the upstream sound files were concatenated into one bank, and README
+  GIFs and PNGs were re-encoded as H.264 MP4 and WebP. provenance/source-map.md
+  lists every file and its treatment, including tailored for FormPromo, routed to
+  the standalone skill and left out (media).
+
+Media kept
+
+  FormPromo's tree rule is that footage, music, stock and rendered output stay
+  out. The owner allowed royalty-free media in this skill as an exception, and
+  only media that a sub-skill reads was kept:
+
+  sound-effects/sfx/sfx-bank.ogg (109 sounds): CC0 1.0. Kenney, and Freesound
+    uploaders whose sounds are CC0, each credited in sfx/manifest.json and
+    references/sfx-library.md. Mixkit alternatives named there are downloaded at
+    runtime under the Mixkit licence and are never shipped.
+  motion-broll/engine/fonts (Geist, Geist Mono): SIL Open Font License 1.1,
+    Copyright (c) 2023 Vercel, in collaboration with basement.studio.
+    License: sub-skills/motion-broll/engine/fonts/OFL-Geist.txt
+  Demo clips and README art (MP4, WebP) of the Barty-Bart, charlie947,
+    howseen-ai and haidrrrry repositories: MIT, with the copyright lines above.
+
+  Nothing in this list is FormPromo output, and it does not change the rule for
+  anything else.
+
+The MIT licence text is in each repository's LICENSE file named above. Provided
+as is, without warranty of any kind.
