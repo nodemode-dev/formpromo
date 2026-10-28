@@ -3,7 +3,7 @@
   "format_version": 1,
   "id": "use-case-trio",
   "name": "Three ways to use it",
-  "description": "Three audiences or jobs, one after the other: a rail of all three names with the current one lit, its title, a short line and its take, then one closing line that ties them together and the end card. Names and lines come from the copy lists `use_titles` and `use_lines`, paired in order with the kit's first three features (the feature's own title and line stand in when a list is missing); the closing line is `use_close`.",
+  "description": "Three audiences or jobs, one after the other: a rail of all three names with the current one lit, its title, a short line and its take, then one closing line that ties them together and the end card. Names and lines come from the copy lists `use_titles` and `use_lines`, paired in order with the kit's first three features (the feature's own title and line stand in when a list is missing); the copy list `use_takes` names the take each job shows (the feature's own take stands in); the closing line is `use_close`.",
   "origin": "builtin",
   "version": "1.0.0",
   "wave": 5,
@@ -47,6 +47,14 @@
         },
         "take": {
           "role": "item.take"
+        },
+        "takes": {
+          "from": "info.copy.use_takes",
+          "fallback": ""
+        },
+        "stills": {
+          "role": "features.take",
+          "many": true
         },
         "names": {
           "from": "info.copy.use_titles"

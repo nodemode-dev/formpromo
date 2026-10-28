@@ -720,6 +720,48 @@ const handCircle = (cx, cy, rx, ry, seed) => {
   for (let k = 0; k <= 44; k++) { const a = -2.4 + k / 44 * Math.PI * 2.2, w = 1 + .05 * Math.sin(3 * a + seed) + .035 * Math.sin(5 * a + seed * 2) + .07 * k / 44; pts.push((cx + Math.cos(a) * rx * w).toFixed(1) + ',' + (cy + Math.sin(a) * ry * w).toFixed(1)); }
   return 'M' + pts.join(' L');
 };
+const camShot = (parent, take, t0, dur, g) => {
+  const cw = g.w, ch = g.h, base = Math.max(cw / take.w, ch / take.h), Z = Math.max(1, Math.min(g.zoom || 1.9, cw / (base * take.w * .45)));
+  const card = el('div', 'card', `left:${g.x}px;top:${g.y}px;width:${cw}px;height:${ch}px;border-radius:${(g.r || 20) * U}px;box-shadow:0 ${36 * U}px ${80 * U}px rgba(0,0,0,.62),0 0 0 ${3 * U}px rgba(255,255,255,.24)`);
+  const img = el('img', '', 'filter:brightness(1.3) contrast(1.05)'); card.appendChild(img); parent.appendChild(card);
+  const len = take.length, rate = Math.min(1.6, Math.max(1, len / dur)), start = Math.max(0, len - dur * rate);
+  const clicks = take.events.filter(e => e.kind === 'click' && e.t >= start && e.t <= start + dur * rate).map(e => ({ at: (e.t - start) / rate, x: e.x * take.w / take.vw, y: e.y * take.h / take.vh }));
+  const pts = clicks.length ? clicks : (g.points || [[.3, .3], [.7, .62]]).map((p, k) => ({ at: k ? dur - .3 : 0, x: take.w * p[0], y: take.h * p[1] }));
+  const plan = pts.map((c, k) => ({ at: k === 0 ? 0 : Math.max(.2, c.at - (clicks.length ? .35 : 0)), d: clicks.length ? .9 : Math.max(1, dur - .6), ...snapView(take, { x: c.x, y: c.y, z: Z }, cw, ch, base) }));
+  const cur = clicks.length ? el('img', '', 'position:absolute;pointer-events:none;z-index:5;left:0;top:0') : null;
+  if (cur) { src(cur, 'cursor.svg'); card.appendChild(cur); }
+  const from0 = clicks.length ? { x: Math.max(take.w * .05, clicks[0].x - take.w * .14), y: Math.min(take.h * .95, clicks[0].y + take.h * .1) } : null;
+  const curPos = lt => {
+    let from = from0, tF = Math.max(0, clicks[0].at - 1);
+    for (const c of clicks) {
+      const arr = Math.max(tF + .2, c.at - .12);
+      if (lt < arr) { const u = inOut2(clamp01((lt - tF) / (arr - tF))); return { x: lerp(from.x, c.x, u), y: lerp(from.y, c.y, u) }; }
+      from = c; tF = c.at + .1;
+      if (lt < tF) return c;
+    }
+    return from;
+  };
+  const press = lt => { let p = 1; for (const c of clicks) { const d = lt - c.at; if (d > -.07 && d < .22) p = Math.min(p, 1 - .16 * Math.sin(Math.PI * (d + .07) / .29)); } return p; };
+  return { card, clicks: clicks.map(c => t0 + c.at), update(t) {
+    const lt = t - t0, tt = Math.min(len, start + Math.max(0, lt) * rate);
+    src(img, take.dir + '/' + takeAt(take, tt).file);
+    const f0 = planAt(plan, lt), z = f0.z * (1 + .02 * Math.sin(lt * 1.1)), sc = base * z, vw = cw / sc, vh = ch / sc;
+    const x = Math.min(Math.max(f0.x - vw / 2, 0), take.w - vw), y = Math.min(Math.max(f0.y - vh / 2, 0), take.h - vh);
+    set(img, { width: take.w + 'px', height: take.h + 'px', transform: `scale(${sc.toFixed(5)}) translate(${(-x).toFixed(2)}px,${(-y).toFixed(2)}px)` });
+    const e = spring(lt, 1.7, .85);
+    set(card, { opacity: clamp01(e * 2).toFixed(3), transform: `translateY(${((1 - e) * 60 * U).toFixed(2)}px)` });
+    if (cur) {
+      const p = curPos(lt), th = Math.min(64 * U, 37 * U * Math.pow(z, .3)), bx = th * 676 / 545, hot = bx * 85 / 676;
+      set(cur, { width: bx.toFixed(2) + 'px', height: bx.toFixed(2) + 'px', left: ((p.x - x) * sc - hot).toFixed(2) + 'px', top: ((p.y - y) * sc - hot).toFixed(2) + 'px', transformOrigin: `${hot.toFixed(2)}px ${hot.toFixed(2)}px`, transform: `scale(${press(lt).toFixed(3)})`, opacity: clamp01(lt / .35).toFixed(3) });
+    }
+  } };
+};
+const takeBox = (L, endY, top, pad) => {
+  const z = SAFE || { x0: W * .05, x1: W * .95, y0: H * .05, y1: H * .95 }, y1 = z.y1 - pad;
+  if (L === 'row') { const x = W * .4, y = Math.max(top, z.y0), w = Math.min(W * .56, z.x1 - x); return { x, y, w, h: y1 - y }; }
+  const y = endY + 34 * U, w = Math.min(W * (L === 'square' ? .84 : .9), z.x1 - z.x0);
+  return { x: (W - w) / 2, y, w, h: Math.max(140 * U, y1 - y) };
+};
 B['annotate'] = (sh, i) => {
   const s = el('div', 'scene'); ground(s, i + 1);
   const dur = sh.frames / FPS, L = lay(sh), row = L === 'row', sq = L === 'square';
@@ -743,16 +785,17 @@ B['annotate'] = (sh, i) => {
   if (srcBox) { srcBox.appendChild(el('span', 'mono', 'flex:none;color:var(--accent);letter-spacing:.14em;text-transform:uppercase;font-weight:700', 'Source')); srcBox.appendChild(el('span', '', 'flex:1', esc(srcText.length > 150 ? srcText.slice(0, 147) + '...' : srcText))); s.appendChild(srcBox); }
   const top = yy + 20 * U, bottom = yEnd - (srcBox ? 96 * U : 24 * U), asp = pic ? pic.h / pic.w : .5625, n = marks.length;
   const bandH = !row && n ? 150 * U : 0, availH = Math.max(100 * U, bottom - top - bandH);
+  let bb = null;
+  if (pic && marks.length) { const xs = marks.map(m => m.x), ys = marks.map(m => m.y); bb = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; }
+  const needW = bb ? Math.min(pic.w, Math.max(pic.w * .3, bb.x1 - bb.x0 + pic.w * (row ? .14 : .2))) : pic ? pic.w : 1, needH = bb ? Math.min(pic.h, Math.max(pic.h * .3, bb.y1 - bb.y0 + pic.h * .2)) : pic ? pic.h : 1;
   let cw = 0, ch = 0, cx = 0;
   let cy = top;
-  if (pic) { if (row) { ch = Math.min(availH, W * .58 * asp); cw = ch / asp; cx = x0; } else { cw = W * (sq ? .8 : .88); ch = Math.max(100 * U, Math.min(availH, cw * asp * 1.45)); cx = (W - cw) / 2; cy = top + Math.max(0, availH - ch) * .45; } }
+  if (pic) { if (row) { cw = Math.min(W * .6, (SAFE ? SAFE.x1 : W * .94) - x0 - W * .22); ch = Math.min(availH, cw * .8, pic.h * cw / needW); cx = x0; cy = top + Math.max(0, availH - ch) * .3; } else { cw = W * (sq ? .8 : .88); ch = Math.max(100 * U, Math.min(availH, Math.max(cw * asp, pic.h * cw / needW))); cx = (W - cw) / 2; cy = top + Math.max(0, availH - ch) * .2; } }
   const card = pic ? stillCard(s, pic, cx, cy, cw, ch, 20) : null;
+  if (card) { card.img.style.filter = 'brightness(1.3) contrast(1.05)'; card.c.style.boxShadow = `0 ${36 * U}px ${80 * U}px rgba(0,0,0,.62),0 0 0 ${3 * U}px rgba(255,255,255,.24)`; }
   const base = pic ? Math.max(cw / pic.w, ch / pic.h) : 1;
-  let zz = 1, vx = pic ? pic.w / 2 : 0, vy = pic ? pic.h / 2 : 0;
-  if (pic && !row && marks.length) {
-    const xs = marks.map(m => m.x), ys = marks.map(m => m.y);
-    vx = (Math.min(...xs) + Math.max(...xs)) / 2; vy = (Math.min(...ys) + Math.max(...ys)) / 2;
-  }
+  let zz = bb ? Math.min(2.4, Math.max(1, Math.min(cw / (base * needW), ch / (base * needH)))) : 1, vx = pic ? pic.w / 2 : 0, vy = pic ? pic.h / 2 : 0;
+  if (bb) { vx = (bb.x0 + bb.x1) / 2; vy = (bb.y0 + bb.y1) / 2; }
   const svgA = inkLayer(s), lsz = (row ? 34 : sq ? 28 : 32) * U, lx = cx + cw + W * .05, lw = row ? Math.max(W * .2, Math.min(W * .93, SAFE ? SAFE.x1 : W) - lx) : cw / Math.max(1, n) - 18 * U;
   const labs = marks.map((m, k) => {
     const lh = rowsOf(m.label, lsz, 600, Math.max(60 * U, lw - lsz * 2)) * lsz * 1.25;
@@ -776,7 +819,7 @@ B['annotate'] = (sh, i) => {
       inkSet(p, `M${l.toFixed(1)},${(yc + sz * .03).toFixed(1)} L${r.toFixed(1)},${(yc - sz * .03).toFixed(1)}`, tw(t, .5 + q * .2, .5, expoOut));
       inkSet(hlB[q], `M${(l + sz * .12).toFixed(1)},${(yc + sz * .22).toFixed(1)} L${(r - sz * .05).toFixed(1)},${(yc + sz * .19).toFixed(1)}`, tw(t, .65 + q * .2, .4, expoOut)); });
     const z = 1.03 + .04 * tw(t, 0, dur, inOut2), e = spring(t - .05, 1.7, .85);
-    const sc = base * zz * z, ox = pic ? Math.min(0, Math.max(cw - pic.w * sc, cw / 2 - vx * sc)) : 0, oy = pic ? Math.min(0, Math.max(ch - pic.h * sc, ch / 2 - vy * sc)) : 0, rx = Math.max(54 * U, cw * .055) * Math.max(1, zz * .75), ry = rx * .62;
+    const sc = base * zz * z, ox = pic ? Math.min(0, Math.max(cw - pic.w * sc, cw / 2 - vx * sc)) : 0, oy = pic ? Math.min(0, Math.max(ch - pic.h * sc, ch / 2 - vy * sc)) : 0, rx = Math.max(50 * U, Math.min(110 * U, 58 * sc)), ry = rx * .62;
     if (card) { set(card.img, { width: pic.w + 'px', height: pic.h + 'px', transform: `translate(${ox.toFixed(2)}px,${oy.toFixed(2)}px) scale(${sc.toFixed(5)})` }); set(card.c, { transform: `translateY(${((1 - e) * 70 * U).toFixed(2)}px)`, opacity: clamp01(e * 2).toFixed(3) }); }
     if (srcBox) set(srcBox, { opacity: tw(t, .3, .5).toFixed(3) });
     marks.forEach((m, k) => {
@@ -792,9 +835,40 @@ B['annotate'] = (sh, i) => {
     });
   } };
 };
-B['kinetic'] = (sh, i) => {
+const kineticTakes = (sh, i) => {
   const s = el('div', 'scene', 'background:var(--void)');
-  const dur = sh.frames / FPS, fx = fxOf(sh), raw = slotList(sh, 'lines').filter(Boolean), texts = raw.length ? raw : [slotText(sh, 'title') || ' '];
+  const dur = sh.frames / FPS, L = lay(sh), row = L === 'row', sq = L === 'square', takes = slotAssets(sh, 'stills').filter(a => a.frames), names = slotList(sh, 'lines').filter(Boolean);
+  const n = Math.max(1, Math.min((sh.params || {}).max || 4, takes.length, Math.floor(dur / 1.1))), seg = dur / n, z = SAFE || { x0: W * .05, x1: W * .95, y0: H * .05, y1: H * .95 };
+  const skin = [{ bg: '', css: '' }, { bg: F.style.accent, css: 'color:#0b0b0e;--ink:#0b0b0e;--accent:#ffffff' }, { bg: F.style.p1, css: 'color:#ffffff;--ink:#ffffff;--accent:#0b0b0e' }];
+  const size = (row ? 120 : sq ? 104 : 124) * U, topY = Math.max(z.y0, H * .05);
+  const groups = Array.from({ length: n }, (_, k) => {
+    const sk = skin[k % 3], g = el('div', 'stage', `${sk.bg ? 'background:' + sk.bg + ';' : ''}${sk.css}`);
+    if (!sk.bg) ground(g, i + k);
+    const box = el('div', 'stage'); g.appendChild(box);
+    const w = words(box, names[k] || ' ', size, 800, { accentLast: false });
+    w.line.style.top = topY + 'px';
+    const cy = topY + size * 1.25, gx = row ? W * .12 : W * (sq ? .1 : .06), gw = row ? W * .76 : W * (sq ? .8 : .88), gh = z.y1 - cy - 24 * U;
+    const shot = takes[k] ? camShot(box, takes[k], k * seg + .12, seg - .12, { x: gx, y: cy, w: gw, h: gh, zoom: 1.8, r: 18 }) : null;
+    const flash = el('div', 'stage', 'background:#fff;opacity:0'); g.appendChild(flash);
+    s.appendChild(g);
+    return { g, box, w, shot, flash };
+  });
+  return { root: s, cues: groups.map((_, k) => ({ t: k * seg, k: k === 0 ? 'hit' : 'cut' })), update(t) {
+    groups.forEach((o, k) => {
+      const on = t >= k * seg - 1e-6 && t < (k + 1) * seg; set(o.g, { display: on ? 'block' : 'none' });
+      if (!on) return;
+      const lt = t - k * seg, p = spring(lt, 3.4, .6);
+      set(o.box, { transform: `scale(${(lerp(1.18, 1, p) * (1 + .03 * tw(lt, 0, seg))).toFixed(4)})` });
+      o.w.rise(lt, 0, .035);
+      if (o.shot) o.shot.update(t);
+      set(o.flash, { opacity: (.4 * (1 - tw(lt, 0, 5 / FPS))).toFixed(3) });
+    });
+  } };
+};
+B['kinetic'] = (sh, i) => {
+  if ((sh.params || {}).takes) return kineticTakes(sh, i);
+  const s = el('div', 'scene', 'background:var(--void)');
+  const dur = sh.frames / FPS, fx = fxOf(sh), raw0 = slotList(sh, 'lines').filter(Boolean), raw = (sh.params || {}).split && raw0.length === 1 ? raw0[0].split(/\s*[,;.]\s*/).filter(Boolean).map(x => x.charAt(0).toUpperCase() + x.slice(1) + '.') : raw0, texts = raw.length ? raw : [slotText(sh, 'title') || ' '];
   const found = texts.findIndex(x => x.includes('{}')), cyIdx = fx.cycle ? (found >= 0 ? found : texts.length - 1) : -1;
   const hlIdx = fx.highlight ? texts.findIndex(x => hlSet(x.split(' '), fx.highlight).size) : -1;
   const budget = Math.max(texts.length, Math.floor((dur - .3) / beat));
@@ -812,8 +886,11 @@ B['kinetic'] = (sh, i) => {
     if (!sk.bg) ground(g, i + k);
     const box = el('div', 'stage'); g.appendChild(box);
     const plain = k !== hlIdx && k !== cyIdx, extra = k === cyIdx ? { cycle: fx.cycle, per: Math.max(.6, Math.min(1.1, (en[k] - st[k] - 1) / fx.cycle.length)) } : k === hlIdx ? { highlight: fx.highlight } : {};
-    const w = words(box, tx, size, 800, { accentLast: k === cyIdx || k === texts.length - 1, style: plain ? 'blur' : 'rise', ...extra });
-    w.line.style.top = (H / 2 - size * .56) + 'px';
+    const room = Math.min(W * (PORTRAIT ? .86 : .84), SAFE ? (SAFE.x1 - SAFE.x0) * .96 : 1e9), maxH = (SAFE ? SAFE.y1 - SAFE.y0 : H * .9) * .6;
+    const full = k === cyIdx ? tx.replace('{}', fx.cycle.reduce((a, b) => b.length > a.length ? b : a, '')) : tx;
+    let sz = size; while (sz > 60 * U && rowsOf(full, sz, 800, room) * sz * 1.05 > maxH) sz *= .94;
+    const w = words(box, tx, sz, 800, { accentLast: k === cyIdx || k === texts.length - 1, style: plain ? 'blur' : 'rise', ...extra });
+    w.line.style.top = (H / 2 - sz * .56) + 'px';
     const flash = el('div', 'stage', 'background:#fff;opacity:0'); g.appendChild(flash);
     const cnt = el('div', 'mono', `position:absolute;right:${SAFE ? W - SAFE.x1 : W * .04}px;bottom:${SAFE ? H - SAFE.y1 : H * .04}px;font-size:${22 * U}px;letter-spacing:.1em;opacity:.7`, `${String(k + 1).padStart(2, '0')} / ${String(texts.length).padStart(2, '0')}`);
     g.appendChild(cnt); s.appendChild(g);
@@ -824,7 +901,7 @@ B['kinetic'] = (sh, i) => {
       const on = t >= st[k] - 1e-6 && t < en[k]; set(o.g, { display: on ? 'block' : 'none' });
       if (!on) return;
       const lt = t - st[k], p = spring(lt, 3.4, .55), punch = lt >= beat ? .03 * (1 - tw(lt, beat, .2)) : 0;
-      set(o.box, { transform: `scale(${(lerp(1.45, 1, p) * (1 + .04 * tw(lt, 0, en[k] - st[k]) + punch)).toFixed(4)})` });
+      set(o.box, { transform: `scale(${(lerp(1.22, 1, p) * (1 + .04 * tw(lt, 0, en[k] - st[k]) + punch)).toFixed(4)})` });
       o.w.rise(lt, 0, .035);
       set(o.flash, { opacity: (.45 * (1 - tw(lt, 0, 5 / FPS))).toFixed(3) });
     });
@@ -844,9 +921,10 @@ B['faq'] = (sh, i) => {
   const pic = take || still, kickY = Math.max(H * (tall ? .075 : .13), SAFE ? SAFE.y0 : 0);
   const kick = el('div', 'label', `left:${row && pic ? W * .05 : tall ? W * .07 : W * .12}px;top:${kickY}px;font-size:${28 * U}px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)`, 'Q' + (n + 1) + ' / ' + total);
   prod.appendChild(kick);
-  const col = textCol(prod, L, [{ text: q, sz: [44, 44, 40], weight: 600, gap: 26, color: 'var(--dim)', opts: { track: '-.01em', accentLast: false } }, { text: a, sz: [78, 80, 66], weight: 800, gap: 0 }], pic, kickY + 54 * U);
-  const shot = take && take.frames && col.geo ? productShot(prod, take, qEnd, dur - qEnd, col.geo) : null;
-  const sc = still && col.geo && col.geo.w ? stillCard(prod, still, col.geo.x, col.geo.y, col.geo.w, col.geo.h, 18) : null;
+  const col = textCol(prod, L, [{ text: q, sz: [40, 44, 40], weight: 600, gap: 24, color: 'var(--dim)', opts: { track: '-.01em', accentLast: false } }, { text: a, sz: [66, 78, 64], weight: 800, gap: 0 }], pic, kickY + 54 * U);
+  const geo = pic ? takeBox(L, col.end, kickY, 76 * U) : null;
+  const shot = take && take.frames && geo ? camShot(prod, take, qEnd, dur - qEnd, geo) : null;
+  const sc = still && geo ? stillCard(prod, still, geo.x, geo.y, geo.w, geo.h, 18) : null;
   const dots = Array.from({ length: total }, (_, k) => el('div', '', `position:absolute;bottom:${(SAFE ? H - SAFE.y1 : H * .04) + 6 * U}px;left:${W / 2 + (k - (total - 1) / 2) * 36 * U - 7 * U}px;width:${14 * U}px;height:${14 * U}px;border-radius:99px;background:${k === n ? 'var(--accent)' : 'rgba(255,255,255,.22)'}`));
   dots.forEach(d => s.appendChild(d));
   return { root: s, cues: [{ t: 0, k: 'whoosh' }, { t: qEnd, k: 'boom' }].concat(shot ? shot.clicks.map(c => ({ t: c, k: 'click' })) : []), update(t) {
@@ -860,23 +938,34 @@ B['faq'] = (sh, i) => {
   } };
 };
 B['use-case'] = (sh, i) => {
-  const n = ordinal(i, ['use-case']), all = F.shots.filter(x => x.type === 'use-case');
+  const n = ordinal(i, ['use-case']), all = F.shots.filter(x => x.type === 'use-case'), steps = (sh.params || {}).style === 'steps';
   const nameOf = (x, k) => (slotList(x, 'names')[k] || slotText(x, 'title')).replace(/\.$/, '');
   const s = el('div', 'scene'); ground(s, i + n);
   const dur = sh.frames / FPS, L = lay(sh), row = L === 'row';
-  const title = nameOf(sh, n), line = slotList(sh, 'lines')[n] || slotText(sh, 'sub');
-  const take = slotAsset(sh, 'take'), still = take && take.frames ? null : stillOf(take) || slotAsset(sh, 'image');
-  const px = W * (row ? .06 : .07), pw = W * (row ? .88 : .86), py = Math.max(H * .06, SAFE ? SAFE.y0 : 0), ph = (row ? 54 : 50) * U;
-  const rail = el('div', '', `position:absolute;left:${px}px;width:${pw}px;top:${py}px;height:${ph}px;display:flex;gap:${14 * U}px`);
-  const pills = all.map((x, k) => { const p = el('div', '', `position:relative;flex:1 1 0;min-width:0;height:${ph}px;line-height:${ph - 4 * U}px;border-radius:99px;border:${2 * U}px solid ${k === n ? 'var(--accent)' : 'rgba(255,255,255,.18)'};overflow:hidden;text-align:center;white-space:nowrap;text-overflow:ellipsis;padding:0 ${16 * U}px;font-size:${(row ? 26 : 23) * U}px;font-weight:600;color:var(--dim)`);
-    const fill = el('i', '', 'position:absolute;left:0;right:0;top:0;bottom:0;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)'), lab = el('span', '', 'position:relative', esc(nameOf(x, k)));
-    p.append(fill, lab); rail.appendChild(p); return { p, fill, lab, on: k === n }; });
-  s.appendChild(rail);
-  const pic = take || still, col = textCol(s, L, [{ text: title, sz: [88, 92, 74], weight: 800, gap: 22, opts: { accentLast: true } }, { text: line, sz: [38, 44, 34], weight: 500, gap: 0, color: 'var(--dim)', opts: { track: '-.01em', accentLast: false } }], pic, py + ph + 34 * U);
-  const shot = take && take.frames && col.geo ? productShot(s, take, .2, dur - .2, col.geo) : null;
-  const sc = still && col.geo && col.geo.w ? stillCard(s, still, col.geo.x, col.geo.y, col.geo.w, col.geo.h, 18) : null;
+  const title = steps ? slotText(sh, 'title') : nameOf(sh, n), line = steps ? slotText(sh, 'sub') : slotList(sh, 'lines')[n] || slotText(sh, 'sub');
+  const tid = slotList(sh, 'takes')[n], own = tid && F.assets[tid] && F.assets[tid].frames ? F.assets[tid] : null;
+  const take = own || slotAsset(sh, 'take'), still = take && take.frames ? null : stillOf(take) || slotAsset(sh, 'image');
+  const px = W * (row ? .06 : .07), pw = W * (row ? .88 : .86), py = Math.max(H * .06, SAFE ? SAFE.y0 : 0), ph = steps ? (row ? 104 : 96) * U : (row ? 66 : 60) * U;
+  let pills = [];
+  if (steps) {
+    const badge = el('div', '', `position:absolute;left:${px}px;top:${py}px;width:${ph}px;height:${ph}px;border-radius:${ph * .3}px;background:var(--accent);color:#0b0b0e;text-align:center;line-height:${ph}px;font-size:${ph * .62}px;font-weight:800;letter-spacing:-.04em`, String(n + 1));
+    const of = el('div', 'mono', `position:absolute;left:${px + ph + 22 * U}px;top:${py}px;height:${ph}px;display:flex;align-items:center;font-size:${28 * U}px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)`, `Step ${n + 1} of ${all.length}`);
+    s.append(badge, of); pills = [{ badge, of }];
+  } else {
+    const rail = el('div', '', `position:absolute;left:${px}px;width:${pw}px;top:${py}px;height:${ph}px;display:flex;gap:${14 * U}px`);
+    pills = all.map((x, k) => { const p = el('div', '', `position:relative;flex:1 1 0;min-width:0;height:${ph}px;line-height:${ph - 4 * U}px;border-radius:99px;border:${2 * U}px solid ${k === n ? 'var(--accent)' : 'rgba(255,255,255,.22)'};overflow:hidden;text-align:center;white-space:nowrap;text-overflow:ellipsis;padding:0 ${14 * U}px;font-size:${(row ? 30 : 26) * U}px;font-weight:600;color:var(--dim)`);
+      const fill = el('i', '', 'position:absolute;left:0;right:0;top:0;bottom:0;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)'), lab = el('span', '', 'position:relative', esc(nameOf(x, k)));
+      p.append(fill, lab); rail.appendChild(p); return { p, fill, lab, on: k === n }; });
+    s.appendChild(rail);
+  }
+  const pic = take || still, col = textCol(s, L, [{ text: title, sz: [steps ? 84 : 80, 92, 74], weight: 800, gap: 22, opts: { accentLast: true } }, { text: line || ' ', sz: [38, 44, 36], weight: 500, gap: 0, color: 'var(--dim)', opts: { track: '-.01em', accentLast: false } }], pic, py + ph + 34 * U);
+  const geo = pic ? takeBox(L, col.end, py + ph + 34 * U, 40 * U) : null;
+  const shot = take && take.frames && geo ? camShot(s, take, .2, dur - .2, { ...geo, zoom: 1.9 }) : null;
+  const sc = still && geo ? stillCard(s, still, geo.x, geo.y, geo.w, geo.h, 18) : null;
   return { root: s, cues: [{ t: 0, k: 'whoosh' }].concat(shot ? shot.clicks.map(c => ({ t: c, k: 'click' })) : []), update(t) {
-    pills.forEach((o, k) => { const f = o.on ? tw(t, .2, .5, expoOut) : 0; set(o.fill, { transform: `scaleX(${f.toFixed(4)})` }); set(o.lab, { color: o.on && f > .5 ? '#0b0b0e' : o.on ? 'var(--ink)' : 'var(--dim)' });
+    pills.forEach((o, k) => {
+      if (o.badge) { const e = spring(t, 2, .7); set(o.badge, { opacity: clamp01(e * 2).toFixed(3), transform: `scale(${lerp(.6, 1, e).toFixed(4)})` }); set(o.of, { opacity: tw(t, .15, .3).toFixed(3) }); return; }
+      const f = o.on ? tw(t, .2, .5, expoOut) : 0; set(o.fill, { transform: `scaleX(${f.toFixed(4)})` }); set(o.lab, { color: o.on && f > .5 ? '#0b0b0e' : o.on ? 'var(--ink)' : 'var(--dim)' });
       const e = spring(t - k * .06, 2, .8); set(o.p, { opacity: clamp01(e * 2).toFixed(3), transform: `translateY(${((1 - e) * -20 * U).toFixed(2)}px)` }); });
     col.lines[0].rise(t, 0, .06); col.lines[1].rise(t, .25, .035);
     if (shot) shot.update(t);

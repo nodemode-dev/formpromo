@@ -35,11 +35,14 @@
   },
   "scenes": {
     "pain": {
-      "type": "statement",
+      "type": "kinetic",
       "act": "Problem",
-      "label": "The pain, stated plainly",
+      "label": "The pain, one clause at a time",
+      "params": {
+        "split": true
+      },
       "slots": {
-        "text": {
+        "lines": {
           "claim": "pain"
         },
         "highlight": {
@@ -74,9 +77,12 @@
       }
     },
     "step": {
-      "type": "step-card",
+      "type": "use-case",
       "act": "Solution",
-      "label": "One numbered step beside its take",
+      "label": "One numbered step beside its take, zoomed to what it does",
+      "params": {
+        "style": "steps"
+      },
       "slots": {
         "title": {
           "from": "item.title"
