@@ -10,7 +10,7 @@ from .program import Recorder
 PEER = Peer("formvfx", "FormVFX", 8250, "x-formvfx-local", [
     lambda: Path(os.environ.get("FORMVFX_DATA_DIR") or Path.home() / "Formvfx") / "engine.json",
 ])
-ORDER = ("music", "base", "inset", "line", "title")
+ORDER = ("music", "base", "bars", "inset", "line", "title", "caption")
 ASK_SECONDS = 240
 
 
@@ -95,7 +95,7 @@ class FormVFX(Output):
         cache = kit_folder / "builds" / "media"
         W, H, fps = doc["width"], doc["height"], doc["fps"]
         palette = (doc.get("style") or {}).get("palette") or {}
-        files, notes = {}, []
+        files, notes = {}, list(layout["notes"])
         for layer in layout["layers"]:
             ref = layer.get("asset")
             if ref and ref not in files:
@@ -122,12 +122,21 @@ class FormVFX(Output):
         layers = sorted(layout["layers"], key=lambda l: ORDER.index(l["lane"]))
         for n, layer in enumerate(layers):
             start, end = round(layer["start"], 4), round(layer["start"] + layer["duration"], 4)
-            if layer["kind"] == "text":
+            if layer["kind"] == "shape":
+                colour = palette.get("accent") or "#ff4f7a"
+                look = {"fill": colour} if layer["tone"] == "accent" else {"fill": palette.get("surface") or "#19151d", "stroke": colour, "strokeWidth": max(2, round(short / 270, 1))}
+                if layer.get("target"):
+                    look = {"fill": palette.get("surface") or "#19151d", "stroke": colour, "strokeWidth": max(2, round(short / 270, 1))}
+                made_layer = ex("layer.newShape", {"kind": "rect", "name": f"{layer['shot']} {layer['slot']}", "size": [round(layer["w"] / 100 * W, 1), round(layer["h"] / 100 * H, 1)],
+                                                   "position": [round(W / 2 + layer["x"] / 100 * W, 1), round(H / 2 + layer["y"] / 100 * H, 1)], **look})["layer"]
+                ex("layer.timing", {"layers": [made_layer], "in": start, "out": end})
+                local = 0.0
+            elif layer["kind"] == "text":
                 size = round(layer["size"] / 100 * short, 1)
                 cx, cy = W / 2 + layer["x"] / 100 * W, H / 2 + layer["y"] / 100 * H
                 made_layer = ex("layer.newText", {"text": layer["text"], "name": f"{layer['shot']} {layer['slot']}", "size": size,
                                                   "box": [round(cx - 0.43 * W, 1), round(cy - 0.7 * size, 1), round(0.86 * W, 1), round(4 * size, 1)],
-                                                  "fill": {"dim": palette.get("dim") or "#8b8b96", "mono": "#e2e2e8"}.get(layer.get("tone"), palette.get("text") or "#ffffff"),
+                                                  "fill": {"dim": palette.get("dim") or "#8b8b96", "mono": "#e2e2e8", "accent": palette.get("accent") or "#ff4f7a"}.get(layer.get("tone"), palette.get("text") or "#ffffff"),
                                                   "justify": "center", "fauxBold": layer["lane"] == "title",
                                                   **({"tracking": 80} if layer.get("tone") == "mono" else {})})["layer"]
                 ex("layer.timing", {"layers": [made_layer], "in": start, "out": end})
@@ -138,7 +147,7 @@ class FormVFX(Output):
                         ex("prop.addKey", {"layer": made_layer, "path": "text/sourceText", "time": round(start + i / fps, 4), "value": text[:i]})
                 elif layer.get("rise") is not None:
                     self._rise(ex, made_layer, start, layer["rise"], layer["duration"], size * .6)
-                if not layer.get("claim"):
+                if not layer.get("claim") and not layer.get("fixed"):
                     controls.append((made_layer, f"{layer['shot']} {layer['slot']}"))
             else:
                 item = items.get(layer["asset"])
