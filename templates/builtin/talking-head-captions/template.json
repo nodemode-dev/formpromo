@@ -3,7 +3,7 @@
   "format_version": 1,
   "id": "talking-head-captions",
   "name": "Talking head with captions",
-  "description": "A person talking to camera, full frame, with the word-synced captions big and centred, a name lower third that slides in and out, and b-roll takes cut in over the voice (on the bed's markers when it has them, else on bar lines). With no speaker video it shows a still and the Example text tag.",
+  "description": "A person talking to camera, full frame, with the word-synced captions big and centred, a name lower third that slides in and out, and b-roll takes cut in over the voice (on the bed's markers when it has them, else on bar lines). With no speaker video it shows a lit stand-in picture, labelled as one, with example captions and the Example text tag.",
   "origin": "builtin",
   "version": "1.0.0",
   "wave": 5,
@@ -38,8 +38,7 @@
       "label": "The speaker full frame, captions, a name lower third, b-roll cut-ins",
       "slots": {
         "speaker": {
-          "role": "speaker",
-          "fallback_role": "backdrop"
+          "role": "speaker"
         },
         "name": {
           "from": "info.copy.speaker_name",
@@ -47,7 +46,7 @@
         },
         "role": {
           "from": "info.copy.speaker_role",
-          "fallback": ""
+          "fallback": "Role or title"
         },
         "lines": {
           "from": "info.copy.speaker_lines",

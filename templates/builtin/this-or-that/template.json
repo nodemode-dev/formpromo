@@ -59,12 +59,20 @@
           "fallback": "Which would you pick?"
         },
         "left": {
-          "role": "choice-a",
-          "fallback_role": "compare-a"
+          "role": "choice-a"
         },
         "right": {
-          "role": "choice-b",
-          "fallback_role": "compare-b"
+          "role": "choice-b"
+        },
+        "pics": {
+          "role": "features.take",
+          "many": true
+        },
+        "cleft": {
+          "role": "compare-a"
+        },
+        "cright": {
+          "role": "compare-b"
         },
         "left_label": {
           "from": "info.copy.choice_a",
