@@ -202,7 +202,7 @@ Cuts: cl16 (16-second countdown to launch, 16 s), cl12 (12-second countdown to l
 
 Needs: markers none; roles logo; lists claims.
 
-Scenes: `count5` (countdown-beat), `count3` (countdown-beat), `reveal` (lit-plate), `line` (headline), `reveal_line` (lit-plate), `when` (event-card), `end` (end-card).
+Scenes: `count5` (countdown-beat), `count3` (countdown-beat), `reveal` (lit-plate), `line` (headline), `reveal_line` (lit-plate), `when` (keynote-word), `end` (end-card).
 
 ## cover-loop · Cover loop
 
