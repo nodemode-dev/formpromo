@@ -24,11 +24,28 @@ export interface Asset {
 export type ClaimStatus = 'verified' | 'check' | 'cut';
 export type SourceKind = 'doc' | 'url' | 'code' | 'measurement' | 'recording' | 'owner';
 
+export type Evidence = 'measured' | 'target' | 'sample';
+
+export interface ChartPoint {
+  label: string;
+  value: number;
+  shown?: string;
+}
+
+export interface ChartData {
+  title?: string;
+  unit?: string;
+  points: ChartPoint[];
+}
+
 export interface Claim {
   id: string;
   text: string;
   source: { kind: SourceKind; ref: string; note?: string };
   status: ClaimStatus;
+  drafted?: boolean;
+  evidence?: Evidence;
+  data?: ChartData;
 }
 
 export interface FeatureCut {
@@ -59,11 +76,14 @@ export interface Info {
   cta?: { text: string; url?: string };
 }
 
+export type MotionProfile = 'calm' | 'crisp' | 'lively';
+export type SafePreset = 'feed' | 'stories' | 'youtube' | 'app-store';
+
 export interface Style {
   palette: Record<string, string>;
   type: { display: string; body?: string; mono?: string };
-  motion?: { character?: 'calm' | 'steady' | 'punchy'; max_speed?: number; dissolve_frames?: number };
-  safe_area?: { x?: number; y?: number };
+  motion?: { character?: 'calm' | 'steady' | 'punchy'; profile?: MotionProfile; max_speed?: number; dissolve_frames?: number };
+  safe_area?: { x?: number; y?: number; preset?: SafePreset };
 }
 
 export interface Bed {

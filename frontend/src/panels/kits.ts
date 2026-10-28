@@ -2,7 +2,7 @@ import '../styles/p-kits.css';
 import { RpcFailure } from '../engine/client';
 import { LICENCE_PRESETS } from '../engine/catalog';
 import type { State } from '../engine/store';
-import { ASPECTS, type Asset, type AssetKind, type Kit, type KitCheck, type Target, type Track } from '../engine/types';
+import { ASPECTS, type Asset, type AssetKind, type ChartData, type Claim, type Evidence, type Kit, type KitCheck, type MotionProfile, type SafePreset, type Target, type Track } from '../engine/types';
 import { el, escapeHtml, patchList, q, qa, setAttr, setClass, setDisabled, setHidden, setHtml, setText, setTitle, setValue, syncOptions } from '../ui/dom';
 import { attachDropzone, filePicker, type DroppedFile } from '../ui/dropzone';
 import type { PanelDescriptor } from '../ui/panel';
@@ -14,6 +14,38 @@ const KIND_ICON: Record<AssetKind, string> = { image: 'image', video: 'video', a
 const ROLE = /^[a-z][a-z0-9-]{0,31}$/;
 const REF = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 const KIT_ID = /^[a-z][a-z0-9-]{0,31}$/;
+const PROFILE_HINT: Record<string, string> = {
+  '': 'Not set: the style feeling or character decides, crisp when neither is set',
+  calm: 'Slower arrivals on a soft tail, no overshoot, short travel',
+  crisp: 'The film\'s own timing; how films moved before profiles',
+  lively: 'Quicker arrivals, tight stagger, a visible overshoot',
+};
+const ZONE_HINT: Record<string, string> = {
+  '': 'Not set: only the x and y margins of the style apply',
+  feed: 'Even margins for a post in a feed',
+  stories: 'Top and bottom kept clear of the name bar and reply box',
+  youtube: 'Bottom kept clear of the player controls',
+  'app-store': 'Margins for an App Store preview',
+};
+const EVIDENCE = new Set<string>(['measured', 'target', 'sample']);
+
+function pointsText(d?: ChartData): string {
+  return (d?.points ?? []).map((p) => [p.label, String(p.value), p.shown ?? ''].filter((x, i) => i < 2 || x).join(' | ')).join('\n');
+}
+
+function parsePoints(text: string): ChartData['points'] | string {
+  const out: ChartData['points'] = [];
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (!line) continue;
+    const parts = line.split('|').map((s) => s.trim());
+    const value = Number(parts[1]);
+    if (!parts[0] || parts[1] === undefined || parts[1] === '' || !Number.isFinite(value)) return `"${line.slice(0, 40)}" needs a label and a number: label | value`;
+    out.push(parts[2] ? { label: parts[0], value, shown: parts[2] } : { label: parts[0], value });
+  }
+  if (out.length > 12) return 'A chart holds at most 12 points';
+  return out;
+}
 
 type Status = 'ok' | 'missing' | 'pending';
 
@@ -166,6 +198,30 @@ const descriptor: PanelDescriptor = {
           </form>
           <div class="kt-tg-err field-error"></div>
         </section>
+        <section class="kt-sec kt-look">
+          <div class="kt-sec-head"><span class="kt-sec-title">Motion and safe zone</span><span class="kt-sec-note">How every film of this kit moves, and where its text stays clear of platform buttons</span></div>
+          <div class="kt-look-grid">
+            <div class="field"><label for="kt-profile">Motion profile</label><select class="select" id="kt-profile" name="profile"><option value="">Not set</option><option value="calm">Calm</option><option value="crisp">Crisp</option><option value="lively">Lively</option></select><div class="kt-hint kl-profile"></div></div>
+            <div class="field"><label for="kt-zone">Safe zone</label><select class="select" id="kt-zone" name="zone"><option value="">Not set</option><option value="feed">Feed</option><option value="stories">Stories</option><option value="youtube">YouTube</option><option value="app-store">App Store</option></select><div class="kt-hint kl-zone"></div></div>
+          </div>
+        </section>
+        <section class="kt-sec kt-ev">
+          <div class="kt-sec-head"><span class="kt-sec-title">Evidence and charts</span><span class="kt-sec-note">What kind of statement each claim is, and the numbers the chart scene draws</span></div>
+          <div class="kt-ev-box">
+            <ul class="kt-ev-list"></ul>
+            <div class="kt-ev-edit">
+              <div class="kev-top"><span class="kev-id mono"></span><span class="kev-text"></span></div>
+              <div class="kev-row">
+                <div class="field"><label for="kev-evidence">Evidence</label><select class="select" id="kev-evidence" name="evidence"><option value="">Not set</option><option value="measured">Measured</option><option value="target">Target</option><option value="sample">Sample</option></select></div>
+                <div class="field"><label for="kev-title">Chart title</label><input class="input" id="kev-title" name="title" spellcheck="false" autocomplete="off" placeholder="No chart"></div>
+                <div class="field"><label for="kev-unit">Unit</label><input class="input" id="kev-unit" name="unit" spellcheck="false" autocomplete="off" placeholder="%"></div>
+              </div>
+              <div class="field kev-points"><label for="kev-points">Points, one per line: label | value | as shown (optional)</label><textarea class="textarea mono" id="kev-points" name="points" rows="4" spellcheck="false" placeholder="Before | 120&#10;After | 40 | 40 ms"></textarea></div>
+              <div class="kev-msg field-error"></div>
+            </div>
+            <div class="kt-box-empty">No claims in this kit</div>
+          </div>
+        </section>
       </div>
     </div>
     <ul class="kt-incoming" hidden></ul>
@@ -177,6 +233,7 @@ const descriptor: PanelDescriptor = {
       <dl class="kd-meta"></dl>
       <div class="field"><label>Source URL</label><input class="input kd-source" spellcheck="false" autocomplete="off" placeholder="Where it came from"></div>
       <div class="field"><label>Used by</label><div class="kd-used"></div></div>
+      <div class="field kd-cap"><label>Captions</label><div class="kd-cap-row"><input class="input kd-offset" inputmode="decimal" spellcheck="false" autocomplete="off" placeholder="Offset in seconds" aria-label="Caption offset in seconds"><input class="input mono kd-cuts" spellcheck="false" autocomplete="off" placeholder="Every cut" aria-label="Cuts that burn the captions in"></div><div class="kd-cap-note"></div></div>
       <div class="field"><label>Hints (JSON)</label><textarea class="textarea mono kd-hints" rows="6" spellcheck="false" placeholder="{}"></textarea><div class="field-error kd-hints-err"></div></div>
     </div>
   </aside>
@@ -228,6 +285,23 @@ const descriptor: PanelDescriptor = {
     const kdUsed = q(drawer, '.kd-used');
     const kdHints = q<HTMLTextAreaElement>(drawer, '.kd-hints');
     const kdHintsErr = q(drawer, '.kd-hints-err');
+    const kdOffset = q<HTMLInputElement>(drawer, '.kd-offset');
+    const kdCuts = q<HTMLInputElement>(drawer, '.kd-cuts');
+    const kdCapNote = q(drawer, '.kd-cap-note');
+    const profileSel = q<HTMLSelectElement>(root, '#kt-profile');
+    const zoneSel = q<HTMLSelectElement>(root, '#kt-zone');
+    const profileHint = q(root, '.kl-profile');
+    const zoneHint = q(root, '.kl-zone');
+    const evBox = q(root, '.kt-ev-box');
+    const evList = q(evBox, '.kt-ev-list');
+    const evId = q(evBox, '.kev-id');
+    const evText = q(evBox, '.kev-text');
+    const evSel = q<HTMLSelectElement>(evBox, '#kev-evidence');
+    const evTitle = q<HTMLInputElement>(evBox, '#kev-title');
+    const evUnit = q<HTMLInputElement>(evBox, '#kev-unit');
+    const evPoints = q<HTMLTextAreaElement>(evBox, '#kev-points');
+    const evMsg = q(evBox, '.kev-msg');
+    const evEmpty = q(evBox, '.kt-box-empty');
 
     syncOptions(tgAspect, ASPECTS.map((a) => ({ value: a, label: a })), '16:9');
     patchList(licDl, LICENCE_PRESETS, { key: (v) => v, create: () => document.createElement('option'), update: (n, v) => ((n as HTMLOptionElement).value = v) });
@@ -262,6 +336,10 @@ const descriptor: PanelDescriptor = {
     let hintsDirty = false;
     let status = new Map<string, Status>();
     let settled = true;
+    let evPick: string | null = null;
+    let evInvalid = false;
+    let capErr = '';
+    let capPending = 0;
 
     function rowError(id: string, text: string): void {
       const prev = rowErrors.get(id);
@@ -553,6 +631,128 @@ const descriptor: PanelDescriptor = {
       if (!trackOptions.some((o) => o.value === tgTrack.value)) tgTrack.value = '';
     }
 
+    function renderLook(kit: Kit): void {
+      const p = kit.style.motion?.profile ?? '';
+      const z = kit.style.safe_area?.preset ?? '';
+      setValue(profileSel, p);
+      setValue(zoneSel, z);
+      setText(profileHint, PROFILE_HINT[p] ?? '');
+      setText(zoneHint, ZONE_HINT[z] ?? '');
+    }
+
+    function renderEvidence(kit: Kit): void {
+      const claims = kit.info.claims;
+      if (!claims.some((c) => c.id === evPick)) evPick = claims[0]?.id ?? null;
+      patchList(evList, claims, {
+        key: (c) => c.id,
+        create: (c) => {
+          const li = el(`<li><button type="button" class="ev-item"><span class="ev-id mono"></span><span class="ev-chip chip"></span></button></li>`);
+          q(li, 'button').addEventListener('click', () => {
+            evPick = c.id;
+            evInvalid = false;
+            setText(evMsg, '');
+            render();
+          });
+          return li;
+        },
+        update: (n, c) => {
+          setText(q(n, '.ev-id'), c.id);
+          setText(q(n, '.ev-chip'), c.evidence ? `${c.evidence}${c.data ? ' · chart' : ''}` : c.data ? 'chart' : 'not set');
+          setClass(q(n, 'button'), 'is-active', evPick === c.id);
+        },
+      });
+      const c = claims.find((x) => x.id === evPick);
+      setText(evId, c?.id ?? '');
+      setText(evText, c?.text ?? '');
+      for (const f of [evSel, evTitle, evUnit, evPoints]) setDisabled(f, !c);
+      if (!evInvalid) {
+        setValue(evSel, c?.evidence ?? '');
+        setValue(evTitle, c?.data?.title ?? '');
+        setValue(evUnit, c?.data?.unit ?? '');
+        setValue(evPoints, pointsText(c?.data));
+      }
+      setHidden(evEmpty, claims.length > 0);
+    }
+
+    function saveEvidence(): void {
+      const kit = st().kit;
+      const c = kit?.info.claims.find((x) => x.id === evPick);
+      if (!kit || !c) return;
+      const fail = (text: string): void => {
+        evInvalid = true;
+        setText(evMsg, text);
+      };
+      const evidence = evSel.value;
+      const title = evTitle.value.trim();
+      const unit = evUnit.value.trim();
+      const points = parsePoints(evPoints.value);
+      if (typeof points === 'string') return fail(points);
+      if (!points.length && (title || unit)) return fail('Add at least one point, or clear the title and the unit');
+      if (points.length && !EVIDENCE.has(evidence)) return fail('Chart numbers need an evidence kind: measured, target or sample');
+      const next: Claim = { ...c };
+      if (EVIDENCE.has(evidence)) next.evidence = evidence as Evidence;
+      else delete next.evidence;
+      if (points.length) {
+        const data: ChartData = { points };
+        if (title) data.title = title;
+        if (unit) data.unit = unit;
+        next.data = data;
+      } else delete next.data;
+      evInvalid = false;
+      setText(evMsg, '');
+      if (JSON.stringify(next) === JSON.stringify(c)) return;
+      ctx.store.patchSection('info', { claims: kit.info.claims.map((x) => (x.id === c.id ? next : x)) });
+    }
+
+    for (const f of [evSel, evTitle, evUnit, evPoints]) f.addEventListener('change', saveEvidence);
+
+    profileSel.addEventListener('change', () => {
+      const s = st().kit?.style;
+      if (!s) return;
+      const motion = { ...s.motion };
+      if (profileSel.value) motion.profile = profileSel.value as MotionProfile;
+      else delete motion.profile;
+      setText(profileHint, PROFILE_HINT[profileSel.value] ?? '');
+      ctx.store.patchSection('style', { motion });
+    });
+
+    zoneSel.addEventListener('change', () => {
+      const s = st().kit?.style;
+      if (!s) return;
+      const area = { ...s.safe_area };
+      if (zoneSel.value) area.preset = zoneSel.value as SafePreset;
+      else delete area.preset;
+      setText(zoneHint, ZONE_HINT[zoneSel.value] ?? '');
+      ctx.store.patchSection('style', { safe_area: area });
+    });
+
+    function saveCaptions(): void {
+      const a = selected ? st().kit?.assets.find((x) => x.id === selected) : undefined;
+      if (!a) return;
+      const hints: Record<string, unknown> = { ...(a.hints ?? {}) };
+      const off = kdOffset.value.trim();
+      const cuts = kdCuts.value.split(/[\s,]+/).filter(Boolean);
+      const bad = off && !Number.isFinite(Number(off)) ? 'The offset is a number of seconds added to every cue; negative pulls them earlier' : cuts.some((c) => !REF.test(c)) ? 'Cuts are ids separated by commas' : '';
+      capErr = bad;
+      if (bad) {
+        setText(kdCapNote, bad);
+        setClass(kdCapNote, 'is-error', true);
+        return;
+      }
+      if (off) hints.offset = Number(off);
+      else delete hints.offset;
+      if (cuts.length) hints.cuts = cuts;
+      else delete hints.cuts;
+      hintsDirty = false;
+      capPending += 1;
+      void editAsset(a.id, { hints: Object.keys(hints).length ? hints : '' }).finally(() => {
+        capPending -= 1;
+        if (!capPending) render();
+      });
+    }
+    kdOffset.addEventListener('change', saveCaptions);
+    kdCuts.addEventListener('change', saveCaptions);
+
     function renderCheck(): void {
       const { kitCheck: c, kitId } = st();
       const items: Array<{ tone: 'error' | 'warn'; text: string }> = c ? [...c.errors.map((text) => ({ tone: 'error' as const, text })), ...c.notes.map((text) => ({ tone: 'warn' as const, text }))] : [];
@@ -632,6 +832,7 @@ const descriptor: PanelDescriptor = {
         else kdAudio.removeAttribute('src');
         if (isImage) kdImg.src = a.kind === 'image' || a.kind === 'logo' ? file || thumb : thumb;
         hintsDirty = false;
+        capErr = '';
       }
       const rows: Array<[string, string]> = [
         ['Path', a.path], ['Kind', a.kind], ['sha256', a.sha256 ?? 'not ingested'], ['Size', bytesText(a.bytes)], ['Dimensions', a.width && a.height ? `${a.width}x${a.height}` : ''],
@@ -649,6 +850,15 @@ const descriptor: PanelDescriptor = {
       const used = usedBy(kit, a.id);
       setHtml(kdUsed, used.length ? used.map((u) => `<span class="chip">${escapeHtml(u)}</span>`).join('') : '<span class="muted">Nothing uses it yet</span>', used.join('|'));
       if (!hintsDirty) setValue(kdHints, a.hints && Object.keys(a.hints).length ? JSON.stringify(a.hints, null, 2) : '');
+      const spoken = a.kind === 'transcript';
+      setDisabled(kdOffset, !spoken);
+      setDisabled(kdCuts, !spoken);
+      if (!capErr && !capPending) {
+        setValue(kdOffset, typeof a.hints?.offset === 'number' ? String(a.hints.offset) : '');
+        setValue(kdCuts, Array.isArray(a.hints?.cuts) ? (a.hints.cuts as unknown[]).join(', ') : '');
+      }
+      setText(kdCapNote, capErr || (!spoken ? 'For a transcript asset, a .srt or .vtt file' : a.role !== 'transcript' ? 'Set the role to transcript so the film reads it' : 'The offset shifts every cue; no cuts means every cut'));
+      setClass(kdCapNote, 'is-error', !!capErr);
     }
 
     kdSource.addEventListener('change', () => {
@@ -908,6 +1118,8 @@ const descriptor: PanelDescriptor = {
       renderLibrary(kit);
       renderMusic(kit);
       renderTargets(kit);
+      renderLook(kit);
+      renderEvidence(kit);
       renderDrawer(kit);
     }
 
