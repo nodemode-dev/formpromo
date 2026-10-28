@@ -24,6 +24,7 @@ ROW_MAX = 6
 ROW_CHARS = 90
 PAIRED = {"faq": ("questions", "answers"), "use-case": ("names", "lines")}
 LIST_SKIP = {"status", "cycle"}
+SLOT_SKIP = {"use-case": {"takes"}}
 LISTED = {"kinetic", "faq", "use-case", "transition", "cli-session", "keycaps", "keynote-lines", "quote-reel", "roadmap", "issue-stack", "speaker-card", "agenda-list",
           "name-grid", "logo-grid", "dont-list", "screenshot-overview", "list-reveal", "talking-head", "icon-grid", "theme-wipe"}
 LISTY = {"names", "items", "lines", "quotes", "issues", "speakers", "commands", "combos", "notes", "questions", "answers"}
@@ -31,6 +32,7 @@ TILES = {"choice", "theme-wipe"}
 TILE_LABELS = {"choice": ("left_label", "right_label"), "theme-wipe": ("names",)}
 CHARTS = {"chart", "bar-race", "line-growth"}
 TEXT_ORDER = ("lead", "title", "name", "title_short", "sub", "by", "url", "licence", "tag", "pills", "names", "labels")
+TYPE_ORDER = {"signup-card": ("title", "when", "where", "cta", "url")}
 
 
 def _platform_data(app: str) -> Path:
@@ -485,6 +487,8 @@ def plan(doc: dict) -> dict:
         inset_slot, inset_scale = INSETS.get(shot["type"], (None, 0))
         pictures, texts, lists = [], [], []
         for name, value in slots.items():
+            if name in SLOT_SKIP.get(shot["type"], ()):
+                continue
             for ref in _refs(value):
                 if ref.get("asset") and kinds.get(ref["asset"]) in PICTURE:
                     pictures.append((name, ref["asset"]))
@@ -493,6 +497,14 @@ def plan(doc: dict) -> dict:
                         lists.append((name, _listed(value)))
                 elif isinstance(ref.get("text"), str) and ref["text"].strip():
                     texts.append((name, ref["text"], ref.get("claim")))
+        if shot["type"] == "choice":
+            pics = [a for nm, a in pictures if nm == "pics"]
+            named = {nm: a for nm, a in reversed(pictures) if nm != "pics"}
+            ia = max(1, len(pics) // 2 - 1) if len(pics) > 1 else 0
+            ib = max(0, ia - 1)
+            sides = [named.get("left") or (pics[ia] if ia < len(pics) else None) or named.get("cleft"),
+                     named.get("right") or (pics[ib] if ib < len(pics) else None) or named.get("cright")]
+            pictures = [(nm, a) for nm, a in zip(("left", "right"), sides) if a]
         if shot["type"] in PAIRED:
             qn, an = PAIRED[shot["type"]]
             same = [s for s in doc["shots"] if s["type"] == shot["type"]]
@@ -531,7 +543,8 @@ def plan(doc: dict) -> dict:
         for i, (name, asset) in enumerate(inset[:3]):
             layers.append({"shot": shot["id"], "kind": "picture", "lane": "inset", "slot": name, "asset": asset, "start": start, "duration": seconds,
                            "scale": inset_scale, "x": 0, "y": -12 if shot["type"] == "end-card" else -6 + i * 4, "fade_in": fade_in, "fade_out": fade_out})
-        texts.sort(key=lambda t: TEXT_ORDER.index(t[0]) if t[0] in TEXT_ORDER else len(TEXT_ORDER))
+        order = TYPE_ORDER.get(shot["type"], TEXT_ORDER)
+        texts.sort(key=lambda t: order.index(t[0]) if t[0] in order else len(order))
         top = 14 if shot["type"] == "end-card" else (38 if inset or (base and base[0][0] == inset_slot) else 0)
         rows = [(name, r) for name, items in lists for r in _rows(items)][:ROW_MAX + 2]
         stacked = bool(rows)

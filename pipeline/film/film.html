@@ -4453,11 +4453,13 @@ const scenes = F.shots.map((sh, i) => {
   return { sh, b, a: sh.start, z: sh.start + sh.frames };
 });
 const PRODUCT = ['feature-card', 'take-card', 'step-card', 'zoom-tour', 'device', 'slide', 'before-after', 'split-screen', 'agent-session', 'agent-chat',
-  'chapter', 'bento', 'card-wall', 'family-grid', 'maker-card', 'lower-third', 'annotate', 'faq', 'use-case'];
+  'chapter', 'bento', 'card-wall', 'family-grid', 'maker-card', 'lower-third', 'annotate'];
 const WIN = { whip: [7, 7], zoom: [6, 6], blur: [4, 4], dip: [3, 0], hard: [0, 0] };
 function seamKind(prev, next, k) {
   if (next.type === 'end-card') return 'dip';
   if (['logo-morph', 'boot-splash', 'exit-sting', 'title-3d', 'keynote-lines', 'lit-plate', 'keynote-word'].includes(next.type)) return 'dip';
+  if (['micro-ui', 'theme-wipe', 'icon-grid'].includes(next.type)) return 'dip';
+  if (prev.type === 'countdown-beat') return 'hard';
   if (['reel-take', 'reel-hook', 'choice'].includes(next.type)) return 'hard';
   if (next.type === 'story-frame' || prev.type === 'story-frame' || next.type === 'montage') return 'hard';
   if (next.type === 'app-capture' || prev.type === 'app-capture') return 'blur';
