@@ -39,7 +39,8 @@
       "act": "Problem",
       "label": "The pain, one clause at a time",
       "params": {
-        "split": true
+        "stack": true,
+        "kicker": "The problem"
       },
       "slots": {
         "lines": {
@@ -52,9 +53,12 @@
       }
     },
     "number": {
-      "type": "stat",
+      "type": "kinetic",
       "act": "Problem",
-      "label": "One sourced number about the pain",
+      "label": "One sourced number about the pain, its source printed under it",
+      "params": {
+        "stat": true
+      },
       "slots": {
         "stat": {
           "claim": "pain-stat"
