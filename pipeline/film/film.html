@@ -3276,9 +3276,10 @@ B['micro-ui'] = (sh, i) => {
     const pt = Math.min(.85, Math.max(.45, dur * .2)), ms = pt + .12, ts0 = ms + .4, tc = ts0 + Math.min(1.1, Math.max(.6, dur * .28));
     const g = sv('g', {}, svg); g.style.filter = 'drop-shadow(0 12px 18px rgba(0,0,0,.45))';
     const btn = sv('rect', { x: 30, y: 68, width: 340, height: 104, rx: 52, fill: acc }, g);
-    const lb = sv('text', { x: 200, y: 134, 'text-anchor': 'middle', 'font-size': 38, 'font-weight': 700, fill: ink, 'font-family': 'Inter,sans-serif' }, g); lb.textContent = 'Continue';
-    const sp = sv('circle', { cx: 200, cy: 120, r: 28, fill: 'none', stroke: ink, 'stroke-width': 8, 'stroke-linecap': 'round', opacity: 0 }, g);
-    const lb2 = sv('text', { x: 200, y: 134, 'text-anchor': 'middle', 'font-size': 38, 'font-weight': 700, fill: ink, 'font-family': 'Inter,sans-serif', opacity: 0 }, g); lb2.textContent = 'Done';
+    const bInk = '#190b12';
+    const lb = sv('text', { x: 200, y: 134, 'text-anchor': 'middle', 'font-size': 38, 'font-weight': 700, fill: bInk, 'font-family': 'Inter,sans-serif' }, g); lb.textContent = 'Continue';
+    const sp = sv('circle', { cx: 200, cy: 120, r: 28, fill: 'none', stroke: bInk, 'stroke-width': 8, 'stroke-linecap': 'round', opacity: 0 }, g);
+    const lb2 = sv('text', { x: 200, y: 134, 'text-anchor': 'middle', 'font-size': 38, 'font-weight': 700, fill: bInk, 'font-family': 'Inter,sans-serif', opacity: 0 }, g); lb2.textContent = 'Done';
     const rp = sv('circle', { cx: 260, cy: 124, r: 10, fill: '#fff', opacity: 0 }, svg);
     tick = t => {
       const pr = 1 - .07 * Math.sin(Math.PI * clamp01((t - pt + .08) / .34)), m = inOut3(tw(t, ms, .4)) - inOut3(tw(t, tc - .05, .42)), w = lerp(340, 104, m), pop = 1 + .06 * Math.sin(Math.PI * tw(t, tc + .3, .35));
