@@ -1,0 +1,105 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "boot-splash",
+  "name": "Boot splash",
+  "description": "An app start screen: the mark, a segmented loading bar with a percentage that stalls and surges like a real start, the name resolving as it reaches ready, then the mark opens into a take of the app as if it had just launched.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "brand",
+    "app",
+    "intro",
+    "short"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features"
+    ]
+  },
+  "scenes": {
+    "boot": {
+      "type": "boot-splash",
+      "act": "Start",
+      "label": "The mark loading, the name, then the app opening",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "stack"
+        }
+      },
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "take": {
+          "role": "item.take"
+        },
+        "status": {
+          "from": "info.copy.boot_status",
+          "fallback": ""
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "bs6",
+      "label": "6-second boot",
+      "seconds": 6,
+      "sequence": [
+        {
+          "scene": "boot",
+          "each": "info.features",
+          "limit": 1,
+          "per_item": {
+            "ideal": 3,
+            "min": 2
+          },
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "bs4",
+      "label": "4-second boot",
+      "seconds": 4,
+      "sequence": [
+        {
+          "scene": "boot",
+          "each": "info.features",
+          "limit": 1,
+          "per_item": {
+            "ideal": 2,
+            "min": 2
+          },
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    }
+  ]
+}
