@@ -82,3 +82,5 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Window smoke (F7)
         run: python -m pytest frontend/tests/window -q -p no:cacheprovider
+      - name: Capture redaction (shadow roots, frames, text after masking)
+        run: python -m pytest pipeline/capture/tests -q -p no:cacheprovider

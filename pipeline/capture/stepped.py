@@ -21,6 +21,7 @@ import redact
 ARGS = ["--force-color-profile=srgb", "--font-render-hinting=none", "--disable-lcd-text", "--hide-scrollbars",
         "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--run-all-compositor-stages-before-draw"]
 CLOCKS = ("paint", "film", "hook")
+SHOT_TRIES = 3
 EASES = {
     "linear": lambda u: u,
     "smooth": lambda u: u * u * (3 - 2 * u),
@@ -107,12 +108,18 @@ def advance(pg, clock, take, fps, i):
         drivers.idle(pg, **take.get("idle", {"floor_ms": 0, "cap_ms": 8000, "quiet_ms": 350}))
 
 
-def shoot(cdp, path, fmt, quality, spec, scale, base):
+def shoot(pg, cdp, path, fmt, quality, spec, scale, base, tries=SHOT_TRIES):
     params = {"format": fmt, "captureBeyondViewport": False}
     if fmt == "jpeg":
         params["quality"] = quality
-    data = base64.b64decode(cdp.send("Page.captureScreenshot", params)["data"])
-    path.write_bytes(redact.paint_bytes(data, spec, scale, fmt, quality, base))
+    for _ in range(tries):
+        redact.apply_page(pg, spec)
+        data = base64.b64decode(cdp.send("Page.captureScreenshot", params)["data"])
+        late = redact.check_page(pg, spec)
+        if not late:
+            path.write_bytes(redact.paint_bytes(data, spec, scale, fmt, quality, base))
+            return
+    raise redact.Leak(f"{path.name}: unmasked after the screenshot in {tries} tries: {', '.join(sorted(set(late)))}")
 
 
 def record(p, spec, take, root, base):
@@ -143,9 +150,8 @@ def record(p, spec, take, root, base):
             if i:
                 motion.step(i)
             advance(pg, clock, take, fps, i)
-            redact.apply_page(pg, masks)
             name = f"{i:05d}.{'jpg' if fmt == 'jpeg' else 'png'}"
-            shoot(cdp, out / "f" / name, fmt, quality, masks, scale, base)
+            shoot(pg, cdp, out / "f" / name, fmt, quality, masks, scale, base)
             frames.append({"file": name, "t": round(i / fps, 4), "dur": round(1 / fps, 6)})
         motion.end()
         if pg.errs and take.get("strict", spec.get("strict", False)):

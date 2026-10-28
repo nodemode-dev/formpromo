@@ -31,3 +31,4 @@ No new driver code: declare the takes in a JSON file and run `./formpromo captur
 - Captures of the owner's own apps are the owner's to show; footage and stock never enter the repository.
 - A real-time screencast of a zoom has irregular frames, and speeding it up in the edit makes the gaps worse; doubling the frame rate does not fix it. Step it.
 - A take's sign-in seed and its credentials live in the project's private folder, never in the takes file or the repository.
+- DOM masks cannot see closed shadow roots or text drawn into a canvas (Flutter CanvasKit, WebGL, canvas charts): there, mask by `rect` and look at every frame range on a contact sheet; a clean `forbid` says nothing about canvas pixels.

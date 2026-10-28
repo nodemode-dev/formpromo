@@ -22,34 +22,81 @@ from pathlib import Path
 from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageFont
 
 PAGE_JS = r"""
-(spec) => {
-  const masks = spec.filter(m => m.selector), swaps = spec.filter(m => m.replace), forbid = spec.filter(m => m.forbid).map(m => m.forbid);
-  let style = document.getElementById('__fp_redact');
-  if (!style) { style = document.createElement('style'); style.id = '__fp_redact'; (document.head || document.documentElement).appendChild(style); }
+([spec, mutate, MIN_BLUR]) => {
+  const masks = spec.filter(m => m.selector), swaps = spec.filter(m => m.replace);
+  const forbid = [...spec.filter(m => m.forbid).map(m => m.forbid), ...swaps.map(m => m.replace)];
   const css = masks.map(m => {
-    const r = m.radius || 14, c = m.color || '#000';
-    if (m.mode === 'fill') return `${m.selector} { background: ${c} !important; color: transparent !important; text-shadow: none !important; } ${m.selector} * { visibility: hidden !important; }`;
-    if (m.mode === 'hide') return `${m.selector} { visibility: hidden !important; }`;
-    return `${m.selector} { filter: blur(${r}px) !important; }`;
+    const r = Math.max(m.radius || 14, MIN_BLUR), c = m.color || '#000', s = m.selector;
+    if (m.mode === 'fill') return `${s} { background: ${c} !important; color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; }\n${s} * { visibility: hidden !important; }\n:host(${s}) * { visibility: hidden !important; }`;
+    if (m.mode === 'hide') return `${s} { visibility: hidden !important; }\n:host(${s}) * { visibility: hidden !important; }`;
+    return `${s} { filter: blur(${r}px) !important; }`;
   }).join('\n');
-  if (style.textContent !== css) style.textContent = css;
-  const masked = (el) => masks.some(m => { try { return el && el.closest(m.selector); } catch (e) { return false; } });
-  const walk = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT);
+  const roots = [];
+  const collect = (root) => {
+    roots.push(root);
+    const all = root.querySelectorAll ? root.querySelectorAll('*') : [];
+    for (const el of all) if (el.shadowRoot) collect(el.shadowRoot);
+  };
+  collect(document);
   const found = new Set();
-  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-    let t = n.nodeValue;
-    for (const s of swaps) if (t.includes(s.replace)) t = t.split(s.replace).join(s.with || '');
-    if (t !== n.nodeValue) n.nodeValue = t;
-    for (const f of forbid) if (t.includes(f) && !masked(n.parentElement)) found.add(f);
-  }
-  for (const el of document.querySelectorAll('input, textarea, [aria-label], [title]')) {
-    if (masked(el)) continue;
-    const vals = [el.value, el.getAttribute('aria-label'), el.getAttribute('title')].filter(Boolean);
-    for (const f of forbid) if (vals.some(v => String(v).includes(f))) found.add(f);
+  const styled = (root) => {
+    const holder = root === document ? (document.head || document.documentElement) : root;
+    let style = holder ? [...holder.children].find(c => c.matches('style[data-fp-redact]')) || null : null;
+    if (!style && mutate && holder) { style = document.createElement('style'); style.setAttribute('data-fp-redact', ''); holder.appendChild(style); }
+    if (style && mutate && style.textContent !== css) style.textContent = css;
+    return !!style && style.textContent === css;
+  };
+  const clear = (c) => !c || c === 'transparent' || /^rgba\(.*,\s*0\)$/.test(c);
+  const up = (e) => e.parentElement || (e.getRootNode && e.getRootNode().host) || null;
+  const chain = (el) => { const out = []; for (let e = el; e; e = up(e)) out.push(e); return out; };
+  const matches = (e, sel) => { try { return e.matches(sel); } catch (x) { return false; } };
+  const clipped = (el) => chain(el).some(e => { const cs = getComputedStyle(e); return cs.backgroundClip === 'text' || cs.webkitBackgroundClip === 'text'; });
+  const masked = (el) => {
+    if (!el) return false;
+    const cs = getComputedStyle(el);
+    for (const e of chain(el)) {
+      for (const m of masks) {
+        if (!matches(e, m.selector)) continue;
+        const mode = m.mode || 'blur';
+        if (mode === 'blur') {
+          const blur = /blur\(([\d.]+)px\)/.exec(getComputedStyle(e).filter || '');
+          if (blur && parseFloat(blur[1]) >= MIN_BLUR) return true;
+        } else if (cs.visibility !== 'visible') {
+          return true;
+        } else if (mode === 'fill' && clear(cs.webkitTextFillColor || cs.color) && (cs.textShadow === 'none' || !cs.textShadow)
+                   && !(parseFloat(cs.webkitTextStrokeWidth) > 0) && !clipped(el)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  };
+  for (const root of roots) {
+    if (masks.length && !styled(root)) found.add('a shadow root or document without the mask style');
+    const top = root === document ? document.documentElement : root;
+    if (!top) continue;
+    const walk = document.createTreeWalker(top, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      let t = n.nodeValue;
+      if (mutate) {
+        for (const s of swaps) if (t.includes(s.replace)) t = t.split(s.replace).join(s.with || '');
+        if (t !== n.nodeValue) n.nodeValue = t;
+      }
+      if (n.parentElement && n.parentElement.closest('style, script, noscript, template')) continue;
+      for (const f of forbid) if (t.includes(f) && !masked(n.parentElement)) found.add(f);
+    }
+    for (const el of root.querySelectorAll('input, textarea, [aria-label], [title], [alt], [placeholder]')) {
+      if (masked(el)) continue;
+      const vals = [el.value, el.getAttribute('aria-label'), el.getAttribute('title'), el.getAttribute('alt'), el.getAttribute('placeholder')].filter(Boolean);
+      for (const f of forbid) if (vals.some(v => String(v).includes(f))) found.add(f);
+    }
   }
   return [...found];
 }
 """
+
+
+MIN_BLUR = 6
 
 
 class Leak(Exception):
@@ -64,13 +111,27 @@ def rect_masks(spec):
     return [m for m in spec if "rect" in m]
 
 
-def apply_page(pg, spec):
+def scan(pg, spec, mutate):
     masks = page_masks(spec)
     if not masks:
-        return
-    found = pg.evaluate(PAGE_JS, masks)
+        return []
+    found = []
+    for frame in pg.frames:
+        try:
+            found += [f"{f} (in {frame.url or 'a frame'})" if frame != pg.main_frame else f for f in frame.evaluate(PAGE_JS, [masks, mutate, MIN_BLUR])]
+        except Exception as e:
+            found.append(f"a frame that could not be checked ({frame.url or 'about:blank'}: {str(e).splitlines()[0][:120]})")
+    return found
+
+
+def apply_page(pg, spec):
+    found = scan(pg, spec, True)
     if found:
-        raise Leak(f"forbidden text on screen: {', '.join(found)}")
+        raise Leak(f"unmasked on screen: {', '.join(sorted(set(found)))}")
+
+
+def check_page(pg, spec):
+    return scan(pg, spec, False)
 
 
 def _box(m, scale, size):
