@@ -81,11 +81,14 @@
       }
     },
     "pull": {
-      "type": "quote",
+      "type": "kinetic",
       "act": "Claim",
-      "label": "A pull-quote of a claim and its source",
+      "label": "A pull-quote of a claim with its source printed under it",
+      "params": {
+        "claim": true
+      },
       "slots": {
-        "quote": {
+        "lines": {
           "claim": "quote"
         },
         "by": {
