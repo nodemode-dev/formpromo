@@ -1012,7 +1012,7 @@ B['talking-head'] = (sh, i) => {
   const s = el('div', 'scene'), dur = sh.frames / FPS, z = g4Zone();
   const spk = slotAsset(sh, 'speaker'), broll = slotAssets(sh, 'broll');
   ground(s, i);
-  const img = el('img', 'fill', (spk ? '' : 'display:none;') + (spk && !spk.frames ? 'filter:brightness(.6) saturate(.9)' : '')); s.appendChild(img);
+  const img = el('img', 'fill', (spk ? '' : 'display:none;') + (spk && !spk.frames ? `filter:blur(${9 * U}px) brightness(.55) saturate(.9)` : '')); s.appendChild(img);
   const wide = W / H > 1.3, zw = z.x1 - z.x0, zh = z.y1 - z.y0, ch = wide ? H : Math.min(zh * .5, zw * .8), cy0 = wide ? 0 : H * .44 - ch / 2;
   const cg = el('div', 'stage', 'display:none'); s.appendChild(cg);
   const cbg = el('img', 'fill', `filter:blur(${34 * U}px) brightness(.5) saturate(1.2);${wide ? 'display:none' : ''}`);
@@ -1227,6 +1227,41 @@ B['choice'] = (sh, i) => {
     set(timer, { left: bx.toFixed(2) + 'px', top: by.toFixed(2) + 'px', opacity: (vote * (1 - r)).toFixed(3) });
     arc.setAttribute('stroke-dashoffset', (circ * tw(t, vA, vB - vA)).toFixed(2));
     ans.rise(t, tAns, .07);
+  } };
+};
+B['cover-loop'] = (sh, i) => {
+  const s = el('div', 'scene', 'background:var(--void)'), dur = sh.frames / FPS, M = Math.min(W, H);
+  const cols = [F.style.accent, F.style.p1, '#9A5CFF', '#FF4F7A', '#FFAE2B'];
+  const bands = [[1, 1, 0, 1, .2, 0], [2, 1, 1.7, 1, 1.1, 1], [1, 2, 3.1, 2, 2.4, 2], [1, 1, 4.4, 1, 3.3, 3], [2, 2, 5.6, 1, 4.1, 4], [1, 1, 2.2, 2, 5.2, 0]].map(([h1, h2, o1, h3, o3, c], k) => {
+    const w = M * (1.35 + .15 * (k % 3)), h = M * (.5 + .08 * (k % 2)), a = cols[c], b = cols[(c + 1) % cols.length];
+    const e = el('div', '', `position:absolute;left:0;top:0;width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px;border-radius:50%;opacity:${k % 2 ? .36 : .46};` +
+      `background:linear-gradient(90deg,transparent 0%,${hex(a, .95)} 35%,${hex(b, .95)} 65%,transparent 100%);filter:blur(${M * .045}px);mix-blend-mode:screen`);
+    s.appendChild(e); return { e, h1, h2, o1, h3, o3, k };
+  });
+  s.appendChild(el('div', 'stage', 'background:radial-gradient(circle at 50% 50%,rgba(5,5,6,.78) 0%,rgba(5,5,6,.45) 38%,rgba(5,5,6,.1) 62%,transparent 78%)'));
+  const rings = el('div', 'stage', '', `<svg viewBox="-500 -500 1000 1000" width="${M}" height="${M}" style="position:absolute;left:${(W - M) / 2}px;top:${(H - M) / 2}px"><circle class="r1" r="400" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2.5" stroke-dasharray="3 22" stroke-linecap="round"/><circle class="r2" r="448" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2" stroke-dasharray="90 60"/></svg>`);
+  s.appendChild(rings);
+  const r1 = rings.querySelector('.r1'), r2 = rings.querySelector('.r2');
+  const la = slotAsset(sh, 'logo'), nameText = slotText(sh, 'name');
+  const lsz = la ? M * .3 : 0, nsz = g4Fit(nameText, M * (la ? .085 : .15), 800, M * .56);
+  const block = el('div', '', `position:absolute;left:${W / 2}px;top:${H / 2}px;width:0;height:0`); s.appendChild(block);
+  const halo = el('div', '', `position:absolute;width:${lsz * 2.2}px;height:${lsz * 2.2}px;left:${-lsz * 1.1}px;top:${-lsz * 1.1 - M * .03}px;border-radius:50%;background:radial-gradient(circle,${hex(F.style.accent, .5)},transparent 68%);display:${la ? 'block' : 'none'}`);
+  const logo = el('img', '', `position:absolute;left:${-lsz / 2}px;top:${-lsz / 2 - M * .03}px;width:${lsz}px;height:${lsz}px;display:${la ? 'block' : 'none'}`); if (la) src(logo, la.url);
+  const nm = el('div', '', `position:absolute;left:${-M * .3}px;width:${M * .6}px;top:${la ? lsz / 2 - M * .03 + M * .035 : -nsz * .6}px;text-align:center;font-size:${nsz}px;font-weight:800;letter-spacing:-.035em;line-height:1.15;color:transparent;-webkit-background-clip:text;background-clip:text;` +
+    `background-image:linear-gradient(100deg,#dcdce4 0%,#dcdce4 35%,#fff 50%,#dcdce4 65%,#dcdce4 100%);background-size:${M * .6 * 2}px 100%;background-repeat:repeat-x`, esc(nameText));
+  block.append(halo, logo, nm);
+  return { root: s, update(t) {
+    const ph = 2 * Math.PI * t / dur;
+    bands.forEach(b => {
+      const x = W / 2 + Math.cos(ph * b.h1 + b.o1) * M * .34, y = H / 2 + Math.sin(ph * b.h2 + b.o1 * 1.3) * M * .3, rot = (b.k * 31) % 180 + 24 * Math.sin(ph * b.h3 + b.o3);
+      set(b.e, { transform: `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${rot.toFixed(3)}deg)` });
+    });
+    r1.setAttribute('transform', `rotate(${(360 * t / dur).toFixed(3)})`);
+    r2.setAttribute('transform', `rotate(${(-360 * t / dur).toFixed(3)})`);
+    set(halo, { opacity: (.7 + .3 * Math.sin(ph)).toFixed(3), transform: `scale(${(1 + .06 * Math.sin(ph)).toFixed(4)})` });
+    set(logo, { transform: `scale(${(1 + .025 * Math.sin(ph + 1)).toFixed(4)})` });
+    set(nm, { backgroundPosition: `${(-M * .6 * 2 * t / dur).toFixed(2)}px 0` });
+    set(s, { transform: 'none' });
   } };
 };
 B['story-frame'] = (sh, i) => {

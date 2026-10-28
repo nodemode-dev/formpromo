@@ -59,10 +59,6 @@
         "title": {
           "from": "item.title"
         },
-        "sub": {
-          "from": "item.sub",
-          "fallback": ""
-        },
         "take": {
           "role": "item.take"
         }
@@ -125,7 +121,7 @@
         {
           "scene": "take",
           "each": "info.features",
-          "limit": 5,
+          "limit": 4,
           "per_item": {
             "ideal": 1,
             "min": 1
@@ -137,7 +133,7 @@
         {
           "scene": "payoff",
           "timing": {
-            "bars": 1
+            "bars": 2
           }
         },
         {

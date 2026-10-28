@@ -1,0 +1,76 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "cover-loop",
+  "name": "Cover loop",
+  "description": "A seamless loop for a profile, playlist or channel cover: the logo and the wordmark over slowly moving fields of the palette. Every move completes a whole cycle in the length of the cut, so the last frame meets the first, and the mark stays inside the central circle a round crop keeps. Square first.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "loop",
+    "cover",
+    "profile",
+    "brand"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "1:1",
+    "16:9",
+    "9:16",
+    "4:5"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [],
+    "lists": []
+  },
+  "scenes": {
+    "cover": {
+      "type": "cover-loop",
+      "act": "Loop",
+      "label": "Logo and wordmark over moving palette fields, periodic in the cut's length",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name",
+          "fallback": "Your name"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "cl8",
+      "label": "Cover loop, 8 seconds",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "cover",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "cl6",
+      "label": "Cover loop, 6 seconds",
+      "seconds": 6,
+      "sequence": [
+        {
+          "scene": "cover",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    }
+  ]
+}
