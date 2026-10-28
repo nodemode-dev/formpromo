@@ -31,7 +31,12 @@
     "plate": {
       "type": "lit-plate",
       "act": "Reveal",
-      "label": "The product on a lit plate under a slow camera",
+      "label": "The product on a lit plate under a slow camera, Meet resolving into its name",
+      "layouts": {
+        "1:1": {
+          "layout": "square"
+        }
+      },
       "slots": {
         "take": {
           "role": "opener-take"
@@ -42,6 +47,9 @@
         "lead": {
           "from": "info.copy.meet",
           "fallback": "Meet"
+        },
+        "name": {
+          "from": "info.product.name"
         }
       }
     },
@@ -59,19 +67,6 @@
         },
         "take": {
           "role": "item.take"
-        }
-      }
-    },
-    "name": {
-      "type": "keynote-lines",
-      "act": "Name",
-      "label": "The name, set large, tracking in",
-      "params": {
-        "style": "name"
-      },
-      "slots": {
-        "lines": {
-          "from": "info.product.name"
         }
       }
     },
@@ -104,10 +99,9 @@
       "label": "60-second keynote reveal",
       "seconds": 60,
       "sequence": [
-        { "scene": "lines", "timing": { "bars": 4 } },
-        { "scene": "plate", "timing": { "bars": 5 } },
+        { "scene": "lines", "timing": { "bars": 5 } },
+        { "scene": "plate", "timing": { "bars": 6 } },
         { "scene": "word", "each": "info.features", "limit": 5, "per_item": { "ideal": 3, "min": 2 }, "timing": { "fit": "item" } },
-        { "scene": "name", "timing": { "bars": 2 } },
         { "scene": "end", "timing": { "bars": 4 } }
       ]
     },
@@ -117,9 +111,8 @@
       "seconds": 30,
       "sequence": [
         { "scene": "lines", "timing": { "bars": 3 } },
-        { "scene": "plate", "timing": { "bars": 3 } },
+        { "scene": "plate", "timing": { "bars": 4 } },
         { "scene": "word", "each": "info.features", "limit": 3, "per_item": { "ideal": 2, "min": 2 }, "timing": { "fit": "item" } },
-        { "scene": "name", "timing": { "bars": 2 } },
         { "scene": "end", "timing": { "bars": 1 } }
       ]
     }
