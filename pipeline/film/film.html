@@ -775,7 +775,7 @@ B['annotate'] = (sh, i) => {
   const notes = slotList(sh, 'notes');
   let marks = clicks.map(e => ({ x: e.x * take.w / take.vw, y: e.y * take.h / take.vh, label: e.label }));
   if (!marks.length && pic) marks = [[.28, .34], [.66, .5], [.42, .72]].slice(0, notes.length).map(([fx, fy]) => ({ x: fx * pic.w, y: fy * pic.h, label: '' }));
-  marks = marks.map((m, k) => ({ ...m, label: notes[k] || m.label })).filter(m => m.label).sort((a, b) => row ? a.y - b.y : a.x - b.x);
+  marks = marks.map((m, k) => ({ ...m, label: notes[k] || m.label })).filter(m => m.label).sort((a, b) => row ? (Math.abs(a.y - b.y) < 40 ? a.x - b.x : a.y - b.y) : (Math.abs(a.x - b.x) < 40 ? a.y - b.y : a.x - b.x));
   const titleText = slotText(sh, 'title'), cs = sh.slots && sh.slots.claim, claimText = cs && typeof cs.text === 'string' ? cs.text : '';
   const cl = ((F.credits || {}).claims || []).find(c => c.text === claimText), srcText = (cl && cl.source) || slotText(sh, 'source');
   const x0 = W * (row ? .06 : .07), wd = W * (row ? .88 : .86), sz = (row ? 72 : sq ? 60 : 72) * U;
@@ -786,20 +786,22 @@ B['annotate'] = (sh, i) => {
   if (claimText && claimText !== titleText) { const ss = (row ? 38 : 36) * U; sub = leftLine(s, claimText, ss, 500, x0, yy, wd, { track: '-.01em', accentLast: false }); sub.line.style.color = '#c9c9d2'; yy += rowsOf(claimText, ss, 500, wd) * ss * 1.07 + 12 * U; } else yy += (row ? 32 : 34) * U * 1.07 + 12 * U;
   const srcBox = srcText ? el('div', '', `position:absolute;left:${x0}px;width:${wd}px;bottom:${H - yEnd + 26 * U}px;display:flex;gap:${16 * U}px;align-items:flex-start;font-size:${26 * U}px;line-height:1.3;color:#c9c9d2`) : null;
   if (srcBox) { srcBox.appendChild(el('span', 'mono', 'flex:none;color:var(--accent);letter-spacing:.14em;text-transform:uppercase;font-weight:700', 'Source')); srcBox.appendChild(el('span', '', 'flex:1', esc(srcText.length > 150 ? srcText.slice(0, 147) + '...' : srcText))); s.appendChild(srcBox); }
+  const lsz = (row ? 40 : sq ? 36 : 44) * U, rowH = lsz * 1.3 + 14 * U, labH = !row && marks.length ? marks.length * rowH + 30 * U : 0;
   const top = yy + 20 * U, bottom = yEnd - (srcBox ? 112 * U : 24 * U), asp = pic ? pic.h / pic.w : .5625, n = marks.length;
-  const bandH = !row && n ? 150 * U : 0, availH = Math.max(100 * U, bottom - top - bandH);
-  let bb = null;
-  if (pic && marks.length) { const xs = marks.map(m => m.x), ys = marks.map(m => m.y); bb = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; }
-  const needW = bb ? Math.min(pic.w, Math.max(pic.w * .3, bb.x1 - bb.x0 + pic.w * (row ? .14 : .2))) : pic ? pic.w : 1, needH = bb ? Math.min(pic.h, Math.max(pic.h * .3, bb.y1 - bb.y0 + pic.h * .2)) : pic ? pic.h : 1;
+  const availH = Math.max(100 * U, bottom - top - labH);
   let cw = 0, ch = 0, cx = 0;
   let cy = top;
-  if (pic) { if (row) { cw = Math.min(W * .64, (SAFE ? SAFE.x1 : W * .94) - x0 - W * .2); ch = Math.min(availH, cw * .8, pic.h * cw / needW); cx = x0; cy = top + Math.max(0, availH - ch) * .3; } else { cw = W * (sq ? .8 : .88); ch = Math.max(100 * U, Math.min(availH, Math.max(cw * asp, pic.h * cw / needW))); cx = (W - cw) / 2; cy = top + Math.max(0, availH - ch) * .2; } }
+  if (pic) {
+    const xs = marks.map(m => m.x), bbw = xs.length ? Math.max(...xs) - Math.min(...xs) : 0, tallA = row || sq ? asp : Math.min(.95, Math.max(asp, pic.h / (bbw + pic.w * .12)));
+    cw = row ? Math.min(W * .64, (SAFE ? SAFE.x1 : W * .94) - x0 - W * .2) : W * (sq ? .82 : .92); ch = cw * tallA;
+    if (ch > availH) { ch = availH; cw = ch / tallA; }
+    if (row) { cx = x0; cy = top + Math.max(0, availH - ch) * .3; } else { cx = (W - cw) / 2; cy = top + Math.max(0, bottom - top - ch - labH) * .4; }
+  }
   const card = pic ? stillCard(s, pic, cx, cy, cw, ch, 20) : null;
   if (card) { card.img.style.filter = 'brightness(1.3) contrast(1.05)'; card.c.style.boxShadow = `0 ${36 * U}px ${80 * U}px rgba(0,0,0,.62),0 0 0 ${3 * U}px rgba(255,255,255,.24)`; }
   const base = pic ? Math.max(cw / pic.w, ch / pic.h) : 1;
-  let zz = bb ? Math.min(2.4, Math.max(1, Math.min(cw / (base * needW), ch / (base * needH)))) : 1, vx = pic ? pic.w / 2 : 0, vy = pic ? pic.h / 2 : 0;
-  if (bb) { vx = (bb.x0 + bb.x1) / 2; vy = (bb.y0 + bb.y1) / 2; }
-  const nM = Math.max(1, marks.length), pull = dur >= 6, tail = pull ? 1.5 : .4, seg = Math.max(.7, (dur - .9 - tail) / nM), mt = marks.map((_, k) => .9 + k * seg), zF = Math.min(2.6, Math.max(zz * 1.25, 2.1));
+  const zz = 1, vy = pic ? pic.h / 2 : 0, vx = pic ? (marks.length ? Math.min(pic.w - cw / base / 2, Math.max(cw / base / 2, (Math.min(...marks.map(m => m.x)) + Math.max(...marks.map(m => m.x))) / 2)) : pic.w / 2) : 0;
+  const nM = Math.max(1, marks.length), pull = dur >= 6, tail = pull ? 1.5 : .4, seg = Math.max(.7, (dur - .9 - tail) / nM), mt = marks.map((_, k) => .9 + k * seg), zF = row ? 1.8 : 1.6;
   const ov = { x: vx, y: vy, z: zz }, pts = marks.map((m, k) => ({ a: mt[k] - .85, b: mt[k] - .05, v: { x: m.x, y: m.y, z: zF } }));
   if (pull && marks.length > 1) pts.push({ a: dur - tail, b: dur - tail + .9, v: ov });
   const camAt = t => {
@@ -811,14 +813,17 @@ B['annotate'] = (sh, i) => {
     const back = pull && marks.length > 1 ? tw(t, dur - tail + .45, .4) : 0, off = k + 1 < marks.length ? tw(t, mt[k + 1] - .85, .3) : 0;
     return Math.max(1 - off, back);
   };
-  const svgA = inkLayer(s), lsz = (row ? 40 : sq ? 32 : 36) * U, lx = cx + cw + W * .05, lw = row ? Math.max(W * .2, Math.min(W * .93, SAFE ? SAFE.x1 : W) - lx) : cw / Math.max(1, n) - 18 * U;
+  const svgA = inkLayer(s), lx = cx + cw + W * .05, lw = row ? Math.max(W * .2, Math.min(W * .93, SAFE ? SAFE.x1 : W) - lx) : cw;
+  const bsz = (row ? 46 : 42) * U;
   const labs = marks.map((m, k) => {
     const lh = rowsOf(m.label, lsz, 600, Math.max(60 * U, lw - lsz * 2)) * lsz * 1.25;
-    const px = row ? lx : cx + k * (cw / Math.max(1, n)), py = row ? cy + (k + .5) * ch / n - lh / 2 : cy + ch + 44 * U;
+    const px = row ? lx : cx, py = row ? cy + (k + .5) * ch / n - lh / 2 : cy + ch + 30 * U + k * rowH;
     const d = el('div', '', `position:absolute;left:${px}px;top:${py}px;width:${lw}px;font-size:${lsz}px;font-weight:600;line-height:1.25;letter-spacing:-.01em`,
       `<span style="display:inline-block;width:1.5em;height:1.5em;line-height:1.5em;border-radius:50%;background:var(--accent);color:#0b0b0e;text-align:center;font-size:.8em;font-weight:800;margin-right:.5em;vertical-align:.08em">${k + 1}</span>${esc(m.label)}`);
     s.appendChild(d);
-    return { d, S: row ? [px - 16 * U, py + lh / 2] : [px + lsz * .8, py - 14 * U], circ: inkPath(svgA, F.style.accent, 6 * U), arr: inkPath(svgA, '#f4f4f6', 4 * U), head: inkPath(svgA, '#f4f4f6', 4 * U) };
+    const badge = el('div', '', `position:absolute;left:0;top:0;width:${bsz}px;height:${bsz}px;margin:${-bsz / 2}px 0 0 ${-bsz / 2}px;border-radius:50%;background:var(--accent);color:#0b0b0e;text-align:center;line-height:${bsz}px;font-size:${bsz * .64}px;font-weight:800;box-shadow:0 ${4 * U}px ${14 * U}px rgba(0,0,0,.5);opacity:0`, String(k + 1));
+    s.appendChild(badge);
+    return { d, badge, circ: inkPath(svgA, F.style.accent, 6 * U) };
   });
   const parts = titleText.split(' '), hlPhrase = slotText(sh, 'highlight') || (sh.params && sh.params.highlight) || '';
   let want = hlPhrase ? hlSet(parts, hlPhrase) : new Set();
@@ -834,19 +839,16 @@ B['annotate'] = (sh, i) => {
       inkSet(p, `M${l.toFixed(1)},${(yc + sz * .03).toFixed(1)} L${r.toFixed(1)},${(yc - sz * .03).toFixed(1)}`, tw(t, .5 + q * .2, .5, expoOut));
       inkSet(hlB[q], `M${(l + sz * .12).toFixed(1)},${(yc + sz * .22).toFixed(1)} L${(r - sz * .05).toFixed(1)},${(yc + sz * .19).toFixed(1)}`, tw(t, .65 + q * .2, .4, expoOut)); });
     const cam = camAt(t), z = 1 + .012 * Math.sin(t * 1.1), e = spring(t - .05, 1.7, .85);
-    const sc = base * cam.z * z, ox = pic ? Math.min(0, Math.max(cw - pic.w * sc, cw / 2 - cam.x * sc)) : 0, oy = pic ? Math.min(0, Math.max(ch - pic.h * sc, ch / 2 - cam.y * sc)) : 0, rx = Math.max(50 * U, Math.min(120 * U, 58 * sc)), ry = rx * .62;
+    const sc = base * cam.z * z, ox = pic ? Math.min(0, Math.max(cw - pic.w * sc, cw / 2 - cam.x * sc)) : 0, oy = pic ? Math.min(0, Math.max(ch - pic.h * sc, ch / 2 - cam.y * sc)) : 0, rx = Math.max(54 * U, Math.min(190 * U, 84 * sc)), ry = rx * .46;
     if (card) { set(card.img, { width: pic.w + 'px', height: pic.h + 'px', transform: `translate(${ox.toFixed(2)}px,${oy.toFixed(2)}px) scale(${sc.toFixed(5)})` }); set(card.c, { transform: `translateY(${((1 - e) * 70 * U).toFixed(2)}px)`, opacity: clamp01(e * 2).toFixed(3) }); }
     if (srcBox) set(srcBox, { opacity: tw(t, .3, .5).toFixed(3) });
     marks.forEach((m, k) => {
       const o = labs[k], m0 = mt[k], vis = visAt(t, k), vs = vis.toFixed(3), qx = cx + ox + m.x * sc, qy = cy + oy + m.y * sc, boil = k * 1.7 + (Math.floor(t * 8) % 3) * .3;
       inkSet(o.circ, handCircle(qx, qy, rx, ry, boil), tw(t, m0, .5, cubicOut));
-      const dx = o.S[0] - qx, dy = o.S[1] - qy, dist = Math.hypot(dx, dy) || 1, ex = qx + dx / dist * rx * 1.2, ey = qy + dy / dist * ry * 1.35;
-      const mx = (o.S[0] + ex) / 2 - dy / dist * dist * .16, my = (o.S[1] + ey) / 2 + dx / dist * dist * .16, pa = tw(t, m0 + .4, .35, cubicOut);
-      inkSet(o.arr, `M${o.S[0].toFixed(1)},${o.S[1].toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`, pa);
-      const ang = Math.atan2(ey - my, ex - mx), hl2 = 24 * U;
-      inkSet(o.head, `M${(ex - Math.cos(ang - .5) * hl2).toFixed(1)},${(ey - Math.sin(ang - .5) * hl2).toFixed(1)} L${ex.toFixed(1)},${ey.toFixed(1)} L${(ex - Math.cos(ang + .5) * hl2).toFixed(1)},${(ey - Math.sin(ang + .5) * hl2).toFixed(1)}`, tw(t, m0 + .72, .15));
-      const cp = tw(t, m0, .5, cubicOut), vsFor = q => q > 0 ? vs : '0';
-      [[o.circ, cp], [o.arr, pa], [o.head, tw(t, m0 + .72, .15)]].forEach(([pp, q]) => { const v = vsFor(q); if (pp.__v !== v) { pp.__v = v; pp.style.opacity = v; } });
+      const cp = tw(t, m0, .5, cubicOut), v = cp > 0 ? vs : '0';
+      if (o.circ.__v !== v) { o.circ.__v = v; o.circ.style.opacity = v; }
+      const bp = tw(t, m0 + .25, .3, expoOut);
+      set(o.badge, { left: (qx - rx * .78).toFixed(2) + 'px', top: (qy - ry * .95).toFixed(2) + 'px', opacity: (bp * vis).toFixed(3), transform: `scale(${lerp(.4, 1, bp).toFixed(3)})` });
       const p = tw(t, m0 - .1, .4, expoOut);
       set(o.d, { opacity: (p * (.5 + .5 * vis)).toFixed(3), transform: row ? `translateX(${((1 - p) * -24 * U).toFixed(2)}px)` : `translateY(${((1 - p) * 18 * U).toFixed(2)}px)` });
     });
@@ -857,7 +859,7 @@ const kineticTakes = (sh, i) => {
   const dur = sh.frames / FPS, L = lay(sh), row = L === 'row', sq = L === 'square', takes = slotAssets(sh, 'stills').filter(a => a.frames), names = slotList(sh, 'lines').filter(Boolean);
   const n = Math.max(1, Math.min((sh.params || {}).max || 4, takes.length, Math.floor(dur / 1.1))), seg = dur / n, z = SAFE || { x0: W * .05, x1: W * .95, y0: H * .05, y1: H * .95 };
   const skin = [{ bg: '', css: '' }, { bg: F.style.accent, css: 'color:#0b0b0e;--ink:#0b0b0e;--accent:#ffffff' }, { bg: F.style.p1, css: 'color:#ffffff;--ink:#ffffff;--accent:#0b0b0e' }];
-  const size = (row ? 120 : sq ? 104 : 124) * U, topY = Math.max(z.y0, H * .05);
+  const size = (row ? 120 : sq ? 104 : 124) * U, topY = Math.max(z.y0 + 14 * U, H * .075);
   const groups = Array.from({ length: n }, (_, k) => {
     const sk = skin[k % 3], g = el('div', 'stage', `${sk.bg ? 'background:' + sk.bg + ';' : ''}${sk.css}`);
     if (!sk.bg) ground(g, i + k);
@@ -866,8 +868,8 @@ const kineticTakes = (sh, i) => {
     while (szk > 40 * U && rowsOf(names[k] || ' ', szk, 800, rm) > 1) szk *= .95;
     const w = words(box, names[k] || ' ', szk, 800, { accentLast: false });
     w.line.style.top = topY + 'px';
-    const cy = topY + size * 1.25, gx = row ? W * .12 : W * (sq ? .1 : .06), gw = row ? W * .76 : W * (sq ? .8 : .88), gh = z.y1 - cy - 24 * U;
-    const shot = takes[k] ? camShot(box, takes[k], k * seg + .12, seg - .12, { x: gx, y: cy, w: gw, h: gh, zoom: 2.3, r: 18, instant: true }) : null;
+    const cy = topY + size * 1.25, gx = row ? W * .12 : W * (sq ? .1 : .06), gw = row ? W * .76 : W * (sq ? .8 : .88), gh0 = z.y1 - cy - 24 * U, gh = PORTRAIT ? Math.min(gh0, gw * (sq ? 1 : .98)) : gh0, gy = PORTRAIT ? cy + (gh0 - gh) * .35 : cy;
+    const shot = takes[k] ? camShot(box, takes[k], k * seg + .12, seg - .12, { x: gx, y: gy, w: gw, h: gh, zoom: PORTRAIT ? 1.45 : 1.7, r: 18, instant: true }) : null;
     const flash = el('div', 'stage', 'background:#fff;opacity:0'); g.appendChild(flash);
     s.appendChild(g);
     return { g, box, w, shot, flash };
@@ -1009,16 +1011,17 @@ B['faq'] = (sh, i) => {
   const q = slotList(sh, 'questions')[n] || slotText(sh, 'title'), a = slotList(sh, 'answers')[n] || slotText(sh, 'sub');
   const take = slotAsset(sh, 'take'), still = take && take.frames ? null : stillOf(take) || slotAsset(sh, 'image'), qEnd = Math.min(3, Math.max(1.3, dur * .36));
   const box1 = el('div', 'stage'); s.appendChild(box1);
-  const bigSize = (tall ? 96 : 108) * U, num = el('div', '', `position:absolute;left:0;right:0;top:${H * (tall ? .18 : .15)}px;text-align:center;font-size:${(tall ? 230 : 260) * U}px;font-weight:800;letter-spacing:-.05em;line-height:1;color:var(--accent)`, 'Q' + (n + 1));
-  box1.appendChild(num);
-  const big = words(box1, q, bigSize, 800, { accentLast: true }); big.line.style.top = (H * (tall ? .4 : .46) - bigSize * .3) + 'px';
+  const bigSize = (tall ? 96 : 108) * U, numSz = (tall ? 230 : 260) * U;
+  const big = words(box1, q, bigSize, 800, { accentLast: true }), qRows = Math.max(1, Math.round(big.h / (bigSize * 1.05))), grpH = numSz * .9 + 28 * U + qRows * bigSize * 1.05;
+  const gTop = Math.max(SAFE ? SAFE.y0 : 0, (H - grpH) / 2), num = el('div', '', `position:absolute;left:0;right:0;top:${gTop}px;text-align:center;font-size:${numSz}px;font-weight:800;letter-spacing:-.05em;line-height:1;color:var(--accent)`, 'Q' + (n + 1));
+  box1.insertBefore(num, big.line); big.line.style.top = (gTop + numSz * .9 + 28 * U + (qRows - 1) * bigSize * .525) + 'px';
   const prod = el('div', 'stage'); s.appendChild(prod);
   const pic = take || still, kickY = Math.max(H * (tall ? .075 : .13), SAFE ? SAFE.y0 : 0);
   const kick = el('div', 'label', `left:${row && pic ? W * .05 : tall ? W * .07 : W * .12}px;top:${kickY}px;font-size:${34 * U}px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)`, 'Q' + (n + 1) + ' / ' + total);
   prod.appendChild(kick);
-  const col = textCol(prod, L, [{ text: q, sz: [44, 48, 42], weight: 600, gap: 24, color: '#c9c9d2', opts: { track: '-.01em', accentLast: false } }, { text: a, sz: [72, 80, 66], weight: 800, gap: 0 }], pic, kickY + 60 * U);
+  const col = textCol(prod, L, [{ text: q, sz: [44, 48, 42], weight: 600, gap: 64, color: '#c9c9d2', opts: { track: '-.01em', accentLast: false } }, { text: a, sz: [72, 80, 66], weight: 800, gap: 0 }], pic, kickY + 60 * U);
   const geo = pic ? takeBox(L, col.end, kickY, 76 * U) : null;
-  const shot = take && take.frames && geo ? camShot(prod, take, qEnd, dur - qEnd, geo) : null;
+  const shot = take && take.frames && geo ? camShot(prod, take, qEnd, dur - qEnd, { ...geo, zoom: 1.45 }) : null;
   const sc = still && geo ? stillCard(prod, still, geo.x, geo.y, geo.w, geo.h, 18) : null;
   const dots = Array.from({ length: total }, (_, k) => el('div', '', `position:absolute;bottom:${(SAFE ? H - SAFE.y1 : H * .04) + 6 * U}px;left:${W / 2 + (k - (total - 1) / 2) * 36 * U - 7 * U}px;width:${14 * U}px;height:${14 * U}px;border-radius:99px;background:${k === n ? 'var(--accent)' : 'rgba(255,255,255,.22)'}`));
   dots.forEach(d => s.appendChild(d));
@@ -1055,7 +1058,8 @@ B['use-case'] = (sh, i) => {
   }
   const pic = take || still, col = textCol(s, L, [{ text: title, sz: [steps ? 112 : 92, 92, 74], weight: 800, gap: 22, opts: { accentLast: true } }, { text: line || ' ', sz: [steps ? 44 : 42, 44, 36], weight: 500, gap: 0, color: 'var(--dim)', opts: { track: '-.01em', accentLast: false } }], pic, py + ph + 34 * U);
   const geo = pic ? takeBox(L, col.end, py + ph + 34 * U, 40 * U) : null;
-  const shot = take && take.frames && geo ? camShot(s, take, .2, dur - .2, { ...geo, zoom: 2.4 }) : null;
+  if (geo && take && take.frames && !row) { const hh = Math.min(geo.h, geo.w * .95); geo.y += (geo.h - hh) * .4; geo.h = hh; }
+  const shot = take && take.frames && geo ? camShot(s, take, .2, dur - .2, { ...geo, zoom: row ? 1.7 : 1.15 }) : null;
   const sc = still && geo ? stillCard(s, still, geo.x, geo.y, geo.w, geo.h, 18) : null;
   return { root: s, cues: [{ t: 0, k: 'whoosh' }].concat(shot ? shot.clicks.map(c => ({ t: c, k: 'click' })) : []), update(t) {
     pills.forEach((o, k) => {
