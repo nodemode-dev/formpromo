@@ -199,7 +199,7 @@
       },
       {
         "id": "race",
-        "text": "Seconds to a finished cut",
+        "text": "Finished cuts per hour, sample figures",
         "source": {
           "kind": "owner",
           "ref": "Made-up figures for the sample kit, not measured; they exist to show the bar-race scene"
@@ -207,13 +207,12 @@
         "status": "verified",
         "evidence": "sample",
         "data": {
-          "title": "Seconds to a finished cut",
-          "unit": "s",
+          "title": "Finished cuts per hour",
           "points": [
-            { "label": "FormPromo", "value": 4 },
-            { "label": "Option A", "value": 18 },
-            { "label": "Option B", "value": 26 },
-            { "label": "Option C", "value": 41 }
+            { "label": "FormPromo", "value": 30 },
+            { "label": "Option A", "value": 8 },
+            { "label": "Option B", "value": 5 },
+            { "label": "Option C", "value": 3 }
           ]
         }
       },
@@ -252,7 +251,7 @@
             { "label": "P1", "value": 4 },
             { "label": "P2", "value": 7 },
             { "label": "P3", "value": 12 },
-            { "label": "P4", "value": 18.5 }
+            { "label": "P4", "value": 18 }
           ]
         }
       },
@@ -343,6 +342,7 @@
         "evidence": "sample",
         "data": {
           "title": "Minutes saved",
+          "unit": "min",
           "points": [
             { "label": "P1", "value": 30 },
             { "label": "P2", "value": 55 },
@@ -552,11 +552,13 @@
         "Preview it.",
         "Export it."
       ],
-      "choice_answer": "A kit. Every claim keeps its source.",
-      "choice_title": "Which starts a better promo?",
+      "choice_a": "Build every scene by hand",
+      "choice_answer": "A template. Your kit fills it.",
+      "choice_b": "Start from a template",
+      "choice_title": "How do you start a promo?",
       "cli_demo": [
         "./formpromo template check launch-film | template launch-film: valid",
-        "./formpromo lint formpromo-sample --template launch-film --cut c26 | lint launch-film c26 16:9: 8 shots, 26.0 s | 0 critical, 0 high, 0 medium: no critical findings",
+        "./formpromo lint formpromo-sample --template launch-film --cut c26 | 0 critical, 0 high, 0 medium: no critical findings",
         "./formpromo build --kit formpromo-sample --template launch-film --cut c26 | c26__sample-bed: 8 shots, 780 frames at 30 fps"
       ],
       "cli_result_title": "Then, in the window.",
@@ -596,7 +598,7 @@
         "Wave 5 | 37 more"
       ],
       "growth_title": "Built-in templates, wave by wave.",
-      "icon_line": "Every icon in the window is inline SVG in the text colour.",
+      "icon_line": "One set, one stroke, any colour.",
       "install_command": "./formpromo_oc_install && ./formpromo",
       "install_title": "Install and open.",
       "integrations": [
@@ -617,23 +619,32 @@
       "kpi_title": "Numbers at a glance.",
       "launch_line": "Promos from your own files.",
       "milestone_label": "built-in templates",
-      "milestone_thanks": "Thank you.",
+      "milestone_thanks": "Thank you for making with FormPromo.",
       "pain_highlight": "four edits",
-      "pain_stat_label": "frame sizes for one launch",
+      "pain_stat_label": "frame sizes to cut for one launch",
       "race_source": "Made-up figures, not measured",
-      "race_takeaway": "Put your own measured numbers here.",
+      "race_takeaway": "FormPromo leads on these sample figures.",
       "reel_hook": "Your files in. A promo out.",
       "reel_payoff": "Every claim carries its source.",
       "save_cta": "Save this for later",
       "shortcuts": [
-        "Alt 1 | Kits",
-        "Alt 3 | Info",
-        "Alt 4 | Templates",
-        "Alt 5 | Editor",
-        "Alt 6 | Preview"
+        "Alt 4 | Templates | 3",
+        "Alt 5 | Editor | 4",
+        "Alt 6 | Preview | 5",
+        "Alt 7 | Outputs | 6",
+        "Alt 8 | Agents | 7"
       ],
-      "shortcuts_title": "Shortcuts.",
-      "showcase_title": "Every screen of FormPromo.",
+      "shortcuts_title": "Alt and a number opens a page.",
+      "showcase_title": "Inside FormPromo.",
+      "speaker_lines": [
+        "Your files go in a kit.",
+        "Images, takes, music and a style, in one folder.",
+        "Every claim carries its source.",
+        "Pick a template.",
+        "There are seventy six of them.",
+        "Preview every cut, every frame.",
+        "Then export to FormCut, FormVFX or an MP4."
+      ],
       "signoff": "Thank you for watching.",
       "table_takeaway": "One kit, every shape.",
       "table_title": "How it compares.",
@@ -649,22 +660,24 @@
       "turn_title": "So we built FormPromo.",
       "use_close": "One kit behind all three.",
       "use_lines": [
-        "Images, takes, music and style in one kit.",
-        "Every claim carries its source.",
-        "Pick one and a promo builds from your kit."
+        "One film from your own files, timed to your music, every claim sourced.",
+        "The same kit cut short, in wide, tall and square.",
+        "Ask Claude Code, Codex or Cursor to build it. A changing tool asks first."
+      ],
+      "use_takes": [
+        "t-preview",
+        "t-outputs",
+        "t-agents"
       ],
       "use_titles": [
-        "Gather your files",
-        "Source every claim",
-        "Start from a template"
+        "Launch film",
+        "Social cutdown",
+        "Agent-made promo"
       ],
       "webinar_agenda": [
         "A kit holds your images, takes, music and style",
         "Every claim in it carries a source",
         "A template turns the kit into a promo"
-      ],
-      "webinar_speakers": [
-        "nodemode.ai | Maker of FormPromo"
       ]
     },
     "features": [
