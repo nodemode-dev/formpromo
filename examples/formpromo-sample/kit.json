@@ -44,10 +44,10 @@
       },
       {
         "id": "stat",
-        "text": "39 built-in templates",
+        "text": "76 built-in templates",
         "source": {
           "kind": "measurement",
-          "ref": "Count of templates/builtin/*/template.json in this repo at v1.11.0: 39"
+          "ref": "Count of templates/builtin/*/template.json in this repo at v2.0.8: 76"
         },
         "status": "verified"
       },
@@ -160,6 +160,317 @@
           "ref": "README.md, Command line: export film renders the MP4 with FormPromo's own film renderer"
         },
         "status": "verified"
+      },
+      {
+        "id": "pain",
+        "text": "One launch, four sizes, four edits.",
+        "source": {
+          "kind": "owner",
+          "ref": "Owner's framing of the problem FormPromo answers; the four sizes are the targets of the sample kit (examples/formpromo-sample/kit.json): 16:9, 9:16, 886:1920 and 3:4"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "pain-stat",
+        "text": "4 sizes",
+        "source": {
+          "kind": "measurement",
+          "ref": "Distinct aspects among the targets of examples/formpromo-sample/kit.json: 16:9, 9:16, 886:1920, 3:4 (4)"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "faq-kit",
+        "text": "Your images, takes, music and style in one folder.",
+        "source": {
+          "kind": "doc",
+          "ref": "contracts/promo-kit.schema.json: a kit holds assets, music, style, product information and claims; README.md, Kits"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "faq-templates",
+        "text": "Dozens of built-in templates, each with its own cuts, and you can edit them.",
+        "source": {
+          "kind": "code",
+          "ref": "templates/builtin/*/template.json (each lists its cuts); README.md: ./formpromo template duplicate makes an editable user template"
+        },
+        "status": "verified"
+      },
+      {
+        "id": "race",
+        "text": "Seconds to a finished cut",
+        "source": {
+          "kind": "owner",
+          "ref": "Made-up figures for the sample kit, not measured; they exist to show the bar-race scene"
+        },
+        "status": "verified",
+        "evidence": "sample",
+        "data": {
+          "title": "Seconds to a finished cut",
+          "unit": "s",
+          "points": [
+            { "label": "FormPromo", "value": 4 },
+            { "label": "Option A", "value": 18 },
+            { "label": "Option B", "value": 26 },
+            { "label": "Option C", "value": 41 }
+          ]
+        }
+      },
+      {
+        "id": "growth",
+        "text": "Built-in templates after each wave",
+        "source": {
+          "kind": "measurement",
+          "ref": "Count of templates/builtin/*/template.json grouped by their wave field, cumulative: 12, 24, 36 and 39 after waves 1 to 4 (releases v1.8.0, v1.9.0 and v1.10.0 held 12, 24 and 39); 76 after wave 5 at v2.0.8"
+        },
+        "status": "verified",
+        "evidence": "measured",
+        "data": {
+          "title": "Built-in templates",
+          "points": [
+            { "label": "Wave 1", "value": 12 },
+            { "label": "Wave 2", "value": 24 },
+            { "label": "Wave 3", "value": 36 },
+            { "label": "Wave 4", "value": 39 },
+            { "label": "Wave 5", "value": 76 }
+          ]
+        }
+      },
+      {
+        "id": "kpi-1",
+        "text": "Films built",
+        "source": {
+          "kind": "owner",
+          "ref": "Made-up figures for the sample kit, not measured; they exist to show the kpi-tiles scene"
+        },
+        "status": "verified",
+        "evidence": "sample",
+        "data": {
+          "title": "Films built",
+          "points": [
+            { "label": "P1", "value": 4 },
+            { "label": "P2", "value": 7 },
+            { "label": "P3", "value": 12 },
+            { "label": "P4", "value": 18.5 }
+          ]
+        }
+      },
+      {
+        "id": "kpi-2",
+        "text": "Kits made",
+        "source": {
+          "kind": "owner",
+          "ref": "Made-up figures for the sample kit, not measured; they exist to show the kpi-tiles scene"
+        },
+        "status": "verified",
+        "evidence": "sample",
+        "data": {
+          "title": "Kits made",
+          "points": [
+            { "label": "P1", "value": 2 },
+            { "label": "P2", "value": 3 },
+            { "label": "P3", "value": 5 },
+            { "label": "P4", "value": 9 }
+          ]
+        }
+      },
+      {
+        "id": "kpi-3",
+        "text": "Cuts exported",
+        "source": {
+          "kind": "owner",
+          "ref": "Made-up figures for the sample kit, not measured; they exist to show the kpi-tiles scene"
+        },
+        "status": "verified",
+        "evidence": "sample",
+        "data": {
+          "title": "Cuts exported",
+          "points": [
+            { "label": "P1", "value": 11 },
+            { "label": "P2", "value": 19 },
+            { "label": "P3", "value": 34 },
+            { "label": "P4", "value": 52 }
+          ]
+        }
+      },
+      {
+        "id": "kpi-4",
+        "text": "Aspects per film",
+        "source": {
+          "kind": "owner",
+          "ref": "Made-up figures for the sample kit, not measured; they exist to show the kpi-tiles scene"
+        },
+        "status": "verified",
+        "evidence": "sample",
+        "data": {
+          "title": "Aspects per film",
+          "points": [
+            { "label": "P1", "value": 1 },
+            { "label": "P2", "value": 2 },
+            { "label": "P3", "value": 3 },
+            { "label": "P4", "value": 3 }
+          ]
+        }
+      },
+      {
+        "id": "kpi-5",
+        "text": "Claims checked",
+        "source": {
+          "kind": "owner",
+          "ref": "Made-up figures for the sample kit, not measured; they exist to show the kpi-tiles scene"
+        },
+        "status": "verified",
+        "evidence": "sample",
+        "data": {
+          "title": "Claims checked",
+          "points": [
+            { "label": "P1", "value": 20 },
+            { "label": "P2", "value": 41 },
+            { "label": "P3", "value": 65 },
+            { "label": "P4", "value": 88 }
+          ]
+        }
+      },
+      {
+        "id": "kpi-6",
+        "text": "Minutes saved",
+        "source": {
+          "kind": "owner",
+          "ref": "Made-up figures for the sample kit, not measured; they exist to show the kpi-tiles scene"
+        },
+        "status": "verified",
+        "evidence": "sample",
+        "data": {
+          "title": "Minutes saved",
+          "points": [
+            { "label": "P1", "value": 30 },
+            { "label": "P2", "value": 55 },
+            { "label": "P3", "value": 90 },
+            { "label": "P4", "value": 140 }
+          ]
+        }
+      },
+      {
+        "id": "milestone",
+        "text": "76 built-in templates",
+        "source": {
+          "kind": "measurement",
+          "ref": "Count of templates/builtin/*/template.json in this repo at v2.0.8: 76"
+        },
+        "status": "verified",
+        "evidence": "measured"
+      },
+      {
+        "id": "cmp-1",
+        "text": "Every claim carries its source",
+        "source": {
+          "kind": "code",
+          "ref": "contracts/promo-kit.schema.json: a claim requires id, text, source and status; the usual way is writing the line yourself"
+        },
+        "status": "verified",
+        "evidence": "measured",
+        "data": {
+          "title": "Every claim carries its source",
+          "points": [
+            { "label": "FormPromo", "value": 1, "shown": "Yes" },
+            { "label": "The usual way", "value": 0, "shown": "By hand" }
+          ]
+        }
+      },
+      {
+        "id": "cmp-2",
+        "text": "Cuts timed to the music",
+        "source": {
+          "kind": "code",
+          "ref": "contracts/README.md, Timing: steps take bars of the bed and land on its markers; the usual way is placing each cut by hand"
+        },
+        "status": "verified",
+        "evidence": "measured",
+        "data": {
+          "title": "Cuts timed to the music",
+          "points": [
+            { "label": "FormPromo", "value": 1, "shown": "In bars" },
+            { "label": "The usual way", "value": 0, "shown": "By ear" }
+          ]
+        }
+      },
+      {
+        "id": "cmp-3",
+        "text": "Wide, tall and square",
+        "source": {
+          "kind": "code",
+          "ref": "templates/builtin/*/template.json: aspects 16:9, 9:16 and 1:1 are built from one kit; the usual way is re-editing for each shape"
+        },
+        "status": "verified",
+        "evidence": "measured",
+        "data": {
+          "title": "Wide, tall and square",
+          "points": [
+            { "label": "FormPromo", "value": 1, "shown": "One build" },
+            { "label": "The usual way", "value": 0, "shown": "Three edits" }
+          ]
+        }
+      },
+      {
+        "id": "cmp-4",
+        "text": "Real FormCut and FormVFX projects",
+        "source": {
+          "kind": "code",
+          "ref": "README.md, Command line: export formcut writes a .fc project, export formvfx a .fvxproj; the usual way is rebuilding the film in the editor"
+        },
+        "status": "verified",
+        "evidence": "measured",
+        "data": {
+          "title": "Real FormCut and FormVFX projects",
+          "points": [
+            { "label": "FormPromo", "value": 1, "shown": "Written" },
+            { "label": "The usual way", "value": 0, "shown": "Rebuilt" }
+          ]
+        }
+      },
+      {
+        "id": "cmp-5",
+        "text": "Safe zones for every feed",
+        "source": {
+          "kind": "code",
+          "ref": "contracts/README.md: style.safe_area presets feed, stories, youtube and app-store keep text inside the platform's zone; the usual way is judging it by eye"
+        },
+        "status": "verified",
+        "evidence": "measured",
+        "data": {
+          "title": "Safe zones for every feed",
+          "points": [
+            { "label": "FormPromo", "value": 1, "shown": "Built in" },
+            { "label": "The usual way", "value": 0, "shown": "Guessed" }
+          ]
+        }
+      },
+      {
+        "id": "cmp-6",
+        "text": "Your agent can drive it",
+        "source": {
+          "kind": "code",
+          "ref": "backend/app/agent/tools.py: TOOLS holds 34 tools at v2.0.7; the usual way is a manual editor with no agent interface"
+        },
+        "status": "verified",
+        "evidence": "measured",
+        "data": {
+          "title": "Your agent can drive it",
+          "points": [
+            { "label": "FormPromo", "value": 1, "shown": "34 tools" },
+            { "label": "The usual way", "value": 0, "shown": "Not built in" }
+          ]
+        }
+      },
+      {
+        "id": "integrations-list",
+        "text": "Works with FormCut, FormVFX and FormEncoder, and installs into Claude Code, Claude Desktop, Codex and Cursor.",
+        "source": {
+          "kind": "code",
+          "ref": "backend/app/agent/connect.py: CLIENTS lists claude, codex, cursor and claude-desktop; README, Command line: export formcut, export formvfx and encode (FormEncoder)"
+        },
+        "status": "verified"
       }
     ],
     "copy": {
@@ -224,7 +535,137 @@
       "spotlight_line": "Every sentence a promo says, with its source.",
       "stat_label": "ready for your kit",
       "teaser_hook": "Make a promo from your own files.",
-      "whats_new_title": "What FormPromo does."
+      "whats_new_title": "What FormPromo does.",
+      "annotate_source": "FormPromo README",
+      "available_when": "Free and open source",
+      "available_where": "macOS, Windows and Linux",
+      "boot_status": [
+        "Starting the engine",
+        "Loading kits and templates",
+        "Ready"
+      ],
+      "brand_style_title": "FormPromo brand style.",
+      "broll_title": "Promos from your own files.",
+      "chapter_names": [
+        "Make a kit.",
+        "Pick a template.",
+        "Preview it.",
+        "Export it."
+      ],
+      "choice_answer": "A kit. Every claim keeps its source.",
+      "choice_title": "Which starts a better promo?",
+      "cli_demo": [
+        "./formpromo template check launch-film | template launch-film: valid",
+        "./formpromo lint formpromo-sample --template launch-film --cut c26 | lint launch-film c26 16:9: 8 shots, 26.0 s | 0 critical, 0 high, 0 medium: no critical findings",
+        "./formpromo build --kit formpromo-sample --template launch-film --cut c26 | c26__sample-bed: 8 shots, 780 frames at 30 fps"
+      ],
+      "cli_result_title": "Then, in the window.",
+      "cli_title": "From the command line.",
+      "explain_highlight": "kit",
+      "explain_question": "How does a kit become a promo?",
+      "faq_answers": [
+        "Your images, takes, music and style in one folder.",
+        "Every claim carries its source, and a claim with no source cannot be used.",
+        "Dozens, each with its own cuts, and you can edit them."
+      ],
+      "faq_questions": [
+        "What goes in a kit?",
+        "Can I trust what a promo says?",
+        "How many templates are there?"
+      ],
+      "faq_title": "Questions, answered.",
+      "fast_close": [
+        "Promos from your own {}"
+      ],
+      "fast_cycle": [
+        "files",
+        "takes",
+        "music",
+        "style"
+      ],
+      "fast_highlight": "promo",
+      "fast_lines": [
+        "Pick a kit.",
+        "Pick a template.",
+        "Get a promo."
+      ],
+      "growth_label": "built-in templates",
+      "growth_notes": [
+        "Wave 1 | The first dozen",
+        "Wave 4 | Three more",
+        "Wave 5 | 37 more"
+      ],
+      "growth_title": "Built-in templates, wave by wave.",
+      "icon_line": "Every icon in the window is inline SVG in the text colour.",
+      "install_command": "./formpromo_oc_install && ./formpromo",
+      "install_title": "Install and open.",
+      "integrations": [
+        "FormCut",
+        "FormVFX",
+        "FormEncoder",
+        "Claude Code",
+        "Claude Desktop",
+        "Codex",
+        "Cursor"
+      ],
+      "keynote_lines": [
+        "Every promo starts with your own files.",
+        "Your images. Your takes. Your music.",
+        "And every claim, with its source."
+      ],
+      "kpi_focus": "Cuts exported",
+      "kpi_title": "Numbers at a glance.",
+      "launch_line": "Promos from your own files.",
+      "milestone_label": "built-in templates",
+      "milestone_thanks": "Thank you.",
+      "pain_highlight": "four edits",
+      "pain_stat_label": "frame sizes for one launch",
+      "race_source": "Made-up figures, not measured",
+      "race_takeaway": "Put your own measured numbers here.",
+      "reel_hook": "Your files in. A promo out.",
+      "reel_payoff": "Every claim carries its source.",
+      "save_cta": "Save this for later",
+      "shortcuts": [
+        "Alt 1 | Kits",
+        "Alt 3 | Info",
+        "Alt 4 | Templates",
+        "Alt 5 | Editor",
+        "Alt 6 | Preview"
+      ],
+      "shortcuts_title": "Shortcuts.",
+      "showcase_title": "Every screen of FormPromo.",
+      "signoff": "Thank you for watching.",
+      "table_takeaway": "One kit, every shape.",
+      "table_title": "How it compares.",
+      "tips": [
+        "Start from a kit | Your images, takes, music and style in one folder. | t-kits",
+        "Give every claim a source | A claim with no source cannot be used. | t-info",
+        "Pick a template | Choose a built-in one or make your own. | t-gallery",
+        "Preview before you render | Every cut, every frame. | t-preview",
+        "Export where you edit | FormCut, FormVFX or an MP4. | t-outputs"
+      ],
+      "tips_title": "Five tips for better promos",
+      "tour_title": "A tour of FormPromo.",
+      "turn_title": "So we built FormPromo.",
+      "use_close": "One kit behind all three.",
+      "use_lines": [
+        "Images, takes, music and style in one kit.",
+        "Every claim carries its source.",
+        "Pick one and a promo builds from your kit."
+      ],
+      "use_titles": [
+        "Gather your files",
+        "Source every claim",
+        "Start from a template"
+      ],
+      "webinar_agenda": [
+        "A kit holds your images, takes, music and style",
+        "Every claim in it carries a source",
+        "A template turns the kit into a promo"
+      ],
+      "webinar_speakers": [
+        "nodemode.ai | Maker of FormPromo"
+      ]
     },
     "features": [
       {
@@ -282,7 +723,7 @@
       },
       {
         "id": "templates",
-        "title": "39 templates.",
+        "title": "76 templates.",
         "take": "t-gallery",
         "claim": "stat",
         "cuts": {
@@ -420,6 +861,12 @@
     }
   },
   "style": {
+    "never": [
+      "No emoji anywhere.",
+      "No clicks, ticks or whooshes in the mix.",
+      "No claim without a source.",
+      "No pointer but the white cursor."
+    ],
     "palette": {
       "void": "#0b090d",
       "surface": "#19151d",
