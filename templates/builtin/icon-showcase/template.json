@@ -1,0 +1,123 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "icon-showcase",
+  "name": "Icon set",
+  "description": "A grid of the kit's icons assembling, then one enlarged at a time with its name, a closing line and the end card. Uses the kit's assets of role icon; a kit without them shows a small set of generic outline glyphs labelled as an example.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "icons",
+    "design",
+    "system",
+    "brand"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": []
+  },
+  "scenes": {
+    "grid": {
+      "type": "icon-grid",
+      "act": "Icons",
+      "label": "The grid assembling, one icon enlarged at a time",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      },
+      "slots": {
+        "icons": {
+          "role": "icon",
+          "many": true
+        },
+        "names": {
+          "from": "info.copy.icon_names"
+        },
+        "line": {
+          "from": "info.copy.icon_line",
+          "fallback_from": "info.product.tagline"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "isc16",
+      "label": "16-second icon set",
+      "seconds": 16,
+      "sequence": [
+        {
+          "scene": "grid",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "isc8",
+      "label": "8-second icon set",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "grid",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "brand-style-reel",
+  "name": "Brand style reel",
+  "description": "The kit's look as a press-kit reel: its palette as swatches with names and hex values, its type faces as a specimen, the lines the brand never crosses as \"we don't\", then the end card. Reads the colours, fonts and never-list from the kit's style; a kit without a never-list shows labelled example lines.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "brand",
+    "design",
+    "press",
+    "identity"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "open": {
+      "type": "headline",
+      "act": "Open",
+      "label": "The brand's name, rising word by word",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "row"
+        }
+      },
+      "slots": {
+        "title": {
+          "from": "info.copy.brand_style_title",
+          "fallback_from": "info.product.name"
+        }
+      }
+    },
+    "palette": {
+      "type": "palette",
+      "act": "Colour",
+      "label": "The palette as swatches with names and hex",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      },
+      "slots": {
+        "title": {
+          "text": "Colour."
+        },
+        "colour_void": {
+          "from": "style.palette.void"
+        },
+        "colour_surface": {
+          "from": "style.palette.surface"
+        },
+        "colour_text": {
+          "from": "style.palette.text"
+        },
+        "colour_dim": {
+          "from": "style.palette.dim"
+        },
+        "colour_accent": {
+          "from": "style.palette.accent"
+        },
+        "colour_paint_1": {
+          "from": "style.palette.paint-1"
+        },
+        "colour_paint_2": {
+          "from": "style.palette.paint-2"
+        },
+        "colour_paint_3": {
+          "from": "style.palette.paint-3"
+        },
+        "colour_paint_4": {
+          "from": "style.palette.paint-4"
+        }
+      }
+    },
+    "type": {
+      "type": "type-specimen",
+      "act": "Type",
+      "label": "Each declared face as a specimen",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      },
+      "slots": {
+        "title": {
+          "text": "Type."
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "font_display": {
+          "from": "style.type.display"
+        },
+        "font_body": {
+          "from": "style.type.body"
+        },
+        "font_mono": {
+          "from": "style.type.mono"
+        }
+      }
+    },
+    "dont": {
+      "type": "dont-list",
+      "act": "Rules",
+      "label": "What the brand never does",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      },
+      "slots": {
+        "title": {
+          "text": "We don't."
+        },
+        "lines": {
+          "from": "style.never",
+          "fallback": "Never stretch or recolour the logo.\nNever set text outside the safe zone.\nNever animate without a reason."
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "bsr20",
+      "label": "20-second brand reel",
+      "seconds": 20,
+      "sequence": [
+        {
+          "scene": "open",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "palette",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "type",
+          "timing": {
+            "bars": 2
+          }
+        },
+        {
+          "scene": "dont",
+          "timing": {
+            "bars": 2
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "bsr10",
+      "label": "10-second brand reel",
+      "seconds": 10,
+      "sequence": [
+        {
+          "scene": "palette",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "type",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    }
+  ]
+}

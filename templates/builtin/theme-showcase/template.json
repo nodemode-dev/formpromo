@@ -1,0 +1,131 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "theme-showcase",
+  "name": "Themes",
+  "description": "The same app screen in its themes: stills with the roles theme-light and theme-dark (and theme-contrast), wiping from one to the next with the theme's name, then side by side. Without theme stills it uses the kit's two compare pictures and labels the names as examples.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "themes",
+    "ui",
+    "design",
+    "product"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": []
+  },
+  "scenes": {
+    "themes": {
+      "type": "theme-wipe",
+      "act": "Themes",
+      "label": "One screen wiped through its themes, then side by side",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      },
+      "slots": {
+        "first": {
+          "role": "theme-light",
+          "fallback_role": "compare-a"
+        },
+        "second": {
+          "role": "theme-dark",
+          "fallback_role": "compare-b"
+        },
+        "third": {
+          "role": "theme-contrast"
+        },
+        "names": {
+          "from": "info.copy.theme_names",
+          "fallback": "Light | Dark"
+        },
+        "title": {
+          "from": "info.copy.themes_title",
+          "fallback": "Light or dark."
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "ths16",
+      "label": "16-second themes",
+      "seconds": 16,
+      "sequence": [
+        {
+          "scene": "themes",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ths8",
+      "label": "8-second themes",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "themes",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}
