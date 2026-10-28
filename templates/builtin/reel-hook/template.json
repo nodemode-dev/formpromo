@@ -1,0 +1,189 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "reel-hook",
+  "name": "Reel with a hook",
+  "description": "A vertical reel built to stop the scroll: a three-second hook line over the first take, fast takes with word-by-word burned captions, one payoff line, then the call to action. The text stays inside the stories safe zone.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "reel",
+    "social",
+    "vertical",
+    "hook"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features"
+    ]
+  },
+  "scenes": {
+    "hook": {
+      "type": "reel-hook",
+      "act": "Hook",
+      "label": "The hook line, big, over the first take",
+      "params": {
+        "kind": "hook"
+      },
+      "slots": {
+        "title": {
+          "from": "info.copy.reel_hook",
+          "fallback_from": "info.copy.teaser_hook",
+          "fallback": "Stop scrolling for three seconds."
+        },
+        "take": {
+          "role": "features.take"
+        }
+      }
+    },
+    "take": {
+      "type": "reel-take",
+      "act": "Takes",
+      "label": "One fast take with its name burned in word by word",
+      "slots": {
+        "title": {
+          "from": "item.title"
+        },
+        "sub": {
+          "from": "item.sub",
+          "fallback": ""
+        },
+        "take": {
+          "role": "item.take"
+        }
+      }
+    },
+    "payoff": {
+      "type": "reel-hook",
+      "act": "Payoff",
+      "label": "The one line the reel is for",
+      "params": {
+        "kind": "payoff"
+      },
+      "slots": {
+        "title": {
+          "from": "info.copy.reel_payoff",
+          "fallback_from": "info.product.tagline",
+          "fallback": "Say the one thing plainly."
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address, licence and the call to action",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        },
+        "cta": {
+          "from": "info.copy.cta",
+          "fallback": "Get started"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "rh19",
+      "label": "Reel, 19 seconds",
+      "seconds": 19,
+      "sequence": [
+        {
+          "scene": "hook",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "take",
+          "each": "info.features",
+          "limit": 5,
+          "per_item": {
+            "ideal": 1,
+            "min": 1
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "payoff",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "rh11",
+      "label": "Reel, 11 seconds",
+      "seconds": 11,
+      "sequence": [
+        {
+          "scene": "hook",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "take",
+          "each": "info.features",
+          "limit": 2,
+          "per_item": {
+            "ideal": 1,
+            "min": 1
+          },
+          "timing": {
+            "fit": "item"
+          }
+        },
+        {
+          "scene": "payoff",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "talking-head-captions",
+  "name": "Talking head with captions",
+  "description": "A person talking to camera, full frame, with the word-synced captions big and centred, a name lower third that slides in and out, and b-roll takes cut in over the voice (on the bed's markers when it has them, else on bar lines). With no speaker video it shows a still and the Example text tag.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "talking-head",
+    "captions",
+    "social",
+    "interview"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "9:16",
+    "1:1",
+    "16:9",
+    "4:5"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": []
+  },
+  "scenes": {
+    "talk": {
+      "type": "talking-head",
+      "act": "Talk",
+      "label": "The speaker full frame, captions, a name lower third, b-roll cut-ins",
+      "slots": {
+        "speaker": {
+          "role": "speaker",
+          "fallback_role": "backdrop"
+        },
+        "name": {
+          "from": "info.copy.speaker_name",
+          "fallback": "Speaker name"
+        },
+        "role": {
+          "from": "info.copy.speaker_role",
+          "fallback": ""
+        },
+        "lines": {
+          "from": "info.copy.speaker_lines",
+          "fallback": ""
+        },
+        "broll": {
+          "role": "features.take",
+          "many": true
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address, licence and the call to action",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        },
+        "cta": {
+          "from": "info.copy.cta",
+          "fallback": "Get started"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "th30",
+      "label": "Talking head, 30 seconds",
+      "seconds": 30,
+      "sequence": [
+        {
+          "scene": "talk",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "th15",
+      "label": "Talking head, 15 seconds",
+      "seconds": 15,
+      "sequence": [
+        {
+          "scene": "talk",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    }
+  ]
+}
