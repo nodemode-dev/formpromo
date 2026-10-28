@@ -1,0 +1,75 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "feature-tour-chapters",
+  "name": "Feature tour in chapters",
+  "description": "A numbered chapter card for each feature, then a zoom tour of its take, with a progress rail across the chapters, an opening line and the end card.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": ["tour", "chapters", "walkthrough", "feature"],
+  "hosts": ["preview", "formcut", "formvfx"],
+  "aspects": ["16:9", "9:16", "1:1"],
+  "needs": {
+    "markers": [],
+    "roles": ["logo"],
+    "lists": ["features", "claims"]
+  },
+  "scenes": {
+    "open": {
+      "type": "headline",
+      "act": "Open",
+      "label": "The tour's title",
+      "slots": {
+        "title": { "from": "info.copy.tour_title", "fallback_from": "info.product.name", "fallback": "A tour." }
+      }
+    },
+    "chapter": {
+      "type": "chapter-tour",
+      "act": "Chapter",
+      "label": "A chapter card with its number, then a zoom tour of the take; the rail shows where in the tour it is",
+      "slots": {
+        "kicker": { "text": "Chapter" },
+        "title": { "from": "item.title" },
+        "take": { "role": "item.take" }
+      },
+      "layouts": {
+        "1:1": { "layout": "square" }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": { "role": "logo" },
+        "name": { "from": "info.product.name" },
+        "by": { "claim": "by-maker" },
+        "url": { "from": "info.product.url" },
+        "licence": { "claim": "licence-line" }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "ft60",
+      "label": "60-second chapter tour, five chapters",
+      "seconds": 60,
+      "sequence": [
+        { "scene": "open", "timing": { "bars": 2 } },
+        { "scene": "chapter", "each": "info.features", "limit": 5, "per_item": { "ideal": 5, "min": 3, "grow": 1 }, "timing": { "fit": "item" } },
+        { "scene": "end", "timing": { "bars": 3 } }
+      ]
+    },
+    {
+      "id": "ft30",
+      "label": "30-second chapter tour, three chapters",
+      "seconds": 30,
+      "sequence": [
+        { "scene": "open", "timing": { "bars": 1 } },
+        { "scene": "chapter", "each": "info.features", "limit": 3, "per_item": { "ideal": 4, "min": 3, "grow": 1 }, "timing": { "fit": "item" } },
+        { "scene": "end", "timing": { "bars": 2 } }
+      ]
+    }
+  ]
+}
