@@ -89,6 +89,53 @@ def _size(path: Path) -> tuple[int, int]:
         return im.size
 
 
+SVG_MAX_BYTES = 2_000_000
+SVG_UNSAFE = re.compile(r"<script|<foreignObject|<iframe|<!ENTITY|javascript:|\bon[a-z]+\s*=|(?:href|src)\s*=\s*[\"']\s*(?:https?:|//)|url\(\s*[\"']?\s*(?:https?:|//)", re.I)
+SVG_ROOT = re.compile(r"<svg\b[^>]*>", re.I | re.S)
+SVG_NUMBER = re.compile(r"^\s*([0-9]*\.?[0-9]+)\s*(?:px)?\s*$")
+STYLE_NAME = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
+STYLE_HEX = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+STYLE_FACE = re.compile(r"^[A-Za-z0-9 ._-]{1,64}$")
+
+
+def _svg_size(path: Path) -> tuple[int, int] | None:
+    try:
+        if path.stat().st_size > SVG_MAX_BYTES:
+            return None
+        text = path.read_text(encoding="utf-8", errors="strict")
+    except (OSError, UnicodeError):
+        return None
+    root = SVG_ROOT.search(text)
+    if not root or SVG_UNSAFE.search(text):
+        return None
+    attrs = dict((k.lower(), v) for k, v in re.findall(r"([A-Za-z:-]+)\s*=\s*\"([^\"]*)\"", root.group(0)))
+    w, h = (SVG_NUMBER.match(attrs.get(k, "")) for k in ("width", "height"))
+    if w and h and float(w.group(1)) > 0 and float(h.group(1)) > 0:
+        return max(1, round(float(w.group(1)))), max(1, round(float(h.group(1))))
+    box = [float(x) for x in re.findall(r"-?[0-9]*\.?[0-9]+", attrs.get("viewbox", ""))]
+    if len(box) == 4 and box[2] > 0 and box[3] > 0:
+        return max(1, round(box[2])), max(1, round(box[3]))
+    return 512, 512
+
+
+def _style(style: dict) -> dict:
+    pal = style.get("palette") or {}
+    named = {k: v.strip() for k, v in pal.items() if STYLE_NAME.match(str(k)) and isinstance(v, str) and STYLE_HEX.match(v.strip())}
+    out = {"accent": pal.get("accent") or "#f97316", "p1": pal.get("paint-1") or "#3A7BFF"}
+    if named:
+        out["palette"] = named
+    for n in (2, 3, 4):
+        if named.get(f"paint-{n}"):
+            out[f"p{n}"] = named[f"paint-{n}"]
+    faces = {k: v.strip() for k, v in (style.get("type") or {}).items() if STYLE_NAME.match(str(k)) and isinstance(v, str) and STYLE_FACE.match(v.strip())}
+    if faces:
+        out["type"] = faces
+    never = [x.strip()[:200] for x in (style.get("never") or []) if isinstance(x, str) and x.strip()][:12]
+    if never:
+        out["never"] = never
+    return out
+
+
 def _take(asset: dict, cache: Path, fps: int, link: Link | None = None) -> dict | None:
     folder = Path(asset["file"])
     if asset["kind"] == "video" and folder.is_file():
@@ -148,7 +195,11 @@ def stage_film(doc: dict, kit_folder: Path, out: Path, link: Link | None = None,
     where = lambda aid, f: link.add(aid, f) if link else f.resolve().as_uri()
     for aid, a in assets.items():
         f = Path(a["file"])
-        if a["kind"] in STILL and f.is_file() and f.suffix.lower() != ".svg":
+        if a["kind"] in STILL and f.is_file() and f.suffix.lower() == ".svg":
+            box = _svg_size(f)
+            if box:
+                table[aid] = {"url": where(aid, f), "w": box[0], "h": box[1]}
+        elif a["kind"] in STILL and f.is_file():
             w, h = _size(f)
             table[aid] = {"url": where(aid, f), "w": w, "h": h}
         elif a["kind"] in ("take", "video"):
@@ -161,11 +212,10 @@ def stage_film(doc: dict, kit_folder: Path, out: Path, link: Link | None = None,
                 w, h = _size(first[0])
                 table[aid] = {"url": where(aid, first[0]), "w": w, "h": h, "all": [{"url": where(f"{aid}.{n}", p), "w": _size(p)[0], "h": _size(p)[1]} for n, p in enumerate(first)]}
         if link and aid not in table and a["kind"] in ("image", "logo", "take", "video", "still-set"):
-            link.notes.append(f"{aid} is not drawn in the preview ({'an SVG' if f.suffix.lower() == '.svg' else 'not found or not readable at ' + str(f)})")
-    pal = (doc.get("style") or {}).get("palette") or {}
+            link.notes.append(f"{aid} is not drawn in the preview ({'an SVG with a script, a remote reference or more than 2 MB' if f.suffix.lower() == '.svg' and f.is_file() else 'not found or not readable at ' + str(f)})")
     data = {"width": doc["width"], "height": doc["height"], "fps": doc["fps"], "frames": doc["frames"], "bpm": doc.get("bpm") or 120,
             "markers": {k: v for k, v in (doc.get("markers") or {}).items()}, "shots": doc["shots"], "assets": table,
-            "style": {"accent": pal.get("accent") or "#f97316", "p1": pal.get("paint-1") or "#3A7BFF"},
+            "style": _style(doc.get("style") or {}),
             "credits": _credits(doc, assets), "product": (doc.get("kit") or {}).get("name") or ""}
     style = doc.get("style") or {}
     data["motion"] = {"profile": motion.resolve_profile(style.get("motion")), "table": motion.table()}
