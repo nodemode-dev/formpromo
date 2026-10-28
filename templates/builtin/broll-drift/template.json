@@ -1,0 +1,78 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "broll-drift",
+  "name": "B-roll drift",
+  "description": "The app's pictures floating as panels in a slow 3D space: parallax depth, soft focus on the far ones, a gentle camera path, and no words except an optional one-line title. Made to be cut under voice-over, and the last frame meets the first so it loops cleanly.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "b-roll",
+    "loop",
+    "3d",
+    "silent"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [],
+    "lists": [
+      "features"
+    ]
+  },
+  "scenes": {
+    "drift": {
+      "type": "broll-drift",
+      "act": "Drift",
+      "label": "Panels drifting through a slow 3D space",
+      "slots": {
+        "stills": {
+          "role": "broll",
+          "many": true,
+          "fallback_role": "features.take"
+        },
+        "title": {
+          "from": "info.copy.broll_title"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "bd20",
+      "label": "20-second drift, loops",
+      "seconds": 20,
+      "sequence": [
+        {
+          "scene": "drift",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "bd10",
+      "label": "10-second drift, loops",
+      "seconds": 10,
+      "sequence": [
+        {
+          "scene": "drift",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    }
+  ]
+}
