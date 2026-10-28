@@ -1,0 +1,83 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "title-3d",
+  "name": "3D title sequence",
+  "description": "An opener: the product name extruded in depth and lit by a moving light while a slow camera dollies in, then the tagline pulls into focus beneath it. Ten seconds for the head of a film, six for a short.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "title",
+    "intro",
+    "3d",
+    "opener"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [],
+    "lists": []
+  },
+  "scenes": {
+    "title": {
+      "type": "title-3d",
+      "act": "Title",
+      "label": "The name extruded and lit under a slow dolly, the tagline pulling into focus",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "stack"
+        }
+      },
+      "slots": {
+        "title": {
+          "from": "info.product.name"
+        },
+        "sub": {
+          "from": "info.product.tagline",
+          "fallback": ""
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "t3d10",
+      "label": "10-second title",
+      "seconds": 10,
+      "sequence": [
+        {
+          "scene": "title",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "t3d6",
+      "label": "6-second title",
+      "seconds": 6,
+      "sequence": [
+        {
+          "scene": "title",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    }
+  ]
+}
