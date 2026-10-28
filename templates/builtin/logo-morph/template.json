@@ -1,0 +1,88 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "logo-morph",
+  "name": "Logo morph",
+  "description": "Six seconds that build the mark: simple shapes fly in on arcs, fuse into one blob and become the logo, then the wordmark resolves beside it. A louder cousin of the logo sting for the head of a film.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "brand",
+    "logo",
+    "intro",
+    "short"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": []
+  },
+  "scenes": {
+    "morph": {
+      "type": "logo-morph",
+      "act": "Brand",
+      "label": "Shapes fusing into the mark, the wordmark resolving beside it",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "stack"
+        }
+      },
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "from": "info.product.by",
+          "fallback": ""
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "lm6",
+      "label": "6-second morph",
+      "seconds": 6,
+      "sequence": [
+        {
+          "scene": "morph",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "lm4",
+      "label": "4-second morph",
+      "seconds": 4,
+      "sequence": [
+        {
+          "scene": "morph",
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    }
+  ]
+}

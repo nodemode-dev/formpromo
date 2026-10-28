@@ -1,0 +1,106 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "exit-sting",
+  "name": "Exit sting",
+  "description": "The app closing: the take shrinks into the mark, the mark settles, a calm sign-off line rises and a rounded frame closes on the mark to black. The tail for a film, a stream or a tutorial.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "brand",
+    "app",
+    "outro",
+    "short"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "features"
+    ]
+  },
+  "scenes": {
+    "exit": {
+      "type": "exit-sting",
+      "act": "Close",
+      "label": "The app shrinking to the mark, a sign-off, the frame closing",
+      "layouts": {
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "stack"
+        }
+      },
+      "slots": {
+        "take": {
+          "role": "item.take"
+        },
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "line": {
+          "from": "info.copy.signoff",
+          "fallback_from": "info.product.tagline",
+          "fallback": "Thank you for watching."
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "es5",
+      "label": "5-second exit",
+      "seconds": 5,
+      "sequence": [
+        {
+          "scene": "exit",
+          "each": "info.features",
+          "limit": 1,
+          "per_item": {
+            "ideal": 2,
+            "min": 2
+          },
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "es3",
+      "label": "3-second exit",
+      "seconds": 3,
+      "sequence": [
+        {
+          "scene": "exit",
+          "each": "info.features",
+          "limit": 1,
+          "per_item": {
+            "ideal": 1,
+            "min": 1
+          },
+          "timing": {
+            "fill": 1
+          }
+        }
+      ]
+    }
+  ]
+}
