@@ -1,0 +1,209 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "webinar-promo",
+  "name": "Webinar or live session",
+  "description": "A live session announced: its title with the date and time, who is speaking as cards with a photo (kit assets with the roles speaker-1 to speaker-4) or initials, an agenda of three points and the sign-up address. Wording comes from the kit's copy (webinar_title, webinar_when, webinar_speakers as \"name | role\" lines, webinar_agenda, webinar_url); the event wording of the Event or webinar promo is the fallback.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "webinar",
+    "event",
+    "live",
+    "announcement"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "event": {
+      "type": "event-card",
+      "act": "Session",
+      "label": "The session's title, date and time, and where",
+      "slots": {
+        "backdrop": {
+          "role": "backdrop"
+        },
+        "kicker": {
+          "text": "Live"
+        },
+        "title": {
+          "from": "info.copy.webinar_title",
+          "fallback_from": "info.copy.event_title",
+          "fallback": "Title of the session"
+        },
+        "when": {
+          "from": "info.copy.webinar_when",
+          "fallback_from": "info.copy.event_when",
+          "fallback": "Date and time"
+        },
+        "where": {
+          "from": "info.copy.webinar_where",
+          "fallback_from": "info.copy.event_where",
+          "fallback": "Link or place"
+        }
+      }
+    },
+    "speakers": {
+      "type": "speaker-card",
+      "act": "Speakers",
+      "label": "Speakers as cards with a photo or initials",
+      "slots": {
+        "title": {
+          "text": "Who is speaking"
+        },
+        "speakers": {
+          "from": "info.copy.webinar_speakers",
+          "fallback": "Speaker name | Role, company\nSecond speaker | Role, company"
+        },
+        "speaker_1": {
+          "role": "speaker-1"
+        },
+        "speaker_2": {
+          "role": "speaker-2"
+        },
+        "speaker_3": {
+          "role": "speaker-3"
+        },
+        "speaker_4": {
+          "role": "speaker-4"
+        }
+      },
+      "layouts": {
+        "16:9": {
+          "layout": "row"
+        },
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      }
+    },
+    "agenda": {
+      "type": "agenda-list",
+      "act": "Agenda",
+      "label": "Three points in order",
+      "slots": {
+        "title": {
+          "text": "On the agenda"
+        },
+        "items": {
+          "from": "info.copy.webinar_agenda",
+          "fallback": "First point on the agenda\nSecond point\nThird point and questions"
+        }
+      },
+      "layouts": {
+        "16:9": {
+          "layout": "row"
+        },
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Sign up",
+      "label": "Logo, name, the sign-up address and a call to action",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.copy.webinar_url",
+          "fallback_from": "info.product.url",
+          "fallback": "yourdomain.com/signup"
+        },
+        "cta": {
+          "text": "Save your seat"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "wb20",
+      "label": "20-second webinar promo",
+      "seconds": 20,
+      "sequence": [
+        {
+          "scene": "event",
+          "timing": {
+            "bars": 2
+          }
+        },
+        {
+          "scene": "speakers",
+          "timing": {
+            "bars": 3
+          }
+        },
+        {
+          "scene": "agenda",
+          "timing": {
+            "bars": 3
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "wb10",
+      "label": "10-second webinar promo",
+      "seconds": 10,
+      "sequence": [
+        {
+          "scene": "event",
+          "timing": {
+            "bars": 2
+          }
+        },
+        {
+          "scene": "speakers",
+          "timing": {
+            "bars": 2
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}
