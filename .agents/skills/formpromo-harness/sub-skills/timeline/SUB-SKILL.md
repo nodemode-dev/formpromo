@@ -19,7 +19,7 @@ description: Builds and changes timeline.html scenes, pacing, remap and zoom pan
 - Agent act: terminal stills left, window right with cross-faded frames, step chips, session time weighted to linger around tool calls.
 - Close: exports fan, OS windows, price line, end card pulsing on `hit`.
 
-New app: the words, timing, wide cards and retitles come from the kit and the template through a promo document (`./formpromo build --stage`), which the timeline plays instead of `data/versions.js`; only the result centres in `prep.py` are still per app. Look at frames before rendering: render 20 to 30 test frames with `render.py --frames` and contact-sheet them with `sheet.py`.
+New app: the words, timing, wide cards and retitles come from the kit and the template through a promo document (`./formpromo build --stage`), which the timeline plays instead of `data/versions.js`; only the result centres in `prep.py` are still per app. Look at frames before rendering: render 20 to 30 test frames with `render.py --frames` (for a page of your own, `./formpromo timeline render PAGE --frames ...`) and contact-sheet them with `sheet.py`.
 
 ## Hard lessons
 

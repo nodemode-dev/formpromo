@@ -29,6 +29,7 @@ Agents load `.claude/skills/formpromo-harness/SKILL.md` to make promos and `.cla
 | `pipeline/capture/` | Playwright drivers that record the app: `lib.py` (stepped 4K capture, cursor, film clock), `shots/*.py` (one per take), `run_cc.py` + `pilot_*.py` (real Claude Code agent session), `start_servers.sh`, `record_all.sh` |
 | `pipeline/audio/` | Track analysis (`analyze.py`, `grid.py`, `bars.py`), bed building and splicing (`beds.py`, `conform.py`), per-version EDLs |
 | `pipeline/timeline/timeline.html` | The film: one page, `seekToFrame(f)`, every scene a pure function of the frame |
+| `pipeline/timeline/render.py`, `deliver.py` | `./formpromo timeline render PAGE` frame-steps any page that keeps the timeline contract (below) into frames; `./formpromo timeline deliver FRAMES OUT.mp4 --audio BED` muxes and gates them |
 | `pipeline/render/` | `prep.py` (display frames, zoom-panel crops, edit plan), `intro.py` (intro plate and placeholder), `render.py` (frame stepper), `encode.py` / `encode4k.py`, `verify.py`, `sheet.py`, run scripts |
 | `pipeline/previz/` | The approved previz pages and the version timeline builder |
 | `plan/` | The three plan revisions (v3 is the shot-by-shot script), the doc-to-HTML converter |
@@ -152,6 +153,23 @@ formcompiler (nodemode-ai/formcompiler, `apps/formpromo.json`) builds and publis
 2. Commit "Release vX.Y.Z" on main and let `checks.yml` pass on it.
 3. Cut `compile_vX.Y.Z` from that commit and push it. formcompiler waits for a green `checks` run at the branch's commit, runs `install`, `install-desktop` and `desktop build` on macOS, Linux and Windows, builds the panel package with `setup/build_packages.py --out builds/packages`, and drafts the release `formpromo-vX.Y.Z` with the installers, the `.formpkg`, `SHA256SUMS.txt` and this changelog section as its notes.
 4. Publish the draft. The catalogue feed then lists FormPromo in `apps.json` and the panel in the signed `extensions.json`, where FormPortal finds both.
+
+## Your own timeline page
+
+A film cut by hand as one HTML page (the formvis films' method, used since for other apps) renders and delivers through the command line instead of a copy of `render.py`:
+
+```bash
+./formpromo timeline render film/timeline.html                       # every frame -> film/out/timeline/f00000.jpg ..., resumable
+./formpromo timeline render film/timeline.html --frames 0,270,1500    # test stills
+./formpromo timeline render film/timeline.html --query '?cut=30'      # another cut of the same page -> film/out/timeline-cut-30
+./formpromo timeline render film/timeline.html --shards 2             # two browsers over halves of the range
+./formpromo timeline deliver film/out/timeline-cut-30 film/out/promo_30s.mp4 --audio audio/mix.wav --max-mb 30
+./formpromo timeline deliver --check film/out/promo_30s.mp4 --audio audio/mix.wav --frames 900
+```
+
+The page's contract: `window.seekToFrame(f)` draws frame `f` from the frame number alone (it may return a promise, awaited before the shot), `window.TOTAL_FRAMES` is the frame count, and `window.__ready`, an array of promises, holds whatever must load first; `window.FPS` is read when set (30 otherwise). A page with other names passes them: `--ready 'window.ready' --total 'window.TOTAL'`; `--clip '#c'` captures one element (a canvas) instead of the viewport; `--size 1080x1920` and `--scale 2` set the viewport and device scale. Any console error stops the render. The frames folder carries `render.json` (page, size, scale, frame count, fps), so `deliver` knows what to expect and a second render into the same folder from another page or size is refused unless `--force`.
+
+`deliver` encodes H.264 at CRF 16 with `+faststart` and bt709 tags, and when the file comes out over `--max-mb` (30 by default) it encodes again in two passes at the bitrate that fits. It then gates the file and exits 1 unless every gate passes: the exact frame count, audio within 50 ms of the frame count, under the budget, and the bed's offset in the film 0 ms by cross-correlating 50 ms envelopes. Without `--audio` the film is silent and the music gates are skipped.
 
 ## The v1 pipeline
 

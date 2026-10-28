@@ -176,6 +176,13 @@ def film_setup(args) -> int:
     return 0
 
 
+def timeline_script(args) -> int:
+    from .engine.outputs.film import python
+
+    script = REPO / "pipeline" / "timeline" / f"{args.cmd}.py"
+    return subprocess.run([*python(), str(script), *args.rest]).returncode
+
+
 def render(args) -> int:
     doc, folder = _build(args)
     film = Path(args.film) if args.film else root("film")
@@ -351,6 +358,11 @@ def parser() -> argparse.ArgumentParser:
     film = sub.add_parser("film", help="the render stage folder").add_subparsers(dest="cmd", required=True)
     s = film.add_parser("setup", help="copy the render scripts, timeline and data into the film folder"); s.add_argument("--film"); s.set_defaults(fn=film_setup)
 
+    tl = sub.add_parser("timeline", help="any seekToFrame timeline page: frames out, then one gated MP4").add_subparsers(dest="cmd", required=True)
+    for name, text in (("render", "frame-step a timeline page into numbered frames (resumable, shardable); --help for its options"),
+                       ("deliver", "mux the frames with the bed and gate the MP4 (frames, audio length, size, music offset); --help for its options")):
+        tl.add_parser(name, help=text, add_help=False)
+
     s = sub.add_parser("lint", help="motion lint over a built promo document: critical, high and medium findings with a fix each")
     s.add_argument("kit", nargs="?", help="a kit, or a promo document file"); s.add_argument("--template"); s.add_argument("--cut"); s.add_argument("--track")
     s.add_argument("--aspect"); s.add_argument("--document", help="a promo document file instead of a kit"); s.add_argument("--waive", help="comma list of rule ids to leave out")
@@ -386,7 +398,11 @@ def parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = parser().parse_args(argv)
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) > 1 and argv[0] == "timeline" and argv[1] in ("render", "deliver"):
+        args = argparse.Namespace(fn=timeline_script, cmd=argv[1], rest=argv[2:])
+    else:
+        args = parser().parse_args(argv)
     try:
         return args.fn(args)
     except EngineError as e:
