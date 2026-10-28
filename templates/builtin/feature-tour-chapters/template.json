@@ -53,12 +53,12 @@
   "cuts": [
     {
       "id": "ft60",
-      "label": "60-second chapter tour, five chapters",
+      "label": "60-second chapter tour, six chapters",
       "seconds": 60,
       "sequence": [
         { "scene": "open", "timing": { "bars": 2 } },
-        { "scene": "chapter", "each": "info.features", "limit": 5, "per_item": { "ideal": 5, "min": 3, "grow": 1 }, "timing": { "fit": "item" } },
-        { "scene": "end", "timing": { "bars": 3 } }
+        { "scene": "chapter", "each": "info.features", "limit": 6, "per_item": { "ideal": 4, "min": 3, "grow": 1 }, "timing": { "fit": "item" } },
+        { "scene": "end", "timing": { "bars": 4 } }
       ]
     },
     {

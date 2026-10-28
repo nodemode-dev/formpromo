@@ -36,13 +36,14 @@
       }
     },
     "result": {
-      "type": "take-card",
+      "type": "lit-plate",
       "act": "Result",
-      "label": "The result in the app: its title, then the take",
+      "label": "The result in the app: the take lit large, its title beside or above it",
       "slots": {
         "take": { "role": "cli-result", "fallback_role": "opener-take" },
-        "title": { "from": "info.copy.cli_result_title", "fallback": "Then, in the app." }
-      }
+        "lead": { "from": "info.copy.cli_result_title", "fallback": "Then, in the app." }
+      },
+      "layouts": { "1:1": { "layout": "square" } }
     },
     "install": {
       "type": "cli-session",

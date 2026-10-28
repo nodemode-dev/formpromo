@@ -35,17 +35,16 @@
       }
     },
     "reveal": {
-      "type": "app-reveal",
+      "type": "lit-plate",
       "act": "Reveal",
-      "label": "Pull back to the whole picture; the window floats out; the name",
+      "label": "The product lit on a plate, large; Meet resolves into the name",
       "slots": {
         "image": { "role": "intro-image" },
         "take": { "role": "opener-take" },
         "lead": { "from": "info.copy.meet", "fallback": "Meet" },
-        "name": { "from": "info.product.name" },
-        "by": { "claim": "by-maker" }
+        "name": { "from": "info.product.name" }
       },
-      "params": { "name_suffix": "." }
+      "layouts": { "1:1": { "layout": "square" } }
     },
     "line": {
       "type": "headline",
@@ -56,24 +55,22 @@
       }
     },
     "reveal_line": {
-      "type": "app-reveal",
+      "type": "lit-plate",
       "act": "Reveal",
       "label": "The same reveal with the launch line as its lead",
       "slots": {
         "image": { "role": "intro-image" },
         "take": { "role": "opener-take" },
         "lead": { "from": "info.copy.launch_line", "fallback_from": "info.product.tagline", "fallback": "Launching soon." },
-        "name": { "from": "info.product.name" },
-        "by": { "claim": "by-maker" }
+        "name": { "from": "info.product.name" }
       },
-      "params": { "name_suffix": "." }
+      "layouts": { "1:1": { "layout": "square" } }
     },
     "when": {
       "type": "event-card",
       "act": "Availability",
       "label": "When and where it is available",
       "slots": {
-        "backdrop": { "role": "backdrop" },
         "kicker": { "text": "Available" },
         "title": { "from": "info.copy.available_when", "fallback": "Date or availability" },
         "when": { "from": "info.copy.available_where", "fallback": "Where to get it" },
