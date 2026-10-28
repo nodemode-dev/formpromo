@@ -1145,9 +1145,9 @@ B['lit-plate'] = (sh, i) => {
   let cw, ch, cx, cy, top0 = 0;
   if (land) { cw = Math.min(W * .6, H * .74 / asp); ch = cw * asp; cx = W - cw - W * .04; cy = (H - ch) / 2 - H * .05; }
   else {
-    top0 = stack ? zy + 60 * U : zy + 6 * U;
-    cw = W * (stack ? .94 : .8); ch = stack ? Math.min(cw * asp * 1.5, H * .44) : Math.min(cw * asp * 1.2, H * .5 - 70 * U);
-    cx = (W - cw) / 2; cy = top0 + txH + 56 * U;
+    top0 = stack ? zy + 60 * U + H * .06 : zy + 6 * U;
+    cw = W * (stack ? .94 : .8); ch = stack ? Math.min(cw * asp * 1.2, H * .44) : Math.min(cw * asp * 1.2, H * .5 - 70 * U);
+    cx = (W - cw) / 2; cy = top0 + txH + 96 * U;
   }
   const midX = cx + cw / 2, crop = ch < cw * asp * .97;
   const cone = el('div', '', `position:absolute;left:${midX - cw * .75}px;width:${cw * 1.5}px;top:0;height:${cy + ch * .6}px;clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(255,255,255,.17),transparent 85%);opacity:0`);
@@ -1215,7 +1215,7 @@ B['keynote-word'] = (sh, i) => {
   if (under) s.appendChild(under);
   s.appendChild(lit);
   const tw0 = 36 * U, tg = 10 * U, tx0 = (W - (total * tw0 + (total - 1) * tg)) / 2;
-  const ticks = Array.from({ length: total }, (_, k) => { const e = el('i', '', `position:absolute;top:${ty - 12 * U}px;left:${tx0 + k * (tw0 + tg)}px;width:${tw0}px;height:${6 * U}px;border-radius:99px;background:${k === idx ? 'var(--accent)' : 'rgba(255,255,255,.22)'}`); s.appendChild(e); return e; });
+  const ticks = Array.from({ length: total > 1 ? total : 0 }, (_, k) => { const e = el('i', '', `position:absolute;top:${ty - 12 * U}px;left:${tx0 + k * (tw0 + tg)}px;width:${tw0}px;height:${6 * U}px;border-radius:99px;background:${k === idx ? 'var(--accent)' : 'rgba(255,255,255,.22)'}`); s.appendChild(e); return e; });
   return { root: s, cues: [{ t: .05, k: 'hit' }].concat(shot ? shot.clicks.map(c => ({ t: c, k: 'click' })) : []), update(t) {
     const p = tw(t, 0, dur, inOut2);
     set(g, { transform: `translateY(${(-p * 3).toFixed(2)}%)` });
@@ -1233,16 +1233,16 @@ B['chapter-tour'] = (sh, i) => {
   const one = el('div', 'stage'), two = el('div', 'stage', 'filter:brightness(1.16) contrast(1.03)'); s.append(one, two);
   const x = W * .07;
   const numEl = el('div', '', `position:absolute;left:${x}px;top:${stack ? H * .08 : H * .1}px;font-size:${(stack ? 380 : sq ? 370 : 440) * U}px;font-weight:800;line-height:.9;letter-spacing:-.06em;color:${hex(F.style.accent, .2)};-webkit-text-stroke:${5 * U}px var(--accent)`, String(n).padStart(2, '0'));
-  const kick = el('div', 'label', `left:${x}px;top:${stack ? H * .3 : H * .55}px;font-size:${(stack ? 40 : 44) * U}px;letter-spacing:.14em;text-transform:uppercase;color:#c9c9d2`, esc(slotText(sh, 'kicker') + ' ' + n + ' / ' + total));
+  const kick = el('div', 'label', `left:${x}px;top:${stack ? H * .3 : sq ? H * .5 : H * .55}px;font-size:${(stack ? 40 : 44) * U}px;letter-spacing:.14em;text-transform:uppercase;color:#c9c9d2`, esc(slotText(sh, 'kicker') + ' ' + n + ' / ' + total));
   one.append(numEl, kick);
-  const title = leftLine(one, slotText(sh, 'title'), (stack ? 120 : 132) * U, 800, x, stack ? H * .335 : H * .62, stack ? W * .86 : W * .86);
+  const title = leftLine(one, slotText(sh, 'title'), (stack ? 120 : sq ? 100 : 132) * U, 800, x, stack ? H * .335 : sq ? H * .565 : H * .62, stack ? W * .86 : W * .86);
   let peek = null;
   const pk = stack ? [-7, -2] : sq ? [-18, -10] : [-26, -14];
   if (has) {
-    const px = stack ? W * .13 : sq ? W * .55 : W * .49, py = stack ? H * .7 : sq ? H * .1 : H * .08, pww = stack ? W * .74 : sq ? W * .35 : W * .47;
+    const px = stack ? W * .13 : sq ? W * .5 : W * .49, py = stack ? H * .7 : sq ? H * .08 : H * .08, pww = stack ? W * .74 : sq ? W * .44 : W * .47;
     const pw = el('div', 'stage', `perspective:${2400 * U}px;filter:brightness(1.2)`), pc = stillCard(pw, stillOf(take), px, py, pww, pww * take.h / take.w, 18); one.appendChild(pw); peek = pc.c;
   }
-  const head = bigLine(two, slotText(sh, 'title'), (stack ? 84 : 76) * U, H * (stack ? .085 : .09));
+  const head = bigLine(two, slotText(sh, 'title'), (stack ? 84 : 76) * U, H * (stack ? .085 : sq ? .115 : .09));
   const row = el('div', '', `position:absolute;left:${x}px;top:${stack ? H * .04 : H * .045}px;width:${W * .86}px;display:flex;gap:${12 * U}px;z-index:4`);
   const segs = Array.from({ length: total }, () => { const b = el('div', '', `flex:1;height:${16 * U}px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden`); const f = el('div', '', 'width:100%;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)'); b.appendChild(f); row.appendChild(b); return f; });
   s.appendChild(row);
@@ -1285,25 +1285,27 @@ B['cli-session'] = (sh, i) => {
   const zx0 = SAFE ? SAFE.x0 : W * .04, zx1 = SAFE ? SAFE.x1 : W * .96, zy1 = SAFE ? Math.min(SAFE.y1, H * .95) : H * .94;
   const cw = Math.min(zx1 - zx0, W * (stack ? .94 : .9)), cx = (W - cw) / 2, yMin = headTop + headSize * 1.3, availH = Math.max(H * .3, zy1 - yMin);
   const padX = 40 * U, padT = 84 * U, padB = 36 * U;
-  const rowsFor = (f) => { const c = Math.max(10, Math.floor((cw - padX * 2) / (f * .6) * .93)); return items.reduce((a, [cmd, ...outs]) => a + Math.ceil((2 + cmd.length) / c) + outs.reduce((b, o) => b + Math.ceil(o.length / c), 0), 0); };
+  const cprOf = f => Math.max(10, Math.floor((cw - padX * 2) / (f * .6) * .96));
+  const wrapped = (text, c, lead) => { const o = []; let line = '', len = lead; String(text).split(' ').filter(Boolean).forEach(tok => { if (line && len + 1 + tok.length > c) { o.push(line); line = tok; len = tok.length; } else { len += (line ? 1 : 0) + tok.length; line = line ? line + ' ' + tok : tok; } }); o.push(line); return o; };
+  const rowsFor = (f) => { const c = cprOf(f); return items.reduce((a, [cmd, ...outs]) => a + wrapped(cmd, c, 2).length + outs.reduce((b, o) => b + wrapped(o, c, 0).length, 0), 0); };
   let fs = (stack ? 104 : sq ? 100 : 124) * U;
   const fsMin = (stack ? 38 : 40) * U;
-  const longTok = Math.max(1, ...items.flatMap(a => a).flatMap(x => x.split(' ')).map(x => x.length));
-  while (fs > fsMin && (rowsFor(fs) > Math.floor((availH - padT - padB) / (fs * 1.5)) - 1 || fs * .6 * longTok > cw - padX * 2)) fs -= 2 * U;
-  const lh = fs * 1.5, cpr = Math.max(10, Math.floor((cw - padX * 2) / (fs * .6) * .93)), need = rowsFor(fs) + 1;
-  const ch = Math.min(availH, Math.max(H * (stack ? .34 : .3), need * lh + padT + padB)), cy = yMin + (availH - ch) / 2, cap = Math.max(3, Math.floor((ch - padT - padB) / lh));
+  const longTok = Math.max(1, ...items.flatMap(a => a).flatMap(x => x.split(' ')).map(x => x.length + 2));
+  while (fs > fsMin && (rowsFor(fs) > Math.floor((availH - padT - padB) / (fs * 1.5)) - 1 || cprOf(fs) < longTok)) fs -= 2 * U;
+  const lh = fs * 1.5, cpr = cprOf(fs), need = rowsFor(fs) + 1;
+  const ch = Math.min(availH, Math.max(H * (stack ? .22 : .26), need * lh + padT + padB)), cy = yMin + (availH - ch) / 2, cap = Math.max(3, Math.floor((ch - padT - padB) / lh));
   const sched = []; let tt = 0;
   items.forEach(([cmd, ...outs]) => {
     sched.push({ kind: 'cmd', text: cmd, a: tt, b: tt + cmd.length / 34 }); tt += cmd.length / 34 + .45;
     outs.forEach(o => { sched.push({ kind: 'out', text: o, a: tt, b: tt }); tt += .24; }); tt += .5;
   });
   const k0 = Math.min(1, (dur * .86 - .5) / Math.max(.1, tt));
-  sched.forEach(x => { x.a = .5 + x.a * k0; x.b = .5 + x.b * k0; x.rows = Math.max(1, Math.ceil(((x.kind === 'cmd' ? 2 : 0) + x.text.length) / cpr)); });
+  sched.forEach(x => { x.a = .5 + x.a * k0; x.b = .5 + x.b * k0; x.lines = wrapped(x.text, cpr, x.kind === 'cmd' ? 2 : 0); x.rows = x.lines.length; });
   const term = el('div', 'card', `left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;border-radius:${18 * U}px;background:#0b0b0e;box-shadow:0 ${30 * U}px ${80 * U}px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.1)`);
   const dots = el('div', '', `position:absolute;left:${30 * U}px;top:${28 * U}px;display:flex;gap:${14 * U}px;z-index:2`);
   ['#ff5f57', '#febc2e', '#28c840'].forEach(c => dots.appendChild(el('div', '', `width:${20 * U}px;height:${20 * U}px;border-radius:50%;background:${c};opacity:.85`)));
   const view = el('div', '', `position:absolute;left:${padX}px;right:${padX}px;top:${padT}px;bottom:${padB}px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 5%,#000 95%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 5%,#000 95%,transparent 100%)`);
-  const body = el('div', 'mono', `font-size:${fs}px;line-height:${lh}px;color:#e2e2e8;white-space:pre-wrap;overflow-wrap:anywhere`);
+  const body = el('div', 'mono', `font-size:${fs}px;line-height:${lh}px;color:#e2e2e8;white-space:pre`);
   view.appendChild(body); term.append(dots, view);
   const wrap = el('div', 'stage', `perspective:${2400 * U}px`); wrap.appendChild(term); s.appendChild(wrap);
   return { root: s, cues: [{ t: 0, k: 'whoosh' }], update(t) {
@@ -1313,10 +1315,12 @@ B['cli-session'] = (sh, i) => {
       if (t < x.a) return;
       lastOn = k;
       if (x.kind === 'cmd') {
-        const p = x.b > x.a ? clamp01((t - x.a) / (x.b - x.a)) : 1, nch = Math.round(x.text.length * p);
-        html += `<span style="color:var(--accent)">$</span> ${esc(x.text.slice(0, nch))}\n`; rows += Math.max(1, Math.ceil((2 + nch) / cpr));
+        const p = x.b > x.a ? clamp01((t - x.a) / (x.b - x.a)) : 1;
+        let left = Math.round(x.text.length * p), shown = 0;
+        x.lines.forEach((ln, q) => { if (left <= 0 && q > 0) return; const part = ln.slice(0, Math.max(0, left)); html += (q === 0 ? '<span style="color:var(--accent)">$</span> ' : '') + esc(part) + '\n'; left -= ln.length + 1; shown++; });
+        rows += shown;
       } else {
-        const o = tw(t, x.a, .2); html += `<span style="color:#a4a4b0;opacity:${o.toFixed(3)}">${esc(x.text)}</span>\n`; rows += x.rows * o;
+        const o = tw(t, x.a, .2); html += `<span style="color:#a4a4b0;opacity:${o.toFixed(3)}">${x.lines.map(esc).join('\n')}</span>\n`; rows += x.rows * o;
       }
     });
     if (lastOn === null) html = '<span style="color:var(--accent)">$</span> ';
@@ -1331,7 +1335,7 @@ B['keycaps'] = (sh, i) => {
   words.first = false;
   const s = el('div', 'scene'); ground(s, i);
   const L = lay(sh), col = L !== 'row', dur = sh.frames / FPS, prm = sh.params || {};
-  const all = slotList(sh, 'combos').map(l => { const p = String(l).split(' | '); return { combo: p[0].trim(), action: (p[1] || '').trim(), tk: /^\d+$/.test((p[2] || '').trim()) ? +p[2] - 1 : -1 }; }).filter(x => x.combo);
+  const all = slotList(sh, 'combos').map(l => { const p = String(l).split(' | '); return { combo: p[0].trim(), action: (p[1] || '').trim(), tk: /^\d+$/.test((p[2] || '').trim()) ? (+p[2] ? +p[2] - 1 : -2) : -1 }; }).filter(x => x.combo);
   const items = prm.limit ? all.slice(0, +prm.limit) : all, n = Math.max(1, items.length), seg = dur / n;
   const takes = slotAssets(sh, 'takes').filter(a => a.frames), wide = !col && takes.length > 0;
   const box = el('div', 'stage'); s.appendChild(box);
@@ -1340,7 +1344,7 @@ B['keycaps'] = (sh, i) => {
   const colW = wide ? W * .4 : W * .86, colX = W * .06;
   const keysY = col ? H * (takes.length ? (L === 'square' ? .14 : .2) : .34) : H * (wide ? .31 : .34), actionY = keysY + keyH + 64 * U;
   const asp = takes.length ? takes[0].h / takes[0].w : .5625;
-  const cw = wide ? W * .55 : W * (L === 'square' ? .76 : .9), ch = wide ? cw / 1.5 : cw * asp * (tall ? 1.4 : 1), cx = wide ? W * .4 : (W - cw) / 2, cy = wide ? (H - ch) / 2 + 50 * U : H * (L === 'square' ? .5 : .43);
+  const cw = wide ? W * .55 : W * (L === 'square' ? .76 : .9), ch = wide ? cw / 1.5 : cw * asp * (tall ? 1.7 : 1), cx = wide ? W * .4 : (W - cw) / 2, cy = wide ? (H - ch) / 2 + 50 * U : H * (L === 'square' ? .5 : .44);
   const zoomT = wide ? 1.14 : 1;
   const pressAt = (t, a, b) => cubicOut(clamp01((t - a) / .07)) * (1 - tw(t, b, .16, cubicOut));
   const sets = items.map((it, k) => {
@@ -1369,7 +1373,7 @@ B['keycaps'] = (sh, i) => {
     s.appendChild(outer);
     const txt = it.action || '';
     const act = wide ? leftLine(box, txt, 124 * U, 700, colX, actionY, colW, { accentLast: false }) : bigLine(box, txt, (col ? (tall ? 112 : 84) : 100) * U, actionY, { accentLast: false });
-    const take = takes.length ? takes[(it.tk >= 0 ? it.tk : k) % takes.length] : null;
+    const take = takes.length && it.tk !== -2 ? takes[(it.tk >= 0 ? it.tk : k) % takes.length] : null;
     let card = null, img = null;
     if (take) {
       card = el('div', 'card', `left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;border-radius:${20 * U}px;display:none`);
