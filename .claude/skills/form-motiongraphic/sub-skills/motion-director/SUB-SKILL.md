@@ -38,17 +38,17 @@ Settle these before loading a builder. When the user has already answered one, u
 
 | The request is | FormPromo first | Recipe in this pack | Standalone skill |
 | --- | --- | --- | --- |
-| Launch film, 2-minute master with cutdowns | `launch-film` template, `formpromo-harness` `film-director` | `launch-video`, `apple-launch-film`, `howseen-motion-design` | |
-| Feature spotlight or clean product demo | `feature-spotlight`, `how-it-works`, `zoom-tour` | `explainer-default`, `explainer-engaging` | |
-| Beat-locked hype teaser, 12 to 20 s | `social-teaser`, `beat_grid`, `lint` | `explainer-high-energy` | |
-| Logo, wordmark or bumper sting, end card | `logo-sting`, `bumper`, `end-card-cta` | `title-sequence-3d` | `intro-ai-skillset` |
-| FormPromo's own boot or intro, numbered SVG frames to a morph | the window's intro | | `intro-ai-skillset` |
-| Chart, milestone number, looping cover | `stat-reveal` (chart scene), `milestones-timeline`, `hero-loop`, `export_loop` | `animated-chart`, `milestone-reveal`, `loop-cover` | |
-| Captions or B-roll over a talking head | transcript asset, `lower-thirds`, `kinetic-quote` | `motion-broll` | |
-| Vertical reel and deliveries | `social-teaser` 9:16, `encode` | `reel-export`, `newsletter-promo` | |
-| Documentary or manifesto look | `brand-manifesto`, `photo-montage`, `story-sequence` | `vox-explainer` | |
-| One premium looping effect | `device-turntable`, `bento-grid`, `kinetic-quote` | `motion-effects` | |
-| UI micro-interactions, easing and timing for an app | motion profiles and the harness choreography pages | `lottie-motion-design` | `ui-ux-icons-skills` for the look |
+| Launch film, 2-minute master with cutdowns | `launch-film` template, `formpromo-harness` `film-director`; `keynote-reveal`, `countdown-launch`, `feature-tour-chapters` for the keynote pace, the countdown and the chaptered tour | `launch-video`, `apple-launch-film`, `howseen-motion-design` | |
+| Feature spotlight or clean product demo | `feature-spotlight`, `how-it-works`, `zoom-tour`; `explainer-problem-solution`, `faq-answers`, `use-case-trio`, `cli-demo`, `keyboard-shortcuts` | `explainer-default` (problem and solution), `explainer-engaging` (questions answered, three ways to use it) | |
+| Beat-locked hype teaser, 12 to 20 s | `social-teaser`, `fast-explainer`, `beat_grid`, `lint` | `explainer-high-energy` | |
+| Logo, wordmark or bumper sting, end card | `logo-sting`, `bumper`, `end-card-cta`, `logo-morph`, `exit-sting`, `title-3d` | `title-sequence-3d` (`title-3d`) | `intro-ai-skillset` (`frame-morph-engine` for `logo-morph`, `exit-sting`) |
+| FormPromo's own boot or intro, numbered SVG frames to a morph | the window's intro; `boot-splash`, `logo-morph` as films | | `intro-ai-skillset` |
+| Chart, milestone number, looping cover | `stat-reveal` (chart scene), `milestones-timeline`, `hero-loop`, `export_loop`; `growth-chart`, `kpi-dashboard`, `benchmark-race`, `comparison-table`, `milestone-celebration`, `cover-loop` | `animated-chart`, `milestone-reveal`, `loop-cover`, `model-showdown` (the fair rows of `benchmark-race` and `comparison-table`) | |
+| Captions or B-roll over a talking head | transcript asset, `lower-thirds`, `kinetic-quote`, `talking-head-captions`, `broll-drift` | `motion-broll` | |
+| Vertical reel and deliveries | `social-teaser` 9:16, `reel-hook`, `tips-list`, `this-or-that`, `newsletter-promo`, `encode` | `reel-export`, `newsletter-promo` | |
+| Documentary or manifesto look | `brand-manifesto`, `photo-montage`, `story-sequence`, `annotated-explainer`, `chapter-transitions` | `vox-explainer` (`annotated-explainer`), `reference-to-motion` (`chapter-transitions`) | |
+| One premium looping effect | `device-turntable`, `bento-grid`, `kinetic-quote`, `screenshot-showcase`, `cover-loop` | `motion-effects` | |
+| UI micro-interactions, easing and timing for an app | motion profiles and the harness choreography pages; `micro-interactions`, `brand-style-reel`, `icon-showcase`, `theme-showcase` | `lottie-motion-design` | `ui-ux-icons-skills` for the look |
 | Theme tokens, glass, icons for the window | | | `ui-ux-icons-skills` |
 | A brief or prompt for someone else's tool | the brief gate in `formpromo-harness` | `motion-brief-writer`, `motion-prompt-writer`, `reference-to-motion` | |
 | Subject cut-out from video | an asset in the kit | `object-separation` | |
