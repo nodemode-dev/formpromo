@@ -2574,7 +2574,7 @@ B['logo-morph'] = (sh, i) => {
       clipPath: qL >= 1 ? 'none' : `inset(${((1 - qL) * 50).toFixed(2)}% round ${lerp(L * .5, L * .22, qL).toFixed(2)}px)`, opacity: qL > 0 ? '1' : '0' });
     const r = tw(t, tH, .9, expoOut), q2 = ((t - tH - 1.2) / 2.2) % 1, rq = t >= tH + 1.2 ? cubicOut(q2 < 0 ? q2 + 1 : q2) : 1;
     set(ring, { transform: `translate(${mx.toFixed(2)}px,${my.toFixed(2)}px) scale(${(lerp(.9, 2.2, r) * lerp(CS, 1, m)).toFixed(4)})`, opacity: (t >= tH ? (1 - r) * .85 : 0).toFixed(3) });
-    set(ring2, { transform: `translate(${mx.toFixed(2)}px,${my.toFixed(2)}px) scale(${(lerp(.95, 1.9, rq) * lerp(CS, 1, m)).toFixed(4)})`, opacity: (t >= tH + 1.2 ? (1 - rq) * .35 : 0).toFixed(3) });
+    set(ring2, { transform: `translate(${mx.toFixed(2)}px,${my.toFixed(2)}px) scale(${(lerp(.98, nameT && !stack ? 1.22 : 1.9, rq) * lerp(CS, 1, m)).toFixed(4)})`, opacity: (t >= tH + 1.2 ? (1 - rq) * .3 : 0).toFixed(3) });
     set(halo, { transform: `translate(${mx.toFixed(2)}px,${my.toFixed(2)}px) scale(${((lerp(.6, 1, gather) + .05 * breath) * lerp(CS, 1, m)).toFixed(4)})`, opacity: (.2 + .4 * gather + .5 * Math.exp(-Math.max(0, t - tH) * 2.4) * (t >= tH ? 1 : 0) + .08 * breath).toFixed(3) });
     amb.update(t, .2 + .8 * tw(t, 0, tH));
     if (name) name.rise(t, tName, .05, out);
