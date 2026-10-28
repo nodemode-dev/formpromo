@@ -176,10 +176,14 @@ def film_setup(args) -> int:
     return 0
 
 
-def timeline_script(args) -> int:
+SCRIPTS = {("timeline", "render"): "timeline/render.py", ("timeline", "deliver"): "timeline/deliver.py",
+           ("capture", "take"): "capture/stepped.py", ("capture", "smooth"): "capture/smooth.py", ("capture", "redact"): "capture/redact.py"}
+
+
+def pipeline_script(args) -> int:
     from .engine.outputs.film import python
 
-    script = REPO / "pipeline" / "timeline" / f"{args.cmd}.py"
+    script = REPO / "pipeline" / SCRIPTS[(args.group, args.cmd)]
     return subprocess.run([*python(), str(script), *args.rest]).returncode
 
 
@@ -362,6 +366,11 @@ def parser() -> argparse.ArgumentParser:
     for name, text in (("render", "frame-step a timeline page into numbered frames (resumable, shardable); --help for its options"),
                        ("deliver", "mux the frames with the bed and gate the MP4 (frames, audio length, size, music offset); --help for its options")):
         tl.add_parser(name, help=text, add_help=False)
+    cap = sub.add_parser("capture", help="stepped capture of any web app, smoothness check, redaction").add_subparsers(dest="cmd", required=True)
+    for name, text in (("take", "record the takes a JSON file declares, one step and one paint per frame; --help for its options"),
+                       ("smooth", "frame-to-frame differences of a take: repeated frames and jumps"),
+                       ("redact", "paint a redaction spec's rectangles over frames already recorded, into a copy")):
+        cap.add_parser(name, help=text, add_help=False)
 
     s = sub.add_parser("lint", help="motion lint over a built promo document: critical, high and medium findings with a fix each")
     s.add_argument("kit", nargs="?", help="a kit, or a promo document file"); s.add_argument("--template"); s.add_argument("--cut"); s.add_argument("--track")
@@ -399,8 +408,8 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    if len(argv) > 1 and argv[0] == "timeline" and argv[1] in ("render", "deliver"):
-        args = argparse.Namespace(fn=timeline_script, cmd=argv[1], rest=argv[2:])
+    if len(argv) > 1 and (argv[0], argv[1]) in SCRIPTS:
+        args = argparse.Namespace(fn=pipeline_script, group=argv[0], cmd=argv[1], rest=argv[2:])
     else:
         args = parser().parse_args(argv)
     try:

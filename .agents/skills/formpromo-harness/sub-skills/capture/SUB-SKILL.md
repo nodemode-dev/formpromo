@@ -20,8 +20,14 @@ Records the app as footage. Each take is a folder `rec/[take]/` with `f/*.jpg` (
 
 Start servers (`start_servers.sh` pattern), survey the UI (`survey*.py`, `probe_ui.py`) to find selectors and dialog rects, then script takes. Record a rehearsal take first and contact-sheet it with `sheet.py`.
 
+## For an app that is not a form* app
+
+No new driver code: declare the takes in a JSON file and run `./formpromo capture take takes.json` (README, Capturing any web app). Camera moves (zoom, pan, scroll) are `wheel` or `drag` motions on the `paint` clock, one step per film frame, never a real-time screencast sped up in the edit, which plays choppy. Animations the app runs itself (a Flutter CanvasKit ticker, a time-lapse, particles) go on the `film` clock, or the `hook` clock when the app exposes a step function. Test accounts are masked at capture time with the take's `redact` block (`replace` and `forbid` for DOM text, `rect` masks for a canvas), not repainted afterwards. Check every moving take with `./formpromo capture smooth rec/<slug> --strict` before it goes into the edit.
+
 ## Hard lessons
 
 - Show only what the product really shows; never stage a result it cannot produce.
 - Measure overlay rectangles from pixels, never from estimates.
 - Captures of the owner's own apps are the owner's to show; footage and stock never enter the repository.
+- A real-time screencast of a zoom has irregular frames, and speeding it up in the edit makes the gaps worse; doubling the frame rate does not fix it. Step it.
+- A take's sign-in seed and its credentials live in the project's private folder, never in the takes file or the repository.
