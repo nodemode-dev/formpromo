@@ -1739,7 +1739,7 @@ B['quote'] = (sh, i) => {
       return { card, val, np, txt, spark, at: .3 + k * .12, cx: x + tileW / 2, cy: y + tileH / 2 };
     });
     evidenceTag(s, evidenceOf(sh));
-    const gcx = Z.x0 + span / 2, gcy = gy + (tileH * rows + gap * (rows - 1)) / 2;
+    const lift = Math.min(.075, 1.6 * (gap + .02 * tileW) / tileW, 1.6 * (gap + .02 * tileH) / tileH) / 1.15;
     const lastAt = built.length ? built[built.length - 1].at : 0, tH = Math.min(lastAt + 3, dur * .55);
     return { root: s, cues: [{ t: 0, k: 'swell' }, { t: tH, k: 'hit' }], update(t) {
       if (title) title.rise(t, -.1, .07);
@@ -1748,7 +1748,7 @@ B['quote'] = (sh, i) => {
         const e = spring(t - o.at, 2.2, .75), g = tw(t, o.at + .15, 1.4 * P.dur, expoOut), me = k === focus;
         if (o.np) html(o.val, countHtml(o.np, g)); else html(o.val, esc(o.txt));
         set(o.val, { color: me ? mixc('#f4f4f6', F.style.accent, hl) : '#f4f4f6', opacity: clamp01(e * 2).toFixed(3) });
-        set(o.card, { opacity: (clamp01(e * 2) * (me ? 1 : 1 - .68 * hl)).toFixed(3), zIndex: me ? 5 : 1, transform: `translate(${(me ? (gcx - o.cx) * .12 * hl : 0).toFixed(2)}px,${(((1 - e) * 46 * U) + (me ? (gcy - o.cy) * .12 * hl : 0)).toFixed(2)}px) scale(${(me ? 1 + (.075 + .012 * Math.sin(t * 1.8)) * hl : 1 - .04 * hl).toFixed(4)})`,
+        set(o.card, { opacity: (clamp01(e * 2) * (me ? 1 : 1 - .68 * hl)).toFixed(3), zIndex: me ? 5 : 1, transform: `translate(0px,${((1 - e) * 46 * U).toFixed(2)}px) scale(${(me ? 1 + lift * (1 + .15 * Math.sin(t * 1.8)) * hl : 1 - .04 * hl).toFixed(4)})`,
           borderColor: me ? hex(F.style.accent, .25 + .7 * hl) : 'rgba(255,255,255,.1)', background: me ? `rgba(${Math.round(lerp(255, 30, hl))},${Math.round(lerp(255, 30, hl))},${Math.round(lerp(255, 36, hl))},${(.05 + .94 * hl).toFixed(3)})` : 'rgba(255,255,255,.05)',
           boxShadow: me ? `0 ${24 * U}px ${60 * U}px rgba(0,0,0,.45),0 0 ${(46 * U * hl * (.55 + .45 * Math.sin(t * 2.2))).toFixed(1)}px ${hex(F.style.accent, .4)}` : `0 ${24 * U}px ${60 * U}px rgba(0,0,0,.45)` });
         if (o.spark) { o.spark.pl.setAttribute('stroke', me ? mixc('#d9d9e0', F.style.accent, hl) : '#d9d9e0'); o.spark.pl.setAttribute('stroke-dashoffset', (o.spark.sl * (1 - tw(t, o.at + .2, 1.4 * P.dur, inOut2))).toFixed(2));
@@ -2424,7 +2424,15 @@ B['event-card'] = (sh, i) => {
   const made = lines.map(([n, size, wt, col]) => {
     const w = words(s, slotText(sh, n), size, wt, n === 'title' ? { accentLast: true } : { track: '-.01em' });
     Object.assign(w.line.style, { top: y + 'px', left: x + 'px', right: 'auto', textAlign: 'left', color: col, whiteSpace: 'normal', width: (W - 2 * x) + 'px', marginTop: '0' });
-    y += size * (n === 'title' ? 2.5 : 1.6); return w;
+    if (n === 'title') {
+      const px = parseFloat(w.line.style.fontSize), c2 = words.c, avail = W - 2 * x;
+      c2.font = `${wt} ${px}px Inter`; c2.letterSpacing = `${-.035 * px}px`;
+      const sp = c2.measureText(' ').width; let rows = 1, cur = 0;
+      String(slotText(sh, 'title')).split(' ').forEach((p, k) => { const pw = c2.measureText(p).width; if (k && cur + sp + pw > avail) { rows++; cur = pw; } else cur = k ? cur + sp + pw : pw; });
+      c2.letterSpacing = '0px';
+      y += Math.max(size * 2.5, (rows * 1.05 + .4) * px);
+    } else y += size * 1.6;
+    return w;
   });
   s.appendChild(kicker);
   return { root: s, cues: [{ t: 0, k: 'whoosh' }, { t: .1, k: 'boom' }], update(t) {
@@ -4696,7 +4704,7 @@ const WIN = { whip: [7, 7], zoom: [6, 6], blur: [4, 4], dip: [3, 0], hard: [0, 0
 function seamKind(prev, next, k) {
   if (next.type === 'end-card') return 'dip';
   if (['logo-morph', 'boot-splash', 'exit-sting', 'title-3d', 'keynote-lines', 'lit-plate', 'keynote-word'].includes(next.type)) return 'dip';
-  if (['micro-ui', 'theme-wipe', 'icon-grid'].includes(next.type)) return 'dip';
+  if (['micro-ui', 'theme-wipe', 'icon-grid', 'faq'].includes(next.type)) return 'dip';
   if (prev.type === 'countdown-beat') return 'hard';
   if (['reel-take', 'reel-hook', 'choice'].includes(next.type)) return 'hard';
   if (next.type === 'story-frame' || prev.type === 'story-frame' || next.type === 'montage') return 'hard';

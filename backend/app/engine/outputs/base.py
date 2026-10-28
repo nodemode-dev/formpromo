@@ -32,7 +32,7 @@ TILES = {"choice", "theme-wipe"}
 TILE_LABELS = {"choice": ("left_label", "right_label"), "theme-wipe": ("names",)}
 CHARTS = {"chart", "bar-race", "line-growth"}
 TEXT_ORDER = ("lead", "title", "name", "title_short", "sub", "by", "url", "licence", "tag", "pills", "names", "labels")
-TYPE_ORDER = {"signup-card": ("title", "when", "where", "cta", "url")}
+TYPE_ORDER = {"signup-card": ("title", "when", "where", "cta", "url"), "session-card": ("title", "when", "where")}
 
 
 def _platform_data(app: str) -> Path:

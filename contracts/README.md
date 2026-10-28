@@ -95,7 +95,7 @@ Wave 2 (v1.9.0) added twelve more:
 | `zoom-tour` | One take with the camera on each click and the clicked control's name in a pill | take, title |
 | `slide` | A card sliding in, its name under it, page dots for every slide of the film | take, image, title |
 | `story-frame` | A take full bleed with progress segments for every frame of the film | take, title |
-| `event-card` | An event's name, when and where rising over the backdrop, a pill above | backdrop, kicker, title, when, where |
+| `event-card` | An event's name, when and where rising over the backdrop, a pill above; a long title wraps to as many lines as it needs and the date and place sit below its measured height | backdrop, kicker, title, when, where |
 | `changelog` | A list of lines rising in with a NEW tag, rolling up when longer than the frame | title, lines |
 | `plan-card` | A plan's name, its price, every included line ticked off, a button | plan, price, lines, cta |
 | `bumper` | Stills flashing on the beat, then the logo sting | stills, logo, name, by |
@@ -130,7 +130,7 @@ Wave 5 (v2.0.8) added the 37 templates and forty-four scene types below. A list 
 | `annotate` | A frozen frame of a take with a highlighter stroke, circles on its clicks, numbered arrows and the claim with its source | title, claim, take, source |
 | `faq` | One question set big, then its answer beside the take, with progress dots; one shot per feature, the nth shot reads the nth question | title, sub, take, questions, answers |
 | `use-case` | A rail of pills with the current use filling, its name, a line and the take zoomed to what it does; the nth shot reads the nth name. `params.style: "steps"` draws a solid step badge and "Step n of m" instead of the rail | title, sub, take, names, lines, takes, stills |
-| `kinetic` | Word groups slamming in on the beat, skins swapping between three colours, a flash and a counter; the close can cycle a word. `params.split: true` splits a single line at its commas, semicolons and full stops into slammed clauses; `params.takes: true` shows the `stills` one per beat, each named by its `lines` entry and zoomed (`params.max` sets how many, up to 4) | lines, highlight, cycle, title, stills |
+| `kinetic` | Word groups slamming in on the beat, skins swapping between three colours, a flash and a counter; the close can cycle a word. `params.split: true` splits a single line at its commas, semicolons and full stops into slammed clauses; `params.takes: true` shows the `stills` one per beat, each named by its `lines` entry and zoomed (`params.max` sets how many, up to 4). Three plain modes skip the slammed skins: `params.stack: true` sets the `lines` as a stack of large rows landing one per two beats, the first word of each in the accent (a single line is split at its commas, semicolons and full stops), with an optional `params.kicker` text above; `params.stat: true` counts the first number in `stat` (else `text`, else the first line) up beside a `label` and prints the source of a claim under it, or the `by` slot, and `params.source: false` hides that row; `params.claim: true` sets the first line as a pull quote under a quotation mark with its source printed beneath | lines, highlight, cycle, title, stills, stat, text, label, by |
 | `bar-race` | Bars of a claim's data growing to their values with labels counting up, the subject's bar in the accent, then a source and a takeaway | title, takeaway, source, claim, subject |
 | `line-growth` | A curve drawn through a claim's points with annotation cards and the last value counting up | title, label, notes, claim |
 | `kpi-tiles` | Up to six tiles, each a claim's last value counting up with a sparkline, one tile lifting at the end | title, tile1 to tile6, focus |
@@ -141,7 +141,7 @@ Wave 5 (v2.0.8) added the 37 templates and forty-four scene types below. A list 
 | `exit-sting` | The take shrinking into the icon, a sign-off line, an iris closing on the mark and fading to black | take, logo, name, line |
 | `title-3d` | The product name as an extruded object under a moving light, the tagline pulled into focus | title, sub |
 | `cover-loop` | A looping cover: the mark and name with every motion periodic in the shot, so its last frame meets its first | logo, name |
-| `reel-hook` | A vertical hook or payoff line on the stories safe zone, on a hard cut | title, take |
+| `reel-hook` | A vertical hook or payoff line on the stories safe zone, on a hard cut; a payoff (`params.kind` other than hook) with a `cta` shows a call to action pill that springs in at half the scene and holds | title, take, cta |
 | `reel-take` | One take full bleed with a caption for a vertical reel | title, take |
 | `talking-head` | A speaker video or stand-in with captions lighting by word and b-roll cutaways | speaker, name, role, lines, broll |
 | `list-reveal` | A numbered list of tips revealed one by one over stills, then a save call to action | title, items, stills, cta |
@@ -164,12 +164,13 @@ Wave 5 (v2.0.8) added the 37 templates and forty-four scene types below. A list 
 | `screenshot-frame` | One capture in a flat generic frame on a tinted ground with a caption | take, title, sub |
 | `screenshot-overview` | Up to eight captures in the best grid for the aspect, each with its name | title, stills, names |
 | `keynote-lines` | Keynote-paced lines blurring in word by word on a dim drifting ground, or the name tracking in | lines |
-| `lit-plate` | A take or picture lit by a cone and an ellipse under a slow push, with a lead word | take, image, lead |
+| `lit-plate` | A take or picture lit by a cone and an ellipse under a slow push, with a lead word and an optional `name` that resolves beside or under it ("Meet" then the product name; the lead alone also serves a result title such as `info.copy.cli_result_title` in cli-demo); the `row` layout sets the text column left and the take at 0.6 of the width, `stack` and `square` set the text above a taller cropped take | take, image, lead, name |
 | `keynote-word` | The longest word or leading number of a feature's title set huge, its sub under it, ticks showing which of how many; a `take` shows its picture lit below | title, sub, take |
 | `chapter-tour` | A numbered chapter card with a tilted peek of the take, then a zoom tour with the clicked control's name; a rail of chapters across both | kicker, title, take |
 | `cli-session` | A terminal typing each command and its output, scrolling when full; `params.limit` keeps only the first commands | title, commands |
 | `keycaps` | Physical keys pressed in turn with an action name and its effect on a take; a combo line is the keys, the action and an optional third field n, the 1-based take shown for that combo, bar separated | title, combos, takes |
 | `countdown-beat` | A quiet line, then numerals one per beat ending exactly on the cut, a ring per beat and a short white dip | title |
+| `session-card` | A live session's name, date and time and place over a backdrop or a tinted ground, each line fitted and measured so a long title can never overprint the date; a pulsing kicker pill above | backdrop, kicker, title, when, where |
 | `signup-card` | A large card with the date and time, where, a pulsing sign-up button and the address; every slot is plain text | title, when, where, url, cta |
 
 Store sizes: a template may list `886:1920` (iPhone, 886x1920) and `3:4` (iPad, 1200x1600) among its aspects, as Apple's app preview specification asks; the Mac preview is `16:9` at 1920x1080.
