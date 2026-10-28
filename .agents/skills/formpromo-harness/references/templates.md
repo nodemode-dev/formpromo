@@ -198,7 +198,7 @@ Scenes: `count` (countdown), `end` (end-card).
 
 A quiet line, then a countdown from five on the beat that lands on the product reveal, then the launch line, when and where it is available, and the end card. The short cut counts from three and carries the launch line on the reveal.
 
-Cuts: cl16 (16-second countdown to launch, 16 s), cl10 (10-second countdown to launch, 10 s). Aspects: 16:9, 9:16, 1:1. Outputs: preview, formcut, formvfx.
+Cuts: cl16 (16-second countdown to launch, 16 s), cl12 (12-second countdown to launch, 12 s). Aspects: 16:9, 9:16, 1:1. Outputs: preview, formcut, formvfx.
 
 Needs: markers none; roles logo; lists claims.
 
