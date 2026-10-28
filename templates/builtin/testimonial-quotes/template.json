@@ -42,7 +42,7 @@
         },
         "quotes": {
           "from": "info.copy.testimonials",
-          "fallback": "Their own words about what changed, in one or two sentences. | Customer name | Role, company\nWhat they liked most, said plainly. | Customer name | Role, company\nWhy they would tell a colleague. | Customer name | Role, company"
+          "fallback": "It took us from a messy folder to a finished promo in one afternoon. | A. B. | Product lead, Example team\nEvery size came out right the first time, and nobody had to redo a thing. | C. D. | Designer, Example studio\nI would tell any colleague who ships a product to try it. | E. F. | Founder, Example company"
         }
       },
       "params": {
@@ -70,7 +70,7 @@
         },
         "quotes": {
           "from": "info.copy.testimonials",
-          "fallback": "Their own words about what changed, in one or two sentences. | Customer name | Role, company\nWhat they liked most, said plainly. | Customer name | Role, company\nWhy they would tell a colleague. | Customer name | Role, company"
+          "fallback": "It took us from a messy folder to a finished promo in one afternoon. | A. B. | Product lead, Example team\nEvery size came out right the first time, and nobody had to redo a thing. | C. D. | Designer, Example studio\nI would tell any colleague who ships a product to try it. | E. F. | Founder, Example company"
         }
       },
       "params": {

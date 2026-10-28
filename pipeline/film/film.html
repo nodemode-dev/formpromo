@@ -3240,7 +3240,8 @@ B['quote-reel'] = (sh, i) => {
   const s = el('div', 'scene'); ground(s, i + 3);
   const Z = G7.zone(), dur = sh.frames / FPS, stack = lay(sh) === 'stack', ml = (Z.x1 - Z.x0) * (stack ? .03 : .06);
   const qs = G7.rows(sh, 'quotes').slice(0, Math.max(1, +((sh.params || {}).max || 3))), n = Math.max(1, qs.length);
-  const x0 = Z.x0 + ml, w = Z.x1 - Z.x0 - 2 * ml, top0 = Z.y0 + 300 * U, bot = Z.y1 - 120 * U, nameH = 180 * U;
+  const x0 = Z.x0 + ml, w = Z.x1 - Z.x0 - 2 * ml, top0 = Z.y0 + 300 * U, bot = Z.y1 - 120 * U, nameH = 210 * U;
+  const glow = el('div', 'stage', `background:radial-gradient(ellipse 45% 40% at 78% 40%,${hex(F.style.accent, .2)},transparent 70%)`); s.appendChild(glow);
   const kick = G7.kick(s, slotText(sh, 'title'), x0, Z.y0 + 90 * U, w, 'left');
   const slot = (dur - .4) / n;
   const items = qs.map(q => {
@@ -3253,14 +3254,17 @@ B['quote-reel'] = (sh, i) => {
     g.appendChild(mark);
     const ln = G7.lines(g, f.lines, f.size, 700, `left:${x0}px;top:${top}px;width:${w}px`, { key: key.length > 3 ? key : '' });
     const rule = el('div', '', `position:absolute;left:${x0}px;top:${top + bh + 36 * U}px;width:${56 * U}px;height:${4 * U}px;border-radius:9px;background:var(--accent);transform-origin:0 50%`);
-    const nm = el('div', '', `position:absolute;left:${x0}px;top:${top + bh + 56 * U}px;max-width:${w}px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:${(stack ? 50 : 56) * U}px;font-weight:700;letter-spacing:-.02em`, esc(q[1] || ''));
-    const rl = el('div', '', `position:absolute;left:${x0}px;top:${top + bh + 128 * U}px;max-width:${w}px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:${34 * U}px;color:var(--dim)`, esc(q[2] || ''));
-    g.append(rule, nm, rl);
-    return { g, mark, ln, rule, nm, rl, lines: f.lines.length };
+    const ad = 112 * U, ax = x0 + ad + 30 * U;
+    const av = el('div', '', `position:absolute;left:${x0}px;top:${top + bh + 62 * U}px;width:${ad}px;height:${ad}px;border-radius:50%;box-sizing:border-box;border:${4 * U}px solid var(--accent);background:${hex(F.style.accent, .16)};display:flex;align-items:center;justify-content:center;font-size:${ad * .36}px;font-weight:700;color:var(--accent);letter-spacing:-.02em`, esc(G7.initials(q[1] || '')));
+    const nm = el('div', '', `position:absolute;left:${ax}px;top:${top + bh + 62 * U}px;max-width:${w - ad - 30 * U}px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:${(stack ? 52 : 58) * U}px;font-weight:700;letter-spacing:-.02em`, esc(q[1] || ''));
+    const rl = el('div', '', `position:absolute;left:${ax}px;top:${top + bh + 62 * U + (stack ? 66 : 72) * U}px;max-width:${w - ad - 30 * U}px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:${36 * U}px;color:#b4b4be`, esc(q[2] || ''));
+    g.append(rule, av, nm, rl);
+    return { g, mark, ln, rule, av, nm, rl, lines: f.lines.length };
   });
   const dots = n > 1 ? qs.map(() => { const d = el('div', '', `position:absolute;top:${Z.y1 - 60 * U}px;height:${8 * U}px;border-radius:9px;background:var(--dim)`); s.appendChild(d); return d; }) : [];
   return { root: s, cues: [{ t: 0, k: 'swell' }].concat(items.map((_, k) => ({ t: k * slot + .1, k: 'tick' }))), update(t) {
     set(kick, { opacity: tw(t, 0, .4).toFixed(3) });
+    set(glow, { transform: `translate(${(60 * U * Math.sin(t * .5)).toFixed(2)}px,${(40 * U * Math.cos(t * .4)).toFixed(2)}px)` });
     items.forEach((o, k) => {
       const a = k * slot, end = (k + 1) * slot, on = t >= a - .02 && (k === n - 1 || t < end + .1);
       set(o.g, { display: on ? 'block' : 'none' });
@@ -3270,6 +3274,7 @@ B['quote-reel'] = (sh, i) => {
       const m = spring(t - a - .05, 1.8, .7), e = spring(t - a - .2 - o.lines * .09 * P.step, 2, .8);
       set(o.mark, { opacity: (clamp01(m) * (1 - q)).toFixed(3), transform: `translateY(${((1 - m) * 40 * U).toFixed(2)}px)` });
       set(o.rule, { transform: `scaleX(${clamp01(e).toFixed(4)})`, opacity: (1 - q).toFixed(3) });
+      set(o.av, { opacity: (clamp01(e * 1.6) * (1 - q)).toFixed(3), transform: `scale(${lerp(.7, 1, clamp01(e)).toFixed(4)})` });
       set(o.nm, { opacity: (clamp01(e * 1.6) * (1 - q)).toFixed(3), transform: `translateY(${((1 - e) * 24 * U).toFixed(2)}px)` });
       set(o.rl, { opacity: (clamp01(e * 1.6 - .2) * (1 - q)).toFixed(3), transform: `translateY(${((1 - e) * 24 * U).toFixed(2)}px)` });
       set(o.g, { transform: `scale(${(1 + .02 * tw(t, a, slot)).toFixed(4)})` });
@@ -3290,14 +3295,14 @@ B['roadmap'] = (sh, i) => {
   const cap = stack ? 2 : 3, lanes = names.map((_, l) => parsed.filter(o => o.lane === l).slice(0, cap)), per = Math.max(1, ...lanes.map(l => l.length));
   const hf = G7.fit(slotText(sh, 'title'), (stack ? 84 : 72) * U, 700, zw * .9, 1, 30 * U);
   const head = G7.lines(s, hf.lines, hf.size, 700, `left:${Z.x0}px;width:${zw}px;top:${Z.y0 + 70 * U}px;text-align:center`, { tail: true });
-  const top = Z.y0 + 70 * U + head.h + 50 * U, bottom = Z.y1 - 90 * U, gap = 22 * U, hdr = 64 * U, laneGap = 30 * U;
+  const top = Z.y0 + 70 * U + head.h + 40 * U, bottom = Z.y1 - 90 * U, gap = 24 * U, hdr = 72 * U, laneGap = 30 * U;
   const cw = stack ? zw : (zw - 2 * gap) / 3;
-  const ch = stack ? Math.min(190 * U, (bottom - top - 3 * hdr - 3 * (per - 1) * gap - 2 * laneGap) / (3 * per)) : Math.min(230 * U, (bottom - top - hdr - (per - 1) * gap) / per);
+  const ch = stack ? Math.min(250 * U, (bottom - top - 3 * hdr - 3 * (per - 1) * gap - 2 * laneGap) / (3 * per)) : Math.min(320 * U, (bottom - top - hdr - (per - 1) * gap) / per);
   const off = stack ? 0 : Math.max(0, (bottom - top - hdr - per * ch - (per - 1) * gap) / 2);
   const laneTop = l => stack ? top + l * (hdr + per * ch + (per - 1) * gap + laneGap) : top + off, laneX = l => stack ? Z.x0 : Z.x0 + l * (cw + gap);
   const heads = names.map((nm, l) => {
     const h = el('div', '', `position:absolute;left:${laneX(l)}px;top:${laneTop(l)}px;width:${cw}px;height:${hdr}px`);
-    h.appendChild(el('div', 'label', `left:0;top:${8 * U}px;font-size:${26 * U}px;letter-spacing:.18em;text-transform:uppercase;color:${tones[l]}`, `<span style="display:inline-block;width:${14 * U}px;height:${14 * U}px;border-radius:50%;background:${tones[l]};margin-right:${14 * U}px"></span>${nm}`));
+    h.appendChild(el('div', 'label', `left:0;top:${8 * U}px;font-size:${32 * U}px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:${tones[l]}`, `<span style="display:inline-block;width:${16 * U}px;height:${16 * U}px;border-radius:50%;background:${tones[l]};margin-right:${14 * U}px"></span>${nm}`));
     const rule = el('div', '', `position:absolute;left:0;right:0;top:${hdr - 10 * U}px;height:${2 * U}px;background:rgba(255,255,255,.14);transform-origin:0 50%`);
     h.appendChild(rule); s.appendChild(h); return { h, rule };
   });
@@ -3305,7 +3310,7 @@ B['roadmap'] = (sh, i) => {
   const cards = [];
   lanes.forEach((list, l) => list.forEach((o, j) => {
     const x = laneX(l), y = laneTop(l) + hdr + j * (ch + gap), tw0 = cw - 2 * pad - 10 * U;
-    const ts = Math.min((stack ? 46 : 46) * U, ch * .22);
+    const ts = Math.min((stack ? 52 : 58) * U, ch * .24);
     let tf = G7.fit(o.title, ts, 700, tw0, 2, 18 * U), df = o.detail ? G7.fit(o.detail, ts * .7, 500, tw0, 2, 14 * U) : { lines: [], size: 24 * U };
     const need = () => tf.lines.length * tf.size * 1.15 + (df.lines.length ? 8 * U + df.lines.length * df.size * 1.25 : 0);
     for (let g = 0; g < 8 && need() > ch - 2 * pad; g++) { tf = G7.fit(o.title, tf.size * .92, 700, tw0, 2, 12 * U); if (o.detail) df = G7.fit(o.detail, df.size * .92, 500, tw0, 2, 10 * U); }
@@ -3315,11 +3320,17 @@ B['roadmap'] = (sh, i) => {
     body.appendChild(el('div', '', `font-size:${tf.size}px;font-weight:700;letter-spacing:-.02em;line-height:1.15;color:var(--ink)`, tf.lines.map(esc).join('<br>')));
     if (df.lines.length) body.appendChild(el('div', '', `margin-top:${8 * U}px;font-size:${df.size}px;font-weight:500;line-height:1.25;color:#b4b4be`, df.lines.map(esc).join('<br>')));
     c.appendChild(body);
-    let ring = null;
+    let ring = null, bar = null;
+    if (live) {
+      c.style.background = `linear-gradient(180deg,${hex(F.style.accent, .34)},${hex(F.style.accent, .12)} 70%,#14090d)`;
+      const trk = el('div', '', `position:absolute;left:${pad + 6 * U}px;right:${pad}px;bottom:${16 * U}px;height:${8 * U}px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden`);
+      bar = el('div', '', 'position:absolute;inset:0;border-radius:9px;background:var(--accent);transform-origin:0 50%'); trk.appendChild(bar); c.appendChild(trk);
+      body.style.top = Math.max(pad * .4, (ch - need()) / 2 - 12 * U) + 'px';
+    }
     if (live) { c.style.overflow = 'visible'; ring = el('div', '', `position:absolute;right:${22 * U}px;top:${22 * U}px;width:${16 * U}px;height:${16 * U}px;border-radius:50%;background:var(--accent)`); const halo = el('div', '', `position:absolute;inset:0;border-radius:50%;border:${2 * U}px solid var(--accent)`); ring.appendChild(halo); ring.halo = halo; c.appendChild(ring); }
-    s.appendChild(c); cards.push({ c, l, j, live, ring, base: c.style.boxShadow });
+    s.appendChild(c); cards.push({ c, l, j, live, ring, bar, base: c.style.boxShadow });
   }));
-  const note = el('div', '', `position:absolute;left:${Z.x0}px;width:${zw}px;top:${Z.y1 - 70 * U}px;text-align:center;font-size:${30 * U}px;color:var(--dim)`, esc(slotText(sh, 'note')));
+  const note = el('div', '', `position:absolute;left:${Z.x0}px;width:${zw}px;top:${Z.y1 - 66 * U}px;text-align:center;font-size:${34 * U}px;color:#b4b4be`, esc(slotText(sh, 'note')));
   s.appendChild(note);
   const noteAt = Math.min(2.4, dur * .25);
   return { root: s, cues: [{ t: 0, k: 'swell' }].concat(cards.map(o => ({ t: .45 + o.l * .55 + o.j * .14, k: 'tick' }))), update(t) {
@@ -3330,7 +3341,8 @@ B['roadmap'] = (sh, i) => {
       set(o.c, { transform: `translateY(${((1 - p) * 50 * U + fl).toFixed(2)}px) scale(${lerp(.95, 1, clamp01(p)).toFixed(4)})`, opacity: clamp01(p * 2).toFixed(3) });
       if (o.live) {
         const u = (t % 1.8) / 1.8, k = .5 + .5 * Math.sin(2 * Math.PI * t / 1.8);
-        set(o.c, { boxShadow: `0 0 0 ${(1 + 1.5 * k) * U}px ${hex(F.style.accent, .35 + .4 * k)},0 ${30 * U}px ${70 * U}px rgba(0,0,0,.55),0 0 ${(30 + 40 * k) * U}px ${hex(F.style.accent, .12 + .16 * k)}` });
+        set(o.c, { boxShadow: `0 0 0 ${(3 + 2 * k) * U}px ${hex(F.style.accent, .7 + .3 * k)},0 ${30 * U}px ${70 * U}px rgba(0,0,0,.55),0 0 ${(40 + 50 * k) * U}px ${hex(F.style.accent, .25 + .25 * k)}` });
+        set(o.bar, { transform: `scaleX(${lerp(.12, .78, tw(t, .9, Math.max(1, dur - 1.6), inOut2)).toFixed(4)})` });
         set(o.ring.halo, { transform: `scale(${(1 + 1.6 * u).toFixed(3)})`, opacity: (.7 * (1 - u)).toFixed(3) });
       }
     });
@@ -3341,8 +3353,8 @@ B['issue-stack'] = (sh, i) => {
   const s = el('div', 'scene'); ground(s, i + 2);
   const Z = G7.zone(), dur = sh.frames / FPS, L = lay(sh), tall = L !== 'row', zw = Z.x1 - Z.x0, zh = Z.y1 - Z.y0;
   const iss = G7.rows(sh, 'issues').slice(0, 4).reverse(), n = Math.max(1, iss.length);
-  const fan = tall ? { x: Z.x0, y: Z.y0 + 70 * U, w: zw, h: zh * (L === 'square' ? .5 : .46) } : { x: Z.x0, y: Z.y0 + 40 * U, w: zw * .52, h: zh - 80 * U };
-  const cw = Math.min((tall ? 500 : 440) * U, fan.w / (1 + (n - 1) * .46) * .86, fan.h / 1.3 * .84), ch = cw * 1.3, step = cw * .46;
+  const fan = tall ? { x: Z.x0, y: Z.y0 + 70 * U, w: zw, h: zh * (L === 'square' ? .5 : .46) } : { x: Z.x0, y: Z.y0 + 40 * U, w: zw * .56, h: zh - 80 * U };
+  const cw = Math.min((tall ? 560 : 560) * U, fan.w / (1 + (n - 1) * .56) * .9, fan.h / 1.3 * .84), ch = cw * 1.3, step = cw * .56;
   const fcx = fan.x + fan.w / 2, fcy = fan.y + fan.h / 2 + 10 * U;
   let shiftY = 0;
   const cards = iss.map((r, k) => {
@@ -3352,12 +3364,13 @@ B['issue-stack'] = (sh, i) => {
     c.appendChild(el('div', 'mono', `position:absolute;left:${pd}px;top:${pd * 1.1}px;font-size:${cw * .058}px;letter-spacing:.18em;color:var(--dim)`, 'ISSUE'));
     const nf = G7.fit(num, cw * .26, 800, cw - 2 * pd, 1, cw * .1);
     c.appendChild(el('div', '', `position:absolute;left:${pd}px;top:${pd * 1.1 + cw * .09}px;font-size:${nf.size}px;line-height:1.1;font-weight:800;letter-spacing:-.04em;color:${newest ? 'var(--accent)' : 'var(--ink)'};white-space:nowrap`, esc(num)));
-    const tf = G7.fit(r[1] || '', cw * .092, 700, cw - 2 * pd, 4, cw * .05);
-    c.appendChild(el('div', '', `position:absolute;left:${pd}px;top:${ch * .48}px;font-size:${tf.size}px;line-height:1.18;font-weight:700;letter-spacing:-.02em`, tf.lines.map(esc).join('<br>')));
-    if (r[2]) c.appendChild(el('div', 'mono', `position:absolute;left:${pd}px;bottom:${pd}px;font-size:${cw * .058}px;letter-spacing:.06em;color:#a9a9b3;white-space:nowrap`, esc(r[2])));
+    const tw0 = newest ? cw - 2 * pd : Math.max(cw * .3, step - pd * 1.5), tf = G7.fit(r[1] || '', cw * .092, 700, tw0, 5, cw * .05);
+    c.appendChild(el('div', '', `position:absolute;left:${pd}px;top:${ch * .46}px;font-size:${tf.size}px;line-height:1.18;font-weight:700;letter-spacing:-.02em`, tf.lines.map(esc).join('<br>')));
+    if (r[2]) c.appendChild(el('div', 'mono', `position:absolute;left:${pd}px;bottom:${pd}px;font-size:${cw * .066}px;letter-spacing:.06em;color:#c4c4cc;white-space:nowrap`, esc(r[2])));
+    const sheen = el('div', '', 'position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.07),transparent);transform:translateX(-300%)'); if (newest) c.appendChild(sheen);
     c.style.filter = `brightness(${(.72 + .28 * (n > 1 ? k / (n - 1) : 1)).toFixed(3)})`;
     c.style.zIndex = String(k + 1); s.appendChild(c);
-    return { c, k, rel, newest };
+    return { c, k, rel, newest, sheen };
   });
   const tx = tall ? Z.x0 : Z.x0 + zw * .58, tw1 = tall ? zw : zw * .42, al = tall ? 'center' : 'left';
   let ls = (tall ? 64 : 72) * U, lf = G7.fit(slotText(sh, 'line'), ls, 700, tw1 * .98, 3, 28 * U);
@@ -3373,7 +3386,8 @@ B['issue-stack'] = (sh, i) => {
   return { root: s, cues: [{ t: 0, k: 'swell' }].concat(cards.map(o => ({ t: .3 + o.k * .1, k: 'tick' })), [{ t: landed, k: 'boom' }]), update(t) {
     cards.forEach(o => {
       const p = spring(t - .3 - o.k * .1, 1.7, .72), q = clamp01(p), fl = Math.sin(t * 1.1 + o.k * 1.3) * 5 * U * q;
-      const dx = o.rel * step * p, rot = o.rel * 7 * p + Math.sin(t * .8 + o.k) * .6 * q, dy = (o.rel * o.rel * 12 - (o.newest ? 18 : 0)) * U * p - (n - 1 - o.k) * 8 * U * (1 - q) + fl + shiftY;
+      set(o.sheen, { transform: `translateX(${lerp(-300, 400, (((t - landed) / 3.2) % 1 + 1) % 1).toFixed(1)}%)` });
+      const dx = (o.rel * step + Math.sin(t * .7) * o.rel * 10 * U * q) * p, rot = o.rel * 7 * p + Math.sin(t * .8 + o.k) * .6 * q, dy = (o.rel * o.rel * 12 - (o.newest ? 18 : 0)) * U * p - (n - 1 - o.k) * 8 * U * (1 - q) + fl + shiftY;
       set(o.c, { transform: `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) rotate(${rot.toFixed(3)}deg) scale(${(o.newest ? 1 : lerp(1, .94, q)).toFixed(4)})`, opacity: tw(t, 0, .35).toFixed(3) });
     });
     set(kick, { opacity: tw(t, landed - .3, .4).toFixed(3) });
@@ -3411,6 +3425,43 @@ B['agenda-list'] = (sh, i) => {
     });
   } };
 };
+B['signup-card'] = (sh, i) => {
+  const s = el('div', 'scene'); ground(s, i + 3);
+  const Z = G7.zone(), dur = sh.frames / FPS, stack = lay(sh) === 'stack', zw = Z.x1 - Z.x0;
+  const hf = G7.fit(slotText(sh, 'title'), (stack ? 96 : 80) * U, 700, zw * .9, 1, 30 * U);
+  const head = G7.lines(s, hf.lines, hf.size, 700, `left:${Z.x0}px;width:${zw}px;top:${Z.y0 + 60 * U}px;text-align:center`, { tail: true });
+  const cw = Math.min(zw * (stack ? .94 : .78), 1500 * U), pad = 52 * U, inner = cw - 2 * pad, cx = Z.x0 + (zw - cw) / 2;
+  const whenT = slotText(sh, 'when'), whereT = slotText(sh, 'where'), urlT = slotText(sh, 'url'), ctaT = slotText(sh, 'cta');
+  const wf = G7.fit(whenT, (stack ? 92 : 88) * U, 800, inner, 2, 30 * U), rf = G7.fit(whereT, (stack ? 60 : 58) * U, 600, inner, 2, 26 * U);
+  const lab = 38 * U, btnH = 136 * U, urlH = 60 * U, g1 = 44 * U;
+  const wfH = wf.lines.length * wf.size * 1.12, rfH = rf.lines.length * rf.size * 1.15;
+  const ch = pad + lab + 8 * U + wfH + g1 + (whereT ? lab + 8 * U + rfH + g1 : 0) + btnH + 28 * U + (urlT ? urlH : 0) + pad;
+  const top0 = Z.y0 + 60 * U + head.h + 44 * U, cy = top0 + Math.max(0, (Z.y1 - 30 * U - top0 - ch) / 2);
+  const card = G7.surf(cx, cy, cw, ch, 32, `box-shadow:0 0 0 ${3 * U}px ${hex(F.style.accent, .7)},0 ${50 * U}px ${110 * U}px rgba(0,0,0,.7),0 0 ${120 * U}px ${hex(F.style.accent, .22)}`);
+  let y = pad;
+  const mk = (txt, f, wt, col, top) => el('div', '', `position:absolute;left:${pad}px;top:${top}px;width:${inner}px;font-size:${f.size}px;font-weight:${wt};line-height:1.12;letter-spacing:-.02em;color:${col}`, f.lines.map(esc).join('<br>'));
+  const kk = txt => el('div', 'mono', `position:absolute;left:${pad}px;top:${y}px;font-size:${26 * U}px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)`, txt);
+  const parts = [];
+  parts.push(kk('When')); y += lab + 8 * U;
+  parts.push(mk(whenT, wf, 800, 'var(--ink)', y)); y += wfH + g1;
+  if (whereT) { parts.push(kk('Where')); y += lab + 8 * U; parts.push(mk(whereT, rf, 600, '#c9c9d2', y)); y += rfH + g1; }
+  const btn = el('div', '', `position:absolute;left:${pad}px;top:${y}px;width:${inner}px;height:${btnH}px;border-radius:99px;background:var(--accent);color:#0b0b0e;display:flex;align-items:center;justify-content:center;font-size:${62 * U}px;font-weight:800;letter-spacing:-.01em;overflow:hidden`, esc(ctaT));
+  const sheen = el('div', '', 'position:absolute;top:0;bottom:0;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:translateX(-200%)'); btn.appendChild(sheen);
+  y += btnH + 28 * U;
+  const url = urlT ? el('div', 'mono', `position:absolute;left:${pad}px;top:${y}px;width:${inner}px;text-align:center;font-size:${46 * U}px;font-weight:600;letter-spacing:.04em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis`, esc(urlT)) : null;
+  parts.forEach(p => card.appendChild(p)); card.appendChild(btn); if (url) card.appendChild(url);
+  s.appendChild(card);
+  const all = parts.concat([btn], url ? [url] : []);
+  return { root: s, cues: [{ t: 0, k: 'swell' }, { t: .5, k: 'boom' }], update(t) {
+    G7.rise(head.spans, t, -.1, .06);
+    const e = spring(t - .15, 1.8, .8);
+    set(card, { transform: `translateY(${((1 - e) * 80 * U + 5 * U * Math.sin(t * 1.1)).toFixed(2)}px) scale(${lerp(.94, 1, clamp01(e)).toFixed(4)})`, opacity: clamp01(e * 2).toFixed(3) });
+    all.forEach((p, k) => { const q = spring(t - .35 - k * .1, 2, .8); set(p, { opacity: clamp01(q * 1.6).toFixed(3) }); });
+    const pu = .5 + .5 * Math.sin(2 * Math.PI * t / 1.6);
+    set(btn, { transform: `scale(${(1 + .02 * pu).toFixed(4)})`, boxShadow: `0 0 ${(20 + 40 * pu) * U}px ${hex(F.style.accent, .35 + .3 * pu)}` });
+    set(sheen, { transform: `translateX(${lerp(-200, 460, ((t * .5) % 1)).toFixed(1)}%)` });
+  } };
+};
 B['speaker-card'] = (sh, i) => {
   const s = el('div', 'scene'); ground(s, i + 4);
   const Z = G7.zone(), dur = sh.frames / FPS, L = lay(sh), zw = Z.x1 - Z.x0;
@@ -3422,13 +3473,13 @@ B['speaker-card'] = (sh, i) => {
   const cells = sp.map((_, k) => {
     if (solo && vert) { const cw = Math.min(zw * .74, 700 * U), ch = Math.min(ah, cw * 1.25); return { x: Z.x0 + (zw - cw) / 2, y: top + (ah - ch) / 2, w: cw, h: ch }; }
     if (solo) { const cw = Math.min(zw * .6, 1000 * U), ch = Math.min(ah, 360 * U); return { x: Z.x0 + (zw - cw) / 2, y: top + (ah - ch) / 2, w: cw, h: ch }; }
-    if (mode === 'row') { const cw = Math.min((zw - (n - 1) * gap) / n, 520 * U), ch = Math.min(ah, cw * 1.02); return { x: Z.x0 + (zw - n * cw - (n - 1) * gap) / 2 + k * (cw + gap), y: top + (ah - ch) / 2, w: cw, h: ch }; }
+    if (mode === 'row') { const cw = Math.min((zw - (n - 1) * gap) / n, (n <= 2 ? 640 : 520) * U), ch = Math.min(ah, cw * 1.02); return { x: Z.x0 + (zw - n * cw - (n - 1) * gap) / 2 + k * (cw + gap), y: top + (ah - ch) / 2, w: cw, h: ch }; }
     if (mode === 'list') { const ch = Math.min((ah - (n - 1) * gap) / n, 340 * U), tot = n * ch + (n - 1) * gap; return { x: Z.x0 + zw * .03, y: top + (ah - tot) / 2 + k * (ch + gap), w: zw * .94, h: ch }; }
     const rows = Math.ceil(n / 2), cw = (zw - gap) / 2, ch = Math.min((ah - (rows - 1) * gap) / rows, 300 * U), tot = rows * ch + (rows - 1) * gap;
     return { x: Z.x0 + (k % 2) * (cw + gap), y: top + (ah - tot) / 2 + Math.floor(k / 2) * (ch + gap), w: cw, h: ch };
   });
   const dmH = cl => Math.min(cl.h * .62, (mode === 'list' ? 240 : 200) * U), twOf = cl => vert ? cl.w - 2 * pad : cl.w - 3 * pad - dmH(cl);
-  const nBase = (solo ? 62 : vert ? 46 : mode === 'list' ? 56 : 44) * U, rBase = (solo ? 36 : mode === 'list' ? 34 : 28) * U;
+  const nBase = (solo ? 62 : vert ? (n <= 2 ? 56 : 46) : mode === 'list' ? 56 : 44) * U, rBase = (solo ? 36 : mode === 'list' ? 36 : vert && n <= 2 ? 34 : 30) * U;
   const nSize = Math.min(nBase, ...sp.map((r, k) => G7.fit(r[0] || '', nBase, 700, twOf(cells[k]), 2, 22 * U).size)), rSize = Math.min(rBase, ...sp.map((r, k) => G7.fit(r[1] || '', rBase, 500, twOf(cells[k]), 2, 16 * U).size));
   const cards = sp.map((r, k) => {
     const cl = cells[k], c = G7.surf(cl.x, cl.y, cl.w, cl.h, 28);
@@ -3465,9 +3516,9 @@ B['name-grid'] = (sh, i) => {
   const gy0 = Z.y0 + 70 * U + head.h + 50 * U, gy1 = Z.y1 - 150 * U, gh = gy1 - gy0, gap = 16 * U;
   let best = { c: 1, sc: -1 };
   for (let c = 1; c <= 12; c++) { const r = Math.ceil(N / c), cwd = (zw - (c - 1) * gap) / c, chh = (gh - (r - 1) * gap) / r, sc = Math.min(chh, cwd / 4.2); if (sc > best.sc) best = { c, sc }; }
-  const cols = best.c, rowsN = Math.ceil(N / cols), chipH = Math.min(124 * U, (gh - (rowsN - 1) * gap) / rowsN), chipW = Math.min((zw - (cols - 1) * gap) / cols, chipH * 4.6);
+  const cols = best.c, rowsN = Math.ceil(N / cols), chipH = Math.min(156 * U, (gh - (rowsN - 1) * gap) / rowsN), chipW = Math.min((zw - (cols - 1) * gap) / cols, chipH * 4.6);
   const gx = Z.x0 + (zw - (cols * chipW + (cols - 1) * gap)) / 2, gyy = gy0 + (gh - (rowsN * chipH + (rowsN - 1) * gap)) / 2;
-  const fsz = Math.min(chipH * .4, 54 * U, ...names.map(nm => G7.fit(nm, Math.min(chipH * .4, 54 * U), 600, chipW - 52 * U, 1, 12 * U).size));
+  const fsz = Math.min(chipH * .42, 66 * U, ...names.map(nm => G7.fit(nm, Math.min(chipH * .42, 66 * U), 600, chipW - 52 * U, 1, 12 * U).size));
   const chips = names.map((nm, k) => {
     const more = all.length > cap && k === N - 1, f = { size: fsz };
     const c = G7.surf(gx + (k % cols) * (chipW + gap), gyy + Math.floor(k / cols) * (chipH + gap), chipW, chipH, chipH * .3 / U);
@@ -3477,7 +3528,7 @@ B['name-grid'] = (sh, i) => {
     return { c, k, side: k % 2 ? 1 : -1, fy: (((k * 53) % 200) - 100) * U, fx: (W * .3 + ((k * 37) % 120) * U), rot: (((k * 7) % 11) - 5) * 1.6 };
   });
   const stagger = Math.min(.12, (dur * .4) / Math.max(1, N)), tIn = .3 + N * stagger + .6;
-  const pill = G7.pill(s, slotText(sh, 'url'), Z.x0, Z.y1 - 110 * U, zw, 'center', 30 * U);
+  const pill = G7.pill(s, slotText(sh, 'url'), Z.x0, Z.y1 - 120 * U, zw, 'center', 38 * U);
   return { root: s, cues: [{ t: 0, k: 'swell' }, { t: tIn, k: 'boom' }].concat(chips.filter((_, k) => k % 3 === 0).map(o => ({ t: .3 + o.k * stagger, k: 'tick' }))), update(t) {
     G7.rise(head.spans, t, -.1, .07);
     const lit = t > tIn ? Math.floor((t - tIn) / .35) % N : -1;
@@ -3498,15 +3549,23 @@ B['logo-grid'] = (sh, i) => {
   const head = G7.lines(s, hf.lines, hf.size, 700, `left:${Z.x0}px;width:${zw}px;top:${Z.y0 + 70 * U}px;text-align:center`, { tail: true });
   const headB = Z.y0 + 70 * U + head.h + 30 * U, cx = (Z.x0 + Z.x1) / 2, cy = (headB + Z.y1) / 2, hh = (Z.y1 - headB) / 2;
   const twoRings = N > 8, nOut = twoRings ? Math.ceil(N * .6) : N, nIn = N - nOut;
-  const circ = (a, b) => Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b)));
-  const geo = w0 => {
-    const h0 = w0 * (logos.length ? .78 : .4), rx0 = Math.min(zw / 2 - w0 / 2 - 10 * U, zw * (tall ? .36 : .34)) * (N <= 5 ? .86 : 1), ry0 = hh - h0 / 2 - 8 * U, need = Math.hypot(w0, h0) * .8;
-    return { w0, h0, rx0, ry0, ok: circ(rx0, ry0) / Math.max(1, nOut) >= need && (!twoRings || (circ(rx0 * .55, ry0 * .55) / nIn >= need && ry0 * .45 >= h0 * 1.1 && rx0 * .45 >= w0 * 1.05)) };
+  const arcA = (rx0, ry0, f, a0) => {
+    const M = 720; let px = rx0 * Math.cos(a0), py = ry0 * Math.sin(a0); const acc = [0];
+    for (let m = 1; m <= M; m++) { const a = a0 + 2 * Math.PI * m / M, x = rx0 * Math.cos(a), y = ry0 * Math.sin(a); acc.push(acc[m - 1] + Math.hypot(x - px, y - py)); px = x; py = y; }
+    const target = acc[M] * f; let m = 1; while (m < M && acc[m] < target) m++;
+    return a0 + 2 * Math.PI * (m - 1 + (target - acc[m - 1]) / Math.max(1e-6, acc[m] - acc[m - 1])) / M;
   };
-  let g0 = geo(Math.min((tall ? 330 : 290) * U, zw * (tall ? .32 : .17)));
-  while (!g0.ok && g0.w0 > 80 * U) g0 = geo(g0.w0 * .94);
+  const place = (rx0, ry0) => Array.from({ length: N }, (_, k) => twoRings && k >= nOut ? { a: arcA(rx0 * .55, ry0 * .55, (k - nOut + .5) / nIn, -Math.PI / 2), rx: rx0 * .55, ry: ry0 * .55, dir: -1 } : { a: arcA(rx0, ry0, k / nOut, -Math.PI / 2), rx: rx0, ry: ry0, dir: 1 });
+  const geo = w0 => {
+    const h0 = w0 * (logos.length ? .78 : .42), rx0 = Math.min(zw / 2 - w0 / 2 - 10 * U, zw * (tall ? .38 : .4)) * (N <= 5 ? .86 : 1), ry0 = hh - h0 / 2 - 8 * U, ps = place(rx0, ry0).map(p => ({ x: p.rx * Math.cos(p.a), y: p.ry * Math.sin(p.a) }));
+    let clear = true;
+    for (let a = 0; a < N && clear; a++) for (let b = a + 1; b < N; b++) if (Math.abs(ps[a].x - ps[b].x) < w0 * 1.06 && Math.abs(ps[a].y - ps[b].y) < h0 * 1.14) { clear = false; break; }
+    return { w0, h0, rx0, ry0, ok: clear && (!twoRings || (ry0 * .45 >= h0 * 1.1 && rx0 * .45 >= w0 * 1.05)) };
+  };
+  let g0 = geo(Math.min((tall ? 360 : 340) * U, zw * (tall ? .34 : .2)));
+  while (!g0.ok && g0.w0 > 80 * U) g0 = geo(g0.w0 * .95);
   const tileW = g0.w0, tileH = g0.h0, rx = g0.rx0, ry = g0.ry0;
-  const pos = Array.from({ length: N }, (_, k) => twoRings && k >= nOut ? { a: -Math.PI / 2 + Math.PI / (N - nOut) + 2 * Math.PI * (k - nOut) / (N - nOut), rx: rx * .55, ry: ry * .55, dir: -1 } : { a: -Math.PI / 2 + 2 * Math.PI * k / nOut, rx, ry, dir: 1 });
+  const pos = place(rx, ry);
   const D = Math.max(80 * U, Math.min(200 * U, ry * (twoRings ? .4 : .8), twoRings ? (ry * .55 - tileH / 2 - 14 * U) * 2 : 1e9));
   const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.style.cssText = 'position:absolute;left:0;top:0;overflow:visible';
   const mk = (tag, a) => { const e = document.createElementNS(ns, tag); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
@@ -3519,6 +3578,7 @@ B['logo-grid'] = (sh, i) => {
   if (la) { const im = el('img', '', `width:${D * .62}px;height:${D * .62}px;object-fit:contain`); src(im, la.url); disc.appendChild(im); }
   else { const nf = G7.fit(slotText(sh, 'name'), D * .26, 700, D * .78, 2, 12 * U); disc.appendChild(el('div', '', `font-size:${nf.size}px;font-weight:700;text-align:center;line-height:1.1;letter-spacing:-.02em`, nf.lines.map(esc).join('<br>'))); }
   s.appendChild(disc);
+  const tsz = Math.min(Math.min(48 * U, tileW * .15), ...Array.from({ length: N }, (_, k) => G7.fit(names[k] || '', Math.min(48 * U, tileW * .15), 600, tileW - 64 * U, 1, 8 * U).size));
   const tiles = pos.map((p, k) => {
     const t0 = el('div', '', `position:absolute;left:0;top:0;width:${tileW}px;height:${tileH}px;border-radius:${18 * U}px;background:linear-gradient(180deg,#18181d,#0e0e12);box-shadow:0 0 0 ${U}px rgba(255,255,255,.12),0 ${24 * U}px ${50 * U}px rgba(0,0,0,.5);overflow:hidden`);
     const nm = names[k] || '', lg = logos[k];
@@ -3526,7 +3586,7 @@ B['logo-grid'] = (sh, i) => {
       const im = el('img', '', `position:absolute;left:${tileW * .15}px;top:${tileH * .1}px;width:${tileW * .7}px;height:${tileH * .5}px;object-fit:contain`); src(im, lg.url); t0.appendChild(im);
       if (nm) { const f = G7.fit(nm, Math.min(26 * U, tileW * .11), 600, tileW - 24 * U, 1, 8 * U); t0.appendChild(el('div', '', `position:absolute;left:0;right:0;bottom:${tileH * .08}px;text-align:center;font-size:${f.size}px;font-weight:600;color:#dcdce3;white-space:nowrap`, esc(nm))); }
     } else {
-      const f = G7.fit(nm, Math.min(40 * U, tileW * .15), 600, tileW - 64 * U, 1, 8 * U);
+      const f = { size: tsz };
       t0.appendChild(el('div', '', `position:absolute;left:${22 * U}px;top:${tileH / 2 - 5 * U}px;width:${10 * U}px;height:${10 * U}px;border-radius:50%;background:var(--accent)`));
       t0.appendChild(el('div', '', `position:absolute;left:${46 * U}px;right:${14 * U}px;top:0;height:${tileH}px;display:flex;align-items:center;font-size:${f.size}px;font-weight:600;letter-spacing:-.01em;white-space:nowrap`, esc(nm)));
     }
@@ -3650,7 +3710,8 @@ const g8Smooth = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
 B['broll-drift'] = (sh, i) => {
   const s = el('div', 'scene'); const g = ground(s, i + 1);
   const dur = sh.frames / FPS, pool = slotAssets(sh, 'stills').map(a => stillOf(a)).filter(Boolean), title = slotText(sh, 'title'), pal = g8Pal();
-  const n = pool.length ? Math.min(9, Math.max(6, pool.length)) : 6;
+  const n = pool.length ? Math.min(6, Math.max(5, pool.length)) : 5;
+  s.appendChild(el('div', 'stage', `background:radial-gradient(ellipse 70% 60% at 50% 52%,${hex(F.style.accent, .34)},${hex(F.style.p1, .14)} 55%,transparent 80%)`));
   const lights = el('div', 'stage'); s.appendChild(lights);
   const dots = Array.from({ length: 10 }, (_, k) => {
     const sz = (70 + 150 * g8Frac(k * .37 + .2)) * U;
@@ -3661,19 +3722,21 @@ B['broll-drift'] = (sh, i) => {
   const rig = el('div', '', 'position:absolute;inset:0;transform-style:preserve-3d'); wrap.appendChild(rig);
   const panels = Array.from({ length: n }, (_, k) => {
     const a = pool.length ? pool[k % pool.length] : null, asp = a ? a.h / a.w : .5625;
-    let pw = (PORTRAIT ? .66 : .38) * W * (.9 + .25 * g8Frac(k * .73)), ph = pw * asp;
-    if (ph > H * (PORTRAIT ? .3 : .38)) { ph = H * (PORTRAIT ? .3 : .38); pw = ph / asp; }
+    const sq = !PORTRAIT && W / H < 1.3;
+    let pw = (PORTRAIT ? .9 : sq ? .8 : .56) * W * (.9 + .2 * g8Frac(k * .73)), ph = pw * asp;
+    if (ph > H * (PORTRAIT ? .38 : sq ? .5 : .56)) { ph = H * (PORTRAIT ? .38 : sq ? .5 : .56); pw = ph / asp; }
     const side = k % 2 ? 1 : -1, fx = g8Frac(k * .618 + .13), fy = g8Frac(k * .382 + .37);
-    const xo = side * (PORTRAIT ? .03 + .15 * fx : .1 + .22 * fx) * W, yo = ((fy - .5) * (PORTRAIT ? .62 : .42) - .03) * H;
-    const c = el('div', 'card', `left:${(W - pw) / 2}px;top:${(H - ph) / 2}px;width:${pw}px;height:${ph}px;border-radius:${18 * U}px;` +
-      `background:linear-gradient(135deg,${hex(pal[k % 3], .5)},#0d0d10);box-shadow:0 ${36 * U}px ${80 * U}px rgba(0,0,0,.6),0 0 0 ${1.5 * U}px rgba(255,255,255,.2),0 0 ${60 * U}px ${hex(pal[k % 3], .22)}`);
-    const im = el('img', '', 'filter:brightness(1.35) contrast(1.06)'); c.appendChild(im); if (a) src(im, a.url);
+    const xo = side * (PORTRAIT ? .02 + .08 * fx : .06 + .16 * fx) * W, yo = ((fy - .5) * (PORTRAIT ? .5 : .3) - .03) * H;
+    const c = el('div', 'card', `left:${(W - pw) / 2}px;top:${(H - ph) / 2}px;width:${pw}px;height:${ph}px;border-radius:${20 * U}px;` +
+      `background:linear-gradient(135deg,${hex(pal[k % 3], .6)},#2a2a32);box-shadow:0 ${36 * U}px ${80 * U}px rgba(0,0,0,.55),0 0 0 ${4 * U}px rgba(255,255,255,.62),0 0 ${70 * U}px ${hex(pal[k % 3], .4)}`);
+    const im = el('img', '', 'filter:brightness(1.95) contrast(1.12) saturate(1.1)'); c.appendChild(im); if (a) src(im, a.url);
     rig.appendChild(c);
     return { c, im, a, pw, ph, side, fx, fy, xo, yo, k };
   });
   const ctx = (words.c = words.c || document.createElement('canvas').getContext('2d'));
   const tx = SAFE ? SAFE.x0 : W * .06, ty = SAFE ? SAFE.y1 - 64 * U : H * .9;
-  let tsz = (PORTRAIT ? 38 : 34) * U;
+  let tsz = (PORTRAIT ? 48 : 44) * U;
+  if (title) s.appendChild(el('div', '', `position:absolute;left:0;right:0;bottom:0;height:${H * .2}px;background:linear-gradient(0deg,rgba(5,5,6,.78),transparent)`));
   if (title) { ctx.font = `600 ${tsz}px Inter`; const room = ((SAFE ? SAFE.x1 : W * .94) - tx) - 30 * U, wd = ctx.measureText(title).width; if (wd > room) tsz *= room / wd; }
   const tl = title ? el('div', 'label', `left:${tx}px;top:${ty}px;font-size:${tsz}px;letter-spacing:.01em;color:var(--ink);text-shadow:0 ${2 * U}px ${18 * U}px rgba(0,0,0,.6);padding-left:${30 * U}px`, esc(title)) : null;
   const tb = title ? el('div', '', `position:absolute;left:${tx}px;top:${ty + tsz * .12}px;width:${5 * U}px;height:${tsz * .8}px;border-radius:99px;background:var(--accent)`) : null;
@@ -3682,13 +3745,13 @@ B['broll-drift'] = (sh, i) => {
     const ph = 2 * Math.PI * t / dur;
     set(g, { transform: `translate(${(34 * U * Math.sin(ph)).toFixed(2)}px,${(22 * U * Math.cos(ph)).toFixed(2)}px)` });
     dots.forEach(o => set(o.d, { transform: `translate(${(o.x + 40 * U * Math.sin(ph + o.ph) - o.sz / 2).toFixed(2)}px,${(o.y + 30 * U * Math.cos(ph + o.ph) - o.sz / 2).toFixed(2)}px)`, opacity: (.45 + .35 * Math.sin(ph * 2 + o.ph)).toFixed(3) }));
-    set(rig, { transform: `translate3d(${(26 * U * Math.sin(ph)).toFixed(2)}px,${(16 * U * Math.cos(ph)).toFixed(2)}px,0) rotateY(${(3.4 * Math.sin(ph)).toFixed(3)}deg) rotateX(${(1.8 * Math.cos(ph)).toFixed(3)}deg)` });
+    set(rig, { transform: `translate3d(${(70 * U * Math.sin(ph)).toFixed(2)}px,${(34 * U * Math.cos(ph)).toFixed(2)}px,0) rotateY(${(7 * Math.sin(ph)).toFixed(3)}deg) rotateX(${(3.4 * Math.cos(ph)).toFixed(3)}deg)` });
     panels.forEach(o => {
-      const u = g8Frac(o.k / n + t / dur), z = lerp(-2300, 420, u) * U, spread = 1 + (1 - u) * .9;
-      const op = g8Smooth(u / .14) * (1 - g8Smooth((u - .82) / .18)), far = Math.pow(1 - u, 1.5);
+      const u = g8Frac(o.k / n + t / dur), z = lerp(-1900, 260, u) * U, spread = 1 + (1 - u) * .7;
+      const op = g8Smooth(u / .14) * (1 - g8Smooth((u - .7) / .3)), far = Math.pow(1 - u, 1.5);
       const bob = 16 * U * Math.sin(ph + o.k * 1.7), ry = -o.side * (9 + 9 * o.fx) + 4 * Math.sin(ph + o.k), rx = (o.fy - .5) * -9 + 2.4 * Math.cos(ph + o.k * 2.1);
       set(o.c, { transform: `translate3d(${(o.xo * spread).toFixed(2)}px,${(o.yo + bob).toFixed(2)}px,${z.toFixed(2)}px) rotateY(${ry.toFixed(3)}deg) rotateX(${rx.toFixed(3)}deg)`,
-        opacity: op.toFixed(3), filter: `brightness(${(.72 + .36 * Math.sqrt(u)).toFixed(3)})${far * 7 * U > .2 ? ` blur(${(far * 7 * U).toFixed(2)}px)` : ''}` });
+        opacity: op.toFixed(3), filter: `brightness(${(.92 + .22 * Math.sqrt(u)).toFixed(3)})${far * 5 * U > .2 ? ` blur(${(far * 5 * U).toFixed(2)}px)` : ''}` });
       if (o.a) cover(o.im, o.a, o.pw, o.ph, 1.03 + .05 * Math.sin(ph + o.k));
     });
     if (tl) { const v = tw(t, .5, .9, inOut2) * (1 - tw(t, dur - 1.1, .9, inOut2)); set(tl, { opacity: v.toFixed(3), transform: `translateX(${((1 - v) * -14 * U).toFixed(2)}px)` }); set(tb, { opacity: v.toFixed(3) }); }
@@ -3729,7 +3792,7 @@ function g8WipePaint(style, parts, col, kind, p, j) {
 }
 function g8Motif(style, parent, c) {
   const A = F.style.accent, P1 = F.style.p1, dA = g8Mix(A, '#000000', .45), dP = g8Mix(P1, '#000000', .45), cs = [[A, P1, dA], [P1, A, dP], [dA, A, P1]][c % 3];
-  const box = PORTRAIT ? { x: W * .08, y: H * .8, w: W * .84, h: H * .15 } : { x: W * .56, y: H * .12, w: W * .36, h: H * .76 };
+  const box = PORTRAIT ? { x: W * .08, y: H * .7, w: W * .84, h: H * .15 } : { x: W * .56, y: H * .12, w: W * .36, h: H * .76 };
   const root = el('div', '', `position:absolute;left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px`);
   parent.appendChild(root);
   const parts = [];
@@ -3779,7 +3842,7 @@ B['transition'] = (sh, i) => {
     const kick = el('div', 'label mono', `left:${x}px;top:${yNum - 52 * U}px;font-size:${26 * U}px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)`, `${esc(kicker)} ${pad(c + 1)} / ${pad(cnt)}`);
     const num = el('div', '', `position:absolute;left:${x}px;top:${yNum}px;font-size:${nSize}px;font-weight:800;line-height:.9;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:${4 * U}px var(--accent);` +
       `background:linear-gradient(180deg,${hex(F.style.accent, .5)},${hex(F.style.accent, .04)});-webkit-background-clip:text;background-clip:text`, pad(c + 1));
-    const title = leftLine(g, nm, (PORTRAIT ? 100 : 104) * U, 800, x, yNum + nSize * .98, PORTRAIT ? room : Math.min(room, W * .44));
+    const title = leftLine(g, nm, (PORTRAIT ? 104 : 112) * U, 800, x, yNum + nSize * .98, PORTRAIT ? room : Math.min(room, W * .5));
     const segW = Math.min(room, W * (PORTRAIT ? .6 : .34)), gap = 10 * U, sw = (segW - gap * (cnt - 1)) / cnt, sy = Math.min(SAFE ? SAFE.y1 - 20 * U : H * .93, yNum + nSize * .98 + (PORTRAIT ? 330 : 270) * U);
     const segs = Array.from({ length: cnt }, (_, k) => { const b = el('div', '', `position:absolute;left:${x + k * (sw + gap)}px;top:${sy}px;width:${sw}px;height:${5 * U}px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden`);
       const f = el('div', '', 'position:absolute;inset:0;background:var(--accent);transform-origin:0 50%'); b.appendChild(f); return { b, f }; });
@@ -3822,11 +3885,11 @@ B['transition'] = (sh, i) => {
   } };
 };
 function g8Glass(a, sw, sh2) {
-  const tall = !!a && a.h > a.w * 1.1, bz = Math.max(6 * U, Math.min(sw, sh2) * (tall ? .035 : .026)), r = Math.min(sw, sh2) * (tall ? .085 : .04);
-  const outer = el('div', '', `position:absolute;left:0;top:0;width:${sw + 2 * bz}px;height:${sh2 + 2 * bz}px;border-radius:${r + bz}px;background:linear-gradient(150deg,#3a3a42,#141418 55%,#26262c);` +
-    `box-shadow:0 0 0 ${1.5 * U}px rgba(255,255,255,.14),0 ${46 * U}px ${110 * U}px rgba(0,0,0,.7);transform-style:preserve-3d`);
-  const screen = el('div', 'card', `left:${bz}px;top:${bz}px;width:${sw}px;height:${sh2}px;border-radius:${r}px;background:linear-gradient(135deg,${hex(F.style.accent, .35)},#0d0d10)`);
-  const img = el('img'); screen.appendChild(img);
+  const tall = !!a && a.h > a.w * 1.1, bz = Math.max(10 * U, Math.min(sw, sh2) * (tall ? .045 : .036)), r = Math.min(sw, sh2) * (tall ? .085 : .04);
+  const outer = el('div', '', `position:absolute;left:0;top:0;width:${sw + 2 * bz}px;height:${sh2 + 2 * bz}px;border-radius:${r + bz}px;background:linear-gradient(150deg,#f1f2f6,#a9abb5 48%,#dcdde3);` +
+    `box-shadow:0 0 0 ${2 * U}px rgba(0,0,0,.55),0 ${46 * U}px ${110 * U}px rgba(0,0,0,.7),0 0 ${90 * U}px ${hex(F.style.accent, .22)};transform-style:preserve-3d`);
+  const screen = el('div', 'card', `left:${bz}px;top:${bz}px;width:${sw}px;height:${sh2}px;border-radius:${r}px;background:linear-gradient(135deg,${hex(F.style.accent, .35)},#0d0d10);box-shadow:0 0 0 ${3 * U}px #050506`);
+  const img = el('img', '', 'filter:brightness(1.3) contrast(1.05)'); screen.appendChild(img);
   const gloss = el('div', '', 'position:absolute;inset:0;background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.11) 48%,transparent 62%);transform:translateX(-110%);pointer-events:none');
   screen.appendChild(gloss);
   if (tall) screen.appendChild(el('div', '', `position:absolute;left:${sw * .38}px;width:${sw * .24}px;top:${sh2 * .012}px;height:${sh2 * .026}px;border-radius:99px;background:#050506`));
@@ -3844,17 +3907,19 @@ B['screenshot-frame'] = (sh, i) => {
   const dur = sh.frames / FPS, a = stillOf(slotAsset(sh, 'take')) || slotAsset(sh, 'image'), asp = a ? a.h / a.w : .5625;
   const stack = lay(sh) === 'stack', sub = slotText(sh, 'sub');
   const zx0 = SAFE ? SAFE.x0 : W * .05, zx1 = SAFE ? SAFE.x1 : W * .95, zy0 = SAFE ? SAFE.y0 : H * .05, zy1 = SAFE ? SAFE.y1 : H * .95;
-  const titleY = Math.max(zy0, H * (stack ? .13 : .09)), tSize = (stack ? 98 : 84) * U;
+  const titleY = Math.max(zy0, H * (stack ? .1 : .055)), tSize = (stack ? 92 : 68) * U;
   const box = el('div', 'stage'); s.appendChild(box);
   const head = bigLine(box, slotText(sh, 'title'), tSize, titleY, { accentLast: true });
   const extra = Math.max(0, head.h - tSize * 1.05);
   head.line.style.top = (titleY + extra / 2) + 'px';
-  const subY = titleY + extra + tSize * (stack ? 1.55 : 1.3);
-  const sb = sub ? bigLine(box, sub, (stack ? 42 : 36) * U, subY, { track: '-.01em', accentLast: false }) : null;
+  const subY = titleY + extra + tSize * (stack ? 1.55 : 1.25);
+  const sb = sub ? bigLine(box, sub, (stack ? 44 : 34) * U, subY, { track: '-.01em', accentLast: false }) : null;
   if (sb) sb.line.style.color = 'var(--dim)';
-  const top = subY + (sub ? 90 : 20) * U, bot = Math.min(zy1, H * .93) - 20 * U, availH = bot - top, availW = Math.min(zx1 - zx0, W * (stack ? .92 : .8));
-  let fh = availH, fw = fh / asp;
-  if (fw > availW) { fw = availW; fh = fw * asp; }
+  const top = subY + (sub ? (stack ? 100 : 70) : 20) * U, bot = Math.min(zy1, H * .95) - 10 * U, availH = bot - top, availW = Math.min(zx1 - zx0, W * (stack ? .94 : .92));
+  const bzf = .045;
+  let fh = availH / (1 + 2 * bzf), fw = fh / asp;
+  if (stack || W / H < 1.3) { fw = availW / (1 + 2 * bzf); fh = Math.min(availH / (1 + 2 * bzf), fw * (stack ? 1.08 : .8)); }
+  else if (fw > availW / (1 + 2 * bzf)) { fw = availW / (1 + 2 * bzf); fh = fw * asp; }
   const gf = g8Glass(a, fw, fh), lift = stack ? Math.max(0, availH - gf.h) * .5 : 0, fy = stack ? top + lift : top + (availH - gf.h) / 2;
   if (lift) { head.line.style.top = (parseFloat(head.line.style.top) + lift) + 'px'; if (sb) sb.line.style.top = (subY + lift) + 'px'; }
   const wrap = el('div', 'stage', `perspective:${2600 * U}px`); s.appendChild(wrap);
@@ -3865,7 +3930,7 @@ B['screenshot-frame'] = (sh, i) => {
     set(g, { transform: `translate(${(20 * U * Math.sin(t * .5 + k)).toFixed(2)}px,${(12 * U * Math.cos(t * .4)).toFixed(2)}px)` });
     const e = spring(t - .08, 1.6, .85), fl = Math.sin(t * 1.1);
     set(rig, { transform: `translateY(${((1 - e) * 160 * U + 6 * U * fl).toFixed(2)}px) rotateX(${lerp(16, 3, e).toFixed(3)}deg) rotateY(${(-3 + 3.4 * Math.sin(t * .6 + k)).toFixed(3)}deg) scale(${lerp(.9, 1, e).toFixed(4)})`, opacity: clamp01(e * 2.2).toFixed(3) });
-    if (a) cover(gf.img, a, fw, fh, 1.01 + .05 * tw(t, 0, dur, inOut2));
+    if (a) cover(gf.img, a, fw, fh, (stack ? 1.15 : 1.1) + .1 * tw(t, 0, dur, inOut2), stack ? .12 : .25, .12);
     set(gf.gloss, { transform: `translateX(${lerp(-110, 110, tw(t, .5, 1.5, inOut2)).toFixed(2)}%)` });
     head.rise(t, .12, .06);
     if (sb) sb.rise(t, .42, .035);
@@ -3873,14 +3938,14 @@ B['screenshot-frame'] = (sh, i) => {
 };
 B['screenshot-overview'] = (sh, i) => {
   const s = el('div', 'scene'); const g = g8Tint(s, 4);
-  const dur = sh.frames / FPS, stills = slotAssets(sh, 'stills').map(a => stillOf(a)).filter(Boolean).slice(0, 8), names = slotList(sh, 'names');
+  const dur = sh.frames / FPS, stills = slotAssets(sh, 'stills').map(a => stillOf(a)).filter(Boolean).slice(0, 6), names = slotList(sh, 'names');
   const n = Math.max(1, stills.length), stack = lay(sh) === 'stack';
   const zx0 = SAFE ? SAFE.x0 : W * .05, zx1 = SAFE ? SAFE.x1 : W * .95, zy0 = SAFE ? SAFE.y0 : H * .05, zy1 = SAFE ? SAFE.y1 : H * .95;
   const box = el('div', 'stage'); s.appendChild(box);
-  const tSize = (stack ? 84 : 66) * U, tY = Math.max(zy0, H * (stack ? .1 : .07));
+  const tSize = (stack ? 84 : 60) * U, tY = Math.max(zy0, H * (stack ? .09 : .05));
   const head = bigLine(box, slotText(sh, 'title'), tSize, tY);
-  const ax0 = zx0 + (zx1 - zx0) * .02, aw = (zx1 - zx0) * .96, ay0 = tY + tSize * 1.6, ah = zy1 - ay0 - 10 * U;
-  const asp = stills.length ? stills[0].h / stills[0].w : .5625, gap = 22 * U, labH = 44 * U;
+  const ax0 = zx0 + (zx1 - zx0) * .01, aw = (zx1 - zx0) * .98, ay0 = tY + tSize * 1.5, ah = zy1 - ay0 - 6 * U;
+  const asp = stills.length ? stills[0].h / stills[0].w : .5625, gap = 18 * U, labH = 64 * U;
   let best = { w: 0, c: 1 };
   for (let c = 1; c <= n; c++) { const rows = Math.ceil(n / c), w = Math.min((aw - gap * (c - 1)) / c, ((ah - gap * (rows - 1)) / rows - labH) / asp); if (w > best.w) best = { w, c }; }
   const cols = best.c, rows = Math.ceil(n / cols), cw = best.w, chh = cw * asp, gridH = rows * (chh + labH) + (rows - 1) * gap, gy = ay0 + (ah - gridH) / 2;
@@ -3892,8 +3957,8 @@ B['screenshot-overview'] = (sh, i) => {
     const sc = Math.min(cw / gf.w, chh / gf.h), holder = el('div', '', `position:absolute;left:${(cw - gf.w * sc) / 2}px;top:0;width:${gf.w}px;height:${gf.h}px;transform-origin:0 0;transform:scale(${sc.toFixed(4)})`);
     holder.appendChild(gf.outer); cell.appendChild(holder); src(gf.img, a.url); s.appendChild(cell);
     const nm = names[k] || '';
-    let fs = 24 * U; if (nm) { ctx.font = `600 ${fs}px Inter`; const wd = ctx.measureText(nm).width; if (wd > cw * .94) fs *= cw * .94 / wd; }
-    const lab = nm ? el('div', 'label', `left:0;right:0;top:${chh + 10 * U}px;text-align:center;font-size:${fs}px;color:var(--ink);opacity:.9`, esc(nm)) : null;
+    let fs = 32 * U; if (nm) { ctx.font = `600 ${fs}px Inter`; const wd = ctx.measureText(nm).width; if (wd > cw * .98) fs *= cw * .98 / wd; }
+    const lab = nm ? el('div', 'label', `left:0;right:0;top:${chh + 14 * U}px;text-align:center;font-size:${fs}px;color:var(--ink)`, esc(nm)) : null;
     if (lab) cell.appendChild(lab);
     return { cell, gf, a, k, fw: cw * .94, fh: chh * .94 };
   });

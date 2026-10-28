@@ -42,7 +42,7 @@
         },
         "issues": {
           "from": "info.copy.newsletter_issues",
-          "fallback": "12 | Title of the latest issue | Date\n11 | Title of the issue before | Date\n10 | Title of an earlier issue | Date"
+          "fallback": "12 | What we shipped this month | 12 Mar\n11 | Five habits of fast teams | 5 Mar\n10 | Behind the scenes | 26 Feb"
         },
         "line": {
           "from": "info.copy.newsletter_line",

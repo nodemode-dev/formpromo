@@ -42,7 +42,7 @@
         },
         "items": {
           "from": "info.copy.roadmap",
-          "fallback": "Now | Item in progress | One line on what it does\nNow | Second item in progress | One line on what it does\nNext | Item planned next | One line on what it does\nNext | Another planned item | One line on what it does\nLater | An idea for later | One line on what it does\nLater | Another idea | One line on what it does"
+          "fallback": "Now | Shared workspaces | Teams work in one place\nNow | Faster imports | Bring files in with one drop\nNext | Comments and review | Feedback on every item\nNext | Saved views | Keep your own layouts\nLater | Public API | Connect your own tools\nLater | Mobile companion | Check progress on the go"
         },
         "note": {
           "text": "Plans can change."
