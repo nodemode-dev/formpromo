@@ -1,6 +1,6 @@
 # formpromo
 
-FormPromo, the Form family's promo app: a Promo Kit (images, video, audio, logos, a style, the product's information and claims) and a template become a promo, previewed here and written as a real FormCut or FormVFX project. The app (engine, window, desktop shell, MCP server, FormVFX panel, 39 templates) is at v2.0.0 and released through formcompiler; the repo also keeps the pipeline that made the formvis promo films. The plan lives in the planning sidecar.
+FormPromo, the Form family's promo app: a Promo Kit (images, video, audio, logos, a style, the product's information and claims) and a template become a promo, previewed here and written as a real FormCut or FormVFX project. The app (engine, window, desktop shell, MCP server, FormVFX panel, 76 templates) is at v2.0.0 and released through formcompiler; the repo also keeps the pipeline that made the formvis promo films. The plan lives in the planning sidecar.
 
 ## Two kinds of work
 

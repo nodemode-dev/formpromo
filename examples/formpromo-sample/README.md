@@ -1,6 +1,6 @@
 # formpromo-sample
 
-A kit about FormPromo itself, made only of assets this repository owns. It is the kit the gallery's posters are drawn from, the kit the template fit marks are checked against, and a worked example of a kit that every one of the 39 built-in templates builds from.
+A kit about FormPromo itself, made only of assets this repository owns. It is the kit the gallery's posters are drawn from, the kit the template fit marks are checked against, and a worked example of a kit that every one of the 76 built-in templates builds from.
 
 | Part | What it is | Licence |
 | --- | --- | --- |

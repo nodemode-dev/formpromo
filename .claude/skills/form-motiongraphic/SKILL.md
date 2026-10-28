@@ -61,16 +61,16 @@ For anything broad, multi-part or unscoped, load `sub-skills/motion-director/SUB
 | If the request is about | FormPromo first | Load |
 | --- | --- | --- |
 | Anything broad, several deliverables, or which approach to use | `status`, `formpromo-harness` | `motion-director` |
-| A launch film, 2-minute master with cutdowns | `launch-film` | `launch-video`, `apple-launch-film`, `howseen-motion-design` |
-| A clean product demo, one-take story or hype teaser | `feature-spotlight`, `zoom-tour`, `social-teaser` | `explainer-default`, `explainer-engaging`, `explainer-high-energy` |
-| Logo, wordmark or boot animation, sting, bumper, end card | `logo-sting`, `bumper`, `end-card-cta` | the standalone `intro-ai-skillset` skill |
-| UI micro-interactions, easing and timing | motion profiles | `lottie-motion-design` |
-| A chart, milestone number or looping cover | `stat-reveal`, `hero-loop`, `export_loop` | `animated-chart`, `milestone-reveal`, `loop-cover` |
-| B-roll or captions over a talking head | transcript asset, `lower-thirds` | `motion-broll` |
+| A launch film, 2-minute master with cutdowns | `launch-film`, `keynote-reveal`, `countdown-launch`, `feature-tour-chapters` | `launch-video`, `apple-launch-film`, `howseen-motion-design` |
+| A clean product demo, one-take story or hype teaser | `feature-spotlight`, `zoom-tour`, `social-teaser`, `explainer-problem-solution`, `faq-answers`, `use-case-trio`, `fast-explainer` | `explainer-default`, `explainer-engaging`, `explainer-high-energy` |
+| Logo, wordmark or boot animation, sting, bumper, end card | `logo-sting`, `bumper`, `end-card-cta`, `logo-morph`, `boot-splash`, `exit-sting` | the standalone `intro-ai-skillset` skill (`frame-morph-engine` for `logo-morph`) |
+| UI micro-interactions, easing and timing | motion profiles, `micro-interactions`, `theme-showcase`, `icon-showcase` | `lottie-motion-design` |
+| A chart, milestone number or looping cover | `stat-reveal`, `hero-loop`, `export_loop`, `growth-chart`, `kpi-dashboard`, `benchmark-race`, `comparison-table`, `milestone-celebration`, `cover-loop` | `animated-chart`, `milestone-reveal`, `loop-cover` |
+| B-roll or captions over a talking head | transcript asset, `lower-thirds`, `talking-head-captions`, `broll-drift` | `motion-broll` |
 | A measured sound pass | the renderer's muted second track | `sound-effects` |
 | Brand setup, a brief, a prompt, a reference breakdown | `brand-intake`, the brief gate | `brand-intake`, `motion-brief-writer`, `motion-prompt-writer`, `reference-to-motion` |
-| A 9:16 reel or newsletter clip | `social-teaser`, `encode` | `reel-export`, `newsletter-promo` |
-| A premium looping effect, a 3D title, a documentary look | `device-turntable`, `logo-sting`, `brand-manifesto` | `motion-effects`, `title-sequence-3d`, `vox-explainer` |
+| A 9:16 reel or newsletter clip | `social-teaser`, `reel-hook`, `tips-list`, `this-or-that`, `newsletter-promo`, `encode` | `reel-export`, `newsletter-promo` |
+| A premium looping effect, a 3D title, a documentary look | `device-turntable`, `logo-sting`, `brand-manifesto`, `title-3d`, `annotated-explainer`, `screenshot-showcase`, `chapter-transitions` | `motion-effects`, `title-sequence-3d`, `vox-explainer` |
 | A subject cut-out, three models compared, Remotion | an asset in the kit, outside paths | `object-separation`, `model-showdown`, `remotion-motion-graphics` |
 | Theme tokens, glass, icons | | the standalone `ui-ux-icons-skills` skill |
 
