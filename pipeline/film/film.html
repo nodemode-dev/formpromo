@@ -2424,7 +2424,15 @@ B['event-card'] = (sh, i) => {
   const made = lines.map(([n, size, wt, col]) => {
     const w = words(s, slotText(sh, n), size, wt, n === 'title' ? { accentLast: true } : { track: '-.01em' });
     Object.assign(w.line.style, { top: y + 'px', left: x + 'px', right: 'auto', textAlign: 'left', color: col, whiteSpace: 'normal', width: (W - 2 * x) + 'px', marginTop: '0' });
-    y += size * (n === 'title' ? 2.5 : 1.6); return w;
+    if (n === 'title') {
+      const px = parseFloat(w.line.style.fontSize), c2 = words.c, avail = W - 2 * x;
+      c2.font = `${wt} ${px}px Inter`; c2.letterSpacing = `${-.035 * px}px`;
+      const sp = c2.measureText(' ').width; let rows = 1, cur = 0;
+      String(slotText(sh, 'title')).split(' ').forEach((p, k) => { const pw = c2.measureText(p).width; if (k && cur + sp + pw > avail) { rows++; cur = pw; } else cur = k ? cur + sp + pw : pw; });
+      c2.letterSpacing = '0px';
+      y += Math.max(size * 2.5, (rows * 1.05 + .4) * px);
+    } else y += size * 1.6;
+    return w;
   });
   s.appendChild(kicker);
   return { root: s, cues: [{ t: 0, k: 'whoosh' }, { t: .1, k: 'boom' }], update(t) {
