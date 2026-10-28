@@ -20,6 +20,16 @@ END_CARD = {"logo": (17.6, -18.1, 0, 14), "name": (9.26, -1.0, 5, 12), "by": (2.
 HEADLINE = (11.1, -4.6)
 INSETS = {"take-card": ("take", 72), "feature-card": ("take", 72), "agent-session": ("take", 64), "app-reveal": ("take", 80), "consent": ("take", 64),
           "end-card": ("logo", 24), "platform-windows": ("still", 60)}
+ROW_MAX = 6
+ROW_CHARS = 90
+PAIRED = {"faq": ("questions", "answers"), "use-case": ("names", "lines")}
+LIST_SKIP = {"status", "cycle"}
+LISTED = {"kinetic", "faq", "use-case", "transition", "cli-session", "keycaps", "keynote-lines", "quote-reel", "roadmap", "issue-stack", "speaker-card", "agenda-list",
+          "name-grid", "logo-grid", "dont-list", "screenshot-overview", "list-reveal", "talking-head", "icon-grid", "theme-wipe"}
+LISTY = {"names", "items", "lines", "quotes", "issues", "speakers", "commands", "combos", "notes", "questions", "answers"}
+TILES = {"choice", "theme-wipe"}
+TILE_LABELS = {"choice": ("left_label", "right_label"), "theme-wipe": ("names",)}
+CHARTS = {"chart", "bar-race", "line-growth"}
 TEXT_ORDER = ("lead", "title", "name", "title_short", "sub", "by", "url", "licence", "tag", "pills", "names", "labels")
 
 
@@ -223,16 +233,24 @@ def _number(value) -> str:
     return str(value)
 
 
+def _slot_text(shot: dict, name: str) -> str:
+    for r in _refs((shot.get("slots") or {}).get(name)):
+        if isinstance(r.get("text"), str) and r["text"].strip():
+            return r["text"].strip()
+    return ""
+
+
 def _chart(shot: dict, start: float, seconds: float, fade_in: float, fade_out: float, W: int, H: int) -> tuple[list[dict], list[str]]:
     sid = shot["id"]
+    kind = shot["type"]
     claim = next((r for r in _refs((shot.get("slots") or {}).get("claim")) if isinstance(r.get("data"), dict)), None)
     points = [p for p in ((claim or {}).get("data") or {}).get("points", []) if isinstance(p, dict) and isinstance(p.get("value"), (int, float))]
     if not claim or not points:
-        return [], [f"{sid}: the chart scene has no data points, so only its text is carried"]
+        return [], [f"{sid}: the {kind} scene has no data points, so only its text is carried"]
     data = claim["data"]
     unit = data.get("unit") or ""
     sentence = claim.get("text") if isinstance(claim.get("text"), str) else ""
-    title = data.get("title") or sentence
+    title = (_slot_text(shot, "title") if kind != "chart" else "") or data.get("title") or sentence
     n = len(points)
     top = max(max(p["value"] for p in points), 0)
     step = CHART["width"] / n
@@ -258,14 +276,184 @@ def _chart(shot: dict, start: float, seconds: float, fade_in: float, fade_out: f
         delay = 0.4 + k * min(0.18, 1.2 / n)
         shown = p["shown"] if isinstance(p.get("shown"), str) else _number(p["value"]) + (f" {unit}" if unit else "")
         last = k == n - 1
-        if height > 0:
+        if height > 0 and kind == "line-growth":
+            late = min(delay, seconds / 2)
+            dot = 1.8
+            out.append({"shot": sid, "kind": "shape", "lane": "bars", "slot": f"point {k + 1}", "start": start + late, "duration": seconds - late,
+                        "x": cx, "y": CHART["base"] - height, "w": dot, "h": dot * W / H, "fade_in": 0.3, "fade_out": fade_out,
+                        "tone": "accent" if last else "bar", "target": claim.get("evidence") == "target"})
+        elif height > 0:
             late = min(delay, seconds / 2)
             out.append({"shot": sid, "kind": "shape", "lane": "bars", "slot": f"bar {k + 1}", "start": start + late, "duration": seconds - late,
                         "x": cx, "y": CHART["base"] - height / 2, "w": wide, "h": height, "fade_in": 0.3, "fade_out": fade_out,
                         "tone": "accent" if last else "bar", "target": claim.get("evidence") == "target"})
         text(f"value {k + 1}", shown, 3.6, cx, CHART["base"] - height - 3.4, "line", "accent" if last else "text", delay)
         text(f"label {k + 1}", str(p.get("label", "")), label_size, cx, CHART["base"] + 3.2, "line", "dim", delay)
+    if kind == "bar-race":
+        for slot, size, y, tone in (("source", 2.6, 33.0, "dim"), ("takeaway", 3.8, 38.5, "text")):
+            if _slot_text(shot, slot):
+                text(slot, _slot_text(shot, slot), size, 0, y, "line", tone, 0.4 + n * min(0.18, 1.2 / n))
+    if kind == "line-growth":
+        if _slot_text(shot, "label"):
+            text("caption", _slot_text(shot, "label"), 3.4, 0, -28.0, "line", "dim")
+        notes = [_row(x) for x in _listed((shot.get("slots") or {}).get("notes"))][:3]
+        for i, note in enumerate(notes):
+            text(f"note {i + 1}", note, 2.8, 0, 33.0 + i * 4.6, "line", "dim", 0.4 + n * min(0.18, 1.2 / n))
     return out, []
+
+
+def _listed(value) -> list[str]:
+    for r in _refs(value):
+        t = r.get("text")
+        if isinstance(t, list):
+            return [x for x in t if isinstance(x, str) and x.strip()]
+        if isinstance(t, str) and "\n" in t.strip():
+            return [x for x in t.split("\n") if x.strip()]
+    return []
+
+
+def _row(text: str) -> str:
+    parts = [p.strip() for p in text.split("|") if p.strip()]
+    line = " - ".join(parts[:2]) if parts else text.strip()
+    return line if len(line) <= ROW_CHARS else line[:ROW_CHARS - 3].rstrip() + "..."
+
+
+def _rows(items: list[str]) -> list[str]:
+    rows = [_row(x) for x in items]
+    if len(rows) > ROW_MAX:
+        per = -(-len(rows) // ROW_MAX)
+        rows = [_row("  ·  ".join(rows[i:i + per])) for i in range(0, len(rows), per)][:ROW_MAX]
+    return rows
+
+
+def _claim_points(value) -> tuple[dict | None, list[dict]]:
+    claim = next((r for r in _refs(value) if isinstance(r.get("data"), dict)), None)
+    points = [p for p in ((claim or {}).get("data") or {}).get("points", []) if isinstance(p, dict) and isinstance(p.get("value"), (int, float))]
+    return claim, points
+
+
+def _shown(p: dict, unit: str = "") -> str:
+    return p["shown"] if isinstance(p.get("shown"), str) else _number(p["value"]) + (f" {unit}" if unit else "")
+
+
+def _kpi(shot: dict, start: float, seconds: float, fade_in: float, fade_out: float) -> tuple[list[dict], list[str]]:
+    sid = shot["id"]
+    slots = shot.get("slots") or {}
+    tiles = []
+    for k in range(1, 9):
+        claim, points = _claim_points(slots.get(f"tile{k}"))
+        if claim and points:
+            data = claim["data"]
+            tiles.append({"id": claim.get("claim"), "label": data.get("title") or (claim.get("text") or ""), "value": _shown(points[-1], data.get("unit") or ""),
+                          "evidence": claim.get("evidence")})
+    tiles = tiles[:6]
+    if not tiles:
+        return [], [f"{sid}: the kpi-tiles scene has no tile with data points, so only its text is carried"]
+    out = []
+
+    def text(slot, value, size, x, y, lane, tone="text", delay=0.0, claimed=None):
+        late = min(delay, seconds / 2)
+        out.append({"shot": sid, "kind": "text", "lane": lane, "slot": slot, "text": value, "claim": claimed, "start": start + late, "duration": seconds - late,
+                    "size": size, "x": x, "y": y, "fade_in": max(fade_in, 0.3 if late else 0), "fade_out": fade_out, "tone": tone, "typed": False, "rise": None, "fixed": True})
+
+    if _slot_text(shot, "title"):
+        text("title", _slot_text(shot, "title"), 6.0, 0, CHART["title"], "title")
+    note = next((EVIDENCE_LABEL[t["evidence"]] for t in tiles if t["evidence"] in EVIDENCE_LABEL), "")
+    if note:
+        text("evidence", note, 3.0, 0, CHART["label"], "line", "dim")
+    cols = 3 if len(tiles) > 4 else 2
+    rows = -(-len(tiles) // cols)
+    gap = 2.0
+    w, h = (CHART["width"] - gap * (cols - 1)) / cols, (CHART["height"] + 6.0 - gap * (rows - 1)) / rows
+    focus = _slot_text(shot, "focus") or (tiles[0]["id"] or "")
+    for k, t in enumerate(tiles):
+        cx = CHART["left"] + w / 2 + (k % cols) * (w + gap)
+        cy = -20.0 + h / 2 + (k // cols) * (h + gap)
+        delay = 0.3 + k * 0.15
+        late = min(delay, seconds / 2)
+        out.append({"shot": sid, "kind": "shape", "lane": "bars", "slot": f"tile {k + 1}", "start": start + late, "duration": seconds - late, "x": cx, "y": cy, "w": w, "h": h,
+                    "fade_in": 0.3, "fade_out": fade_out, "tone": "accent" if t["id"] == focus else "bar", "target": False})
+        text(f"value {k + 1}", t["value"], round(min(7.0, h * 0.34), 2), cx, cy - h * 0.1, "line", "accent" if t["id"] == focus else "text", delay, t["id"])
+        text(f"label {k + 1}", t["label"], round(min(2.8, h * 0.13), 2), cx, cy + h * 0.28, "line", "dim", delay)
+    return out, []
+
+
+def _table(shot: dict, start: float, seconds: float, fade_in: float, fade_out: float, W: int, H: int) -> tuple[list[dict], list[str]]:
+    sid = shot["id"]
+    slots = shot.get("slots") or {}
+    rows = []
+    for k in range(1, 9):
+        claim, points = _claim_points(slots.get(f"row{k}"))
+        if claim and points:
+            rows.append((claim, points[:3]))
+    rows = rows[:6]
+    if not rows:
+        return [], [f"{sid}: the compare-table scene has no row with data points, so only its text is carried"]
+    out = []
+
+    def text(slot, value, size, x, y, lane, tone="text", delay=0.0, claimed=None):
+        late = min(delay, seconds / 2)
+        out.append({"shot": sid, "kind": "text", "lane": lane, "slot": slot, "text": value, "claim": claimed, "start": start + late, "duration": seconds - late,
+                    "size": size, "x": x, "y": y, "fade_in": max(fade_in, 0.3 if late else 0), "fade_out": fade_out, "tone": tone, "typed": False, "rise": None, "fixed": True})
+
+    if _slot_text(shot, "title"):
+        text("title", _slot_text(shot, "title"), 6.0, 0, CHART["title"], "title")
+    note = next((EVIDENCE_LABEL[c["evidence"]] for c, _ in rows if c.get("evidence") in EVIDENCE_LABEL), "")
+    if note:
+        text("evidence", note, 3.0, 0, CHART["label"], "line", "dim")
+    cols = max(len(p) for _, p in rows)
+    wide = W >= H * 1.3
+    cell_x = [38.0 - (cols - 1) * 18.0 + j * 18.0 for j in range(cols)] if wide else [(j - (cols - 1) / 2) * 30.0 for j in range(cols)]
+    top = -18.0
+    step = min(7.0, 44.0 / (len(rows) + 1)) if wide else min(11.0, 52.0 / (len(rows) + 1))
+    for j, p in enumerate(rows[0][1]):
+        text(f"column {j + 1}", str(p.get("label", "")), 2.8 if wide else 2.4, cell_x[j], top, "line", "accent" if j == 0 else "dim", 0.2)
+    for i, (claim, points) in enumerate(rows):
+        y = top + step * (i + 1)
+        delay = 0.4 + i * 0.2
+        feature = claim.get("text") if isinstance(claim.get("text"), str) else ""
+        text(f"row {i + 1}", feature if len(feature) <= 36 else feature[:33].rstrip() + "...", 3.0 if wide else 3.4, -20.0 if wide else 0.0,
+             y if wide else y - step * 0.22, "line", "text", delay, claim.get("claim"))
+        for j, p in enumerate(points):
+            yes = p["value"] > 0
+            cell = p["shown"] if isinstance(p.get("shown"), str) and p["shown"].strip() else ("Yes" if yes else "No")
+            text(f"cell {i + 1}.{j + 1}", cell, 3.0 if wide else 2.6, cell_x[j], y if wide else y + step * 0.22, "line", "accent" if yes else "dim", delay)
+    if _slot_text(shot, "takeaway"):
+        text("takeaway", _slot_text(shot, "takeaway"), 3.8, 0, 40.0, "line", "text", 0.4 + len(rows) * 0.2)
+    return out, []
+
+
+def _tiles(shot: dict, pictures: list, texts: list, start: float, seconds: float, fade_in: float, fade_out: float, W: int, H: int) -> list[dict]:
+    sid = shot["id"]
+    n = min(3, len(pictures))
+    tall = H > W * 1.1
+    out = []
+    spots = []
+    for i, (name, asset) in enumerate(pictures[:n]):
+        c = i - (n - 1) / 2
+        x, y, scale = (0.0, c * (32.0 if n == 3 else 31.0), 94.0) if tall else (c * (50.0 if n == 2 else 33.0), -2.0, 47.0 if n == 2 else 31.0)
+        spots.append((x, y))
+        out.append({"shot": sid, "kind": "picture", "lane": "inset", "slot": name, "asset": asset, "start": start, "duration": seconds,
+                    "scale": scale, "x": x, "y": y, "fade_in": fade_in, "fade_out": fade_out})
+    labels = []
+    for slot, text, claim in texts:
+        if slot in TILE_LABELS.get(shot["type"], ()):
+            labels += [p.strip() for p in text.split("|") if p.strip()] if slot == "names" else [text]
+    rest = [t for t in texts if t[0] not in ("names", "left_label", "right_label")]
+
+    def add(slot, text, lane, size, x, y, claim=None, tone="text"):
+        out.append({"shot": sid, "kind": "text", "lane": lane, "slot": slot, "text": text, "claim": claim, "start": start, "duration": seconds, "size": size, "x": x, "y": y,
+                    "fade_in": fade_in, "fade_out": fade_out, "tone": tone, "typed": False, "rise": None})
+
+    title = next((t for t in rest if t[0] == "title"), None)
+    if title:
+        add(title[0], title[1], "title", 6.5, 0, -40.0 if not tall else -42.0, title[2])
+    for i, label in enumerate(labels[:n]):
+        add(f"label {i + 1}", label, "line", 3.6, spots[i][0], spots[i][1] + (12.0 if tall else 28.0), None, "dim")
+    below = [t for t in rest if t[0] != "title"][:2]
+    for i, (slot, text, claim) in enumerate(below):
+        add(slot, text, "line", 4.2 if i == 0 else 3.4, 0, 40.0 + i * 5.0, claim, "text" if i == 0 else "dim")
+    return out
 
 
 def _captions(doc: dict) -> list[dict]:
@@ -295,22 +483,43 @@ def plan(doc: dict) -> dict:
         fade_out = (shot.get("transition") or {}).get("out", 0) / fps
         slots = shot.get("slots") or {}
         inset_slot, inset_scale = INSETS.get(shot["type"], (None, 0))
-        pictures, texts = [], []
+        pictures, texts, lists = [], [], []
         for name, value in slots.items():
             for ref in _refs(value):
                 if ref.get("asset") and kinds.get(ref["asset"]) in PICTURE:
                     pictures.append((name, ref["asset"]))
+                elif isinstance(ref.get("text"), list) or (isinstance(ref.get("text"), str) and "\n" in ref["text"].strip() and name in LISTY and shot["type"] in LISTED):
+                    if shot["type"] in LISTED and name not in LIST_SKIP and _listed(value):
+                        lists.append((name, _listed(value)))
                 elif isinstance(ref.get("text"), str) and ref["text"].strip():
                     texts.append((name, ref["text"], ref.get("claim")))
+        if shot["type"] in PAIRED:
+            qn, an = PAIRED[shot["type"]]
+            same = [s for s in doc["shots"] if s["type"] == shot["type"]]
+            k = next(i for i, s in enumerate(same) if s is shot)
+            qs, ans = dict(lists).get(qn, []), dict(lists).get(an, [])
+            lists = [x for x in lists if x[0] not in (qn, an)]
+            if k < len(qs):
+                texts = [t for t in texts if t[0] != "title"] + [("title", _row(qs[k]), None)]
+            if k < len(ans):
+                texts = [t for t in texts if t[0] != "sub"] + [("sub", _row(ans[k]), None)]
         if shot["type"] == "end-card":
             layers += _end_card(shot["id"], start, seconds, fps, pictures, texts, fade_out, doc["width"], doc["height"])
             continue
-        if shot["type"] == "chart":
-            drawn, why = _chart(shot, start, seconds, fade_in, fade_out, doc["width"], doc["height"])
+        if shot["type"] in CHARTS or shot["type"] in ("kpi-tiles", "compare-table"):
+            if shot["type"] in CHARTS:
+                drawn, why = _chart(shot, start, seconds, fade_in, fade_out, doc["width"], doc["height"])
+            elif shot["type"] == "kpi-tiles":
+                drawn, why = _kpi(shot, start, seconds, fade_in, fade_out)
+            else:
+                drawn, why = _table(shot, start, seconds, fade_in, fade_out, doc["width"], doc["height"])
             notes += why
             if drawn:
                 layers += drawn
                 continue
+        if shot["type"] in TILES and len(pictures) > 1:
+            layers += _tiles(shot, pictures, texts, start, seconds, fade_in, fade_out, doc["width"], doc["height"])
+            continue
         before = len(layers)
         base = [p for p in pictures if p[0] != inset_slot]
         inset = [p for p in pictures if p[0] == inset_slot]
@@ -324,13 +533,25 @@ def plan(doc: dict) -> dict:
                            "scale": inset_scale, "x": 0, "y": -12 if shot["type"] == "end-card" else -6 + i * 4, "fade_in": fade_in, "fade_out": fade_out})
         texts.sort(key=lambda t: TEXT_ORDER.index(t[0]) if t[0] in TEXT_ORDER else len(TEXT_ORDER))
         top = 14 if shot["type"] == "end-card" else (38 if inset or (base and base[0][0] == inset_slot) else 0)
-        for i, (name, text, claim) in enumerate(texts[:6]):
+        rows = [(name, r) for name, items in lists for r in _rows(items)][:ROW_MAX + 2]
+        stacked = bool(rows)
+        for i, (name, text, claim) in enumerate(texts[:3 if stacked else 6]):
             first = i == 0
             layers.append({"shot": shot["id"], "kind": "text", "lane": "title" if first else "line", "slot": name, "text": text, "claim": claim,
-                           "start": start, "duration": seconds, "size": 8 if first else 4.5, "x": 0, "y": top + (0 if first else 7.5 + (i - 1) * 6),
+                           "start": start, "duration": seconds, "size": (6.5 if stacked else 8) if first else (3.8 if stacked else 4.5),
+                           "x": 0, "y": (-34.0 + i * 6.5 - (1.0 if i else 0)) if stacked else top + (0 if first else 7.5 + (i - 1) * 6),
                            "fade_in": fade_in, "fade_out": fade_out, "typed": typed and first, "rise": None if typed and first else round(i * .07, 3)})
             if typed and first:
                 layers[-1].update(size=HEADLINE[0], y=HEADLINE[1] * min(doc["width"], doc["height"]) / doc["height"], fade_in=0)
+        if stacked:
+            unit = min(doc["width"], doc["height"]) / doc["height"]
+            size = 4.6 if len(rows) <= 4 else 3.8
+            first_y = -34.0 + min(len(texts), 3) * 6.5 + 4.0
+            gap = min(size * unit * 1.9, (42.0 - first_y) / len(rows))
+            for j, (name, text) in enumerate(rows):
+                layers.append({"shot": shot["id"], "kind": "text", "lane": "line", "slot": f"{name} {j + 1}", "text": text, "claim": None, "start": start,
+                               "duration": seconds, "size": size, "x": 0, "y": round(first_y + gap * j, 3), "fade_in": fade_in, "fade_out": fade_out,
+                               "typed": False, "rise": round((len(texts[:3]) + j) * .07, 3)})
         if len(layers) == before:
             label = str(shot["type"]).replace("-", " ").capitalize()
             layers.append({"shot": shot["id"], "kind": "text", "lane": "title", "slot": "placeholder", "text": label, "claim": None, "start": start,

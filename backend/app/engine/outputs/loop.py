@@ -6,7 +6,7 @@ from .. import EngineError, qa, stage
 from .base import Output
 from .film import Film
 
-LOOP_SCENES = {"hero-loop", "ambient-loop"}
+LOOP_SCENES = {"hero-loop", "ambient-loop", "cover-loop"}
 GIF_BUDGET_KB = 3000
 WEBM_BUDGET_KB = 1500
 GIF_LADDER = [(480, 15), (480, 12), (400, 12), (400, 10), (320, 10), (256, 8)]

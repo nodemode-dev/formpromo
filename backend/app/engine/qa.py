@@ -30,7 +30,8 @@ REGISTER = {"calm": (0.1, 5.0), "crisp": (0.1, 5.0), "lively": (5.0, 20.0)}
 LOOP_MAX_FRAMES = 1500
 LOOP_SEAM_RATIO = 1.6
 LOOP_EXCURSION_FLOOR = 1.0
-LOOP_TEMPLATES = ("hero-loop", "ambient-loop", "website-hero-loop")
+LOOP_TEMPLATES = ("hero-loop", "ambient-loop", "website-hero-loop", "cover-loop")
+LOOP_SCENES = ("hero-loop", "ambient-loop", "cover-loop")
 
 
 def _need(tool: str) -> str:
@@ -309,7 +310,7 @@ def check_film(path: Path, stage: Path | None = None, target: str = "social", lo
     comp = compliance(path, info, doc)
     report = {"file": str(path), "stage": str(stage) if stage else None, "compliance": comp, "mix": mix(path, info, target)}
     if loop is None:
-        loop = bool(doc and doc["shots"] and all(s["type"] in ("hero-loop", "ambient-loop") for s in doc["shots"])) or any(t in path.name for t in LOOP_TEMPLATES)
+        loop = bool(doc and doc["shots"] and all(s["type"] in LOOP_SCENES for s in doc["shots"])) or any(t in path.name for t in LOOP_TEMPLATES)
     if do_scan:
         video = comp["video"]
         frames = load_frames(path, video["width"], video["height"])

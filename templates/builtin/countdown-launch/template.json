@@ -107,12 +107,12 @@
       ]
     },
     {
-      "id": "cl10",
-      "label": "10-second countdown to launch",
-      "seconds": 10,
+      "id": "cl12",
+      "label": "12-second countdown to launch",
+      "seconds": 12,
       "sequence": [
         { "scene": "count3", "timing": { "bars": 1 } },
-        { "scene": "reveal_line", "timing": { "bars": 1 } },
+        { "scene": "reveal_line", "timing": { "bars": 2 } },
         { "scene": "when", "timing": { "bars": 2 } },
         { "scene": "end", "timing": { "bars": 1 } }
       ]

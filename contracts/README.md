@@ -123,6 +123,54 @@ Wave 3 (v1.10.0) and the three that follow it (wave 4) added fifteen more:
 
 Added within version 1 without a wave: `chart` (slots `claim`, `title`, `label`; a claim with `data` drawn as bars with counting numbers that turn into a line, `evidence` setting the label and the dashed target style).
 
+Wave 5 (v2.0.8) added the 37 templates and forty-three scene types below. A list slot (a `list` of strings, or `each` over `info.copy.<key>`) takes one item per entry, and a row such as "title | detail | take" is split on the bar by the type that reads it. Lists, second pictures, the chart-like types and the table are drawn by the FormCut and FormVFX plan; the rest draw their text and pictures only.
+
+| Type | What it shows | Slots |
+| --- | --- | --- |
+| `annotate` | A frozen frame of a take with a highlighter stroke, circles on its clicks, numbered arrows and the claim with its source | title, claim, take, source |
+| `faq` | One question set big, then its answer beside the take, with progress dots; one shot per feature, the nth shot reads the nth question | title, sub, take, questions, answers |
+| `use-case` | A rail of pills with the current use filling, its name, a line and the take; the nth shot reads the nth name | title, sub, take, names, lines |
+| `kinetic` | Word groups slamming in on the beat, skins swapping between three colours, a flash and a counter; the close can cycle a word | lines, highlight, cycle, title |
+| `bar-race` | Bars of a claim's data growing to their values with labels counting up, the subject's bar in the accent, then a source and a takeaway | title, takeaway, source, claim, subject |
+| `line-growth` | A curve drawn through a claim's points with annotation cards and the last value counting up | title, label, notes, claim |
+| `kpi-tiles` | Up to six tiles, each a claim's last value counting up with a sparkline, one tile lifting at the end | title, tile1 to tile6, focus |
+| `milestone-burst` | One number counting up and landing with rings, rays and dots, then a thanks line | stat, label, thanks |
+| `compare-table` | Rows of claims against two or three columns, a check or a cross per cell, drawn in turn, then a takeaway | title, takeaway, row1 to row6 |
+| `logo-morph` | Shapes assembling a mark that is revealed through a clip of the real logo, then the wordmark | logo, name, by |
+| `boot-splash` | A loading bar with stalls and status words, then the mark opening into a take | take, logo, name, status |
+| `exit-sting` | The take shrinking into the icon, a sign-off line, an iris closing on the mark and fading to black | take, logo, name, line |
+| `title-3d` | The product name as an extruded object under a moving light, the tagline pulled into focus | title, sub |
+| `cover-loop` | A looping cover: the mark and name with every motion periodic in the shot, so its last frame meets its first | logo, name |
+| `reel-hook` | A vertical hook or payoff line on the stories safe zone, on a hard cut | title, take |
+| `reel-take` | One take full bleed with a caption for a vertical reel | title, take |
+| `talking-head` | A speaker video or stand-in with captions lighting by word and b-roll cutaways | speaker, name, role, lines, broll |
+| `list-reveal` | A numbered list of tips revealed one by one over stills, then a save call to action | title, items, stills, cta |
+| `choice` | Two pictures labelled A and B under a question, a pick and the answer | title, left, right, left_label, right_label, answer |
+| `quote-reel` | One large quote at a time with its name and role and progress dots; each quote gets its own part of the shot | title, quotes |
+| `roadmap` | Now, Next and Later lanes of cards, the first Now card pulsing | title, items, note |
+| `issue-stack` | Issue cards stacked then fanned, the newest in front, then the subscribe line and address | title, issues, line, url |
+| `agenda-list` | A numbered agenda joined by a growing line | title, items |
+| `speaker-card` | Speaker cards in a row, list or grid, an initials disc when no photo | title, speakers, speaker_1 to speaker_4 |
+| `name-grid` | Names flying into an auto-sized grid, a highlight cycling through the chips, an address pill | title, names, url |
+| `logo-grid` | Tiles orbiting in and settling on a ring with wires and travelling pulses from the centre mark | title, names, logos, logo, name |
+| `palette` | The style's colours as swatches with their hex codes, the accent lifted | title, colour_void to colour_paint_4 |
+| `type-specimen` | The style's typefaces as panels, a stand-in note for a face not installed | title, name, font_display, font_body, font_mono |
+| `dont-list` | The style's never lines, or three labelled example lines | title, lines |
+| `icon-grid` | A grid of icons assembling from the centre, a few enlarged one at a time with their names, a closing line | icons, names, line |
+| `theme-wipe` | Two or three theme pictures revealed by a wipe with a glowing edge, then side by side with their names | first, second, third, names, title |
+| `micro-ui` | One drawn micro-interaction chosen by `params.kind` (toggle, button, check, ring) with the white cursor | label |
+| `broll-drift` | Panels on a conveyor in depth with parallax, soft focus and bokeh, periodic in the shot | stills, title |
+| `transition` | Shape wipes (bars, iris, diagonal) covering the frame, peeling away to a numbered chapter card and closing to black | kicker, names |
+| `screenshot-frame` | One capture in a flat generic frame on a tinted ground with a caption | take, title, sub |
+| `screenshot-overview` | Up to eight captures in the best grid for the aspect, each with its name | title, stills, names |
+| `keynote-lines` | Keynote-paced lines blurring in word by word on a dim drifting ground, or the name tracking in | lines |
+| `lit-plate` | A take or picture lit by a cone and an ellipse under a slow push, with a lead word | take, image, lead |
+| `keynote-word` | The longest word or leading number of a feature's title set huge, its sub under it, ticks showing which of how many | title, sub |
+| `chapter-tour` | A numbered chapter card with a tilted peek of the take, then a zoom tour with the clicked control's name; a rail of chapters across both | kicker, title, take |
+| `cli-session` | A terminal typing each command and its output, scrolling when full | title, commands |
+| `keycaps` | Physical keys pressed in turn with an action name and its effect on a take | title, combos, takes |
+| `countdown-beat` | A quiet line, then numerals one per beat ending exactly on the cut, a ring per beat and a short white dip | title |
+
 Store sizes: a template may list `886:1920` (iPhone, 886x1920) and `3:4` (iPad, 1200x1600) among its aspects, as Apple's app preview specification asks; the Mac preview is `16:9` at 1920x1080.
 
 From v1.8.0 the film output also draws `card-wall` (a floor of cards rising and drifting) and `agent-session` (a terminal typing beside the recorded session), and every `feature-card` after the first alternates with a split layout.
