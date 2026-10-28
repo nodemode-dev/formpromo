@@ -123,14 +123,14 @@ Wave 3 (v1.10.0) and the three that follow it (wave 4) added fifteen more:
 
 Added within version 1 without a wave: `chart` (slots `claim`, `title`, `label`; a claim with `data` drawn as bars with counting numbers that turn into a line, `evidence` setting the label and the dashed target style).
 
-Wave 5 (v2.0.8) added the 37 templates and forty-three scene types below. A list slot (a `list` of strings, or `each` over `info.copy.<key>`) takes one item per entry, and a row such as "title | detail | take" is split on the bar by the type that reads it. Lists, second pictures, the chart-like types and the table are drawn by the FormCut and FormVFX plan; the rest draw their text and pictures only.
+Wave 5 (v2.0.8) added the 37 templates and forty-four scene types below. A list slot (a `list` of strings, or `each` over `info.copy.<key>`) takes one item per entry, and a row such as "title | detail | take" is split on the bar by the type that reads it. Lists, second pictures, the chart-like types and the table are drawn by the FormCut and FormVFX plan; the rest draw their text and pictures only.
 
 | Type | What it shows | Slots |
 | --- | --- | --- |
 | `annotate` | A frozen frame of a take with a highlighter stroke, circles on its clicks, numbered arrows and the claim with its source | title, claim, take, source |
 | `faq` | One question set big, then its answer beside the take, with progress dots; one shot per feature, the nth shot reads the nth question | title, sub, take, questions, answers |
-| `use-case` | A rail of pills with the current use filling, its name, a line and the take; the nth shot reads the nth name | title, sub, take, names, lines |
-| `kinetic` | Word groups slamming in on the beat, skins swapping between three colours, a flash and a counter; the close can cycle a word | lines, highlight, cycle, title |
+| `use-case` | A rail of pills with the current use filling, its name, a line and the take zoomed to what it does; the nth shot reads the nth name. `params.style: "steps"` draws a solid step badge and "Step n of m" instead of the rail | title, sub, take, names, lines, takes, stills |
+| `kinetic` | Word groups slamming in on the beat, skins swapping between three colours, a flash and a counter; the close can cycle a word. `params.split: true` splits a single line at its commas, semicolons and full stops into slammed clauses; `params.takes: true` shows the `stills` one per beat, each named by its `lines` entry and zoomed (`params.max` sets how many, up to 4) | lines, highlight, cycle, title, stills |
 | `bar-race` | Bars of a claim's data growing to their values with labels counting up, the subject's bar in the accent, then a source and a takeaway | title, takeaway, source, claim, subject |
 | `line-growth` | A curve drawn through a claim's points with annotation cards and the last value counting up | title, label, notes, claim |
 | `kpi-tiles` | Up to six tiles, each a claim's last value counting up with a sparkline, one tile lifting at the end | title, tile1 to tile6, focus |
@@ -145,7 +145,7 @@ Wave 5 (v2.0.8) added the 37 templates and forty-three scene types below. A list
 | `reel-take` | One take full bleed with a caption for a vertical reel | title, take |
 | `talking-head` | A speaker video or stand-in with captions lighting by word and b-roll cutaways | speaker, name, role, lines, broll |
 | `list-reveal` | A numbered list of tips revealed one by one over stills, then a save call to action | title, items, stills, cta |
-| `choice` | Two pictures labelled A and B under a question, a pick and the answer | title, left, right, left_label, right_label, answer |
+| `choice` | Two pictures labelled A and B under a question, a pick and the answer | title, left, right, pics, cleft, cright, left_label, right_label, answer |
 | `quote-reel` | One large quote at a time with its name and role and progress dots; each quote gets its own part of the shot | title, quotes |
 | `roadmap` | Now, Next and Later lanes of cards, the first Now card pulsing | title, items, note |
 | `issue-stack` | Issue cards stacked then fanned, the newest in front, then the subscribe line and address | title, issues, line, url |
@@ -165,11 +165,12 @@ Wave 5 (v2.0.8) added the 37 templates and forty-three scene types below. A list
 | `screenshot-overview` | Up to eight captures in the best grid for the aspect, each with its name | title, stills, names |
 | `keynote-lines` | Keynote-paced lines blurring in word by word on a dim drifting ground, or the name tracking in | lines |
 | `lit-plate` | A take or picture lit by a cone and an ellipse under a slow push, with a lead word | take, image, lead |
-| `keynote-word` | The longest word or leading number of a feature's title set huge, its sub under it, ticks showing which of how many | title, sub |
+| `keynote-word` | The longest word or leading number of a feature's title set huge, its sub under it, ticks showing which of how many; a `take` shows its picture lit below | title, sub, take |
 | `chapter-tour` | A numbered chapter card with a tilted peek of the take, then a zoom tour with the clicked control's name; a rail of chapters across both | kicker, title, take |
-| `cli-session` | A terminal typing each command and its output, scrolling when full | title, commands |
-| `keycaps` | Physical keys pressed in turn with an action name and its effect on a take | title, combos, takes |
+| `cli-session` | A terminal typing each command and its output, scrolling when full; `params.limit` keeps only the first commands | title, commands |
+| `keycaps` | Physical keys pressed in turn with an action name and its effect on a take; a combo line is the keys, the action and an optional third field n, the 1-based take shown for that combo, bar separated | title, combos, takes |
 | `countdown-beat` | A quiet line, then numerals one per beat ending exactly on the cut, a ring per beat and a short white dip | title |
+| `signup-card` | A large card with the date and time, where, a pulsing sign-up button and the address; every slot is plain text | title, when, where, url, cta |
 
 Store sizes: a template may list `886:1920` (iPhone, 886x1920) and `3:4` (iPad, 1200x1600) among its aspects, as Apple's app preview specification asks; the Mac preview is `16:9` at 1920x1080.
 
