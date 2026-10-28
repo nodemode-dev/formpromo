@@ -32,7 +32,7 @@ Cuts: an40 (40-second cut, 40 s), an22 (22-second cut, 22 s). Aspects: 16:9, 9:1
 
 Needs: markers none; roles logo; lists features, claims.
 
-Scenes: `question` (statement), `note` (annotate), `pull` (quote), `end` (end-card).
+Scenes: `question` (statement), `note` (annotate), `pull` (kinetic), `end` (end-card).
 
 ## app-store-preview · App-store preview
 
@@ -162,7 +162,7 @@ Cuts: cli24 (24-second command-line demo, 24 s), cli12 (12-second command-line d
 
 Needs: markers none; roles logo; lists claims.
 
-Scenes: `session` (cli-session), `session_short` (cli-session), `result` (take-card), `install` (cli-session), `end` (end-card).
+Scenes: `session` (cli-session), `session_short` (cli-session), `result` (lit-plate), `install` (cli-session), `end` (end-card).
 
 ## comparison-table · How it compares
 
@@ -202,7 +202,7 @@ Cuts: cl16 (16-second countdown to launch, 16 s), cl12 (12-second countdown to l
 
 Needs: markers none; roles logo; lists claims.
 
-Scenes: `count5` (countdown-beat), `count3` (countdown-beat), `reveal` (app-reveal), `line` (headline), `reveal_line` (app-reveal), `when` (event-card), `end` (end-card).
+Scenes: `count5` (countdown-beat), `count3` (countdown-beat), `reveal` (lit-plate), `line` (headline), `reveal_line` (lit-plate), `when` (event-card), `end` (end-card).
 
 ## cover-loop · Cover loop
 
@@ -272,7 +272,7 @@ Cuts: ps46 (46-second cut, 46 s), ps20 (20-second cut, 20 s). Aspects: 16:9, 9:1
 
 Needs: markers none; roles logo; lists features, claims.
 
-Scenes: `pain` (kinetic), `number` (stat), `turn` (headline), `step` (use-case), `end` (end-card).
+Scenes: `pain` (kinetic), `number` (kinetic), `turn` (headline), `step` (use-case), `end` (end-card).
 
 ## family-showcase · Family showcase
 
@@ -318,7 +318,7 @@ Scenes: `open` (plate-camera), `name` (headline), `demo` (take-card), `proof` (h
 
 A numbered chapter card for each feature, then a zoom tour of its take, with a progress rail across the chapters, an opening line and the end card.
 
-Cuts: ft60 (60-second chapter tour, five chapters, 60 s), ft30 (30-second chapter tour, three chapters, 30 s). Aspects: 16:9, 9:16, 1:1. Outputs: preview, formcut, formvfx.
+Cuts: ft60 (60-second chapter tour, six chapters, 60 s), ft30 (30-second chapter tour, three chapters, 30 s). Aspects: 16:9, 9:16, 1:1. Outputs: preview, formcut, formvfx.
 
 Needs: markers none; roles logo; lists features, claims.
 
@@ -402,7 +402,7 @@ Cuts: kn60 (60-second keynote reveal, 60 s), kn30 (30-second keynote reveal, 30 
 
 Needs: markers none; roles logo; lists features, claims.
 
-Scenes: `lines` (keynote-lines), `plate` (lit-plate), `word` (keynote-word), `name` (keynote-lines), `end` (end-card).
+Scenes: `lines` (keynote-lines), `plate` (lit-plate), `word` (keynote-word), `end` (end-card).
 
 ## kinetic-quote · Kinetic type quote
 
@@ -722,7 +722,7 @@ Cuts: wb20 (20-second webinar promo, 20 s), wb10 (10-second webinar promo, 10 s)
 
 Needs: markers none; roles logo; lists claims.
 
-Scenes: `event` (event-card), `speakers` (speaker-card), `agenda` (agenda-list), `signup` (signup-card), `end` (end-card).
+Scenes: `event` (session-card), `speakers` (speaker-card), `agenda` (agenda-list), `signup` (signup-card), `end` (end-card).
 
 ## website-hero-loop · Loop for a website hero
 
