@@ -4,6 +4,8 @@
 /assets4k/
 /archive/
 *.mp4
+!/.claude/skills/form-motiongraphic/**/*.mp4
+!/.agents/skills/form-motiongraphic/**/*.mp4
 __pycache__/
 workspace/
 builds/

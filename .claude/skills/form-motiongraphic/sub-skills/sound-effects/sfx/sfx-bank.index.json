@@ -1,0 +1,662 @@
+{
+ "format": "form-sfx-bank v1",
+ "description": "Byte-exact concatenation of the bundled sound-effect files. Each entry is a complete Ogg Vorbis file at [offset, offset+bytes). Concatenated Ogg files form a valid chained Ogg stream, so the bank also plays end to end. Restore the individual files with scripts/restore_sfx.py.",
+ "count": 109,
+ "total_bytes": 2381752,
+ "files": [
+  {
+   "path": "ambience/fs-329533-room-tone-in-an-apartment-livi.ogg",
+   "offset": 0,
+   "bytes": 144788,
+   "sha256": "f43ca0744dfe39a0697a0c891cccbcb38504a07ffe225ea4301f3586b9eef786"
+  },
+  {
+   "path": "ambience/fs-329569-roomtone-bedroom-yew.ogg",
+   "offset": 144788,
+   "bytes": 170176,
+   "sha256": "7fd91a16809038f6d6ec4d4812376b771296717b5beab94108b72ad35c4d928c"
+  },
+  {
+   "path": "ambience/fs-426767-apartment-room-tone-wav.ogg",
+   "offset": 314964,
+   "bytes": 171086,
+   "sha256": "ef77f82b969af2ce90cfdda45536a50e228fc2699e2894e97a59939a325c14e4"
+  },
+  {
+   "path": "click/fs788933.ogg",
+   "offset": 486050,
+   "bytes": 5247,
+   "sha256": "158ca75cea50d9e6f56372cb6eeb5e3e490f9ea8e4bbc672210b7608d6c6ce2d"
+  },
+  {
+   "path": "click/kenney-interface-click-001.ogg",
+   "offset": 491297,
+   "bytes": 4581,
+   "sha256": "2dada4dfa34e6c47a37599f1f94c8f77b6223d34e803ced0ac84e6f25cbf0431"
+  },
+  {
+   "path": "click/kenney-interface-select-001.ogg",
+   "offset": 495878,
+   "bytes": 4229,
+   "sha256": "5bd946a0d6c9dc4ce634e01cee62fa16efa14e395330490cc3e9ed3f40fc389f"
+  },
+  {
+   "path": "click/kenney-interface-select-002.ogg",
+   "offset": 500107,
+   "bytes": 4250,
+   "sha256": "86ad11d2e773b4af0facbca7497159c6686d25aed630e2f0341ee245c7020d1e"
+  },
+  {
+   "path": "click/kenney-interface-select-003.ogg",
+   "offset": 504357,
+   "bytes": 5997,
+   "sha256": "e90be30e8c6ad62c2f4be2abbb8a79fa71c7802da9468825054f913c6b43a271"
+  },
+  {
+   "path": "click/kenney-interface-tick-001.ogg",
+   "offset": 510354,
+   "bytes": 3877,
+   "sha256": "9db66ab935963d8a28923ee9fbc144180f90d2a74abed077e310b4b39074dd75"
+  },
+  {
+   "path": "click/kenney-interface-toggle-001.ogg",
+   "offset": 514231,
+   "bytes": 4832,
+   "sha256": "356c0fee41e0709e5224d1594cd2ef01acc75a2d2dff600132927ec1c905342c"
+  },
+  {
+   "path": "click/kenney-interface-toggle-002.ogg",
+   "offset": 519063,
+   "bytes": 4727,
+   "sha256": "a55d9466441ce140dc80d56fe7292b804fd127e91bddea9b04d85ebf9b4e42a0"
+  },
+  {
+   "path": "ding/fs-349504-triangle-open-04.ogg",
+   "offset": 523790,
+   "bytes": 30968,
+   "sha256": "0845b985edbfd8f4a294da75228135bef9193a2f168bbed6b85d2a9cf054f9e7"
+  },
+  {
+   "path": "ding/fs-571513-soft-notifications-bell-ding-d.ogg",
+   "offset": 554758,
+   "bytes": 14581,
+   "sha256": "2743f4d7e09aa57f5933fe5edcef07fd2cd8754dc56595a0275d230ffab3946f"
+  },
+  {
+   "path": "ding/fs-634690-lil-pip.ogg",
+   "offset": 569339,
+   "bytes": 5168,
+   "sha256": "1135bcdf76ef278938943ea2496336e6be586c2b19a9c652076d75fe21196362"
+  },
+  {
+   "path": "ding/kenney-interface-bong-001.ogg",
+   "offset": 574507,
+   "bytes": 4450,
+   "sha256": "d4a54f3741e1ee1d3639350cf6cc7f1692f7222fdc01d0e70aacf3854d4e7e76"
+  },
+  {
+   "path": "ding/kenney-interface-confirmation-001.ogg",
+   "offset": 578957,
+   "bytes": 4797,
+   "sha256": "111b82177bc58f2dd7d60625d2686f4d057c18b0dcc09c94514939c46234071e"
+  },
+  {
+   "path": "ding/kenney-interface-confirmation-002.ogg",
+   "offset": 583754,
+   "bytes": 7494,
+   "sha256": "713179bb07c6706cbe2808f70a785dfc31f4d0e721dcfb9b25df82c970fdb5cf"
+  },
+  {
+   "path": "ding/kenney-interface-confirmation-003.ogg",
+   "offset": 591248,
+   "bytes": 5863,
+   "sha256": "4859ebeeb85c6c387833d70c0b350058b337dcfc32019d8ddb7e08a86d513558"
+  },
+  {
+   "path": "ding/kenney-interface-glass-001.ogg",
+   "offset": 597111,
+   "bytes": 5425,
+   "sha256": "7bf0c217bea6a8481409620a0961b2009433f6b91f8570a00989b10996d2ded4"
+  },
+  {
+   "path": "ding/kenney-interface-glass-002.ogg",
+   "offset": 602536,
+   "bytes": 4554,
+   "sha256": "f9faacfc0a2cd5d96e01c7a0e8f8de4cad35a2cd402f2c96dbd769a88fada560"
+  },
+  {
+   "path": "glitch/fs-144546-touchs-wav.ogg",
+   "offset": 607090,
+   "bytes": 85886,
+   "sha256": "a3fef6b45c51ffbfb2c48fb5402342330b773af43eb9feba369bc5afc2b16d55"
+  },
+  {
+   "path": "glitch/fs-339521-vhs-rewind-forward-and-eject.ogg",
+   "offset": 692976,
+   "bytes": 35806,
+   "sha256": "ce3a427db68b8f009c1891b59f7d140be6723dcf24cf508d4e01ac45ea900304"
+  },
+  {
+   "path": "glitch/fs-402451-fast-forward.ogg",
+   "offset": 728782,
+   "bytes": 50205,
+   "sha256": "f65d78be4b4a3626d0f9e3ece277d858417698df5758c3c56af4abbf04cbfb04"
+  },
+  {
+   "path": "glitch/kenney-interface-glitch-002.ogg",
+   "offset": 778987,
+   "bytes": 4140,
+   "sha256": "5b68a27d455b98aab0367514269b4da572827902759b73854a379fbc795757f8"
+  },
+  {
+   "path": "glitch/kenney-sci-computernoise-000.ogg",
+   "offset": 783127,
+   "bytes": 41609,
+   "sha256": "c460d6b8594b43b5d3771ad48c2967ccf7e6d2307ed59d56639be0bbb4fbc7c2"
+  },
+  {
+   "path": "glitch/kenney-sci-computernoise-001.ogg",
+   "offset": 824736,
+   "bytes": 43275,
+   "sha256": "22fbbb3545e72b30fd9cae8080e851f930b6a54120b84e5dad657d3b9967d777"
+  },
+  {
+   "path": "glitch/kenney-sci-computernoise-002.ogg",
+   "offset": 868011,
+   "bytes": 46090,
+   "sha256": "a5bfc923a5f405b064c9bd8a306ddd6ee7128ba543a362b5978ad464e0148198"
+  },
+  {
+   "path": "impact/fs-177242-cinematic-impact.ogg",
+   "offset": 914101,
+   "bytes": 55152,
+   "sha256": "374f5c6c54992e29340eae57b40a40d665d33fa8da622321d7a0b73c76ec3515"
+  },
+  {
+   "path": "impact/fs-222517-dramatic-hit.ogg",
+   "offset": 969253,
+   "bytes": 32394,
+   "sha256": "83e7e5223d345e247f19338b9344f43b5dfe5cfcc0bf8dcf512dd71445e4dd9c"
+  },
+  {
+   "path": "impact/fs-347561-micheal-bay-hit.ogg",
+   "offset": 1001647,
+   "bytes": 53096,
+   "sha256": "be7e7f75970a463cefbddb76ad5bb5bf6291ed912d886f072c9b3d6388f597d5"
+  },
+  {
+   "path": "impact/fs524817.ogg",
+   "offset": 1054743,
+   "bytes": 12178,
+   "sha256": "b9fae6c4e21f6a7cb51063fea25c15e4cc9991952145142358da667afc912ac0"
+  },
+  {
+   "path": "impact/fs745291.ogg",
+   "offset": 1066921,
+   "bytes": 8255,
+   "sha256": "b324b06b97be640331606d335b8cdfbded9741baa138e4dfadf9b093bab3a528"
+  },
+  {
+   "path": "impact/kenney-impact-impactpunch-heavy-000.ogg",
+   "offset": 1075176,
+   "bytes": 8062,
+   "sha256": "0e29a484700c0eab6223cf7ff3e22fbd430f9efc521516bf7a9be0b592df0379"
+  },
+  {
+   "path": "impact/kenney-impact-impactpunch-heavy-001.ogg",
+   "offset": 1083238,
+   "bytes": 7377,
+   "sha256": "5f21d3ec0524339430ef5950a96dd4eef7befd39d61bf0fc7147b5b301f0a339"
+  },
+  {
+   "path": "impact/kenney-impact-impactsoft-heavy-000.ogg",
+   "offset": 1090615,
+   "bytes": 6506,
+   "sha256": "15c8af2d9c64a2b57e3294f12bcee685f65e5f27dcaf7d1411b81d7b4fccd021"
+  },
+  {
+   "path": "impact/kenney-impact-impactsoft-heavy-001.ogg",
+   "offset": 1097121,
+   "bytes": 6770,
+   "sha256": "9b00f2dde516a7dd93906bfb8e2baffa9a507ec74a3279ab7601be3b4e6d4b6e"
+  },
+  {
+   "path": "impact/kenney-sci-lowfrequency-explosion-000.ogg",
+   "offset": 1103891,
+   "bytes": 14011,
+   "sha256": "3aac38610c1b53e9e35d0a346b959759c7203de8cc450b8a0b8332a70fc1d5c2"
+  },
+  {
+   "path": "impact/kenney-sci-lowfrequency-explosion-001.ogg",
+   "offset": 1117902,
+   "bytes": 9178,
+   "sha256": "430496e3ad263b0b1479ef271235c577ea6685a07eaa47fc67641acc0eec995b"
+  },
+  {
+   "path": "kit/click.ogg",
+   "offset": 1127080,
+   "bytes": 6288,
+   "sha256": "092c399d65c104856b60b489f400939828112f60e08df2a0af92d2aa22eb940a"
+  },
+  {
+   "path": "kit/impact.ogg",
+   "offset": 1133368,
+   "bytes": 5606,
+   "sha256": "122c88861ce3ee60f701a4cf8d526d86f7bb55010e618089d0d7ebbc7c3abdfd"
+  },
+  {
+   "path": "kit/pop.ogg",
+   "offset": 1138974,
+   "bytes": 4812,
+   "sha256": "aaccb740ee19515ec7f11e6002da20d4089ff3d31cfe2ccf26ad12daaf377068"
+  },
+  {
+   "path": "kit/riser.ogg",
+   "offset": 1143786,
+   "bytes": 17180,
+   "sha256": "22fb67a53f8335427e523531ad80720c9fbb963b70d1fff5112e095c0dd91e01"
+  },
+  {
+   "path": "kit/tick.ogg",
+   "offset": 1160966,
+   "bytes": 4016,
+   "sha256": "7f832454b8a49e95237bfe40a81da20d82b00a2074e8789393fa6a0b75678cff"
+  },
+  {
+   "path": "kit/whoosh.ogg",
+   "offset": 1164982,
+   "bytes": 10571,
+   "sha256": "1a9e7021641074ddd157af0a81a727a0f5260c7fcf26b97b7a88da36c96fdc8c"
+  },
+  {
+   "path": "pop/fs-258269-mouth-pop.ogg",
+   "offset": 1175553,
+   "bytes": 7982,
+   "sha256": "1833370e9af7c5ea1072d4addcf89d8a610b13ed814bc23d1429c9f64d22afdf"
+  },
+  {
+   "path": "pop/fs-447910-plop.ogg",
+   "offset": 1183535,
+   "bytes": 6039,
+   "sha256": "9da33408ec0919ed09bf000d5cd44f8b2881e6a52480ff256827ee3c0fd9cbbd"
+  },
+  {
+   "path": "pop/fs-467951-ui-button-click.ogg",
+   "offset": 1189574,
+   "bytes": 4776,
+   "sha256": "1a64ab1985f5a067b98f55b242be43fb3bf062ea345e5107335eb51520a5beb2"
+  },
+  {
+   "path": "pop/fs-514833-user-interface-menu-sounds-wav.ogg",
+   "offset": 1194350,
+   "bytes": 18109,
+   "sha256": "a742d02acf4f25566bcce2c88a3512ab38323b9720a0722eff35e7c728c6c329"
+  },
+  {
+   "path": "pop/fs-824189-pop-in-sfx.ogg",
+   "offset": 1212459,
+   "bytes": 7620,
+   "sha256": "5807f8fc52bd799bec333697bb3a09d770c7ba8d56556d0723d3410d5fb56d3e"
+  },
+  {
+   "path": "pop/fs202230.ogg",
+   "offset": 1220079,
+   "bytes": 5494,
+   "sha256": "0151c6d3810009ccb83300833956c2e8d17c9a36909c845c6065e40b215d97f2"
+  },
+  {
+   "path": "pop/fs323738.ogg",
+   "offset": 1225573,
+   "bytes": 4821,
+   "sha256": "adcd15c148f4ffffa94649d15bff5f184263680ad4dc94b53e174912a18e1431"
+  },
+  {
+   "path": "pop/fs527522.ogg",
+   "offset": 1230394,
+   "bytes": 4787,
+   "sha256": "62df63b3a841686b4282f40070b6f79aefdb36459c5e16ac3254e688424e4512"
+  },
+  {
+   "path": "pop/kenney-interface-drop-001.ogg",
+   "offset": 1235181,
+   "bytes": 4797,
+   "sha256": "08140a7af9d9cc779f1c452e59d01b41762c66baeeba5229632dee61b5a10035"
+  },
+  {
+   "path": "pop/kenney-interface-drop-002.ogg",
+   "offset": 1239978,
+   "bytes": 5067,
+   "sha256": "75a63540731b13d17a79b653b184200beaf8dbef8e5495889cfecd1abe2d705b"
+  },
+  {
+   "path": "pop/kenney-interface-drop-003.ogg",
+   "offset": 1245045,
+   "bytes": 4986,
+   "sha256": "382a7ea19405f410c8c7273731ea96599371ef93b2050484b4771c7fdc111040"
+  },
+  {
+   "path": "pop/kenney-interface-maximize-001.ogg",
+   "offset": 1250031,
+   "bytes": 6400,
+   "sha256": "9ba1b09d09405e07aa7a1a5cecca8ceec936e8e6399f53d31691f67534551bab"
+  },
+  {
+   "path": "pop/kenney-interface-maximize-002.ogg",
+   "offset": 1256431,
+   "bytes": 5148,
+   "sha256": "7474e58c8105caccaf1fbe20907c9d1b0f684cc04749dd174a3b9d8ac5ba95cc"
+  },
+  {
+   "path": "pop/kenney-interface-pluck-001.ogg",
+   "offset": 1261579,
+   "bytes": 4806,
+   "sha256": "b33fe09929922956aae31ec6e191303e09437636e90cb10237090972bafb595f"
+  },
+  {
+   "path": "pop/kenney-interface-pluck-002.ogg",
+   "offset": 1266385,
+   "bytes": 5004,
+   "sha256": "f4b79f58a2dbd6bbbb1e790c8bc2e93ee64eaa7a8dfbe794c364c1c5ecf0c7b6"
+  },
+  {
+   "path": "riser/fs-174363-rewind.ogg",
+   "offset": 1271389,
+   "bytes": 90604,
+   "sha256": "d70d273421dbf6fcb329bb7860b25e6bd7bcdcbd10776181db3e59da1afcb8b5"
+  },
+  {
+   "path": "riser/fs-396160-scary-hits-risers-002.ogg",
+   "offset": 1361993,
+   "bytes": 90973,
+   "sha256": "7104221aec4d6e92a561c8bb01c2eff3acbd1d69320b6380e3ca9baaeac97964"
+  },
+  {
+   "path": "riser/fs-396161-scary-hits-risers-001.ogg",
+   "offset": 1452966,
+   "bytes": 90382,
+   "sha256": "b771fed01012714ef72da44721abf9a94a9699af32e5bc93db65333052d078c4"
+  },
+  {
+   "path": "riser/fs-464250-echo-chromatic-riser-wav.ogg",
+   "offset": 1543348,
+   "bytes": 91713,
+   "sha256": "58212f609ad7b3dccd8a88262146d2a9e72cbe0ad3d9e2660590365292fe0f9f"
+  },
+  {
+   "path": "riser/fs-685256-riser-sound-effect-short-wav.ogg",
+   "offset": 1635061,
+   "bytes": 32712,
+   "sha256": "405d8d18c8f74e4eba0647a9c68f3c38969a17e79be53d742af37c62c50f3e89"
+  },
+  {
+   "path": "riser/fs867126.ogg",
+   "offset": 1667773,
+   "bytes": 39935,
+   "sha256": "2add2dc3a7b832a3aa134d41dbff71ee45e56f335dc8ae9e6bf49e809f049c44"
+  },
+  {
+   "path": "riser/kenney-digital-phaserup1.ogg",
+   "offset": 1707708,
+   "bytes": 9670,
+   "sha256": "46f483f17c747cef10692b666cac2207bcf33e22d5499d6c449960d2f5ea7170"
+  },
+  {
+   "path": "riser/kenney-digital-phaserup2.ogg",
+   "offset": 1717378,
+   "bytes": 8647,
+   "sha256": "5857b0086333fab9b8ed2b683cfa2f2dafe8e177177a5841f94314ebac454d4b"
+  },
+  {
+   "path": "riser/kenney-digital-phaserup3.ogg",
+   "offset": 1726025,
+   "bytes": 9551,
+   "sha256": "7726e373cf1bb4a1016d5e6f81aa67fc5047f3887fe9ff72350d84087285b9f8"
+  },
+  {
+   "path": "riser/kenney-digital-powerup1.ogg",
+   "offset": 1735576,
+   "bytes": 10712,
+   "sha256": "d8b5ee27a8d81af6b45fff4cfcfc9834923bbda925dee00490d9fa519590269d"
+  },
+  {
+   "path": "riser/kenney-digital-powerup2.ogg",
+   "offset": 1746288,
+   "bytes": 4937,
+   "sha256": "1f09faaa9206479b427176e5c054345f6fa88a2a9fdf8be91538e80d2c714e7b"
+  },
+  {
+   "path": "riser/kenney-digital-powerup3.ogg",
+   "offset": 1751225,
+   "bytes": 9803,
+   "sha256": "8f1ec3fcafd67d2e6f7e4a47ab6aaffb3b01f4e65942803fff977836272d504a"
+  },
+  {
+   "path": "tick/fs384187.ogg",
+   "offset": 1761028,
+   "bytes": 5867,
+   "sha256": "6deb301035f7a8cc055d892219a506dbb423ed6cf216598cae49546ed420d7d1"
+  },
+  {
+   "path": "tick/fs528561.ogg",
+   "offset": 1766895,
+   "bytes": 4451,
+   "sha256": "38526c0acaf627d311ab5c043ebb8cfef4b0919d9ea3418b5796108cfc605230"
+  },
+  {
+   "path": "tick/fs721514.ogg",
+   "offset": 1771346,
+   "bytes": 4072,
+   "sha256": "44b595a9ab477e969dd6399b0de0ae0ef3baa9c01a049fcb26beb762d1ba4a93"
+  },
+  {
+   "path": "transition/fs-683096-woosh.ogg",
+   "offset": 1775418,
+   "bytes": 21666,
+   "sha256": "4c421d54f8211a8094e2bcfd332c84c6860e094e4235cffd239cd0c351208e16"
+  },
+  {
+   "path": "transition/fs-702773-swipe-wav.ogg",
+   "offset": 1797084,
+   "bytes": 18250,
+   "sha256": "630af78bda741cd12745fe0c055074b347d00a561e6200656f9f2e5b8e246698"
+  },
+  {
+   "path": "transition/fs-786514-swoosh-v2.ogg",
+   "offset": 1815334,
+   "bytes": 4518,
+   "sha256": "7652326c21bc767dae3491474e8548f9a989c9eba7b42dd4ddc8f3f1d749b91c"
+  },
+  {
+   "path": "transition/fs-816262-broomstick-whoosh-3-quiet-okm1.ogg",
+   "offset": 1819852,
+   "bytes": 6884,
+   "sha256": "a3eb75614b94d8c07685ce05867724af5a0e7ccb9c58517c6791007ec12ad0f5"
+  },
+  {
+   "path": "transition/fs-850347-swipe-various.ogg",
+   "offset": 1826736,
+   "bytes": 44108,
+   "sha256": "c6537c3390cf2e2259318341d0e74e79c9c595c6a67a6524c613923d0d173992"
+  },
+  {
+   "path": "transition/fs-856168-cyberpunk-glitch-hologram-tran.ogg",
+   "offset": 1870844,
+   "bytes": 37924,
+   "sha256": "7d1259974df6b16a37ad8717b38267e0fbf4c73e20ae0eb2f239b9e9903248c0"
+  },
+  {
+   "path": "transition/kenney-interface-maximize-005.ogg",
+   "offset": 1908768,
+   "bytes": 9334,
+   "sha256": "7bb0ccc4d3da18df270c40bd7b659a0501397a126eb531f4700af6b0d84a2835"
+  },
+  {
+   "path": "transition/kenney-interface-maximize-006.ogg",
+   "offset": 1918102,
+   "bytes": 5465,
+   "sha256": "e71cb7bea4f83a2b674215e7b79663dff23e5967c996e8ba4b3a32d41e02235d"
+  },
+  {
+   "path": "transition/kenney-interface-minimize-001.ogg",
+   "offset": 1923567,
+   "bytes": 6425,
+   "sha256": "95580ad817d8bc232b0ece21c29e11496c54d7f47c6665cc496d99c1e27908bd"
+  },
+  {
+   "path": "transition/kenney-interface-minimize-002.ogg",
+   "offset": 1929992,
+   "bytes": 5411,
+   "sha256": "c27b8fcde987b91fee3202298acef91815bf61db5ce64767821b54f2bb4883c5"
+  },
+  {
+   "path": "transition/kenney-interface-scroll-001.ogg",
+   "offset": 1935403,
+   "bytes": 14046,
+   "sha256": "bdbcc2ea8a6ad7a1b60ebadf6c5cc857304a4fc9f03a98f8c096a199738a933f"
+  },
+  {
+   "path": "transition/kenney-interface-scroll-002.ogg",
+   "offset": 1949449,
+   "bytes": 11642,
+   "sha256": "eccf0bfae9c6ff7c2ab5ba67d4e6fb63ee2b270614cdb9566fa3e29877af486e"
+  },
+  {
+   "path": "typing/fs-323432-typing.ogg",
+   "offset": 1961091,
+   "bytes": 61078,
+   "sha256": "fca8597cbe2b45ef969ee1ed72be89e0324406c2a3d5b2386a8960edb8ffc650"
+  },
+  {
+   "path": "typing/fs-416777-digital-typing-wav.ogg",
+   "offset": 2022169,
+   "bytes": 18236,
+   "sha256": "b816df0aa9883726d3afb0b0b29430446a982180e10f6ed75e5d4932cdba0136"
+  },
+  {
+   "path": "typing/fs-447909-keyboard-typing.ogg",
+   "offset": 2040405,
+   "bytes": 49484,
+   "sha256": "cedc80acbe29b897956cab7e7c98fb237753480acee3933346ed6f997b7627ea"
+  },
+  {
+   "path": "typing/fs-511418-data-reveal-sound.ogg",
+   "offset": 2089889,
+   "bytes": 44671,
+   "sha256": "9bc1338b079901ea1f7b3a9b593fbcc8e7371d97e8b6bbfa7cb792c1cd0dfb91"
+  },
+  {
+   "path": "typing/fs-79388-keyboard-typing-wav.ogg",
+   "offset": 2134560,
+   "bytes": 68989,
+   "sha256": "9e1195d8108b4fa9c85fddcb91cda642744dfe1e11ce4f2f7c0b52d57b4aecf0"
+  },
+  {
+   "path": "ui-blip/kenney-digital-pepsound1.ogg",
+   "offset": 2203549,
+   "bytes": 6187,
+   "sha256": "c0d1db97e02c29a90e1d24427354bce94ec65b226a3ee63bdee0edc16a7709da"
+  },
+  {
+   "path": "ui-blip/kenney-digital-pepsound2.ogg",
+   "offset": 2209736,
+   "bytes": 6238,
+   "sha256": "7f99fa082c010a0799f54cee45a21c8927ff6d0d95c33fe8ca82ab26ecc8cf94"
+  },
+  {
+   "path": "ui-blip/kenney-digital-pepsound3.ogg",
+   "offset": 2215974,
+   "bytes": 6083,
+   "sha256": "f03e6dada943a8b2dc3d11654c794abb6cb78eb832ed4ea952c9647cf9074940"
+  },
+  {
+   "path": "ui-blip/kenney-digital-threetone1.ogg",
+   "offset": 2222057,
+   "bytes": 8310,
+   "sha256": "a9daeb03bd1875a626837d334081800d57be92315bb721610d721daddcd5ae64"
+  },
+  {
+   "path": "ui-blip/kenney-digital-threetone2.ogg",
+   "offset": 2230367,
+   "bytes": 9425,
+   "sha256": "410dce92c8e8e60deef634203f930bbaf3f4a8bd825dc14335f5d1599d9d5dd0"
+  },
+  {
+   "path": "ui-blip/kenney-digital-twotone1.ogg",
+   "offset": 2239792,
+   "bytes": 7003,
+   "sha256": "378835887205690c7733e0737e8508035197b2afbaedd07ea91ecd6f3b30f76c"
+  },
+  {
+   "path": "ui-blip/kenney-digital-twotone2.ogg",
+   "offset": 2246795,
+   "bytes": 7187,
+   "sha256": "231f248bd3d5f30e46e60207809e6cc9afda434178e1651ce1d221a0c3249391"
+  },
+  {
+   "path": "ui-blip/kenney-ui-rollover1.ogg",
+   "offset": 2253982,
+   "bytes": 7351,
+   "sha256": "9e92414cf63a9de1f18130a7a60fe972988a5f678458a3360abcf17acf31eb3f"
+  },
+  {
+   "path": "ui-blip/kenney-ui-rollover2.ogg",
+   "offset": 2261333,
+   "bytes": 5374,
+   "sha256": "540d914dc4bca596df50668c8603db97ebc3d9e3c1a4d1a60aa56d6ae7bc6d5f"
+  },
+  {
+   "path": "ui-blip/kenney-ui-rollover3.ogg",
+   "offset": 2266707,
+   "bytes": 5745,
+   "sha256": "56e51a76081240c57974472c972e4ff5816f083df1dbfeafdc7e7a644cc16052"
+  },
+  {
+   "path": "ui-blip/kenney-ui-rollover4.ogg",
+   "offset": 2272452,
+   "bytes": 5882,
+   "sha256": "b301589f5d5521963e078d1f38b5dd1d02c32708301fee33c78851a99dede43b"
+  },
+  {
+   "path": "whoosh/fs-127197-fast-simple-chop-5-aif.ogg",
+   "offset": 2278334,
+   "bytes": 10562,
+   "sha256": "ef3e2fd463fdcfda8ed0a7c2b0bb45e5a24a4bbc1c1fe9d06250654615d6ffac"
+  },
+  {
+   "path": "whoosh/fs-169867-swoosh.ogg",
+   "offset": 2288896,
+   "bytes": 18716,
+   "sha256": "07ccb23fb559531c429aacf113b2e81000c6585a7daf0d61aea596c16cbd59e9"
+  },
+  {
+   "path": "whoosh/fs-264777-swoosh.ogg",
+   "offset": 2307612,
+   "bytes": 35151,
+   "sha256": "66a856a61cf6feba4746b9dcb121933c3944789e3566128bbd007053b8a4f402"
+  },
+  {
+   "path": "whoosh/fs-683101-quick-woosh.ogg",
+   "offset": 2342763,
+   "bytes": 8744,
+   "sha256": "070f08d451b5d60886505b871cda40cd718561d422e8cad560429f135e60248c"
+  },
+  {
+   "path": "whoosh/fs393811.ogg",
+   "offset": 2351507,
+   "bytes": 5347,
+   "sha256": "c11a75cb96a451390240cdcc8c9eb28e32795f7d89c8393aad0a2fb89d5dce11"
+  },
+  {
+   "path": "whoosh/fs810485.ogg",
+   "offset": 2356854,
+   "bytes": 15014,
+   "sha256": "9dbdf9357223ab15b16cd3d6d532f2d7dc0dbc5e1c07780730feeec653798b1c"
+  },
+  {
+   "path": "whoosh/fs830856.ogg",
+   "offset": 2371868,
+   "bytes": 9884,
+   "sha256": "ed77c27c3cb12b5e2a7628f72c663127283651adb06b04bd0bdb78c0563a7b33"
+  }
+ ]
+}

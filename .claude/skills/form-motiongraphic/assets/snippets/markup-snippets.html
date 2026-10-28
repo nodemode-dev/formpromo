@@ -1,0 +1,37 @@
+<!-- form-motiongraphic markup snippets.
+     Code blocks that contain HTML or SVG markup were moved here verbatim from markdown, because markdown
+     in this pack never carries tag-shaped text. Each block is labelled with the snippet id its markdown
+     points to. This file is a listing, not a page to open. -->
+
+<!-- ===== snippet: engine-api-1 | from sub-skills/motion-broll/reference/engine-api.md | lang: html ===== -->
+<title>04 Master prompt</title>
+<style>/* clip-specific CSS */</style>
+
+<div data-slot="world">  <!-- optional: elements beside the shape (a drop target, a folder tab) --> </div><!--/world-->
+<div data-slot="shape">
+  <!-- one layer per state; .L layers are anchored inside the shape -->
+  <div class="L" id="Lnotes"> … </div>
+  <div class="L" id="Ldoc"> … </div>
+</div><!--/shape-->
+
+<script>
+M.scene({
+  W:1920, H:1080, T:10,            // frame size (match the video) and clip length in seconds
+  bg:'#E9E7E2',                    // canvas colour; null = transparent (panel clip → render to .mov)
+  center:[960,540],                // screen point the camera centres on (move it for panels)
+  intro:0.15,                      // shape pops in at this time; null = already on screen
+  SH:{                             // the states the one shape morphs through
+    notes:{w:780,h:560,r:36,bg:'#FFFFFF',cam:1.3},
+    doc:{w:600,h:720,r:28,bg:'#FFFFFF',cam:1.2},
+  },
+  start:'notes', SEQ:[[5.1,'doc']],               // [clip-local time, state] – put each on its word
+  layers:[
+    {el:'Lnotes', tin:0.15, tout:5.1, anchor:'t'}, // anchor 'c' centre (default), 't' top-centre, 'l' left-centre
+    {el:'Ldoc', tin:5.1, tout:null, anchor:'t', update:(t,g)=>{ /* per-frame content, e.g. typing */ }},
+  ],
+  cursor:{size:44, clicks:[2.3], drags:[[6.9,7.8]], keys:[[0,760,460],[1.2,760,460],[1.9,330,250]]},
+  geom:(t,g)=>g,     // optional: change geometry (e.g. follow the cursor while dragged, g.fx/g.fy camera focus)
+  extra:(t,g)=>{},   // optional: per-frame work outside layers (world elements, indicators)
+});
+</script>
+<!-- ===== end snippet: engine-api-1 ===== -->
