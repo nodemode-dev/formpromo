@@ -249,7 +249,7 @@ const descriptor: PanelDescriptor = {
       delete n.dataset.invalid;
       setText(msg, '');
       const own = n.dataset.saved === '1';
-      const ok = apply((i) => ({ ...i, claims: own ? i.claims.map((c) => (c.id === claim.id ? claim : c)) : [...i.claims, claim] }), msg);
+      const ok = apply((i) => ({ ...i, claims: own ? i.claims.map((c) => (c.id === claim.id ? { ...c, ...claim } : c)) : [...i.claims, claim] }), msg);
       if (ok && !own) {
         adopted.set(claim.id, n.dataset.key as string);
         const at = drafts.findIndex((d) => d.uid === n.dataset.key);
