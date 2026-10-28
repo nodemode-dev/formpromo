@@ -3184,8 +3184,9 @@ B['theme-wipe'] = (sh, i) => {
   const fill = (host, th, w, h) => { if (th.a) { const im = el('img'); src(im, th.a.url); if (th.fx) im.style.filter = th.fx; host.appendChild(im); return im; } host.appendChild(mock(w, h, th.dark)); return null; };
   const row = L === 'row' || n > 1 && L === 'square';
   let cw, ch;
-  if (L === 'stack') { cw = W * .94; ch = cw / ar; } else { cw = Math.min(W * (L === 'row' ? .9 : .9), H * (L === 'row' ? .62 : .6) * ar); ch = cw / ar; }
-  const zc = (z.y0 + z.y1) / 2, mx = (W - cw) / 2, blockH = ch + (L === 'row' ? 210 : 150) * U, my = Math.max(z.y0 + H * .03, zc - blockH / 2 + H * .01);
+  const car = L === 'stack' ? Math.min(ar, 1.3) : ar;
+  if (L === 'stack') { cw = W * .94; ch = cw / car; } else { cw = Math.min(W * .9, H * (L === 'row' ? .5 : .52) * car); ch = cw / car; }
+  const zc = (z.y0 + z.y1) / 2, mx = (W - cw) / 2, blockH = ch + (L === 'row' ? 230 : 170) * U, my = Math.max(z.y0 + H * .06, zc - blockH / 2);
   const wrap = el('div', 'stage', `perspective:${2400 * U}px`); s.appendChild(wrap);
   const card = el('div', 'card', `left:${mx}px;top:${my}px;width:${cw}px;height:${ch}px;border-radius:${22 * U}px;box-shadow:0 ${40 * U}px ${90 * U}px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.09)`);
   wrap.appendChild(card);
@@ -3198,11 +3199,11 @@ B['theme-wipe'] = (sh, i) => {
       el('div', '', `margin-top:${6 * U}px;font-size:${Math.min((L === 'stack' ? 140 : L === 'row' ? 118 : 96) * U, W * .8 / Math.max(5, th.name.length) / .58)}px;font-weight:800;letter-spacing:-.03em;white-space:nowrap`, esc(th.name)));
     box.appendChild(d); return d;
   });
-  const head = n > 1 && title ? bigLine(box, title, (L === 'row' ? 84 : 88) * U, z.y0 + H * .03 + (L === 'square' ? 96 * U : 0)) : null;
+  const head = n > 1 && title ? bigLine(box, title, (L === 'row' ? 84 : 88) * U, z.y0 + H * .03 + (L === 'square' ? 150 * U : 0)) : null;
   const gap = 26 * U, side = [];
   if (n > 1) {
     let sw, shh, sx0, sy0;
-    if (row) { sw = Math.min((W * .92 - gap * (n - 1)) / n, H * .58 * ar); shh = sw / ar; sx0 = (W - (sw * n + gap * (n - 1))) / 2; sy0 = zc - (shh + 90 * U) / 2 + (head ? H * .05 : 0); }
+    if (row) { sw = Math.min((W * .92 - gap * (n - 1)) / n, H * .58 * ar); shh = sw / ar; sx0 = (W - (sw * n + gap * (n - 1))) / 2; sy0 = zc - (shh + 90 * U) / 2 + (head ? H * (L === 'square' ? .09 : .05) : 0); }
     else { const tp = z.y0 + H * (head ? .11 : .03), avail = z.y1 - H * .02 - tp; shh = Math.min((avail - n * 90 * U - gap * (n - 1)) / n, W * .86 / ar); sw = shh * ar; sx0 = (W - sw) / 2; sy0 = tp + Math.max(0, (avail - (n * (shh + 90 * U) + gap * (n - 1))) / 2); }
     themes.forEach((th, k) => {
       const x = row ? sx0 + k * (sw + gap) : sx0, y = row ? sy0 : sy0 + k * (shh + gap + 90 * U);
