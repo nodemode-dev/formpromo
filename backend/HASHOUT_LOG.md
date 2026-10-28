@@ -2,6 +2,14 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## Unreleased · the workspace on the command line, and a guard against fixed paths
+
+- Why: two projects (an aiReceptionist promo and the TidalMap platform films) copied the v1.1.0 pipeline, which still held about 144 `/home/claude/...` paths, and repointed them by hand. The paths config of v1.2.0 already removed every one from the scripts; what was missing was a way to choose the workspace per run without an environment variable, and anything stopping a fixed path from coming back.
+- `launch.take_root_flags` reads `--workspace DIR` and `--config FILE` (or `--workspace=DIR`) from the front of the arguments, makes them absolute against the current folder, sets `FORMPROMO_WORKSPACE` and `FORMPROMO_CONFIG`, and dispatches the rest as before. It runs before anything imports `engine.paths`, which reads the config once at import. `./formpromo` sends a leading flag to `app.launch` (which already handles every word but install, install-desktop and desktop, none of which read the workspace); `formpromo.bat` already sends everything there. Only leading flags are read, so `desktop build --config FILE` keeps its own meaning.
+- `doctor` prints the workspace and whether it came from the flag or environment or from the config file.
+- `setup/paths_check.py` (`./formpromo paths-check`, a step of the packages job in CI) walks the tracked files and fails on `/home/<user>/`, `/Users/<user>/`, `/root/`, `/tmp/claude*/`, `/private/tmp/`, `/private/var/` and `X:\Users\`. Markdown is skipped (logs and plans quote old paths on purpose, and the owner's skill packs keep theirs as they came), and so are media. Three files are allowed by name: the check itself (its pattern spells the paths out), `pipeline/previz/previz_built.html` (see the pipeline log, v1.2.0) and `pipeline/capture/mcp_tools.json` (formvis's tool descriptions as captured, one with an example `/Users/me/` path). A guard and not a test, like `build_packages.py --check`, so it stays outside `tests/`.
+- Checked by hand: the guard passes on the tree, and fails with both lines named on a scratch file holding `/home/claude/src` and `C:\Users\bob`; `doctor` with `--workspace DIR`, `--workspace=DIR` (relative), none, and a bare `--workspace` (refused with a message).
+
 ## v2.0.8 · the sample kit captured again at 76 templates
 
 - The kit's takes and stills were captured when the window had 39 templates and v2.0.4 in its status bar, so the launch film said "76 templates." over a gallery reading "39 of 39". All eight takes and every still the README lists were captured again against this worktree's engine with the displayed version set to 2.0.8 for the capture only (the version files were put back before the commit). The status bar reads v2.0.8 and the gallery shows 76 templates with their posters. The kit is 7.6 MB (was 7.2).

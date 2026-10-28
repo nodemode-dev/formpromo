@@ -37,6 +37,8 @@ jobs:
           python-version: "3.12"
       - name: The FormVFX panel package builds the same bytes twice
         run: python3 setup/build_packages.py --check
+      - name: No fixed home or scratch paths in scripts, pages or data
+        run: python3 setup/paths_check.py
 
   frontend:
     runs-on: ubuntu-latest

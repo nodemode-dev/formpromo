@@ -183,7 +183,7 @@ Every root the scripts read comes from `formpromo.config.json`. `workspace` defa
 | `kits` | your kits, one folder each (`kit.json`, `media/`, `builds/`) |
 | `templates_user` | your own templates, one folder each |
 
-Overrides, strongest first: `FORMPROMO_<ROOT>` for one root (for example `FORMPROMO_DELIVER`), `FORMPROMO_WORKSPACE`, and `FORMPROMO_CONFIG` for another config file. The render and capture scripts also run from copies inside `film/` and `capture/`, as before; the `run_*.sh` and `record_all.sh` scripts set `FORMPROMO_REPO` for those copies, and you set it yourself when you run a copy by hand.
+Overrides, strongest first: `FORMPROMO_<ROOT>` for one root (for example `FORMPROMO_DELIVER`), `FORMPROMO_WORKSPACE`, and `FORMPROMO_CONFIG` for another config file. On the command line, `--workspace DIR` and `--config FILE` before the command word set the same two for one run (`./formpromo --workspace ~/promo-work render ...`, or `formpromo.bat --workspace D:\promo-work render ...` on Windows); `./formpromo doctor` prints the workspace in use and where it came from. CI runs `./formpromo paths-check` (`setup/paths_check.py`), which fails when a home or scratch path (`/home/<user>/`, `/Users/<user>/`, `C:\Users\`, `/tmp/claude*/`) is written into a script, page or data file; Markdown is not checked, and `--list` names the files it allows by name and why. The render and capture scripts also run from copies inside `film/` and `capture/`, as before; the `run_*.sh` and `record_all.sh` scripts set `FORMPROMO_REPO` for those copies, and you set it yourself when you run a copy by hand.
 
 ## License
 

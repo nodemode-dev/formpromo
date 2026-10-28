@@ -289,8 +289,9 @@ def sheet_cmd(args) -> int:
 
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="formpromo", description="FormPromo: kits and templates in, promo documents and previews out.",
-                                epilog="The dispatcher also takes: (no word) or dev to open the window, serve, mcp, agents, doctor, packages, claude, "
-                                       "install, install-desktop, desktop build|dev. Each answers --help.")
+                                epilog="The dispatcher also takes: (no word) or dev to open the window, serve, mcp, agents, doctor, packages, paths-check, claude, "
+                                       "install, install-desktop, desktop build|dev. Each answers --help. Before any of them, "
+                                       "--workspace DIR and --config FILE choose the workspace and the paths config for that run.")
     p.add_argument("--version", action="version", version=f"formpromo {__version__}")
     sub = p.add_subparsers(dest="group", required=True)
 
