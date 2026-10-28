@@ -1,0 +1,127 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "contributors-thanks",
+  "name": "Thank you, contributors",
+  "description": "The people who built it, their names flowing in from the sides into a grid, a thank-you line and the repository address, then the end card. Names come from the kit's copy list contributors (one per line), the address from repo_url; a kit without them shows the example wording, labelled.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "thanks",
+    "open-source",
+    "community"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": [
+      "claims"
+    ]
+  },
+  "scenes": {
+    "grid": {
+      "type": "name-grid",
+      "act": "Thanks",
+      "label": "Contributor names flowing into a grid",
+      "slots": {
+        "title": {
+          "text": "Thank you, contributors."
+        },
+        "names": {
+          "from": "info.copy.contributors",
+          "fallback": "Contributor 01\nContributor 02\nContributor 03\nContributor 04\nContributor 05\nContributor 06\nContributor 07\nContributor 08\nContributor 09\nContributor 10\nContributor 11\nContributor 12"
+        },
+        "url": {
+          "from": "info.copy.repo_url",
+          "fallback": "github.com/owner/repository"
+        }
+      },
+      "layouts": {
+        "16:9": {
+          "layout": "row"
+        },
+        "9:16": {
+          "layout": "stack"
+        },
+        "1:1": {
+          "layout": "square"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "ct15",
+      "label": "15-second thank you",
+      "seconds": 15,
+      "sequence": [
+        {
+          "scene": "grid",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ct8",
+      "label": "8-second thank you",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "grid",
+          "timing": {
+            "fill": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 1
+          }
+        }
+      ]
+    }
+  ]
+}
