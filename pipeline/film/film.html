@@ -989,6 +989,281 @@ B['plan-card'] = (sh, i) => {
     if (slotText(sh, 'cta')) { const q = spring(t - .5 - rows.length * .12 - .1, 2, .7); set(btn, { opacity: clamp01(q * 1.5).toFixed(3), transform: `scale(${lerp(.9, 1, q).toFixed(4)})` }); }
   } };
 };
+const prng5 = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+const textW5 = (text, size, weight) => { const c = (words.c = words.c || document.createElement('canvas').getContext('2d')); c.font = `${weight} ${size}px Inter`; return c.measureText(text).width; };
+const rgb5 = c => { const n = parseInt(c.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const mixc5 = (a, b, p) => { const x = rgb5(a), y = rgb5(b); return `rgb(${x.map((v, k) => Math.round(lerp(v, y[k], p))).join(',')})`; };
+const backOut5 = u => { const c1 = 1.3, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); };
+function gooFilter5(id, blur, k, c) {
+  const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('width', '0'); sv.setAttribute('height', '0'); sv.style.position = 'absolute';
+  sv.innerHTML = `<filter id="${id}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="${blur.toFixed(2)}" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 ${k} ${-c}"/></filter>`;
+  document.body.appendChild(sv);
+}
+B['logo-morph'] = (sh, i) => {
+  const s = el('div', 'scene'); s.appendChild(el('div', 'glow'));
+  const dur = sh.frames / FPS, sc = Math.min(1.3, Math.max(.6, dur / 6)), la = slotAsset(sh, 'logo');
+  const stack = lay(sh) === 'stack', room = SAFE ? Math.min(W * .84, (SAFE.x1 - SAFE.x0) * .96) : W * .84;
+  const L = (stack ? 300 : 280) * U, nameT = slotText(sh, 'name'), byT = slotText(sh, 'by'), gap = stack ? 0 : 60 * U;
+  let fs = (stack ? 124 : 148) * U;
+  const nWof = () => textW5(nameT, fs, 800) * 1.03 + fs * .12, avail = stack ? room : room - L - gap;
+  while (nameT && nWof() > avail && fs > 36 * U) fs *= .96;
+  const nW = nameT ? nWof() : 0, total = stack ? Math.max(L, nW) : L + (nW ? gap + nW : 0), x0 = (W - total) / 2;
+  const cx0 = W / 2, cy0 = stack ? H * .45 : H / 2, cxF = stack ? W / 2 : x0 + L / 2, cyF = stack ? H * .38 : H / 2;
+  const byS = 32 * U, blockH = fs * 1.05 + (byT ? 16 * U + byS * 1.2 : 0);
+  const nameTop = stack ? cyF + L / 2 + 58 * U : cyF - blockH / 2, nameLeft = stack ? 0 : x0 + L + gap;
+  const c = el('div', 'stage'); s.appendChild(c);
+  const amb = ambient(null, cy0, 2); c.appendChild(amb.root);
+  const halo = el('div', '', `position:absolute;left:0;top:0;width:${L * 2.7}px;height:${L * 2.7}px;margin:${-L * 1.35}px 0 0 ${-L * 1.35}px;border-radius:50%;background:radial-gradient(circle,${hex(F.style.accent, .34)},${hex(F.style.p1, .1)} 46%,transparent 70%)`);
+  const ringCss = a => `position:absolute;left:0;top:0;width:${L}px;height:${L}px;margin:${-L / 2}px 0 0 ${-L / 2}px;border-radius:${L * .24}px;border:${a * U}px solid var(--accent)`;
+  const ring = el('div', '', ringCss(3)), ring2 = el('div', '', ringCss(2));
+  const goo = `goo5-${i}`; gooFilter5(goo, 10 * U, 22, 9);
+  const blob = el('div', 'stage', `filter:url(#${goo})`);
+  const palette = [F.style.accent, F.style.p1, '#9A5CFF'], rnd = prng5(1013 + i * 17);
+  const cell = L * .8 / 3, w1 = cell * 1.32, R0 = Math.hypot(W, H) * .6, a0 = rnd() * Math.PI * 2;
+  const ringK = [0, 1, 2, 5, 8, 7, 6, 3], order = [0, 4, 2, 6, 1, 5, 3, 7];
+  const tF0 = .18 * sc, stag = .085 * sc, fd = .95 * sc, tH = 2.5 * sc;
+  const prims = ringK.concat([4]).map((g, j) => {
+    const ang = j < 8 ? a0 + j * Math.PI / 4 + (rnd() - .5) * .3 : rnd() * Math.PI * 2, kind = j % 3, corner = g % 2 === 0 && g !== 4;
+    const tx = cx0 + ((g % 3) - 1) * cell, ty = cy0 + (Math.floor(g / 3) - 1) * cell;
+    const px = cx0 + Math.cos(ang) * R0, py = cy0 + Math.sin(ang) * R0, side = j % 2 ? 1 : -1;
+    const mx = (px + tx) / 2 + Math.sin(ang) * R0 * .26 * side, my = (py + ty) / 2 - Math.cos(ang) * R0 * .26 * side;
+    const a = cell * .62, d = kind === 2 ? [a * 1.7, a * .62] : [a, a], col = palette[j % 3];
+    const node = el('div', '', `position:absolute;left:0;top:0;width:${w1}px;height:${w1}px;margin:${-w1 / 2}px 0 0 ${-w1 / 2}px;border-radius:${corner ? '34%' : '50%'};background:${col}`);
+    blob.appendChild(node);
+    return { node, tx, ty, px, py, mx, my, sx0: d[0] / w1, sy0: d[1] / w1, spin: (rnd() - .5) * 2.4, ph: rnd() * 6.28, col, ta: tF0 + (j < 8 ? order[j] : 8) * stag };
+  });
+  const tA = tF0 + 8 * stag + fd;
+  const logo = el('img', '', `position:absolute;left:0;top:0;width:${L}px;height:${L}px;margin:${-L / 2}px 0 0 ${-L / 2}px;object-fit:contain`);
+  if (la) src(logo, la.url);
+  c.append(halo, blob, logo, ring, ring2);
+  const wf = words.first; words.first = false;
+  let name = null, by = null;
+  if (nameT) {
+    if (stack) { name = words(c, nameT, fs, 800, { style: 'track' }); name.line.style.top = nameTop + 'px'; }
+    else name = leftLine(c, nameT, fs, 800, nameLeft, nameTop, nW + fs * .3, { style: 'track', accentLast: false });
+  }
+  if (byT) {
+    if (stack) { by = words(c, byT, byS, 500, { track: '0' }); by.line.style.top = (nameTop + fs * 1.05 + 16 * U) + 'px'; }
+    else by = leftLine(c, byT, byS, 500, nameLeft, nameTop + fs * 1.05 + 16 * U, nW + fs * .3, { track: '0', accentLast: false });
+    by.line.style.color = 'var(--dim)';
+  }
+  words.first = wf;
+  const rule = stack ? el('div', '', `position:absolute;left:${W / 2 - 60 * U}px;top:${nameTop - 30 * U}px;width:${120 * U}px;height:${4 * U}px;border-radius:99px;background:var(--accent);transform-origin:50% 50%`)
+    : el('div', '', `position:absolute;left:${x0 + L + gap / 2 - 1.5 * U}px;top:${cyF - L * .32}px;width:${3 * U}px;height:${L * .64}px;border-radius:99px;background:rgba(255,255,255,.22);transform-origin:50% 50%`);
+  if (nameT) c.appendChild(rule);
+  const tShift = tH + .6 * sc, dShift = .85 * sc, tName = tH + .85 * sc, tBy = tH + 1.3 * sc, out = Math.max(tBy + 1.2, dur - .45);
+  return { root: s, cues: [{ t: 0, k: 'swell' }, { t: tH, k: 'boom' }], update(t) {
+    const sizeK = t < tH ? 1 - .1 * tw(t, tH - .5 * sc, .5 * sc, inOut2) : lerp(.9, 1, spring(t - tH, 2.3, .55));
+    const gather = tw(t, tF0, tA - tF0, inOut2), fuse = tw(t, tA - .5 * sc, tH - tA + .3 * sc, inOut2);
+    prims.forEach(p => {
+      const u = clamp01((t - p.ta) / fd), e = backOut5(u);
+      const at = ee => ({ x: (1 - ee) * (1 - ee) * p.px + 2 * (1 - ee) * ee * p.mx + ee * ee * p.tx, y: (1 - ee) * (1 - ee) * p.py + 2 * (1 - ee) * ee * p.my + ee * ee * p.ty });
+      const q = at(e), h = .03, qa = at(backOut5(clamp01(u - h))), qb = at(backOut5(clamp01(u + h)));
+      const v = u <= 0 || u >= 1 ? 0 : Math.hypot(qb.x - qa.x, qb.y - qa.y) / (2 * h * fd), ang = Math.atan2(qb.y - qa.y, qb.x - qa.x) || 0;
+      const st = 1 + Math.min(.75, v / (2200 * U)), ec = Math.min(1.1, Math.max(0, e)), amp = 6 * U * clamp01((t - p.ta - fd * .6) / .3) * (1 - tw(t, tH - .6 * sc, .5 * sc));
+      const x = cx0 + (q.x - cx0) * sizeK + amp * Math.sin(t * 5.2 + p.ph), y = cy0 + (q.y - cy0) * sizeK + amp * Math.cos(t * 4.3 + p.ph);
+      const sx = lerp(p.sx0, 1, ec) * sizeK, sy = lerp(p.sy0, 1, ec) * sizeK, sp = p.spin * (1 - clamp01(e));
+      set(p.node, { transform: `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${ang.toFixed(4)}rad) scale(${st.toFixed(4)},${(1 / Math.sqrt(st)).toFixed(4)}) rotate(${(-ang + sp).toFixed(4)}rad) scale(${sx.toFixed(4)},${sy.toFixed(4)})`,
+        background: mixc5(p.col, F.style.accent, .7 * fuse) });
+    });
+    const qL = tw(t, tH + .05 * sc, .5 * sc, expoOut), m = inOut3(tw(t, tShift, dShift));
+    const mx = lerp(cx0, cxF, m), my = lerp(cy0, cyF, m), k = spring(t - tH, 2.1, .6), breath = Math.sin(t * 1.3);
+    set(blob, { opacity: (la ? 1 - tw(t, tH + .2 * sc, .35 * sc, inOut2) : 1).toFixed(3) });
+    set(logo, { transform: `translate(${mx.toFixed(2)}px,${(my + breath * -6 * U).toFixed(2)}px) scale(${(lerp(.84, 1, k) + .012 * breath).toFixed(4)}) rotate(${((1 - k) * -7).toFixed(3)}deg)`,
+      clipPath: qL >= 1 ? 'none' : `inset(${((1 - qL) * 50).toFixed(2)}% round ${lerp(L * .5, L * .22, qL).toFixed(2)}px)`, opacity: qL > 0 ? '1' : '0' });
+    const r = tw(t, tH, .9, expoOut), q2 = ((t - tH - 1.2) / 2.2) % 1, rq = t >= tH + 1.2 ? cubicOut(q2 < 0 ? q2 + 1 : q2) : 1;
+    set(ring, { transform: `translate(${mx.toFixed(2)}px,${my.toFixed(2)}px) scale(${lerp(.9, 2.2, r).toFixed(4)})`, opacity: (t >= tH ? (1 - r) * .85 : 0).toFixed(3) });
+    set(ring2, { transform: `translate(${mx.toFixed(2)}px,${my.toFixed(2)}px) scale(${lerp(.95, 1.9, rq).toFixed(4)})`, opacity: (t >= tH + 1.2 ? (1 - rq) * .35 : 0).toFixed(3) });
+    set(halo, { transform: `translate(${mx.toFixed(2)}px,${my.toFixed(2)}px) scale(${(lerp(.6, 1, gather) + .05 * breath).toFixed(4)})`, opacity: (.12 + .38 * gather + .5 * Math.exp(-Math.max(0, t - tH) * 2.4) * (t >= tH ? 1 : 0) + .08 * breath).toFixed(3) });
+    amb.update(t, .2 + .8 * tw(t, 0, tH));
+    if (name) name.rise(t, tName, .05, out);
+    if (by) by.rise(t, tBy, .04, out);
+    if (nameT) set(rule, { transform: `${stack ? 'scaleX' : 'scaleY'}(${(tw(t, tShift + dShift * .55, .6, expoOut) * (1 - tw(t, out, .3, cubicIn))).toFixed(4)})` });
+    const x = tw(t, out, dur - out - 1 / FPS, cubicIn), push = tw(t, 0, dur, inOut2);
+    set(c, { opacity: (1 - x).toFixed(3), transform: `scale(${(1 + .05 * push + .03 * x).toFixed(4)})` });
+  } };
+};
+function appWindow5(parent, take, t0, vis, L, cx, cy) {
+  const tall = H > W * .9, cw = tall ? W * .94 : Math.min(W * .82, H * .8 * take.w / take.h), ch = tall ? Math.min(H * .58, cw * .82) : cw * take.h / take.w, x = (W - cw) / 2, y = (H - ch) / 2;
+  const host = el('div', 'stage');
+  parent.appendChild(host);
+  const shot = productShot(host, take, t0, vis, { stack: false, w: cw, h: ch, x, y, loupe: false, zoom: tall ? 1 : 1.18 });
+  const sq = Math.min(cw, ch), s0 = L * .88 / sq, sideX = (cw - sq) / 2, sideY = (ch - sq) / 2;
+  return { host, shot, place(p, dim) {
+    const e = inOut2(p) * .35 + cubicOut(p) * .65, ew = cubicOut(clamp01(p / .85)), f = inOut2(clamp01((p - .55) / .45)), s = lerp(s0, 1, e);
+    const r = Math.min(ch / 2, lerp(L * .22, 22 * U, clamp01(p * 1.4)) / s) * (1 - f);
+    const l = lerp(x + sideX * (1 - ew), 0, f), rt = lerp(W - x - cw + sideX * (1 - ew), 0, f), tp = lerp(y + sideY * (1 - ew), 0, f), bt = lerp(H - y - ch + sideY * (1 - ew), 0, f);
+    set(host, { display: 'block', transform: `translate(${((cx - W / 2) * (1 - e)).toFixed(2)}px,${((cy - H / 2) * (1 - e)).toFixed(2)}px) scale(${s.toFixed(5)})`,
+      clipPath: f >= 1 ? 'none' : `inset(${tp.toFixed(2)}px ${rt.toFixed(2)}px ${bt.toFixed(2)}px ${l.toFixed(2)}px round ${r.toFixed(2)}px)`,
+      filter: dim < .999 ? `brightness(${dim.toFixed(3)})` : 'none' });
+  } };
+}
+const KEYS5 = [[0, 0], [.22, .18], [.36, .21], [.64, .72], [.76, .76], [1, 1]];
+const prog5 = u => { for (let k = 1; k < KEYS5.length; k++) if (u <= KEYS5[k][0]) { const a = KEYS5[k - 1], b = KEYS5[k]; return lerp(a[1], b[1], inOut2((u - a[0]) / (b[0] - a[0]))); } return 1; };
+B['boot-splash'] = (sh, i) => {
+  const s = el('div', 'scene'); ground(s, i);
+  const dur = sh.frames / FPS, sc = Math.min(1.3, Math.max(.62, dur / 6)), la = slotAsset(sh, 'logo'), take = slotAsset(sh, 'take'), has = !!(take && take.frames);
+  const stack = lay(sh) === 'stack', room = SAFE ? Math.min(W * .84, (SAFE.x1 - SAFE.x0) * .96) : W * .84;
+  const L = (stack ? 250 : 220) * U, cx = W / 2, cy = stack ? H * .38 : H * .4, nameT = slotText(sh, 'name');
+  const stat = slotList(sh, 'status'), labels = stat.length ? stat : ['Starting', 'Loading', 'Ready'];
+  const c = el('div', 'stage'); s.appendChild(c);
+  const amb = ambient(null, cy, i + 1); c.appendChild(amb.root);
+  const halo = el('div', '', `position:absolute;left:${cx - L * 1.3}px;top:${cy - L * 1.3}px;width:${L * 2.6}px;height:${L * 2.6}px;border-radius:50%;background:radial-gradient(circle,${hex(F.style.accent, .3)},${hex(F.style.p1, .1)} 46%,transparent 70%)`);
+  const logo = el('img', '', `position:absolute;left:${cx - L / 2}px;top:${cy - L / 2}px;width:${L}px;height:${L}px;object-fit:contain`);
+  if (la) src(logo, la.url);
+  const ring = el('div', '', `position:absolute;left:${cx - L / 2}px;top:${cy - L / 2}px;width:${L}px;height:${L}px;border-radius:${L * .24}px;border:${3 * U}px solid var(--accent)`);
+  c.append(halo, logo, ring);
+  const segN = 28, segGap = 6 * U, bw = Math.min(room * .8, W * (stack ? .66 : .4)), segW = (bw - segGap * (segN - 1)) / segN, barY = cy + L / 2 + 84 * U, barX = (W - bw) / 2;
+  const segs = Array.from({ length: segN }, (_, k) => {
+    const d = el('div', '', `position:absolute;left:${barX + k * (segW + segGap)}px;top:${barY}px;width:${segW}px;height:${15 * U}px;border-radius:${4 * U}px;background:rgba(255,255,255,.1)`);
+    const lit = el('div', '', `position:absolute;inset:0;border-radius:inherit;background:var(--accent);box-shadow:0 0 ${14 * U}px ${hex(F.style.accent, .55)};opacity:0`);
+    d.appendChild(lit); c.appendChild(d); return { d, lit };
+  });
+  const stTxt = el('div', 'label', `left:${barX}px;top:${barY + 34 * U}px;font-size:${26 * U}px;color:var(--dim);letter-spacing:.04em`);
+  const pcTxt = el('div', 'label mono', `left:${barX}px;width:${bw}px;text-align:right;top:${barY + 34 * U}px;font-size:${26 * U}px;color:#e2e2e8;font-variant-numeric:tabular-nums`);
+  c.append(stTxt, pcTxt);
+  const fs = (stack ? 92 : 100) * U, wf = words.first; words.first = false;
+  const nameBox = el('div', 'stage'); c.appendChild(nameBox);
+  const name = nameT ? words(nameBox, nameT, fs, 800, { style: 'track' }) : null;
+  if (name) name.line.style.top = (barY + 7 * U - fs * .525) + 'px';
+  words.first = wf;
+  const tb0 = .75 * sc, tbE = 2.8 * sc, tHand = has ? tbE + 1.2 * sc : dur + 1, dExp = Math.max(.85, 1.15 * sc), out = Math.max(tbE + 1.2, dur - .45);
+  const win = has ? appWindow5(s, take, tHand, dur - tHand, L, cx, cy) : null;
+  return { root: s, cues: [{ t: 0, k: 'swell' }, { t: tbE, k: 'boom' }].concat(has ? [{ t: tHand, k: 'hit' }] : []), update(t) {
+    const k = spring(t - .1, 1.8, .7), breath = Math.sin(t * 1.3), u = clamp01((t - tb0) / (tbE - tb0)), prog = prog5(u), rd = tw(t, tbE, .8, expoOut);
+    const gone = tw(t, tHand - .05, .3, cubicIn), logoGone = tw(t, tHand, .22);
+    set(logo, { transform: `translateY(${(breath * -5 * U).toFixed(2)}px) scale(${((lerp(.8, 1, k) + .012 * breath) * (1 + .18 * logoGone)).toFixed(4)})`, opacity: (clamp01((t - .05) * 5) * (1 - logoGone)).toFixed(3) });
+    set(halo, { opacity: ((.15 + .45 * prog + .4 * Math.exp(-Math.max(0, t - tbE) * 2.6) * (t >= tbE ? 1 : 0)) * (1 - logoGone) * clamp01(t * 3)).toFixed(3), transform: `scale(${(lerp(.8, 1.05, k) + .05 * breath).toFixed(4)})` });
+    set(ring, { transform: `scale(${lerp(.95, 2.2, rd).toFixed(4)})`, opacity: (t >= tbE ? (1 - rd) * .8 : 0).toFixed(3) });
+    const barIn = tw(t, .35 * sc, .4);
+    segs.forEach((o, j) => {
+      const q = tw(t, tbE + .05 + Math.abs(j - segN / 2) * .008, .2, cubicIn);
+      set(o.lit, { opacity: clamp01(prog * segN - j).toFixed(3) });
+      set(o.d, { opacity: (barIn * (1 - q)).toFixed(3), transform: `translateY(${(-q * 12 * U).toFixed(2)}px)` });
+    });
+    const li = prog >= 1 ? labels.length - 1 : Math.floor(prog * (labels.length - 1)), sTxt = esc(labels[li]), pTxt = Math.floor(prog * 100) + '%', ti = barIn * (1 - tw(t, tbE, .2));
+    if (stTxt.__h !== sTxt) { stTxt.__h = sTxt; stTxt.innerHTML = sTxt; }
+    if (pcTxt.__h !== pTxt) { pcTxt.__h = pTxt; pcTxt.innerHTML = pTxt; }
+    set(stTxt, { opacity: ti.toFixed(3) }); set(pcTxt, { opacity: ti.toFixed(3) });
+    if (name) name.rise(t, tbE + .3, .05);
+    set(nameBox, { opacity: (1 - gone).toFixed(3) });
+    amb.update(t, .25 + .75 * clamp01(t / 1.2));
+    const xo = has ? 0 : tw(t, out, dur - out - 1 / FPS, cubicIn);
+    set(c, { opacity: (1 - xo).toFixed(3), transform: `translateY(${(gone * 14 * U).toFixed(2)}px)` });
+    if (win) { const p = tw(t, tHand, dExp); if (p > 0) { win.shot.update(t); win.place(p, 1); } else set(win.host, { display: 'none' }); }
+  } };
+};
+B['exit-sting'] = (sh, i) => {
+  const s = el('div', 'scene'); ground(s, i + 3);
+  const dur = sh.frames / FPS, sc = Math.min(1.3, Math.max(.6, dur / 5)), la = slotAsset(sh, 'logo'), take = slotAsset(sh, 'take'), has = !!(take && take.frames);
+  const stack = lay(sh) === 'stack', L = (stack ? 250 : 220) * U, cx = W / 2, cy = stack ? H * .4 : H * .42;
+  const lineT = slotText(sh, 'line'), nameT = slotText(sh, 'name');
+  const tS = has ? 1.25 * sc : .1, dS = has ? 1 * sc : .5, tM = tS + dS, tL = tM + .45 * sc, tN = tL + .35 * sc, dC = Math.max(.55, 1.0 * sc), tC = dur - dC - .05;
+  const c = el('div', 'stage'); s.appendChild(c);
+  const amb = ambient(null, cy, i + 2); c.appendChild(amb.root);
+  const halo = el('div', '', `position:absolute;left:${cx - L * 1.3}px;top:${cy - L * 1.3}px;width:${L * 2.6}px;height:${L * 2.6}px;border-radius:50%;background:radial-gradient(circle,${hex(F.style.accent, .28)},${hex(F.style.p1, .09)} 46%,transparent 70%)`);
+  const logo = el('img', '', `position:absolute;left:${cx - L / 2}px;top:${cy - L / 2}px;width:${L}px;height:${L}px;object-fit:contain`);
+  if (la) src(logo, la.url);
+  const ring = el('div', '', `position:absolute;left:${cx - L / 2}px;top:${cy - L / 2}px;width:${L}px;height:${L}px;border-radius:${L * .24}px;border:${2 * U}px solid var(--accent)`);
+  c.append(halo, logo, ring);
+  const wf = words.first; words.first = false;
+  const fsL = (stack ? 64 : 72) * U, fsN = 28 * U, topL = cy + L / 2 + 70 * U;
+  const lineBox = el('div', 'stage'); c.appendChild(lineBox);
+  const line = lineT ? words(lineBox, lineT, fsL, 600, { style: 'blur', track: '-.02em' }) : null;
+  if (line) line.line.style.top = topL + 'px';
+  const nm = nameT ? words(lineBox, nameT, fsN, 600, { style: 'track', track: '.2em' }) : null;
+  if (nm) { nm.line.style.top = (topL + (line ? fsL * 1.15 : 0) + 22 * U) + 'px'; nm.line.style.color = 'var(--dim)'; }
+  words.first = wf;
+  const win = has ? appWindow5(s, take, -1.2, dur + 1.2, L, cx, cy) : null;
+  const Smax = Math.hypot(W, H) * 2.2, reach = Math.max(W, H) * 2;
+  const hole = el('div', '', `position:absolute;box-shadow:0 0 0 ${reach}px #000,0 0 ${26 * U}px ${hex(F.style.accent, .55)};border:${2 * U}px solid ${hex(F.style.accent, .75)};display:none`);
+  const black = el('div', '', 'position:absolute;inset:0;background:#000;opacity:0;pointer-events:none');
+  s.append(hole, black);
+  return { root: s, cues: [{ t: 0, k: 'swell' }, { t: tM, k: 'boom' }], update(t) {
+    const sp = tw(t, tS, dS, inOut3);
+    if (win) { if (t < tM + .05) { win.shot.update(t); win.place(1 - sp, 1 - .3 * sp); } else set(win.host, { display: 'none' }); }
+    const lo = tw(t, tM - .35 * sc, .3), k = spring(t - tM + .1, 2.1, .6), breath = Math.sin(t * 1.3), r = tw(t, tM, 1.1, expoOut);
+    set(logo, { transform: `translateY(${(breath * -4 * U).toFixed(2)}px) scale(${((lerp(.9, 1, k) + .01 * breath) * (1 - .35 * tw(t, tC + .6 * dC, .4 * dC - .05, cubicIn))).toFixed(4)})`, opacity: lo.toFixed(3) });
+    set(ring, { transform: `scale(${lerp(.95, 1.9, r).toFixed(4)})`, opacity: (t >= tM ? (1 - r) * .5 : 0).toFixed(3) });
+    set(halo, { opacity: (lo * (.35 + .25 * Math.exp(-Math.max(0, t - tM) * 1.8)) + .05 * breath * lo).toFixed(3), transform: `scale(${(lerp(.8, 1, k) + .04 * breath).toFixed(4)})` });
+    if (line) line.rise(t, tL, .07);
+    if (nm) nm.rise(t, tN, .05);
+    amb.update(t, .3 + .7 * clamp01(t / 1.2));
+    set(c, { transform: `scale(${(1 + .03 * tw(t, tM, dur - tM, inOut2)).toFixed(4)})` });
+    const q1 = tw(t, tC, .6 * dC, inOut2), q2 = tw(t, tC + .6 * dC, .4 * dC - .05, cubicIn), bl = tw(t, dur - .2, .18);
+    if (t >= tC && bl < 1) {
+      const S = Math.exp(lerp(Math.log(Smax), Math.log(L * 1.3), q1)) * (1 - q2);
+      set(hole, { display: 'block', left: (cx - S / 2).toFixed(2) + 'px', top: (cy - S / 2).toFixed(2) + 'px', width: S.toFixed(2) + 'px', height: S.toFixed(2) + 'px', borderRadius: (S * .24).toFixed(2) + 'px' });
+    } else set(hole, { display: 'none' });
+    set(black, { opacity: bl.toFixed(3) });
+  } };
+};
+const lines5 = (text, size, weight, max) => {
+  const out = []; let cur = '';
+  String(text).split(' ').forEach(w => { const n = cur ? cur + ' ' + w : w; if (cur && textW5(n, size, weight) > max) { out.push(cur); cur = w; } else cur = n; });
+  if (cur) out.push(cur);
+  return out;
+};
+B['title-3d'] = (sh, i) => {
+  const s = el('div', 'scene'); ground(s, i + 2);
+  const dur = sh.frames / FPS, sc = Math.min(1.25, Math.max(.6, dur / 10)), title = slotText(sh, 'title'), sub = slotText(sh, 'sub');
+  const stack = lay(sh) === 'stack', room = (SAFE ? Math.min(W * .84, (SAFE.x1 - SAFE.x0) * .96) : W * .84) * .9;
+  let fs = (stack ? 210 : 250) * U, rows = lines5(title, fs, 800, room);
+  while ((rows.length > 2 || rows.some(r => textW5(r, fs, 800) > room)) && fs > 50 * U) { fs *= .94; rows = lines5(title, fs, 800, room); }
+  const nW = Math.max(...rows.map(r => textW5(r, fs, 800))) * 1.02 + fs * .1, blockH = rows.length * fs * .98 + fs * .14;
+  let subFs = (stack ? 56 : 62) * U, subRows = sub ? lines5(sub, subFs, 600, room) : [];
+  while (subRows.length > 2 && subFs > 30 * U) { subFs *= .94; subRows = lines5(sub, subFs, 600, room); }
+  const sW = subRows.length ? Math.max(...subRows.map(r => textW5(r, subFs, 600))) * 1.04 + subFs * .6 : 0, sH = subRows.length * subFs * 1.18 + subFs * .3;
+  const nameCY = H * (stack ? .4 : .42), subTop = nameCY + blockH / 2 + 56 * U;
+  const A = rgb5(F.style.accent), rnd = prng5(4099 + i);
+  const wall = el('div', 'stage', 'pointer-events:none');
+  const gA = el('div', '', `position:absolute;left:0;top:${nameCY - H * .5}px;width:${W * .9}px;height:${H}px;margin-left:${-W * .45}px;border-radius:50%;background:radial-gradient(closest-side,${hex(F.style.accent, .36)},transparent)`);
+  const gB = el('div', '', `position:absolute;left:0;top:${nameCY - H * .4}px;width:${W * .7}px;height:${H * .8}px;margin-left:${-W * .35}px;border-radius:50%;background:radial-gradient(closest-side,${hex(F.style.p1, .24)},transparent)`);
+  wall.append(gB, gA); s.appendChild(wall);
+  const cam = el('div', 'stage', `perspective:${1700 * U}px;perspective-origin:50% ${(nameCY / H * 100).toFixed(2)}%`);
+  const world = el('div', 'stage', `transform-style:preserve-3d;transform-origin:50% ${(nameCY / H * 100).toFixed(2)}%`);
+  cam.appendChild(world); s.appendChild(cam);
+  const D = Math.min(fs * .55, 150 * U), n = 48, dz = D / (n - 1), html = rows.map(esc).join('<br>');
+  const css = col => `position:absolute;left:0;right:0;top:0;text-align:center;font-size:${fs}px;font-weight:800;letter-spacing:-.04em;line-height:.98;white-space:nowrap;color:${col}`;
+  const nameG = el('div', '', `position:absolute;left:${(W - nW) / 2}px;top:${nameCY - blockH / 2}px;width:${nW}px;height:${blockH}px;transform-style:preserve-3d`);
+  const sideCol = (j, hot) => { const t = 1 - j / (n - 1), k = Math.pow(t, 1.5) * (.62 + .38 * hot), w = 90 * hot * Math.pow(t, 3); return `rgb(${[0, 1, 2].map(c => Math.round(Math.min(255, lerp(9, A[c], k) + w))).join(',')})`; };
+  const layers = [];
+  for (let j = n - 1; j >= 0; j--) { const d = el('div', '', css(j ? sideCol(j, 0) : 'transparent'), html); nameG.appendChild(d); layers[j] = d; }
+  const faceLow = mixc5(F.style.accent, '#ffffff', .55);
+  const subG = el('div', '', `position:absolute;left:${(W - sW) / 2}px;top:${subTop}px;width:${sW}px;height:${sH}px;transform-style:preserve-3d`);
+  const subN = 7, subDz = 2.4 * U, subHtml = subRows.map(esc).join('<br>');
+  const subCss = col => `position:absolute;left:0;right:0;top:0;text-align:center;font-size:${subFs}px;font-weight:600;line-height:1.18;white-space:nowrap;color:${col}`;
+  const subLayers = [];
+  for (let j = subN - 1; j >= 0; j--) { const d = el('div', '', subCss(j ? `rgb(${[0, 1, 2].map(c => Math.round(lerp(150, A[c] * .35, j / (subN - 1)))).join(',')})` : '#ecebf2'), subHtml); subG.appendChild(d); subLayers[j] = d; }
+  const dust = Array.from({ length: 36 }, () => ({ x: (rnd() - .5) * W * 1.5, y0: rnd() * H * 1.4, z: -900 * U + rnd() * 1500 * U, r: (2 + rnd() * 3) * U, a: .15 + rnd() * .4, v: (8 + rnd() * 16) * U, ph: rnd() }))
+    .map(p => ({ ...p, node: el('div', '', `position:absolute;left:${W / 2}px;top:0;width:${p.r * 2}px;height:${p.r * 2}px;margin:${-p.r}px 0 0 ${-p.r}px;border-radius:50%;background:#fff`) }));
+  dust.forEach(p => world.appendChild(p.node));
+  world.append(nameG);
+  if (subRows.length) world.appendChild(subG);
+  const tB = .3 * sc, tT = Math.max(2.2, dur * .44);
+  return { root: s, cues: [{ t: 0, k: 'swell' }, { t: tB + .9 * sc, k: 'boom' }].concat(subRows.length ? [{ t: tT, k: 'hit' }] : []), update(t) {
+    const lin = t / dur, cp = lerp(lin, inOut2(lin), .45), op = inOut2(tw(t, 0, dur * .85));
+    const zc = lerp(-520, 110, cp) * U, ry = lerp(-34, 12, op) + 1.2 * Math.sin(t * .5), rx = lerp(9, -1.5, op);
+    set(world, { transform: `translateZ(${zc.toFixed(2)}px) rotateY(${ry.toFixed(3)}deg) rotateX(${rx.toFixed(3)}deg)` });
+    const lp = t < dur * .5 ? lerp(-1.5, 1.5, inOut2(tw(t, .4 * sc, dur * .42))) : lerp(1.2, -.3, inOut2(tw(t, dur * .55, dur * .42))), b = tw(t, tB, 1.4 * sc, expoOut);
+    const face = `linear-gradient(105deg,rgba(255,255,255,0) ${(50 + lp * 62 - 15).toFixed(1)}%,rgba(255,255,255,.95) ${(50 + lp * 62).toFixed(1)}%,rgba(255,255,255,0) ${(50 + lp * 62 + 15).toFixed(1)}%),linear-gradient(180deg,#ffffff 0%,#eceaf2 46%,${faceLow} 100%)`;
+    set(layers[0], { backgroundImage: face, webkitBackgroundClip: 'text', backgroundClip: 'text', opacity: tw(t, 0, .5).toFixed(3) });
+    const hot = Math.exp(-Math.pow(lp - ry * .035, 2) * 2.2);
+    for (let j = 1; j < n; j++) {
+      set(layers[j], { transform: `translateZ(${(-j * dz * b).toFixed(3)}px)`, opacity: tw(t, 0, .4).toFixed(3) });
+      if (j < 14) set(layers[j], { color: sideCol(j, hot) });
+    }
+    const sp = tw(t, tT, 1.1 * sc, expoOut), blur = (1 - sp) * 14 * U, ls = lerp(.22, .02, sp).toFixed(4) + 'em';
+    set(subG, { transform: `translateZ(${(lerp(-320, 0, sp) * U).toFixed(2)}px)`, opacity: clamp01(sp * 1.4).toFixed(3) });
+    subLayers.forEach((d, j) => set(d, { transform: `translateZ(${(-j * subDz * sp).toFixed(3)}px)`, letterSpacing: ls, filter: blur > .1 ? `blur(${blur.toFixed(2)}px)` : 'none' }));
+    set(gA, { left: (W / 2 + lp * W * .26).toFixed(1) + 'px', opacity: (.55 + .3 * (1 - Math.abs(lp) / 1.5)).toFixed(3) });
+    set(gB, { left: (W / 2 - lp * W * .2).toFixed(1) + 'px', opacity: (.8 * tw(t, 0, 1.2)).toFixed(3) });
+    dust.forEach(p => {
+      const ph = ((p.y0 - p.v * t) / (H * 1.4) % 1 + 1) % 1, y = ph * H * 1.4 - H * .2;
+      set(p.node, { transform: `translate3d(${p.x.toFixed(1)}px,${y.toFixed(1)}px,${p.z.toFixed(1)}px)`, opacity: (p.a * Math.sin(Math.PI * ph) * tw(t, .2, .8)).toFixed(3) });
+    });
+  } };
+};
 B['bumper'] = (sh, i) => {
   const s = el('div', 'scene');
   const dur = sh.frames / FPS, stills = slotAssets(sh, 'stills').map(a => stillOf(a)).filter(Boolean).slice(0, 4);
