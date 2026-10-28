@@ -1,0 +1,173 @@
+{
+  "format": "formpromo-template",
+  "format_version": 1,
+  "id": "micro-interactions",
+  "name": "Micro-interactions",
+  "description": "UI details animated large and crisp, in the kit's colours: a toggle switching, a button press, a checkmark drawing, a progress ring, each with a label, then the end card. Drawn in SVG, in the manner of a Lottie.",
+  "origin": "builtin",
+  "version": "1.0.0",
+  "wave": 5,
+  "tags": [
+    "ui",
+    "motion",
+    "detail",
+    "lottie"
+  ],
+  "hosts": [
+    "preview",
+    "formcut",
+    "formvfx"
+  ],
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1"
+  ],
+  "needs": {
+    "markers": [],
+    "roles": [
+      "logo"
+    ],
+    "lists": []
+  },
+  "scenes": {
+    "toggle": {
+      "type": "micro-ui",
+      "act": "Details",
+      "label": "A switch sliding on and off",
+      "params": {
+        "kind": "toggle"
+      },
+      "slots": {
+        "label": {
+          "text": "Toggle"
+        }
+      }
+    },
+    "button": {
+      "type": "micro-ui",
+      "act": "Details",
+      "label": "A button pressed by the cursor",
+      "params": {
+        "kind": "button"
+      },
+      "slots": {
+        "label": {
+          "text": "Press"
+        }
+      }
+    },
+    "check": {
+      "type": "micro-ui",
+      "act": "Details",
+      "label": "A checkmark drawing itself",
+      "params": {
+        "kind": "check"
+      },
+      "slots": {
+        "label": {
+          "text": "Done"
+        }
+      }
+    },
+    "ring": {
+      "type": "micro-ui",
+      "act": "Details",
+      "label": "A ring filling to done",
+      "params": {
+        "kind": "ring"
+      },
+      "slots": {
+        "label": {
+          "text": "Progress"
+        }
+      }
+    },
+    "end": {
+      "type": "end-card",
+      "act": "Close",
+      "label": "Logo, name, maker, address and licence",
+      "slots": {
+        "logo": {
+          "role": "logo"
+        },
+        "name": {
+          "from": "info.product.name"
+        },
+        "by": {
+          "claim": "by-maker"
+        },
+        "url": {
+          "from": "info.product.url"
+        },
+        "licence": {
+          "claim": "licence-line"
+        }
+      }
+    }
+  },
+  "cuts": [
+    {
+      "id": "mic16",
+      "label": "16-second micro-interactions",
+      "seconds": 16,
+      "sequence": [
+        {
+          "scene": "toggle",
+          "timing": {
+            "bars": 2
+          }
+        },
+        {
+          "scene": "button",
+          "timing": {
+            "bars": 2
+          }
+        },
+        {
+          "scene": "check",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "ring",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "mic8",
+      "label": "8-second micro-interactions",
+      "seconds": 8,
+      "sequence": [
+        {
+          "scene": "toggle",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "ring",
+          "timing": {
+            "bars": 1
+          }
+        },
+        {
+          "scene": "end",
+          "timing": {
+            "bars": 2
+          }
+        }
+      ]
+    }
+  ]
+}
