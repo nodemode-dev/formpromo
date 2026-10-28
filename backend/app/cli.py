@@ -215,6 +215,20 @@ def music_beds(args) -> int:
     return 0
 
 
+def music_fit(args) -> int:
+    from .engine import bedfit
+    rep = bedfit.fit(args.file, args.seconds, args.out, args.drop_at, args.drop, args.ending_bars, args.max_stretch, args.dry_run)
+    m = rep["markers"]
+    text = (f"{Path(rep['source']['file']).name}: {rep['source']['bpm']:g} bpm ({rep['source']['bpm_range'][0]:g} to {rep['source']['bpm_range'][1]:g}), "
+            f"drop at {rep['drop_source_s']:.2f} s in the track\n"
+            f"bed {rep['seconds']:g} s from {len(rep['pieces'])} piece(s) on bar lines, stretch {rep['stretch_pct']:+g} %"
+            + (f", {len(rep['removed_silent_bars'])} near-silent stretch(es) taken out" if rep["removed_silent_bars"] else "")
+            + "\nmarkers: " + ", ".join(f"{k} {v:g} s" for k, v in m.items())
+            + (f"\nnote: {rep['note']}" if rep.get("note") else "") + (f"\n-> {rep['file']} (and .json)" if rep.get("file") else ""))
+    _out(args, rep, text)
+    return 0
+
+
 def music_cut(args) -> int:
     if args.template:
         tpl, _ = templates.load(args.template)
@@ -395,6 +409,12 @@ def parser() -> argparse.ArgumentParser:
 
     mus = sub.add_parser("music", help="beds and track analysis").add_subparsers(dest="cmd", required=True)
     s = mus.add_parser("beds"); s.add_argument("kit"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=music_beds)
+    s = mus.add_parser("fit", help="fit any track to a length: beats and bars found from the audio (tempo may drift), near-silent breaks taken out, "
+                                   "cut on bar lines, the drop placed where asked, the rest within a small stretch")
+    s.add_argument("file"); s.add_argument("--seconds", type=float, required=True); s.add_argument("--out", help="default: <track>__<seconds>s.wav beside it")
+    s.add_argument("--drop-at", type=float, help="where the drop lands in the bed, seconds"); s.add_argument("--drop", type=float, help="where the drop is in the track, seconds (default: found)")
+    s.add_argument("--ending-bars", type=int, default=2); s.add_argument("--max-stretch", type=float, default=0.03, help="largest tempo change allowed, a fraction")
+    s.add_argument("--dry-run", action="store_true", help="plan only, write nothing"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=music_fit)
     s = mus.add_parser("cut", help="cut a track's bed for a template's cuts (or one cut of any length): drop1 a bar in, the hit near the end")
     s.add_argument("kit"); s.add_argument("--track", required=True); s.add_argument("--template"); s.add_argument("--cut"); s.add_argument("--seconds", type=float)
     s.add_argument("--replace", action="store_true"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=music_cut)

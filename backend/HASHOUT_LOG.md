@@ -2,6 +2,23 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## Unreleased · music fit: any track, cut on its own bars
+
+- Why: `music cut` assumes a fixed tempo (`bar = 240 / bpm`) and a master bed with hand-set `drop1` and `hit`. The TidalMap films used generated tracks (a 117.5 BPM bluegrass march with a long near-silent stretch before its drop) and wrote `conform_bed.py`, kept in four copies, which takes BPM, the first beat, the bar to keep up to and where the music resumes, all measured by ear for each track. The aiReceptionist promo had no cleared track at all and synthesised its bed.
+- `engine/bedfit.py`, numpy and ffmpeg only, so no librosa:
+  - **Onsets.** Spectral flux on centred 2048-sample frames at a hop of 512 (22.05 kHz), with the band under 150 Hz weighted twice. Uncentred frames read about 70 ms early, and the unweighted flux locked onto off-beat hats after the drop.
+  - **Tempo and beats.** Tempo by autocorrelation weighted around 120 BPM. Beats by dynamic programming (Ellis 2007, tightness 60, so tempo may drift), refined to sub-frame by a parabola.
+  - **Bars.** Downbeats are the phase with the strongest low-band onset, chosen per stretch between quiet beats, so a break does not carry a wrong phase across it. A span longer than a bar (a break) is filled back from the next downbeat with bar-length pieces, so the bar before the drop is a real lead-in and not the whole break.
+  - **Drop and silence.** The drop is the bar with the largest loudness rise over the two before it, among bars at or above the median. Near-silent means 20 dB under the median bar.
+  - **Plan.** Take out near-silent bars before the drop (keeping the one before it). Trim whole intro bars, then part of one, or pad, so the drop lands on `--drop-at`; with no `--drop-at`, an intro over 40 percent of the bed is trimmed to put the drop at a quarter. Cut the body on a bar line, keep the ending (two bars and the ring), and stretch with `atempo` within `--max-stretch`, iterating the head so the drop stays put. When the drop was not asked for, the head absorbs what is left.
+  - **Render.** The render is `cut_bed`'s: 40 ms qsin crossfades with the segments lengthened by the fade, loudnorm -14 LUFS, 48 kHz 24-bit.
+- `music fit` in `cli.py` reports in words and writes `<name>.json` beside the bed, with markers, bar lines, joins, the stretch, the source tempo range and a note when no plan fits or the track runs out.
+- Not wired into kits yet: the bed is a file to `kit add` and its markers are to copy into the track's `beds`. Doing that automatically would change the kit contract, which is the owner's call.
+- Checked:
+  - **Synthetic tracks with known bars.** One drifts 118 to 126 BPM with a three-bar silent break, one is steady at 124 BPM with no break. Bar lines were found within 22 ms (median) and drops within 30 ms. Fitted to 15, 20, 26 and 60 s, the beds came out exactly that long, and analysing the bed again put the drop within 9 ms of the reported `drop1` and the reported bars within 3 to 7 ms (median) and 28 ms (worst) of beats found in the bed.
+  - **The TidalMap march** (`march_v1a.mp3`, read only). First beat 0.75 s against the hand-measured 0.79, drop at 78.02 s against the hand-picked re-entry at 77.88, and the near-silent stretch taken out where `conform_bed.py` cut it.
+  - **Its second take** (`v1b`). The drop came out 0.77 s after the hand-picked point; `--drop` corrects it.
+
 ## Unreleased · the workspace on the command line, and a guard against fixed paths
 
 - Why: two projects (an aiReceptionist promo and the TidalMap platform films) copied the v1.1.0 pipeline, which still held about 144 `/home/claude/...` paths, and repointed them by hand. The paths config of v1.2.0 already removed every one from the scripts; what was missing was a way to choose the workspace per run without an environment variable, and anything stopping a fixed path from coming back.

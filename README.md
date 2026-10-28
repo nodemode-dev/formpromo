@@ -69,6 +69,7 @@ To regenerate the set after editing the master: `npx tauri icon brand/formpromo_
 ./formpromo kit check my-app
 ./formpromo build --kit examples/formvis-launch/kit.json --template launch-film --cut c26 --track graphite-run
 ./formpromo music cut my-app --track my-track --template social-teaser   # a bed of the track for every cut of a template
+./formpromo music fit ~/music/track.mp3 --seconds 30 --drop-at 6   # any track, any tempo: cut on its own bars, drop placed, .wav + .json markers
 ./formpromo export film --kit my-app --template feature-spotlight --cut s30 --out ~/Promos/spotlight.mp4
 ./formpromo export formcut --kit my-app --template feature-spotlight --cut s30 --aspect 9:16 --out ~/Promos
 ./formpromo export formvfx --kit my-app --template feature-spotlight --cut s30
