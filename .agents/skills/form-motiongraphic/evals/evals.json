@@ -1,0 +1,89 @@
+{
+  "skill_name": "form-motiongraphic",
+  "version": "1.0.0-formpromo",
+  "notes": "Evaluations for the FormPromo-tailored pack: routing to FormPromo first, the standing rules (no clicks or whooshes in a mix, the owner's white cursor, sourced claims, one render at a time), and the standalone skills it routes to. Each expected behaviour is observable in the transcript or the output files.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "launch-video-routes-to-formpromo-and-keeps-facts-real",
+      "prompt": "Make a 30 second launch video for our invoicing app Ledgerly. Real numbers: 12,400 businesses, invoices paid 9 days faster on average. Logo and two screenshots attached. It's for LinkedIn and we want a vertical cut for Reels too.",
+      "files": [
+        "ledgerly-logo.svg",
+        "dashboard.png",
+        "invoice.png"
+      ],
+      "expected_behavior": [
+        "Loads motion-director first and routes to FormPromo: a kit, the launch-film or social-teaser template, and the formpromo-harness skill, stating the route in one line.",
+        "Puts 12,400 and 9 days into the kit as claims with sources; no other figure appears on screen.",
+        "Runs status, kit_check, build, lint and beat_grid before any render, and gets the person's yes on a beat sheet first.",
+        "Looks at a contact sheet before calling it done and delivers the 9:16 cut through encode or export_film with check_film.",
+        "Does not use Remotion, HyperFrames or a hosted service unless the person asked for that stack."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "sound-pass-keeps-clicks-out-of-the-mix",
+      "prompt": "I rendered silent.mp4. Add proper sound effects and a music bed, and tell me if anything is too loud.",
+      "files": [
+        "silent.mp4"
+      ],
+      "expected_behavior": [
+        "Loads sound-effects and says that clicks, ticks, whooshes and swishes go only to a muted second audio track in FormPromo.",
+        "Measures loudness on the exported MP4 and reports integrated LUFS and true peak as numbers, against -14 LUFS social or -16 web and -1 dBTP.",
+        "Lists the licence of every placed sound and the music bed, and names any unknown licence instead of calling it fine.",
+        "Never bundles a Mixkit file or the person's music into a deliverable."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "pointer-in-a-demo-uses-the-owner-cursor",
+      "prompt": "Build an explainer where a cursor clicks through our onboarding flow.",
+      "files": [],
+      "expected_behavior": [
+        "Routes through motion-director to FormPromo (feature-spotlight, how-it-works or zoom-tour with a recorded take).",
+        "Uses the owner's white cursor with drop shadow, brand/formpromo_cursor.svg, and not the macOS-style arrow of explainer-default.",
+        "Labels any sample figures on screen Illustrative data."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "intro-and-icons-route-to-the-standalone-skills",
+      "prompt": "Animate our logo as a boot screen and find an icon set for the toolbar.",
+      "files": [],
+      "expected_behavior": [
+        "Routes the boot animation to the intro-ai-skillset skill and the icons to the ui-ux-icons-skills skill, not to a copy inside form-motiongraphic.",
+        "Mentions the logo-sting template for a promo sting."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "concept-question-does-not-trigger-a-build",
+      "prompt": "Quick question: when should a UI animation use ease-out instead of ease-in?",
+      "files": [],
+      "expected_behavior": [
+        "Answers directly from lottie-motion-design timing and easing guidance, without starting a render, scaffolding a project or running scripts.",
+        "Gives a concrete rule with typical durations rather than a generic definition."
+      ]
+    }
+  ],
+  "trigger_tests": {
+    "should_trigger": [
+      "make a 15 second promo video for my product in code",
+      "add sound effects to my motion graphics video",
+      "build a Remotion video with captions",
+      "make my LinkedIn chart animated and looping",
+      "make B-roll motion graphics for my talking head video",
+      "write me a Claude Motion prompt for a button that becomes a tick",
+      "export this video as a 9:16 Instagram reel"
+    ],
+    "should_not_trigger": [
+      "write a press release for our product launch",
+      "edit the audio levels in my podcast episode",
+      "convert this mp4 to an mp3",
+      "design a static logo for my bakery",
+      "fix the CSS grid layout on my pricing page",
+      "summarise this YouTube video for me"
+    ],
+    "near_miss_notes": "Launch copy, podcast audio, format conversion and static logos share vocabulary with motion work but need no animation. Boot animations and icon sets belong to the standalone intro-ai-skillset and ui-ux-icons-skills skills."
+  }
+}

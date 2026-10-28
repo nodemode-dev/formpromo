@@ -10,6 +10,8 @@ Use the `formpromo` MCP server's tools guided by the `formpromo-harness` skill i
 
 Two of the owner's design skills ship here too: `.agents/skills/intro-ai-skillset` for logo stings, intros, boot and exit animations (the logo-sting, bumper and end-card templates, and FormPromo's own intro) with its render QA gates, and `.agents/skills/ui-ux-icons-skills` for theme tokens and inline currentColor SVG icons in the window (`frontend/src/ui/icons.ts`, `frontend/src/styles/tokens.css`). Use them alongside `formpromo-skillset` when the work is visual.
 
+`.agents/skills/form-motiongraphic` is the owner's motion-director pack tailored for FormPromo and the Form family: its router sends a motion request to FormPromo first (kits, templates, `./formpromo` commands, the MCP tools, with FormCut, FormVFX and FormEncoder as hosts) and to the two skills above, and its 27 recipe sub-skills each open with an "In FormPromo" section. It carries MIT material pulled from five repositories (lottiefiles/motion-design-skill, howseen-ai/claude-motion-design, Barty-Bart/motion-graphics, charlie947/motion-graphics-skills, haidrrrry/claude-remotion-skill), with the attribution in its `NOTICE`. Use `formpromo-harness` to make, check and deliver a promo, and this pack to choose a motion approach or shape a brief.
+
 ## Changing formpromo's code
 
 Read `CLAUDE.md` and `.claude/skills/formpromo-skillset/SKILL.md`, then `backend/HASHOUT_LOG.md` and `pipeline/HASHOUT_LOG.md`. After changing an MCP tool or a built-in template, run `./formpromo agents sync`. Edits are hand-made and surgical, scripts read roots only through `fpconfig.py`, and commits carry one identity, `nodemode-ai <mackin@nodemode.ai>`, with no attribution trailers.
