@@ -99,7 +99,7 @@ async function browse(o: PickOptions): Promise<string[] | null> {
   const body = el(`<div class="fp-files">
     <nav class="fp-files-places" aria-label="Places"></nav>
     <div class="fp-files-main">
-      <div class="fp-files-bar"><button class="icon-btn" type="button" data-up title="Up one folder" aria-label="Up one folder">${icon('arrowUp', 16)}</button><input class="input fp-files-path" spellcheck="false" aria-label="Folder"></div>
+      <div class="fp-files-bar"><button class="icon-btn" type="button" data-up title="Up one folder" aria-label="Up one folder">${icon('arrowUp', 16)}</button><input class="input fp-files-path" spellcheck="false" aria-label="Folder"><label class="fp-files-hidden"><input type="checkbox"><span>Hidden files</span></label></div>
       <div class="fp-files-list" role="listbox" tabindex="0"></div>
       <div class="fp-files-status" aria-live="polite"></div>
       <div class="fp-files-foot"><input class="input fp-files-name" placeholder="File name" spellcheck="false" aria-label="File name"></div>
@@ -112,6 +112,7 @@ async function browse(o: PickOptions): Promise<string[] | null> {
   const upBtn = q<HTMLButtonElement>(body, '[data-up]');
   const pathInput = q<HTMLInputElement>(body, '.fp-files-path');
   const nameInput = q<HTMLInputElement>(body, '.fp-files-name');
+  const hiddenBox = q<HTMLInputElement>(body, '.fp-files-hidden input');
   setHidden(q(body, '.fp-files-foot'), o.mode !== 'save');
   if (o.multiple && o.mode === 'open') list.setAttribute('aria-multiselectable', 'true');
   nameInput.value = o.defaultName || '';
@@ -143,7 +144,7 @@ async function browse(o: PickOptions): Promise<string[] | null> {
     const mine = ++seq;
     setClass(list, 'is-loading', true);
     try {
-      const r = await api<Listing>(`/api/fs/list?path=${encodeURIComponent(path)}`);
+      const r = await api<Listing>(`/api/fs/list?path=${encodeURIComponent(path)}&hidden=${hiddenBox.checked ? 'true' : 'false'}`);
       if (mine !== seq) return;
       current = r.path;
       lastFolder = current;
@@ -255,6 +256,9 @@ async function browse(o: PickOptions): Promise<string[] | null> {
       confirm();
     }
   });
+  hiddenBox.addEventListener('change', () => {
+    if (current) void go(current);
+  });
   list.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -262,6 +266,16 @@ async function browse(o: PickOptions): Promise<string[] | null> {
     } else if (e.key === 'Backspace' && parent) {
       e.preventDefault();
       void go(parent);
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') {
+      const rows = Array.from(list.children) as HTMLElement[];
+      if (!rows.length) return;
+      e.preventDefault();
+      const at = rows.findIndex((r) => r.classList.contains('is-selected'));
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? rows.length - 1 : at < 0 ? (e.key === 'ArrowDown' ? 0 : rows.length - 1) : Math.min(rows.length - 1, Math.max(0, at + (e.key === 'ArrowDown' ? 1 : -1)));
+      const entry = byPath.get(rows[next].dataset.key || '');
+      if (!entry) return;
+      choose(entry, false);
+      rows[next].scrollIntoView({ block: 'nearest' });
     }
   });
   dialog.onClose = () => finishWith(null);

@@ -58,7 +58,7 @@ def listing(request: Request, path: str | None = None, hidden: bool = False) -> 
                 except OSError:
                     continue
     except PermissionError:
-        raise HTTPException(403, f"cannot read {p}") from None
+        raise HTTPException(422, f"cannot read {p}: permission denied") from None
     except OSError as exc:
         raise HTTPException(400, f"cannot read {p}: {exc.strerror or exc}") from None
     found.sort(key=lambda t: (t[0], t[1]))

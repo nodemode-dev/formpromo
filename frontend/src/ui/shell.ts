@@ -282,7 +282,7 @@ export class Shell {
     };
     document.addEventListener('focusin', (e) => {
       const f = field(e.target);
-      if (f) this.lastField = f;
+      if (f && !f.closest('.palette-scrim')) this.lastField = f;
     });
     const edit = (action: string): void => {
       const f = this.lastField;

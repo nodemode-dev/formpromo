@@ -74,6 +74,7 @@ class Palette {
 
   open(): void {
     if (this.isOpen || anyDialogOpen()) return;
+    document.dispatchEvent(new CustomEvent('formpromo:dialog-open'));
     this.toggles = new Set((this.commands.get(PALETTE_ID)?.keys ?? []).map(normalize));
     this.rows = this.commands
       .list()
