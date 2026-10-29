@@ -14,7 +14,7 @@ import { Shell } from './ui/shell';
 import { tauriBridge } from './ui/tauri';
 import { toast } from './ui/toast';
 
-const FONT_CAP_MS = 800;
+const FONT_CAP_MS = 2500;
 
 function readToken(): string | null {
   const m = /[#&]k=([^&]+)/.exec(location.hash);

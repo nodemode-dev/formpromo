@@ -101,7 +101,12 @@ export function revealApp(): void {
       document.body.classList.add('app-ready');
       if ('__TAURI_INTERNALS__' in window) {
         requestAnimationFrame(() => {
-          void import('@tauri-apps/api/core').then((m) => m.invoke('app_ready')).catch(() => undefined);
+          try {
+            const tauri = (window as unknown as { __TAURI_INTERNALS__?: { invoke?: (cmd: string) => unknown } }).__TAURI_INTERNALS__;
+            void Promise.resolve(tauri?.invoke?.('app_ready')).catch(() => undefined);
+          } catch {
+            return;
+          }
         });
       }
     }),
