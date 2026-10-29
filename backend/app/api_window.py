@@ -10,6 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from . import __version__
 from .agent import agent_config as cfg
 from .agent import consent, session, terminal
+from .agent import workspace as agent_workspace
 from .agent.agents_router import require_window
 from .agent.bus import bus
 from .api import _engine
@@ -58,7 +59,8 @@ async def boot(request: Request) -> dict:
     loop = asyncio.get_running_loop()
     rows = await loop.run_in_executor(None, lambda: (kits.listing(), templates.listing()))
     return {"app": cfg.APP_ID, "version": __version__, "window": session.is_window(request.headers),
-            "roots": {"workspace": str(WORKSPACE), **{k: ROOTS[k] for k in ("kits", "templates_user", "film")}},
+            "roots": {"workspace": str(WORKSPACE), **{k: ROOTS[k] for k in ("kits", "templates_user", "film")},
+                      "data": str(cfg.data_dir()), "data_source": "env" if cfg.env("DATA_DIR") else "platform", "agent": str(agent_workspace.root())},
             "tools": {"ffmpeg": shutil.which("ffmpeg") is not None, "chromium": film.chromium_found(), "terminal": terminal.enabled()},
             "kits": rows[0], "templates": rows[1], "policy": state["policy"], "windows": state["windows"],
             "open": cfg.env("OPEN").strip() or None}
