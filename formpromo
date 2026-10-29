@@ -3,6 +3,42 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 PY="python3"
 if [ -x "$ROOT/backend/venv/bin/python" ]; then PY="$ROOT/backend/venv/bin/python"; fi
 export PYTHONPATH="$ROOT/backend${PYTHONPATH:+:$PYTHONPATH}"
+usage() {
+  cat <<'EOF'
+formpromo, promo films from your own media, style and sourced claims
+
+  ./formpromo                      start the engine and open the window (dev: same)
+  ./formpromo install              engine venv and window packages
+  ./formpromo boot                 engine and window dev servers together (backend and frontend alone too)
+  ./formpromo build-window         build the window into frontend/dist
+  ./formpromo serve                serve the built window from the engine
+  ./formpromo freeze               freeze the engine for the desktop app
+  ./formpromo install-desktop      desktop build tools (Rust, Tauri, PyInstaller)
+  ./formpromo desktop build|dev    build or run the desktop app (./build_app does the whole build)
+  ./formpromo doctor               check what is installed
+  ./formpromo mcp                  the MCP server over stdio, for agents
+  ./formpromo agents sync [--check]  regenerate and mirror the agent skills
+  ./formpromo claude               Claude Code with FormPromo's tools
+  ./formpromo packages [--check]   build the FormVFX panel package
+  ./formpromo paths-check          no fixed home or scratch paths
+  ./formpromo lint-text            the text rules (no emoji, no em dash in Markdown)
+  ./formpromo counts [--check]     lines of code, as the README's Code size table
+  ./formpromo clean [--all]        remove build output (--all: venv and node_modules too)
+  ./formpromo kit|template|build|render|lint|film|music ...   promo commands (./formpromo help-cli lists them)
+EOF
+}
+case "${1:-}" in
+  help|-h|--help) usage; exit 0 ;;
+  help-cli) shift; exec "$PY" -m app.cli --help ;;
+  boot) shift; exec "$ROOT/setup/boot_all" "$@" ;;
+  backend) shift; exec "$ROOT/backend/boot_backend" "$@" ;;
+  frontend) shift; exec "$ROOT/frontend/boot_frontend" "$@" ;;
+  build-window) shift; exec "$ROOT/setup/build_frontend" "$@" ;;
+  freeze) shift; exec "$ROOT/setup/freeze_backend" "$@" ;;
+  lint-text) shift; exec python3 "$ROOT/setup/lint_text.py" "$@" ;;
+  counts) shift; exec python3 "$ROOT/setup/line_counts.py" "$@" ;;
+  clean) shift; exec "$ROOT/setup/clean" "$@" ;;
+esac
 case "${1:-}" in
   ""|dev|--workspace|--workspace=*|--config|--config=*) exec "$PY" -m app.launch "$@" ;;
   install) shift; exec "$ROOT/formpromo_oc_install" "$@" ;;
