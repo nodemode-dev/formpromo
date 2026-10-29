@@ -3,13 +3,15 @@
 
   no emoji or other pictographic characters in any text file
   no em dash in Markdown
-  no sparkle icon names in the window's icon set
+  no sparkle icons in the window's icon set, by name or by shape (a closed outline whose points alternate far and
+  near the centre, at least 1.8 times apart, as a star's do)
 
 pipeline/capture/term.html is exempt: it redraws a terminal transcript, record and status glyphs included, for the
 v1 film captures, and changing them would change those films.
 """
 
 import os
+import re
 import sys
 
 RANGES = [
@@ -36,12 +38,75 @@ SKIP_DIRS = {"node_modules", "dist", "target", "venv", ".venv", ".git", "__pycac
 EXTS = (".md", ".ts", ".css", ".html", ".py", ".rs", ".toml", ".json", ".sh", ".bat", ".txt", ".yml", ".yaml", ".svg", ".js", ".mjs", ".cjs")
 EXEMPT = {"pipeline/capture/term.html"}
 EM_DASH = "—"
-SPARKLES = ("sparkle:", "sparkles:", "'sparkle'", "'sparkles'")
+SPARKLES = ("sparkle:", "sparkles:", "'sparkle'", "'sparkles'", "star:", "stars:", "asterisk:", "magic:", "wand:")
 ICONS = "frontend/src/ui/icons.ts"
+PATH_D = re.compile(r'\b(?:d|points)="([^"]+)"')
+TOKEN = re.compile(r"[MmLlHhVvCcSsQqTtAaZz]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?")
+ARITY = {"m": 2, "l": 2, "t": 2, "h": 1, "v": 1, "q": 4, "s": 4, "c": 6, "a": 7}
 
 
 def pictographic(cp: int) -> bool:
     return cp not in ALLOWED and any(a <= cp <= b for a, b in RANGES)
+
+
+def outlines(d: str):
+    tokens = TOKEN.findall(d)
+    if tokens and tokens[0] not in ARITY and tokens[0].lower() not in ARITY and tokens[0] not in "Zz":
+        tokens = ["M"] + tokens
+    shapes, pts, x, y, sx, sy, cmd, nums = [], [], 0.0, 0.0, 0.0, 0.0, "", []
+    for t in tokens:
+        if t.isalpha():
+            if t in "Zz":
+                x, y = sx, sy
+                shapes.append(pts)
+                pts = []
+                cmd = ""
+            else:
+                cmd = t
+            nums = []
+            continue
+        nums.append(float(t))
+        k = cmd.lower()
+        if not k or len(nums) < ARITY[k]:
+            continue
+        rel = cmd.islower()
+        if k == "h":
+            x = x + nums[0] if rel else nums[0]
+        elif k == "v":
+            y = y + nums[0] if rel else nums[0]
+        else:
+            if k in "qsc":
+                for i in range(0, len(nums) - 2, 2):
+                    pts.append((x + nums[i], y + nums[i + 1]) if rel else (nums[i], nums[i + 1]))
+            ex, ey = nums[-2], nums[-1]
+            x, y = (x + ex, y + ey) if rel else (ex, ey)
+        if k == "m":
+            if pts:
+                shapes.append(pts)
+            pts, sx, sy = [], x, y
+            cmd = "l" if rel else "L"
+        pts.append((x, y))
+        nums = []
+    if pts:
+        shapes.append(pts)
+    return shapes
+
+
+def star_shaped(d: str) -> bool:
+    return any(star_outline(p) for p in outlines(d))
+
+
+def star_outline(pts) -> bool:
+    if len(pts) > 1 and abs(pts[-1][0] - pts[0][0]) < 1e-6 and abs(pts[-1][1] - pts[0][1]) < 1e-6:
+        pts = pts[:-1]
+    if len(pts) < 8 or len(pts) % 2:
+        return False
+    cx = sum(p[0] for p in pts) / len(pts)
+    cy = sum(p[1] for p in pts) / len(pts)
+    r = [((px - cx) ** 2 + (py - cy) ** 2) ** 0.5 for px, py in pts]
+    odd, even = r[0::2], r[1::2]
+    lo, hi = (even, odd) if min(odd) > max(even) else (odd, even) if min(even) > max(odd) else (None, None)
+    return lo is not None and min(lo) > 0 and min(hi) / max(lo) >= 1.8
 
 
 def scan(root: str) -> int:
@@ -68,7 +133,7 @@ def scan(root: str) -> int:
                 if f.endswith(".md") and EM_DASH in line:
                     print(f"{rel}:{n}: em dash in Markdown")
                     hits += 1
-                if rel == ICONS and any(s in line for s in SPARKLES):
+                if rel == ICONS and (any(s in line for s in SPARKLES) or any(star_shaped(d) for d in PATH_D.findall(line))):
                     print(f"{rel}:{n}: sparkle icon")
                     hits += 1
     return hits

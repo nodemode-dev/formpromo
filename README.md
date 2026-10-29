@@ -124,7 +124,7 @@ The MCP server runs over stdio (`./formpromo mcp`) and over HTTP at the engine's
 
 formcompiler (nodemode-ai/formcompiler, `apps/formpromo.json`) builds and publishes FormPromo; this repository never uploads a release itself.
 
-1. Bump the version everywhere it is written (`VERSION`, `backend/app/__init__.py`, `frontend/package.json` and its lock, `frontend/src/version.ts`, `frontend/index.html`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and its lock, the README badge) and add the version's section to `CHANGELOG.md`; the F4 test fails when they disagree.
+1. Bump the version everywhere it is written (`VERSION`, `backend/app/__init__.py`, `frontend/package.json` and its lock, `frontend/src/version.ts`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and its lock, the README badge; `frontend/index.html` takes it from `frontend/package.json` at build time) and add the version's section to `CHANGELOG.md`; the F4 test fails when they disagree.
 2. Commit "Release vX.Y.Z" on main and let `checks.yml` pass on it.
 3. Cut `compile_vX.Y.Z` from that commit and push it. formcompiler waits for a green `checks` run at the branch's commit, runs `install`, `install-desktop` and `desktop build` on macOS, Linux and Windows, builds the panel package with `setup/build_packages.py --out builds/packages`, and drafts the release `formpromo-vX.Y.Z` with the installers, the `.formpkg`, `SHA256SUMS.txt` and this changelog section as its notes.
 4. Publish the draft. The catalogue feed then lists FormPromo in `apps.json` and the panel in the signed `extensions.json`, where FormPortal finds both.
@@ -224,7 +224,8 @@ Overrides, strongest first: `FORMPROMO_<ROOT>` for one root (for example `FORMPR
 | Path | What it is |
 | --- | --- |
 | `.claude/skills/` | `formpromo-harness` (making promos, with the capture, music, timeline and render stages of the film method) and `formpromo-skillset` (changing the code), mirrored to `.agents/skills` |
-| `backend/app/agent/` | The agent stack: request guard, tokens, consent, the MCP server, the stdio relay, client install, terminals, the Claude Code bridge, the agent folder |
+| `backend/app/agent/` | The agent stack: request guard, tokens, consent, the MCP tools, the stdio relay, client install, terminals, the Claude Code bridge, the agent folder |
+| `backend/app/routers/` | Every HTTP route, one module per area: the window's API, jobs, preview, the window session, `files` (the in-window file browser, window only), agents, install, Claude Code, terminals and MCP |
 | `backend/tests/` | The family test layers (F1 to F5, F9), run in CI by `.github/workflows/checks.yml` (with the panel package and the window's build) |
 | `setup/` | `agents.py` (sync, install, status, policy), `mcp_stdio.py`, `doctor.py`, `lib.sh` (shared shell helpers), `boot_all`, `clean`, `build_frontend`, `freeze_backend`, `desktop_build`, `desktop_dev`, `install_desktop` (each with a `.bat` twin), `lint_text.py` (the text rules), `line_counts.py` (the Code size table), `build_packages.py`, `paths_check.py`; `./formpromo help` lists the verbs that run them |
 | `.docs/` | `BRANCHING.md` and `wiki/`, which `.github/workflows/wiki.yml` publishes to the GitHub wiki |
@@ -266,6 +267,10 @@ Lines that are not blank, in files git tracks, by area (`./formpromo counts` pri
 | Film pipeline (v1, Python and HTML) | 71 | 9,984 |
 | Contracts (JSON Schema) | 3 | 681 |
 | Total | 240 | 33,320 |
+
+## Trademarks
+
+FormPromo names other products only to say what it works with or exports to (Claude Code, Codex, Cursor, Chromium, FFmpeg); those names are the trademarks of their owners, and FormPromo is not affiliated with or endorsed by any of them. See `NOTICE.md`.
 
 ## License
 

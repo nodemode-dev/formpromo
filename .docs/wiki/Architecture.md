@@ -18,7 +18,7 @@ Agents reach the engine through the MCP server, over stdio (`./formpromo mcp`) o
 
 - `engine/`: the work itself (kits, templates, resolve, music, beatgrid, bedfit, captions, credits, lint, qa, stage, outputs).
 - `agent/`: the agent substrate (local guard, consent, MCP over HTTP and stdio, client install, terminals, workspace).
-- `api*.py`: the HTTP routes the window uses.
+- `routers/`: every HTTP route, one module per area (the window's API, jobs, preview, the window session, the file browser, agents, install, Claude Code, terminals, MCP), mounted in order by `main.py`.
 - `panel.py`: the panel socket.
 - `cli.py` and `launch.py`: the command line and the launcher.
 

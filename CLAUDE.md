@@ -14,7 +14,7 @@ FormPromo, the Form family's promo app: a Promo Kit (images, video, audio, logos
 
 ## Layout
 
-- `backend/app/` · the engine service: `engine/` (kits, templates, the resolver, ingest, music, staging, and `outputs/` for preview, FormCut, FormVFX and FormEncoder), `agent/` (request guard, consent, MCP over HTTP and stdio, client install, terminals, the agent folder), the `api*.py` routes the window uses, `panel.py` (the FormVFX panel's socket), `cli.py` and `launch.py`.
+- `backend/app/` · the engine service: `engine/` (kits, templates, the resolver, ingest, music, staging, and `outputs/` for preview, FormCut, FormVFX and FormEncoder), `agent/` (request guard, consent, the MCP tools and stdio relay, client install, terminals, the agent folder), `routers/` (every HTTP route: the window's, jobs, preview, the file browser, agents, install, Claude Code, terminals and MCP), `panel.py` (the FormVFX panel's socket), `cli.py` and `launch.py`.
 - `frontend/src/` · the window: `engine/` (client, store, prefs; no DOM), `ui/` (shell, Home, menus and commands, Preferences, dialogs, status bar, themes, icons, the language scaffold in `i18n.ts`), `panels/` (the rail's pages), `styles/` (family tokens in `tokens.css`, one sheet per area).
 - `src-tauri/` · the desktop shell: starts the frozen engine (one folder in `Resources/engine` on macOS through `packaged.rs`, the sidecar elsewhere), the splash and reveal, the traffic lights, native menus and the updater.
 - `setup/` · install, boot, build, freeze, clean and desktop scripts behind the `./formpromo` dispatcher (`./formpromo help`), the text lint, the line counts, `agents.py` and the package builder.
