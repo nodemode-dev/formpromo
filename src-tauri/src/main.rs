@@ -2,6 +2,7 @@
 
 mod packaged;
 mod reveal;
+mod reveal_path;
 mod traffic_lights;
 
 use std::io::{Read, Write};
@@ -163,7 +164,7 @@ fn main() {
                 traffic_lights::place(window);
             }
         })
-        .invoke_handler(tauri::generate_handler![traffic_lights::set_window_title, reveal::app_ready])
+        .invoke_handler(tauri::generate_handler![traffic_lights::set_window_title, reveal::app_ready, reveal_path::reveal_path])
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())

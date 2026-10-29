@@ -8,7 +8,6 @@ import type { Popup } from './popup';
 import type { toast } from './toast';
 
 export interface TauriBridge {
-  pick(): Promise<string[] | null>;
   reveal(path: string): void;
 }
 
