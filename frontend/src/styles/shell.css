@@ -1,7 +1,9 @@
 #app { position: relative; height: 100%; display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); grid-template-rows: var(--top-h) minmax(0, 1fr) var(--dock-h, 0px) var(--strip-h); grid-template-areas: "rail top" "rail pages" "rail dock" "rail strip"; background: var(--bg-1); }
 
 #rail { grid-area: rail; position: relative; z-index: var(--z-rail); display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-2) 0; background: var(--bg-0); border-right: 1px solid var(--line); }
-.has-overlay-titlebar #rail { padding-top: 40px; }
+:root.has-overlay-titlebar { --top-h: 38px; --traffic-w: 78px; }
+.has-overlay-titlebar #rail { padding-top: var(--top-h); }
+.has-overlay-titlebar #topbar { padding-left: calc(var(--traffic-w) - var(--rail-w) + var(--space-2)); }
 .rail-logo { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: var(--space-2); }
 .rail-logo img { display: block; width: 28px; height: 28px; }
 .rail-group { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
