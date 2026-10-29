@@ -353,6 +353,7 @@ export async function openTemplateView(ctx: PanelCtx, opts: ViewOptions): Promis
   });
   const onKey = (e: KeyboardEvent): void => {
     const t = e.target as HTMLElement;
+    if (!scrim.contains(t) && document.querySelector('#overlay-root > .scrim:not(.tv):not([hidden])')) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
