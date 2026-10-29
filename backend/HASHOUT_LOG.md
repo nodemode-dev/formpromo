@@ -2,6 +2,17 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v2.7.0 · the one-folder engine on macOS, `assets/`
+
+- Why: the formvis boot map (Pitfalls, "~13 s cold start") found that a one-file PyInstaller engine unpacks the whole engine into a new temporary folder on every launch, and macOS checks every library again each time. formvis ships a one-folder engine on macOS and starts it by path; its measured start to listening on Linux was 1.1 to 1.2 s one-folder against 3.5 to 3.6 s one-file.
+- `setup/freeze_backend`: on macOS (`uname` Darwin) PyInstaller runs `--onedir`, and the folder is copied with `ditto` (or `cp -RP`) to `src-tauri/engine`, then `src-tauri/engine/formpromo-engine --selfcheck`. With `APPLE_SIGNING_IDENTITY` set it passes `--codesign-identity` and `--osx-entitlements-file src-tauri/entitlements.plist`, so every binary in the folder is signed with the app's entitlements (the entitlements already turn library validation off). Windows and Linux are unchanged: one file, the sidecar in `src-tauri/binaries`. `freeze_backend.bat` is untouched.
+- `src-tauri/tauri.macos.conf.json` (new) is merged over `tauri.conf.json` on macOS by Tauri: `externalBin` becomes empty (a merge patch replaces arrays) and `resources` gains `"engine/": "engine/"`, so the folder lands in `Contents/Resources/engine`. The licence files in `resources` are kept, since objects merge.
+- `src-tauri/src/packaged.rs` (new): `engine_program` returns `resource_dir()/engine/formpromo-engine` on macOS when that file exists, else `None`; `main.rs` then starts it with `shell().command(path)`, and otherwise falls back to `sidecar("formpromo-engine")` as before. The environment, `--announce`, the stdout handshake and the kill on exit are the same for both.
+- `setup/desktop_dev` checks for `src-tauri/engine/formpromo-engine` on macOS before freezing; `setup/clean`, `build_app --clean` and `.gitignore` cover `src-tauri/engine`.
+- Tauri's resource copy does not keep symlinks: a symlink to a file is copied as the file, and a symlink to a folder is dropped. PyInstaller's one-folder output on Linux has 21 symlinked libraries; after the copy they were plain files and the engine's selfcheck still passed. If a later PyInstaller writes a symlinked folder that the engine needs, the copy would drop it, so the selfcheck after `tauri build` is the check to run.
+- `brand/` is now `assets/`, the family's name for the icon sources. `film.py` reads `assets/formpromo_cursor.svg`; the frozen engine carries `assets` instead of `brand`. Older entries below keep the name that was true when they were written.
+- Checked: on Linux, with `uname` shimmed to Darwin, a real `--onedir` freeze (342 MB, selfcheck ok), and the folder copied through Tauri's resource step with this config (`TAURI_CONFIG`) into `target/debug/engine`, where `formpromo-engine --selfcheck` passed; `cargo check --release --locked`. Not run: a macOS build, signing or notarising.
+
 ## v2.6.0 · family structure: setup scripts, dispatcher verbs, CI hygiene, the updater
 
 - Why: the sisters share one shape for scripts, CI and docs (DEV_PLAN section 8, phase 7). FormPromo had its setup scripts but not the family's shared helpers, cleaning, line counts, text lint, help text or wiki.

@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.7.0 · 2026-10-29
+
+- On macOS the engine ships as one folder inside the app and starts by path, so the app no longer unpacks it to a temporary folder at every launch
+- The icon sources moved to `assets/`, and the Windows Store tiles were added to the icon set
+- The window's styles use the Form family's token names throughout; nothing on screen changes
+- A language scaffold like the other Form apps, English only for now
+- The README follows the family's order, with a Desktop section
+
 ## v2.6.0 · 2026-10-29
 
 - The desktop app can update itself from the formpromo-updates feed, offering a new version in a dialog once release signing is set up
