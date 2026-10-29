@@ -14,6 +14,17 @@ export interface DialogSpec {
   body: HTMLElement | string;
   buttons: DialogButton[];
   focus?: string;
+  validate?: () => boolean;
+}
+
+export interface DialogOptions {
+  dismissable?: boolean;
+  role?: 'dialog' | 'alertdialog';
+}
+
+export interface OverlayLayer {
+  release(): void;
+  isTop(): boolean;
 }
 
 export interface FormField {
@@ -31,14 +42,35 @@ export interface FormField {
 
 export type FormResult = Record<string, string | boolean>;
 
-let openCount = 0;
-export const anyDialogOpen = (): boolean => openCount > 0;
+const layers: object[] = [];
+export const anyDialogOpen = (): boolean => layers.length > 0;
+
+export function overlayLayer(): OverlayLayer {
+  const token = {};
+  layers.push(token);
+  return {
+    release: () => {
+      const i = layers.indexOf(token);
+      if (i >= 0) layers.splice(i, 1);
+    },
+    isTop: () => layers[layers.length - 1] === token,
+  };
+}
 
 export function holdOverlay(): () => void {
-  openCount += 1;
-  return () => {
-    openCount = Math.max(0, openCount - 1);
-  };
+  return overlayLayer().release;
+}
+
+function raise(scrim: HTMLElement): void {
+  document.dispatchEvent(new CustomEvent('formpromo:dialog-open'));
+  const root = scrim.parentElement;
+  if (!root) return;
+  for (let n = scrim.nextElementSibling; n; n = n.nextElementSibling) {
+    if (n.classList.contains('scrim') && !(n as HTMLElement).hidden) {
+      root.appendChild(scrim);
+      return;
+    }
+  }
 }
 
 export function trapTab(box: HTMLElement, e: KeyboardEvent): void {
@@ -62,26 +94,33 @@ export class Dialog {
   readonly head: HTMLElement;
   readonly body: HTMLElement;
   readonly foot: HTMLElement;
+  readonly title: HTMLElement;
   private lastFocus: HTMLElement | null = null;
+  private layer: OverlayLayer | null = null;
   onClose: (() => void) | null = null;
 
-  constructor(title: string, width = 440) {
-    this.scrim = el(`<div class="scrim" hidden><div class="dialog" role="dialog" aria-modal="true" tabindex="-1"><div class="dialog-head"><span class="dialog-title"></span><button class="icon-btn" type="button" data-close aria-label="Close" title="Close">${icon('close', 16)}</button></div><div class="dialog-body"></div><div class="dialog-foot"></div></div></div>`);
+  constructor(title: string, width = 440, opts: DialogOptions = {}) {
+    const dismissable = opts.dismissable !== false;
+    const close = dismissable ? `<button class="icon-btn" type="button" data-close aria-label="Close" title="Close">${icon('close', 16)}</button>` : '';
+    this.scrim = el(`<div class="scrim" hidden><div class="dialog" role="${opts.role ?? 'dialog'}" aria-modal="true" tabindex="-1"><div class="dialog-head"><span class="dialog-title"></span>${close}</div><div class="dialog-body"></div><div class="dialog-foot"></div></div></div>`);
     this.box = q(this.scrim, '.dialog');
     this.head = q(this.scrim, '.dialog-head');
+    this.title = q(this.scrim, '.dialog-title');
     this.body = q(this.scrim, '.dialog-body');
     this.foot = q(this.scrim, '.dialog-foot');
     this.box.style.setProperty('--dialog-w', `${width}px`);
-    setText(q(this.scrim, '.dialog-title'), title);
-    q(this.scrim, '[data-close]').addEventListener('click', () => this.close());
-    this.scrim.addEventListener('pointerdown', (e) => {
-      if (e.target === this.scrim) this.close();
-    });
+    setText(this.title, title);
+    if (dismissable) {
+      q(this.scrim, '[data-close]').addEventListener('click', () => this.close());
+      this.scrim.addEventListener('pointerdown', (e) => {
+        if (e.target === this.scrim) this.close();
+      });
+    }
     this.scrim.addEventListener('keydown', (e) => {
       e.stopPropagation();
       if (e.key === 'Escape') {
         e.preventDefault();
-        this.close();
+        if (dismissable) this.close();
       } else if (e.key === 'Tab') trapTab(this.box, e);
     });
     document.getElementById('overlay-root')?.appendChild(this.scrim);
@@ -91,18 +130,24 @@ export class Dialog {
     return !this.scrim.hidden;
   }
 
+  get isTop(): boolean {
+    return !!this.layer?.isTop();
+  }
+
   open(focus?: HTMLElement | null): void {
     if (this.isOpen) return;
     this.lastFocus = document.activeElement as HTMLElement | null;
+    raise(this.scrim);
     this.scrim.hidden = false;
-    openCount += 1;
+    this.layer = overlayLayer();
     (focus ?? this.box).focus({ preventScroll: true });
   }
 
   close(): void {
     if (!this.isOpen) return;
     this.scrim.hidden = true;
-    openCount = Math.max(0, openCount - 1);
+    this.layer?.release();
+    this.layer = null;
     this.onClose?.();
     if (this.scrim.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
     this.lastFocus?.focus?.({ preventScroll: true });
@@ -124,6 +169,7 @@ export class Dialogs {
   private readonly body: HTMLElement;
   private readonly foot: HTMLElement;
   private lastFocus: HTMLElement | null = null;
+  private layer: OverlayLayer | null = null;
   private settle: ((v: string | null) => void) | null = null;
 
   constructor() {
@@ -171,12 +217,16 @@ export class Dialogs {
         const btn = el<HTMLButtonElement>(`<button type="button" class="btn${b.kind === 'primary' ? ' btn-primary' : b.kind === 'danger' ? ' btn-danger' : ''}"></button>`);
         btn.textContent = b.label;
         btn.dataset.value = b.value;
-        btn.addEventListener('click', () => this.finish(b.value));
+        btn.addEventListener('click', () => {
+          if (b.validate && spec.validate && !spec.validate()) return;
+          this.finish(b.value);
+        });
         return btn;
       }),
     );
+    raise(this.scrim);
     this.scrim.hidden = false;
-    openCount += 1;
+    this.layer = overlayLayer();
     const preferred = spec.focus ? this.body.querySelector<HTMLElement>(spec.focus) : this.body.querySelector<HTMLElement>('input, select, textarea');
     (preferred ?? this.foot.querySelector<HTMLElement>('.btn-primary') ?? this.box).focus({ preventScroll: true });
     return new Promise((resolve) => {
@@ -189,7 +239,8 @@ export class Dialogs {
     if (!settle) return;
     this.settle = null;
     this.scrim.hidden = true;
-    openCount = Math.max(0, openCount - 1);
+    this.layer?.release();
+    this.layer = null;
     this.lastFocus?.focus?.({ preventScroll: true });
     settle(value);
   }
@@ -261,9 +312,7 @@ export class Dialogs {
       }
       return out;
     };
-    for (;;) {
-      const v = await this.show({ title: opts.title, width: opts.width, body: wrap, buttons: [{ label: 'Cancel', value: 'cancel' }, { label: opts.ok ?? 'OK', value: 'ok', kind: 'primary' }] });
-      if (v !== 'ok') return null;
+    const check = (): boolean => {
       const result = read();
       let bad = false;
       for (const f of opts.fields) {
@@ -286,8 +335,11 @@ export class Dialogs {
         i?.classList.toggle('is-invalid', invalid);
         if (invalid) bad = true;
       }
-      if (!bad) return result;
-    }
+      if (bad) wrap.querySelector<HTMLElement>('.is-invalid')?.focus({ preventScroll: true });
+      return !bad;
+    };
+    const v = await this.show({ title: opts.title, width: opts.width, body: wrap, validate: check, buttons: [{ label: 'Cancel', value: 'cancel' }, { label: opts.ok ?? 'OK', value: 'ok', kind: 'primary', validate: true }] });
+    return v === 'ok' ? read() : null;
   }
 
   async prompt(opts: { title: string; label: string; value?: string; placeholder?: string; ok?: string; pattern?: RegExp; error?: string }): Promise<string | null> {

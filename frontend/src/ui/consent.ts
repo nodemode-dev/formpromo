@@ -1,40 +1,44 @@
 import type { Store } from '../engine/store';
-import { holdOverlay, trapTab } from './dialogs';
+import { Dialog } from './dialogs';
 import { el, q, setHidden, setText } from './dom';
 import { icon } from './icons';
 
 export function mountConsent(store: Store): void {
-  const scrim = el(`<div class="scrim" hidden><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="consent-title" tabindex="-1">
-<div class="dialog-head"><span class="dialog-title" id="consent-title">An agent wants to use FormPromo</span><span class="badge consent-count" hidden></span></div>
-<div class="dialog-body"><div class="consent-who"><span class="consent-icon">${icon('policyAsk', 20)}</span><div><div class="consent-client"></div><div class="consent-tool muted"></div></div></div><p class="consent-detail"></p><p class="consent-note"></p></div>
-<div class="dialog-foot consent-foot"><button type="button" class="btn" data-act="decline">Decline</button><button type="button" class="btn" data-act="always">Always allow this agent</button><button type="button" class="btn" data-act="session">Allow this agent for the session</button><button type="button" class="btn btn-primary" data-act="once">Allow once</button></div>
-</div></div>`);
-  document.getElementById('overlay-root')?.appendChild(scrim);
-  const count = q(scrim, '.consent-count');
-  const client = q(scrim, '.consent-client');
-  const tool = q(scrim, '.consent-tool');
-  const detail = q(scrim, '.consent-detail');
-  const note = q(scrim, '.consent-note');
-  const sessionBtn = q<HTMLButtonElement>(scrim, '[data-act=session]');
-  const alwaysBtn = q<HTMLButtonElement>(scrim, '[data-act=always]');
+  const d = new Dialog('An agent wants to use FormPromo', 640, { dismissable: false, role: 'alertdialog' });
+  d.title.id = 'consent-title';
+  d.box.setAttribute('aria-labelledby', 'consent-title');
+  const count = el('<span class="badge consent-count" hidden></span>');
+  d.head.appendChild(count);
+  const who = el(`<div class="consent-who"><span class="consent-icon">${icon('policyAsk', 20)}</span><div><div class="consent-client"></div><div class="consent-tool muted"></div></div></div>`);
+  const client = q(who, '.consent-client');
+  const tool = q(who, '.consent-tool');
+  const detail = el('<p class="consent-detail"></p>');
+  const note = el('<p class="consent-note"></p>');
+  d.body.append(who, detail, note);
+  d.foot.classList.add('consent-foot');
   let currentId: number | null = null;
-  let returnFocus: HTMLElement | null = null;
-  let release: (() => void) | null = null;
+  const answer = (act: 'decline' | 'always' | 'session' | 'once'): void => {
+    if (currentId === null) return;
+    void store.answerConsent(currentId, act !== 'decline', act === 'always' ? 'always' : act === 'session');
+  };
+  const declineBtn = d.button('Decline', '', () => answer('decline'));
+  const alwaysBtn = d.button('Always allow this agent', '', () => answer('always'));
+  const sessionBtn = d.button('Allow this agent for the session', '', () => answer('session'));
+  const onceBtn = d.button('Allow once', 'primary', () => answer('once'));
+  declineBtn.dataset.act = 'decline';
+  alwaysBtn.dataset.act = 'always';
+  sessionBtn.dataset.act = 'session';
+  onceBtn.dataset.act = 'once';
 
   const render = (): void => {
     const asks = store.state.asks;
     const ask = asks[0];
     if (!ask) {
       currentId = null;
-      if (!scrim.hidden) {
-        setHidden(scrim, true);
-        release?.();
-        release = null;
-        returnFocus?.focus?.({ preventScroll: true });
-        returnFocus = null;
-      }
+      d.close();
       return;
     }
+    const changed = currentId !== ask.id;
     currentId = ask.id;
     setText(client, ask.client || 'An agent');
     setText(tool, `wants to run ${ask.tool}`);
@@ -44,23 +48,11 @@ export function mountConsent(store: Store): void {
     setText(count, `${asks.length} waiting`);
     setHidden(sessionBtn, !!ask.always_asks);
     setHidden(alwaysBtn, !!ask.always_asks);
-    if (scrim.hidden) {
-      returnFocus = document.activeElement as HTMLElement | null;
-      release = holdOverlay();
-      setHidden(scrim, false);
-      q<HTMLButtonElement>(scrim, '[data-act=decline]').focus({ preventScroll: true });
-    }
+    const wasOpen = d.isOpen;
+    d.open(declineBtn);
+    if (wasOpen && changed) declineBtn.focus({ preventScroll: true });
   };
 
-  scrim.addEventListener('click', (e) => {
-    const act = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;
-    if (!act || currentId === null) return;
-    void store.answerConsent(currentId, act !== 'decline', act === 'always' ? 'always' : act === 'session');
-  });
-  scrim.addEventListener('keydown', (e) => {
-    e.stopPropagation();
-    if (e.key === 'Tab') trapTab(q(scrim, '.dialog'), e);
-  });
   store.events.on('asks', render);
   render();
 }

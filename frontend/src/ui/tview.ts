@@ -1,6 +1,6 @@
 import '../styles/tview.css';
 import type { Aspect, Job, Kit, PreviewResult, Template, TemplateRow } from '../engine/types';
-import { holdOverlay } from './dialogs';
+import { Dialog } from './dialogs';
 import { el, escapeHtml, q, qa, setClass, setDisabled, setStyleVar, setText, setTitle } from './dom';
 import { icon } from './icons';
 import type { PanelCtx } from './panel';
@@ -61,29 +61,28 @@ export async function openTemplateView(ctx: PanelCtx, opts: ViewOptions): Promis
 
   const aspects = tpl.aspects;
   const height = aspects.length <= 3 ? 320 : 248;
-  const lastFocus = document.activeElement as HTMLElement | null;
-  const scrim = el(`<div class="scrim tv">
-<div class="tv-box" role="dialog" aria-modal="true" tabindex="-1">
-<header class="tv-head"><h2 class="tv-name"></h2><button type="button" class="icon-btn tv-close" aria-label="Close" title="Close (Escape)">${icon('close', 16)}</button></header>
-<p class="tv-desc"></p>
-<div class="tv-bar">
+  const d = new Dialog(tpl.name, 1180);
+  const scrim = d.scrim;
+  const box = d.box;
+  scrim.classList.add('tv');
+  d.title.classList.add('tv-name');
+  d.body.append(
+    el('<p class="tv-desc"></p>'),
+    el(`<div class="tv-bar">
 <div class="tv-cuts" role="group" aria-label="Cut"></div>
 <div class="tv-src"></div>
 <span class="tv-spacer"></span>
 <button type="button" class="btn tv-all"><span class="tv-all-text">Play all</span></button>
 <button type="button" class="btn tv-sound" aria-pressed="false"><span class="tv-sound-icon">${icon('mute', 14)}</span><span>Sound</span></button>
-</div>
-<div class="tv-grid" style="--tv-h:${height}px"></div>
-<footer class="tv-foot"><span class="tv-note"></span><button type="button" class="btn tv-dup">${icon('duplicate', 14)}<span>Duplicate</span></button><button type="button" class="btn btn-primary tv-use">Use this template</button></footer>
-</div>
-</div>`);
-  const box = q(scrim, '.tv-box');
+</div>`),
+    el(`<div class="tv-grid" style="--tv-h:${height}px"></div>`),
+  );
+  d.foot.append(el('<span class="tv-note"></span>'), el(`<button type="button" class="btn tv-dup">${icon('duplicate', 14)}<span>Duplicate</span></button>`), el('<button type="button" class="btn btn-primary tv-use">Use this template</button>'));
   const grid = q(scrim, '.tv-grid');
   const cutsEl = q(scrim, '.tv-cuts');
   const allBtn = q<HTMLButtonElement>(scrim, '.tv-all');
   const soundBtn = q<HTMLButtonElement>(scrim, '.tv-sound');
   const note = q(scrim, '.tv-note');
-  setText(q(scrim, '.tv-name'), tpl.name);
   setText(q(scrim, '.tv-desc'), tpl.description ?? '');
   setTitle(q(scrim, '.tv-desc'), tpl.description ?? '');
 
@@ -184,6 +183,7 @@ export async function openTemplateView(ctx: PanelCtx, opts: ViewOptions): Promis
       ic.dataset.i = want;
       ic.innerHTML = icon(want, 14);
     }
+    if (d.isTop && !scrim.contains(document.activeElement)) box.focus({ preventScroll: true });
   }
 
   const show = async (t: Tile, res: PreviewResult, my: number): Promise<void> => {
@@ -324,22 +324,18 @@ export async function openTemplateView(ctx: PanelCtx, opts: ViewOptions): Promis
     syncButtons();
   });
 
-  const release = holdOverlay();
-  const close = (): void => {
+  d.onClose = (): void => {
     if (closed) return;
     closed = true;
     gen += 1;
     if (active) void store.cancelJob(active).catch(() => undefined);
     for (const t of tiles) t.player.dispose();
-    document.removeEventListener('keydown', onKey, true);
     scrim.remove();
-    release();
     closeCurrent = null;
-    lastFocus?.focus?.({ preventScroll: true });
   };
+  const close = (): void => d.close();
   closeCurrent = close;
 
-  q(scrim, '.tv-close').addEventListener('click', close);
   q(scrim, '.tv-use').addEventListener('click', () => {
     close();
     opts.use();
@@ -348,41 +344,21 @@ export async function openTemplateView(ctx: PanelCtx, opts: ViewOptions): Promis
     close();
     opts.duplicate();
   });
-  scrim.addEventListener('pointerdown', (e) => {
-    if (e.target === scrim) close();
-  });
-  const onKey = (e: KeyboardEvent): void => {
-    const t = e.target as HTMLElement;
-    if (!scrim.contains(t) && document.querySelector('#overlay-root > .scrim:not(.tv):not([hidden])')) return;
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation();
-      close();
-    } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && t.tagName !== 'INPUT' && t.tagName !== 'SELECT') {
+  scrim.addEventListener(
+    'keydown',
+    (e) => {
+      const t = e.target as HTMLElement;
+      if (!d.isTop || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || t.tagName === 'INPUT' || t.tagName === 'SELECT') return;
       e.preventDefault();
       e.stopPropagation();
       step(e.key === 'ArrowRight' ? 1 : -1);
-    } else if (e.key === 'Tab') {
-      const list = qa<HTMLElement>(box, 'button:not(:disabled), [tabindex="0"], input:not(:disabled)').filter((n) => n.offsetParent !== null);
-      if (!list.length) return;
-      const first = list[0];
-      const last = list[list.length - 1];
-      const at = document.activeElement;
-      if (!box.contains(at) || (e.shiftKey && (at === first || at === box))) {
-        e.preventDefault();
-        (e.shiftKey ? last : first).focus();
-      } else if (!e.shiftKey && at === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    }
-  };
-  document.addEventListener('keydown', onKey, true);
+    },
+    true,
+  );
 
   paintNote();
   paintCuts();
   syncButtons();
-  document.getElementById('overlay-root')?.appendChild(scrim);
-  (tiles[0] ? q(tiles[0].root, '.pl') : box).focus({ preventScroll: true });
+  d.open(tiles[0] ? q(tiles[0].root, '.pl') : box);
   startAll();
 }

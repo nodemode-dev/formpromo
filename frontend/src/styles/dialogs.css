@@ -1,0 +1,6 @@
+.scrim { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg-scrim); z-index: var(--z-modal); }
+.dialog { display: flex; flex-direction: column; width: min(var(--dialog-w, 440px), calc(100vw - 32px)); max-height: calc(100vh - 64px); border: 1px solid var(--border-light); border-radius: var(--radius-xl); background: var(--bg-node); box-shadow: var(--shadow-window); }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 var(--space-2) 0 var(--space-4); border-bottom: 1px solid var(--border-color); }
+.dialog-title { font-size: var(--fs-14); font-weight: 600; }
+.dialog-body { display: grid; gap: var(--space-3); min-height: 0; padding: var(--space-4); overflow-y: auto; color: var(--text-secondary); font-size: var(--fs-12); line-height: 1.5; }
+.dialog-foot { display: flex; justify-content: flex-end; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-color); }

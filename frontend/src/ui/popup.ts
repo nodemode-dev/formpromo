@@ -17,6 +17,7 @@ export class Popup {
   private rows: HTMLButtonElement[] = [];
   private focusIndex = -1;
   private anchor: HTMLElement | null = null;
+  private pressedAnchor: HTMLElement | null = null;
   onClose: (() => void) | null = null;
 
   constructor() {
@@ -27,15 +28,33 @@ export class Popup {
     document.addEventListener(
       'pointerdown',
       (e) => {
+        this.pressedAnchor = null;
         if (this.panel.hidden) return;
         const t = e.target as Node;
-        if (this.panel.contains(t) || this.anchor?.contains(t)) return;
+        if (this.anchor?.contains(t)) {
+          this.pressedAnchor = this.anchor;
+          return;
+        }
+        if (this.panel.contains(t)) return;
+        this.close();
+      },
+      true,
+    );
+    document.addEventListener(
+      'click',
+      (e) => {
+        const pressed = this.pressedAnchor;
+        this.pressedAnchor = null;
+        if (!pressed || !pressed.contains(e.target as Node)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
         this.close();
       },
       true,
     );
     window.addEventListener('blur', () => this.close());
     window.addEventListener('resize', () => this.close());
+    document.addEventListener('formpromo:dialog-open', () => this.close());
   }
 
   get isOpen(): boolean {
@@ -94,7 +113,10 @@ export class Popup {
     if (!enabled.length) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      this.focusIndex = (this.focusIndex + (e.key === 'ArrowDown' ? 1 : -1) + enabled.length) % enabled.length;
+      const at = enabled.indexOf(document.activeElement as HTMLButtonElement);
+      const from = at >= 0 ? at : this.focusIndex;
+      const down = e.key === 'ArrowDown';
+      this.focusIndex = from < 0 ? (down ? 0 : enabled.length - 1) : (from + (down ? 1 : -1) + enabled.length) % enabled.length;
       enabled[this.focusIndex].focus();
     } else if (e.key === 'Escape') {
       e.preventDefault();
