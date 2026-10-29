@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.2.0 · 2026-10-29
+
+- A title bar across the top, as in the other Form apps: the open template (or kit) at the left with a dot while it has unsaved changes, "formpromo" in the middle, and the light or dark switch, Terminal and Settings at the right; on macOS it lines up with the window buttons
+- The window title reads "name - formpromo" and reaches the desktop window
+- A 28 px status bar across the bottom: the engine's version and connection, the machine's memory (amber above 85 percent), the running job's message, and a Working indicator that opens the list of running jobs with Stop; quick jobs never flash it
+- The engine reports the machine's memory in its health reply
+- The top bar's job pill and the rail's Settings, Terminal and connection dot moved into the title and status bars
+
 ## v2.1.0 · 2026-10-29
 
 - The window uses the Form family's colours and type: Studio Dark surfaces by default, the family's status colours and system font stacks, with FormPromo's pink accent kept

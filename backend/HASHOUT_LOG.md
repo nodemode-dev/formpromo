@@ -2,6 +2,13 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v2.2.0 · memory in the health reply
+
+- Why: the family status bar (formvis map D1) shows "Memory {used} of {total} GB" and turns it amber above 85 percent. The window had no way to know, and `performance.memory` is Chromium-only, so it would be blank in the macOS webview.
+- `app/sysmem.py`, standard library only, so no new dependency or licence row: Linux reads `/proc/meminfo` (total less `MemAvailable`); macOS runs `sysctl -n hw.memsize` and `vm_stat` and counts active, wired and compressed pages, the same sum the system's own memory pressure view calls used; Windows calls `GlobalMemoryStatusEx` through `ctypes`. Any failure gives `null`, never an error. The value is cached for 2 s, so the window's 5 s poll and the launcher's health checks cost one reading at most.
+- `GET /api/health` gains `"memory": {"used": bytes, "total": bytes}` or `null`. The other fields are unchanged, so `discovery.py`, the outputs' health probes and the tests read it as before.
+- Checked here on Linux: `{'used': 747040768, 'total': 8417533952}`. The macOS and Windows branches were not run in this container.
+
 ## build_app in the root folder
 
 - Asked for by the owner: "it needs to have the actual build_app shebang in the main root folder like the other form family apps do". `build_app` (bash, macOS and Linux) and `build_app.bat` (Windows) follow formvfx's and formskills' scripts: the same flags (`--no-install`, `--install`, `--open`, `--clean`, `--bundles`), the same log (`build_app.log`, gitignored), Rust installed with rustup when missing, the Linux WebKit packages named per distribution, a retry after a failed Rust compile, a disk image and a copy into Applications on macOS, and a .deb by default on Linux. FormPromo's own steps sit in the middle: `formpromo_oc_install`, `setup/install_desktop`, `setup/build_frontend`, `setup/freeze_backend`, then `tauri build`. Python 3.11 is the floor because `setup/doctor.py` says so; ffmpeg and Claude Code are noted, not required.
