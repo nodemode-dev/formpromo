@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.4.0 · 2026-10-29
+
+- Menus like the other Form apps: File, Edit, View and Help in the title bar, and on macOS the same menus in the menu bar with About, Settings (Cmd+,), Hide and Quit, plus a Window menu
+- View lists the eight pages with their Alt+1 to 8 keys and ticks the one on screen, the terminal, and Light Theme
+- On macOS the Edit menu's Undo, Redo, Cut, Copy, Paste and Select All work in every text field
+- Menus in Window keeps the menus in the title bar on macOS from the next start (View menu and Settings)
+- Every shortcut runs through one list of commands; F1 opens Help
+
 ## v2.3.0 · 2026-10-29
 
 - A Home screen like the other Form apps: Start with a greeting, "Make a promo film" with New kit and Open a kit, your recent kits with their pictures, templates with their posters, and six film-format tiles that open the matching templates; plus Kits, Templates and Outputs pages with filter, sort and grid or list view
