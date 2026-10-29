@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.5.0 · 2026-10-29
+
+- Preferences like the other Form apps (Ctrl or Cmd comma, the gear, or Edit > Preferences): a side rail of sections, each a card you can fold, following the section in view
+- General: startup choices (Home at launch, the Templates page, reopening the last kit and template), the licence and role new files take, where your workspace, kits, templates, engine data and agent folder are, and Reset All Preferences
+- Interface: the 28 themes as chips, the accent with a custom colour, its strength, Reduce motion, and on macOS Menus in the window
+- Workspace: the terminal's open state and height, and forgetting the remembered kit and template
+- Plugins: the outside-agent policy and remembered agents, and whether FormCut, FormVFX and FormEncoder are running or installed
+- Preferences are kept in one checked store, carried over from the old one on first start
+
 ## v2.4.0 · 2026-10-29
 
 - Menus like the other Form apps: File, Edit, View and Help in the title bar, and on macOS the same menus in the menu bar with About, Settings (Cmd+,), Hide and Quit, plus a Window menu

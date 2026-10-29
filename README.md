@@ -4,7 +4,7 @@
 
 # FormPromo
 
-![version](https://img.shields.io/badge/version-v2.4.0-f97316) ![license](https://img.shields.io/badge/license-GPL--3.0-3A7BFF)
+![version](https://img.shields.io/badge/version-v2.5.0-f97316) ![license](https://img.shields.io/badge/license-GPL--3.0-3A7BFF)
 
 FormPromo is the Form family's promo app: a kit of your images, video, music, style and claims, one of 76 templates, a preview, and a real FormCut or FormVFX project, a rendered film or a FormEncoder delivery at the end, in a desktop window, from the command line, from an agent over MCP, or from a panel inside FormVFX. The repo also keeps the pipeline that made the formvis promo films (2:19, 67 s, 26 s, music-synced, 1080p and 4K), the method the templates grew from. Every shot is the real app, recorded frame by frame in headless Chromium; the edit is a deterministic HTML timeline rendered frame by frame; the music decides every cut.
 

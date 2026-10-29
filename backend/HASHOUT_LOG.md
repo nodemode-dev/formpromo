@@ -2,6 +2,12 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v2.5.0 · the data and agent folders in the boot reply
+
+- Why: Preferences > General > Settings Storage shows where things live (the family's Settings Location group), and the window had only the workspace roots.
+- `GET /api/boot` `roots` gains `data` (`agent_config.data_dir()`), `data_source` (`env` when `FORMPROMO_DATA_DIR` is set, else `platform`) and `agent` (`agent/workspace.root()`, which honours `FORMPROMO_AGENT_DIR`). The other fields are unchanged.
+- Checked: the 75 backend tests pass.
+
 ## v2.3.0 · a cover and a time on each kit row
 
 - Why: the window's Home lists kits as cards, most recent first, like the sisters' project lists; a row had no picture and no time.
