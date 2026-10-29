@@ -7,6 +7,7 @@ import { mountConsent } from './ui/consent';
 import { Dialogs } from './ui/dialogs';
 import { revealApp } from './ui/dom';
 import { guardWindowDrops } from './ui/dropzone';
+import { startLanguage, startPageTranslator } from './ui/i18n';
 import { icon } from './ui/icons';
 import type { PanelCtx } from './ui/panel';
 import { Popup } from './ui/popup';
@@ -131,4 +132,7 @@ async function start(): Promise<void> {
   revealApp();
 }
 
-void start();
+void startLanguage().finally(() => {
+  void start();
+  startPageTranslator();
+});
