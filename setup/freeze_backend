@@ -3,10 +3,16 @@ set -e
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 say() { printf '[formpromo] %s\n' "$*"; }
 die() { printf '[formpromo] error: %s\n' "$*" >&2; exit 1; }
+MODE="--onefile"
 case "$(uname -s 2>/dev/null)" in
   MINGW*|MSYS*|CYGWIN*) SEP=";"; EXT=".exe" ;;
+  Darwin) SEP=":"; EXT=""; MODE="--onedir" ;;
   *) SEP=":"; EXT="" ;;
 esac
+SIGN=()
+if [ "$MODE" = "--onedir" ] && [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
+  SIGN=(--codesign-identity "$APPLE_SIGNING_IDENTITY" --osx-entitlements-file "$ROOT/src-tauri/entitlements.plist")
+fi
 [ -f "$ROOT/backend/venv/bin/activate" ] || die "engine venv missing, run ./formpromo_oc_install"
 # shellcheck disable=SC1091
 source "$ROOT/backend/venv/bin/activate"
@@ -42,15 +48,23 @@ DATA=(
   --add-data "$ROOT/brand${SEP}brand"
 )
 [ -d "$ROOT/examples/formpromo-sample" ] && DATA+=(--add-data "$ROOT/examples/formpromo-sample${SEP}examples/formpromo-sample")
-pyinstaller --noconfirm --clean --onefile --name formpromo-engine \
+pyinstaller --noconfirm --clean "$MODE" --name formpromo-engine \
   --distpath dist-engine --workpath build/pyinstaller --specpath build/pyinstaller \
-  "${DATA[@]}" \
+  "${DATA[@]}" ${SIGN[@]+"${SIGN[@]}"} \
   --collect-submodules app --collect-submodules uvicorn --collect-submodules websockets \
   --collect-submodules jsonschema --collect-data jsonschema --collect-data jsonschema_specifications \
   --collect-all playwright --collect-submodules numpy --collect-submodules PIL \
   --hidden-import python_multipart --hidden-import multipart \
   --hidden-import filecmp --hidden-import bisect --hidden-import csv --hidden-import wave --hidden-import glob --hidden-import math --hidden-import multiprocessing \
   "$ROOT/backend/formpromo_engine.py"
+if [ "$MODE" = "--onedir" ]; then
+  folder="$ROOT/src-tauri/engine"
+  rm -rf "$folder"
+  if command -v ditto >/dev/null 2>&1; then ditto dist-engine/formpromo-engine "$folder"; else cp -RP dist-engine/formpromo-engine "$folder"; fi
+  "$folder/formpromo-engine" --selfcheck
+  say "one-folder engine ready: $folder (shipped as Resources/engine by tauri.macos.conf.json)"
+  exit 0
+fi
 mkdir -p "$ROOT/src-tauri/binaries"
 out="$ROOT/src-tauri/binaries/formpromo-engine-${TRIPLE}${EXT}"
 rm -f "$out"

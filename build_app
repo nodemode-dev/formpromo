@@ -95,7 +95,7 @@ setup/install_desktop
 if [ "$clean" = 1 ]; then
   step "cleaning earlier builds"
   ( cd src-tauri && cargo clean )
-  rm -rf frontend/dist backend/build/pyinstaller backend/dist-engine
+  rm -rf frontend/dist backend/build/pyinstaller backend/dist-engine src-tauri/engine
   for f in src-tauri/binaries/formpromo-engine-*; do
     [ -e "$f" ] && rm -f "$f"
   done
@@ -103,7 +103,7 @@ fi
 
 step "building the interface"
 setup/build_frontend
-step "freezing the engine into the app's sidecar"
+step "freezing the engine (one folder on macOS, the app's sidecar elsewhere)"
 setup/freeze_backend
 
 tauri_args=(build)

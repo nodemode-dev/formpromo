@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod packaged;
 mod reveal;
 mod traffic_lights;
 
@@ -179,10 +180,11 @@ fn main() {
             }
 
             let token = launch_token();
-            let mut sidecar = app
-                .shell()
-                .sidecar("formpromo-engine")
-                .expect("sidecar binary is bundled")
+            let engine = match packaged::engine_program(&handle) {
+                Some(program) => app.shell().command(program),
+                None => app.shell().sidecar(packaged::ENGINE).expect("sidecar binary is bundled"),
+            };
+            let mut sidecar = engine
                 .args(["--announce"])
                 .env("FORMPROMO_PORT", "0")
                 .env("FORMPROMO_LAUNCH_TOKEN", &token)
