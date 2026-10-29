@@ -37,7 +37,7 @@
 .kt-dz-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); height: 32px; }
 .kt-dz-copy { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .kt-dz-icon { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: var(--r); background: var(--bg-3); color: var(--accent); }
-.kt-dz-title { color: var(--text); font-size: var(--fs-13); font-weight: 600; white-space: nowrap; }
+.kt-dz-title { min-width: 0; overflow: hidden; color: var(--text); font-size: var(--fs-13); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .kt-dz-hint { color: var(--text-3); font-size: var(--fs-11); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kt-dz-hint.is-error { color: var(--danger); }
 .kt-dz-btns { display: flex; gap: var(--space-2); flex: none; }
@@ -118,6 +118,8 @@
 .kd-title { color: var(--text); font-size: var(--fs-13); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kd-media { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-md); background: var(--bg-0); overflow: hidden; }
 .kd-img, .kd-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--film-void); }
+.kd-img { transition: opacity var(--t-fast); }
+.kd-img.is-loading { opacity: 0; }
 .kd-audio { position: absolute; left: var(--space-2); right: var(--space-2); bottom: var(--space-2); width: calc(100% - 16px); }
 .kd-icon { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-disabled); }
 .kd-meta { display: grid; gap: var(--space-1); margin: 0; }

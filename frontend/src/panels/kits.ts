@@ -3,7 +3,7 @@ import { RpcFailure } from '../engine/client';
 import { LICENCE_PRESETS } from '../engine/catalog';
 import type { State } from '../engine/store';
 import { ASPECTS, type Asset, type AssetKind, type ChartData, type Claim, type Evidence, type Kit, type KitCheck, type MotionProfile, type SafePreset, type Target, type Track } from '../engine/types';
-import { el, escapeHtml, patchList, q, qa, setAttr, setClass, setDisabled, setHidden, setHtml, setText, setTitle, setValue, syncOptions } from '../ui/dom';
+import { el, escapeHtml, patchList, q, qa, setAttr, setClass, setDisabled, setHidden, setHtml, setText, setTitle, setValue, swapMedia, syncOptions } from '../ui/dom';
 import { attachDropzone, filePicker, type DroppedFile } from '../ui/dropzone';
 import type { PanelDescriptor } from '../ui/panel';
 import { meter, type Meter } from '../ui/widgets';
@@ -277,6 +277,7 @@ const descriptor: PanelDescriptor = {
     const drawer = q(root, '.kt-drawer');
     const kdTitle = q(drawer, '.kd-title');
     const kdImg = q<HTMLImageElement>(drawer, '.kd-img');
+    let kdImgGen = 0;
     const kdVideo = q<HTMLVideoElement>(drawer, '.kd-video');
     const kdAudio = q<HTMLAudioElement>(drawer, '.kd-audio');
     const kdIcon = q(drawer, '.kd-icon');
@@ -830,7 +831,15 @@ const descriptor: PanelDescriptor = {
         }
         if (isAudio) kdAudio.src = file;
         else kdAudio.removeAttribute('src');
-        if (isImage) kdImg.src = a.kind === 'image' || a.kind === 'logo' ? file || thumb : thumb;
+        const imgSrc = isImage ? (a.kind === 'image' || a.kind === 'logo' ? file || thumb : thumb) : '';
+        if (isImage && kdImg.getAttribute('src') !== imgSrc) {
+          const token = ++kdImgGen;
+          setClass(kdImg, 'is-loading', true);
+          const shown = (): void => {
+            if (token === kdImgGen) setClass(kdImg, 'is-loading', false);
+          };
+          void swapMedia(kdImg, imgSrc).then(shown, shown);
+        }
         hintsDirty = false;
         capErr = '';
       }
