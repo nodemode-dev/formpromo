@@ -318,8 +318,11 @@ def listing() -> list[dict]:
                 kit = jsonfile.read(f)
             except EngineError:
                 continue
+            assets = kit.get("assets", [])
+            cover = next((a.get("id") for kind in ("image", "logo") for a in assets if a.get("kind") == kind and a.get("id")), None)
             rows.append({"id": kit.get("id", f.parent.name), "name": kit.get("name", ""), "product": (kit.get("info") or {}).get("product", {}).get("name", ""),
-                         "assets": len(kit.get("assets", [])), "claims": len((kit.get("info") or {}).get("claims", [])), "path": str(f.parent)})
+                         "assets": len(assets), "claims": len((kit.get("info") or {}).get("claims", [])), "path": str(f.parent),
+                         "cover": cover, "updated": f.stat().st_mtime})
     return rows
 
 
