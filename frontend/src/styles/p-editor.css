@@ -34,7 +34,7 @@
 .ed-scene:hover .ed-scene-ops, .ed-scene.is-selected .ed-scene-ops, .ed-scene:focus-within .ed-scene-ops { visibility: visible; }
 .ed-scene-ops .icon-btn { width: var(--ctl-sm); height: var(--ctl-sm); }
 .ed-centre { grid-area: centre; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.ed-preview { display: flex; flex: 1 1 360px; flex-direction: column; min-height: 0; padding: var(--space-3) var(--space-4) 0; }
+.ed-preview { display: flex; flex: 1 1 360px; flex-direction: column; min-height: 0; overflow: hidden; padding: var(--space-3) var(--space-4) 0; }
 .ed-preview-head { display: flex; align-items: center; gap: var(--space-3); flex: none; height: 36px; }
 .ed-cut-select { width: 150px; }
 .ed-preview-state { min-width: 96px; color: var(--text-muted); font-size: var(--fs-11); }
