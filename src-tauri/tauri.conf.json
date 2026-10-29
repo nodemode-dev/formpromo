@@ -51,5 +51,11 @@
       { "ext": ["fptemplate"], "name": "FormPromo Template", "description": "FormPromo template", "role": "Editor", "mimeType": "application/x-formpromo-template" }
     ],
     "createUpdaterArtifacts": false
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "endpoints": ["https://github.com/nodemode-ai/formcompiler/releases/download/formpromo-updates/latest.json"]
+    }
   }
 }

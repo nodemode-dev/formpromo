@@ -14,6 +14,7 @@ use tauri::{Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
 use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 use tauri_plugin_shell::ShellExt;
+use tauri_plugin_updater::UpdaterExt;
 
 struct Backend(Mutex<Option<CommandChild>>);
 
@@ -106,6 +107,34 @@ fn open_main(handle: &tauri::AppHandle, url: tauri::Url) {
     }
 }
 
+fn check_for_updates(handle: tauri::AppHandle) {
+    let configured = handle
+        .config()
+        .plugins
+        .0
+        .get("updater")
+        .and_then(|updater| updater.get("pubkey"))
+        .and_then(|key| key.as_str())
+        .map_or(false, |key| !key.is_empty());
+    if !configured {
+        return;
+    }
+    tauri::async_runtime::spawn(async move {
+        let Ok(updater) = handle.updater() else { return };
+        let Ok(Some(update)) = updater.check().await else { return };
+        let install = handle
+            .dialog()
+            .message(format!("formpromo {} is available. Install it and restart?", update.version))
+            .title("Update available")
+            .buttons(MessageDialogButtons::OkCancel)
+            .blocking_show();
+        if install && update.download_and_install(|_, _| {}, || {}).await.is_ok() {
+            kill_backend(&handle);
+            handle.restart();
+        }
+    });
+}
+
 fn fail_start(handle: &tauri::AppHandle) {
     close_splash(handle);
     handle
@@ -136,6 +165,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![traffic_lights::set_window_title, reveal::app_ready])
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Backend(Mutex::new(None)))
         .setup(|app| {
             let handle = app.handle().clone();
@@ -204,6 +234,7 @@ fn main() {
                     started.store(true, Ordering::SeqCst);
                     let url: tauri::Url = format!("http://127.0.0.1:{port}/#k={token}").parse().expect("loopback url");
                     open_main(&handle, url);
+                    check_for_updates(handle.clone());
                 }
             });
             Ok(())
