@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.0.9 · 2026-10-29
+
+- No scrollbar is drawn anywhere in the window, as in the other Form apps; everything still scrolls
+- The template editor's scene rows no longer shift their text when the pointer moves over them
+- The preview's shot and claim lists update in place after a build instead of being rebuilt
+- Picking another asset in the kit drawer fades the old picture out and shows the new one once it is ready, instead of leaving the old one up
+- The drop zone's title no longer runs under its buttons in a narrow window
+- Tab stays inside dialogs and the agent consent prompt, and app shortcuts stay off while the prompt is open
+- The template viewer has the same head and foot as every other dialog, and a dialog opened over it keeps Escape
+- The splash uses the Form family's colours, the window shows itself without waiting on a script chunk, and fonts get the family's 2.5 s
+- On macOS the top bar is 38 px like the title row and clears the window buttons
+
 ## v2.0.8 · 2026-10-28
 
 - 76 built-in templates: 37 new ones in wave 5, each shaped by a recipe from the form-motiongraphic, intro-ai-skillset or ui-ux-icons-skills skills, in 16:9, 9:16 and 1:1 (and 4:5 where it suits), with FormCut and FormVFX output
