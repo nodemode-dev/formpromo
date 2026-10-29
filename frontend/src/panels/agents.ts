@@ -47,33 +47,36 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
 <div class="ag-client-main">
 <span class="ag-client-icon">${icon(c.id, 18)}</span>
 <span class="ag-client-name">${escapeHtml(c.name)}</span>
-<span class="chip" data-b="bin">Checking</span>
-<span class="chip" data-b="mcp">MCP</span>
-<span class="chip" data-b="skill">Skill</span>
-<span class="ag-spacer"></span>
-<button type="button" class="btn btn-sm" data-act="dry" aria-expanded="false">What will change</button>
-<button type="button" class="btn btn-sm btn-primary" data-act="install">Install</button>
+<span class="ag-client-chips"><span class="chip" data-b="bin">Checking</span><span class="chip" data-b="mcp">MCP</span><span class="chip" data-b="skill">Skill</span></span>
+<span class="ag-client-acts"><button type="button" class="btn btn-sm" data-act="dry" aria-expanded="false">What will change</button><button type="button" class="btn btn-sm btn-primary" data-act="install">Install</button></span>
 </div>
 <div class="ag-said" hidden><pre class="ag-said-text mono"></pre></div>
 </div>`).join('');
 
   const root = el(`<div class="ag-wrap">
-<section class="card ag-sec">
+<section class="card ag-sec ag-sec-policy">
 <header class="ag-head"><span class="ag-head-icon">${icon('policyAsk', 16)}</span><h2>Policy</h2></header>
 <div class="ag-policy"><div class="ag-seg"></div><p class="ag-policy-text"></p></div>
 <p class="ag-note"></p>
 </section>
-<section class="card ag-sec">
+<section class="card ag-sec ag-sec-clients">
 <header class="ag-head"><span class="ag-head-icon">${icon('agents', 16)}</span><h2>Clients</h2></header>
+<div class="ag-body">
 <div class="ag-clients">${clientRows}</div>
+<div class="ag-kvs">
 <div class="ag-kv"><span class="ag-k">MCP command</span><code class="ag-v mono" data-v="mcp"></code><button type="button" class="icon-btn" data-copy="mcp" title="Copy the command" aria-label="Copy the command">${icon('copy', 14)}</button></div>
 <div class="ag-kv"><span class="ag-k">MCP over HTTP</span><code class="ag-v mono" data-v="http"></code><button type="button" class="icon-btn" data-copy="http" title="Copy the URL" aria-label="Copy the URL">${icon('copy', 14)}</button></div>
 <div class="ag-kv"><span class="ag-k">Agent folder</span><code class="ag-v mono" data-v="folder"></code><button type="button" class="icon-btn" data-copy="folder" title="Copy the path" aria-label="Copy the path">${icon('copy', 14)}</button></div>
+</div>
+</div>
 </section>
-<section class="card ag-sec">
-<header class="ag-head"><span class="ag-head-icon">${icon('lock', 16)}</span><h2>Approved and remembered</h2><span class="ag-spacer"></span><span class="muted ag-windows"></span><button type="button" class="btn btn-sm" data-act="forget">Forget all</button></header>
+<section class="card ag-sec ag-sec-approved">
+<header class="ag-head"><span class="ag-head-icon">${icon('lock', 16)}</span><h2>Approved and remembered</h2></header>
+<div class="ag-body">
 <div class="ag-approved"><span class="ag-group-label">This session</span><div class="ag-chips" data-g="session"></div></div>
 <div class="ag-approved"><span class="ag-group-label">Remembered</span><div class="ag-chips" data-g="remembered"></div></div>
+</div>
+<footer class="ag-foot"><span class="muted ag-windows"></span><button type="button" class="btn btn-sm" data-act="forget">Forget all</button></footer>
 </section>
 <section class="card ag-sec ag-sec-feed">
 <header class="ag-head"><span class="ag-head-icon">${icon('sessionLog', 16)}</span><h2>Activity</h2><span class="ag-spacer"></span><span class="muted ag-feed-count"></span></header>

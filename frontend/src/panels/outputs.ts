@@ -135,12 +135,13 @@ function rowHtml(s: Spec): string {
   const sheet = s.name === 'formcut' || s.name === 'formvfx' ? '<button type="button" class="btn" data-act="sheet" title="Render six frames of the project in the app and show them as one picture">Contact sheet</button>' : '';
   return `<article class="card out-row" data-out="${s.name}">
 <header class="out-head">
-<span class="out-icon">${icon(s.name, 20)}</span>
-<div class="out-title"><h2 class="out-name">${escapeHtml(s.label)}</h2><p class="out-makes">${escapeHtml(s.makes)}</p></div>
+<span class="out-icon">${icon(s.name, 18)}</span>
+<div class="out-title"><h2 class="out-name" title="${escapeHtml(`${s.label}: ${s.makes}`)}">${escapeHtml(s.label)}</h2><p class="out-meta"></p></div>
 <span class="chip out-chip">Checking</span>
 </header>
-<div class="out-status"><p class="out-meta"></p><p class="out-fix mono"></p></div>
+<p class="out-fix"></p>
 <div class="out-opts">${optsHtml(s.name)}</div>
+<div class="out-foot">
 <div class="out-actions">
 <button type="button" class="btn btn-primary" data-act="export">${escapeHtml(s.action)}</button>
 ${sheet}
@@ -148,13 +149,14 @@ ${sheet}
 <div class="out-last" hidden>
 <span class="out-last-text mono"></span><span class="out-last-when muted"></span>
 <button type="button" class="btn btn-sm" data-act="view" hidden>View</button>
-<a class="btn btn-sm" data-act="download" hidden>${icon('download', 14)}<span>Download</span></a>
+<a class="btn btn-sm" data-act="download" title="Download" aria-label="Download" hidden>${icon('download', 14)}<span class="out-dl-text">Download</span></a>
 <button type="button" class="icon-btn" data-act="copy" title="Copy the path" aria-label="Copy the path">${icon('copy', 16)}</button>
 <button type="button" class="icon-btn" data-act="reveal" title="Show in the folder" aria-label="Show in the folder" hidden>${icon('folderOpen', 16)}</button>
 </div>
 </div>
 <div class="out-progress"></div>
-<div class="out-msg" role="status" aria-live="polite" tabindex="-1"></div>
+<div class="out-msg-slot"><div class="out-msg" role="status" aria-live="polite" tabindex="-1"></div></div>
+</div>
 </article>`;
 }
 
@@ -165,8 +167,8 @@ function field(label: string, control: string, cls = ''): string {
 function optsHtml(name: OutName): string {
   const path = (key: string, ph: string, cls = 'out-f-wide'): string => field('Output', `<input class="input mono" type="text" data-opt="${key}" spellcheck="false" autocomplete="off" placeholder="${escapeHtml(ph)}">`, cls);
   if (name === 'film') {
-    return `${field('Motion blur, 1 to 8', '<div data-slot="blur"></div>', 'out-f-half')}
-${field('Sound design', '<div class="out-switch" data-slot="sfx"></div>')}
+    return `${field('Motion blur, 1 to 8', '<div data-slot="blur"></div>', 'out-f-blur')}
+${field('Sound design', '<div class="out-switch" data-slot="sfx"></div>', 'out-f-sfx')}
 ${path('out', "A file or folder; default is the kit's builds folder", 'out-f-half')}
 ${field('Only these frames', '<input class="input mono" type="text" data-opt="frames" spellcheck="false" autocomplete="off" placeholder="0, 120, 600: stills, no video">', 'out-f-half')}`;
   }
@@ -174,8 +176,8 @@ ${field('Only these frames', '<input class="input mono" type="text" data-opt="fr
   if (name === 'formvfx') return path('out', "A .fvxproj file or folder; default is the kit's builds folder");
   const aspects = ASPECTS.map((a) => `<label class="out-aspect" data-aspect="${a}"><input type="checkbox" value="${a}"><span class="out-aspect-name">${escapeHtml(ASPECT_TEXT[a] ?? a)}</span><input class="input mono" type="text" data-preset="${a}" spellcheck="false" autocomplete="off" list="out-presets" placeholder="${escapeHtml(PRESETS[a] ?? 'FormEncoder preset id')}" aria-label="Preset for ${escapeHtml(a)}"></label>`).join('');
   return `<div class="field out-f-wide"><label>Aspects and presets</label><div class="out-aspects">${aspects}</div></div>
-${path('out', "A folder; default is the kit's builds/deliver folder")}
-${field('Wait at most, seconds', '<input class="input tabular" type="text" inputmode="numeric" data-opt="timeout">')}
+${path('out', "A folder; default is the kit's builds/deliver folder", 'out-f-out')}
+${field('Wait at most, seconds', '<input class="input tabular" type="text" inputmode="numeric" data-opt="timeout">', 'out-f-timeout')}
 <datalist id="out-presets">${Object.values(PRESETS).map((p) => `<option data-key="${p}" value="${p}"></option>`).join('')}</datalist>`;
 }
 
@@ -191,17 +193,24 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
     }
   };
 
+  const sumItem = (k: string, label: string): string => `<span class="out-sum-item" data-s="${k}" hidden><span class="out-sum-k">${label}</span><span class="out-sum-v"></span></span>`;
   const root = el(`<div class="out-wrap">
-<p class="out-context" aria-live="polite"></p>
+<div class="out-summary card" aria-live="polite">
+<span class="out-sum-icon">${icon('outputs', 16)}</span>
+<span class="out-sum-lead"></span>
+<span class="out-sum-items">${sumItem('kit', 'Kit')}${sumItem('template', 'Template')}${sumItem('cut', 'Cut')}${sumItem('aspect', 'Aspect')}${sumItem('track', 'Track')}</span>
+<span class="out-sum-hint muted">Change the cut, aspect and track in the top bar</span>
+</div>
 <div class="out-rows">${SPECS.map(rowHtml).join('')}</div>
 <section class="out-builds">
+<div class="card out-list">
 <div class="out-sec-head"><h2>Builds in this kit</h2><span class="muted out-builds-count"></span></div>
-<div class="out-table-wrap">
-<table class="table out-table"><thead><tr><th>Build</th><th>Template</th><th>Cut</th><th>Aspect</th><th>Track</th><th>Built</th><th class="out-th-act"></th></tr></thead><tbody></tbody></table>
-<p class="out-empty muted">No builds in this kit yet. Preview or export a promo and it is listed here.</p>
+<div class="out-scroll out-docs"><p class="out-empty muted">No builds in this kit yet. Preview or export a promo and it is listed here.</p></div>
 </div>
-<div class="out-sec-head out-files-head"><h2>Files written</h2><span class="muted out-files-count"></span></div>
-<div class="out-files"><p class="out-empty muted">Nothing exported from this kit yet.</p></div>
+<div class="card out-list">
+<div class="out-sec-head"><h2>Files written</h2><span class="muted out-files-count"></span></div>
+<div class="out-scroll out-files"><p class="out-empty muted">Nothing exported from this kit yet.</p></div>
+</div>
 </section>
 </div>`);
   slot.appendChild(root);
@@ -334,9 +343,10 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
     return st.selection.aspect && offered.includes(st.selection.aspect) ? [st.selection.aspect] : [];
   }
 
-  const ctxLine = q(root, '.out-context');
-  const tbody = q(root, '.out-table tbody');
-  const tableEmpty = q(root, '.out-table-wrap .out-empty');
+  const sumLead = q(root, '.out-sum-lead');
+  const sumHint = q(root, '.out-sum-hint');
+  const docsBox = q(root, '.out-docs');
+  const tableEmpty = q(docsBox, '.out-empty');
   const filesBox = q(root, '.out-files');
   const filesEmpty = q(filesBox, '.out-empty');
 
@@ -516,8 +526,22 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
   function render(): void {
     const st = store.state;
     const t = st.template;
-    const bits = [st.kit?.name || st.kitId, t?.name, st.selection.cut, st.selection.aspect ? ASPECT_TEXT[st.selection.aspect] ?? st.selection.aspect : '', st.kit?.music.find((m) => m.id === st.selection.track)?.title || st.selection.track].filter(Boolean);
-    setText(ctxLine, !st.kitId ? 'Pick a kit and a template to export.' : !st.templateId ? 'Pick a template to export.' : `Exporting ${bits.join(', ')}. Change the cut, aspect and track in the top bar.`);
+    const ready = !!st.kitId && !!st.templateId;
+    const bits: Record<string, string> = {
+      kit: st.kit?.name || st.kitId || '',
+      template: t?.name || st.templateId || '',
+      cut: st.selection.cut || '',
+      aspect: st.selection.aspect ? ASPECT_TEXT[st.selection.aspect] ?? st.selection.aspect : '',
+      track: st.kit?.music.find((m) => m.id === st.selection.track)?.title || st.selection.track || '',
+    };
+    setText(sumLead, !st.kitId ? 'Pick a kit and a template to export' : !st.templateId ? 'Pick a template to export' : 'Exporting');
+    for (const [k, v] of Object.entries(bits)) {
+      const item = q(root, `.out-sum-item[data-s=${k}]`);
+      setHidden(item, !ready || !v);
+      setText(q(item, '.out-sum-v'), v);
+      setTitle(item, v);
+    }
+    setHidden(sumHint, !ready);
 
     setValue(input('film', 'out'), opts.film.out);
     setValue(input('film', 'frames'), opts.film.frames);
@@ -559,8 +583,9 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
       const m = metaFor(row, o);
       setText(row.meta, m.line);
       setTitle(row.meta, m.line);
-      setText(row.fix, m.fix);
-      setTitle(row.fix, m.fix);
+      setText(row.fix, m.fix || `Makes ${row.spec.makes}`);
+      setTitle(row.fix, m.fix || `Makes ${row.spec.makes}`);
+      setClass(row.fix, 'is-fix', !!m.fix);
 
       const why = reasonOff(row, st, false);
       setAttr(row.exportBtn, 'aria-disabled', why ? 'true' : null);
@@ -648,11 +673,10 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
     const docs = b?.documents ?? [];
     setText(q(root, '.out-builds-count'), st.kitId ? `${docs.length} ${docs.length === 1 ? 'document' : 'documents'}` : '');
     setHidden(tableEmpty, docs.length > 0);
-    patchList<BuildDocument>(tbody, docs, {
+    patchList<BuildDocument>(docsBox, docs, {
       key: (d) => d.key,
       create: () => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<td class="mono out-c-key"></td><td class="out-c-tpl"></td><td class="mono out-c-cut"></td><td class="mono out-c-asp"></td><td class="out-c-trk"></td><td class="out-c-when tabular"></td><td class="out-c-act"><button type="button" class="btn btn-sm">Save as template</button></td>`;
+        const tr = el(`<div class="out-doc"><span class="mono out-c-key"></span><span class="out-c-when tabular muted"></span><button type="button" class="btn btn-sm out-c-act">Save as template</button><span class="out-c-tpl"></span><span class="mono out-c-cut"></span><span class="mono out-c-asp"></span><span class="out-c-trk"></span></div>`);
         q(tr, 'button').addEventListener('click', () => void saveAs(tr.dataset.key ?? ''));
         return tr;
       },
