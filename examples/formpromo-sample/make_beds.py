@@ -7,9 +7,6 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, os.path.join(os.environ["FORMPROMO_REPO"], "pipeline") if os.environ.get("FORMPROMO_REPO") else str(HERE.parents[1] / "pipeline"))
-
-from config import ROOTS
 
 RATE = 44100
 BPM = 120.0
@@ -142,26 +139,45 @@ def synth(seconds: float, marks: dict) -> np.ndarray:
 def write_wav(path: Path, data: np.ndarray) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     pcm = (np.clip(data, -1, 1) * 32767).astype("<i2")
-    with wave.open(str(path), "wb") as w:
+    tmp = path.with_name(path.name + ".part")
+    with wave.open(str(tmp), "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(RATE)
         w.writeframes(pcm.tobytes())
+    os.replace(tmp, path)
+
+
+def beds(kit: dict, roots: dict) -> list[tuple[str, dict, Path, dict]]:
+    assets = {a["id"]: a for a in kit["assets"]}
+    found = []
+    for track in kit.get("music", []):
+        for cut, bed in track.get("beds", {}).items():
+            asset = assets.get(bed.get("asset"))
+            if asset is None:
+                continue
+            prefix, _, rest = asset["path"].partition("/")
+            if not (prefix.startswith("{") and prefix.endswith("}")) or prefix[1:-1] not in roots:
+                continue
+            found.append((cut, bed, Path(roots[prefix[1:-1]]) / rest, asset))
+    return found
+
+
+def make(kit: dict, roots: dict, only_missing: bool = False) -> list[tuple[str, Path]]:
+    made = []
+    for cut, bed, target, _ in beds(kit, roots):
+        if only_missing and target.is_file():
+            continue
+        write_wav(target, synth(bed["seconds"], bed["markers"]))
+        made.append((cut, target))
+    return made
 
 
 def main() -> None:
+    sys.path.insert(0, os.path.join(os.environ["FORMPROMO_REPO"], "pipeline") if os.environ.get("FORMPROMO_REPO") else str(HERE.parents[1] / "pipeline"))
+    from config import ROOTS
     kit = json.loads((HERE / "kit.json").read_text(encoding="utf-8"))
-    assets = {a["id"]: a for a in kit["assets"]}
-    made = []
-    for track in kit["music"]:
-        for cut, bed in track["beds"].items():
-            asset = assets[bed["asset"]]
-            prefix, _, rest = asset["path"].partition("/")
-            if not (prefix.startswith("{") and prefix.endswith("}")):
-                continue
-            target = Path(ROOTS[prefix[1:-1]]) / rest
-            write_wav(target, synth(bed["seconds"], bed["markers"]))
-            made.append((cut, target))
+    made = make(kit, ROOTS)
     for cut, target in made:
         print(f"{cut}: {target} ({target.stat().st_size // 1024} KB)")
 

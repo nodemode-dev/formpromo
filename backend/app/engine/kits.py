@@ -4,10 +4,10 @@ import re
 import shutil
 from pathlib import Path
 
-from . import EngineError, ingest, jsonfile, schema
+from . import EngineError, ingest, jsonfile, sample, schema
 from .paths import REPO, root
 
-SHIPPED = ("formpromo-sample",)
+SHIPPED = sample.SHIPPED
 BED_ROOT = "audio"
 KIT_FILE = "kit.json"
 MEDIA = "media"
@@ -26,15 +26,12 @@ def locate(ref: str) -> Path:
     if p.is_dir() and (p / KIT_FILE).is_file():
         return (p / KIT_FILE).resolve()
     named = root("kits") / ref / KIT_FILE
-    if named.is_file():
-        return named
     shipped = REPO / "examples" / ref / KIT_FILE
     if ref in SHIPPED and shipped.is_file():
-        try:
-            shutil.copytree(shipped.parent, named.parent, ignore=shutil.ignore_patterns("builds", ".thumbs"))
-            return named
-        except OSError:
-            return shipped
+        found = sample.ensure(ref)
+        return found if found is not None and found.is_file() else shipped
+    if named.is_file():
+        return named
     raise EngineError(f"no kit {ref!r}: not a kit file, not a folder holding {KIT_FILE}, and not in {root('kits')}")
 
 
@@ -188,9 +185,14 @@ def check(ref: str, deep: bool = False) -> tuple[list[str], list[str]]:
     more_errors, more_notes = evidence_notes(kit, folder)
     errors += more_errors
     warnings += more_notes
+    sample.start_beds(kit["id"])
+    pending = sample.generating(kit["id"])
+    warnings += sample.notes(kit["id"], folder)
     for a in kit["assets"]:
         path = folder / a["path"]
-        if not path.exists():
+        if a["id"] in pending and not path.exists():
+            warnings.append(f"asset {a['id']}: being generated")
+        elif not path.exists():
             warnings.append(f"asset {a['id']}: {a['path']} is not in the kit's folder")
         elif "sha256" not in a:
             warnings.append(f"asset {a['id']}: not ingested yet (no sha256)")
@@ -311,9 +313,12 @@ def licence_notes(kit: dict) -> tuple[list[str], list[str]]:
 
 def listing() -> list[dict]:
     rows = []
+    sample.sweep()
     base = root("kits")
     if base.is_dir():
         for f in sorted(base.glob(f"*/{KIT_FILE}")):
+            if sample.hidden(f.parent):
+                continue
             try:
                 kit = jsonfile.read(f)
             except EngineError:

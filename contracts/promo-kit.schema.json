@@ -9,7 +9,8 @@
   "properties": {
     "format": { "const": "formpromo-kit" },
     "format_version": { "const": 1 },
-    "id": { "$ref": "#/$defs/slug" },
+    "sample_revision": { "type": "integer", "minimum": 1, "description": "Set only on a kit FormPromo ships. When the copy in the kits folder has an older or no revision, the engine moves that copy aside and copies the shipped kit again" },
+    "id":{ "$ref": "#/$defs/slug" },
     "name": { "type": "string", "minLength": 1 },
     "description": { "type": "string" },
     "created": { "type": "string", "format": "date" },

@@ -22,9 +22,9 @@ The bed assets' paths start with `{audio}/`, which FormPromo reads as the `audio
 python3 examples/formpromo-sample/make_beds.py
 ```
 
-It needs numpy, writes `formpromo-sample/formpromo-sample-master.wav`, `-c67.wav` and `-c26.wav` under the audio root, and prints where. It reads the seconds and markers from `kit.json`, so changing a marker there and running it again keeps the sound and the kit in step. Without the files the kit still builds, previews and posts: `./formpromo kit check` notes the missing bed files, and a film renders silent.
+It needs numpy, writes `formpromo-sample/formpromo-sample-master.wav`, `-c67.wav` and `-c26.wav` under the audio root, and prints where. It reads the seconds and markers from `kit.json`, so changing a marker there and running it again keeps the sound and the kit in step. The engine does this by itself: when it copies the kit into the kits root, or checks it, and a bed file is missing, it runs this file's `make` in the background (inside the engine, so the desktop app needs no Python), and `kit check` says the beds are being generated until they are written. Without the files the kit still builds, previews and posts, and a film renders silent.
 
-The bytes are the same on one machine every time. Across machines they depend on the numpy build's random generator and the C library's sine, so `kit check --deep` may report the beds as changed on another machine; run `make_beds.py` and, if it matters, ingest the new hashes.
+The generator is seeded, so the bytes are the same every time; the sha256 values in `kit.json` are what it writes with numpy 2.5. Another numpy build or C library may round a sine differently, and then `kit check` notes that the generated beds differ from the recorded hashes; they play the same music.
 
 ## Using it
 
@@ -34,7 +34,9 @@ The bytes are the same on one machine every time. Across machines they depend on
 ./formpromo template posters --kit formpromo-sample --force
 ```
 
-The name `formpromo-sample` resolves to this folder when no kit of that name is in the kits root, so the window's gallery, `Make posters` and `POST /api/templates/posters` work without copying anything. To edit your own copy, copy the folder into the kits root.
+The name `formpromo-sample` resolves to a copy of this folder in the kits root, made the first time it is used, so the window's gallery, `Make posters` and `POST /api/templates/posters` work without copying anything, and edits made in the window go to that copy.
+
+`kit.json` carries `sample_revision`. When the copy in the kits root has an older revision or none (a copy made by an earlier build), the engine moves it aside to `formpromo-sample.old-<YYYYMMDD-HHMMSS>` in the kits root, never deleting it, and copies this folder again; for two weeks `kit check` names where the earlier copy is. A copy with the current revision is left as it is, with the person's edits. Raise `sample_revision` whenever a change here must reach copies already made.
 
 ## Regenerating the pictures
 
