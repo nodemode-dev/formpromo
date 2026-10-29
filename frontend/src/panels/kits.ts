@@ -136,8 +136,8 @@ const descriptor: PanelDescriptor = {
     <form class="kt-new is-closed" autocomplete="off">
       <div class="kt-new-row"><input class="input" name="name" placeholder="Name" aria-label="Kit name" spellcheck="false"><input class="input mono" name="id" placeholder="id" aria-label="Kit id" spellcheck="false"></div>
       <div class="kt-new-row"><input class="input" name="product" placeholder="Product (same as name)" aria-label="Product" spellcheck="false"><button type="submit" class="btn btn-primary btn-sm">Create</button></div>
+      <div class="kt-new-err field-error"></div>
     </form>
-    <div class="kt-new-err field-error"></div>
     <ul class="kt-list"></ul>
     <section class="kt-check">
       <div class="kt-check-head"><span class="kt-check-title">Check</span><span class="kt-check-sum"></span></div>
