@@ -6,7 +6,7 @@ FormPromo is three parts that run as separate processes on one computer.
 | --- | --- | --- |
 | Engine | `backend/app` (Python, FastAPI) | Kits, templates, the resolver that turns a kit and a template into a promo document, ingest, music fitting, the outputs (film, FormCut, FormVFX, FormEncoder), jobs, the MCP server and the terminals |
 | Window | `frontend/src` (vanilla TypeScript, Vite) | Home, the rail of panels (kits, templates, style, info, preview, outputs, agents, terminal), the menu bar, Preferences, the status bar and the jobs list |
-| Desktop shell | `src-tauri` (Rust, Tauri 2) | Starts the frozen engine as a sidecar on a free port with a fresh launch token, opens the window, builds the native menus, checks for updates and stops the engine on exit |
+| Desktop shell | `src-tauri` (Rust, Tauri 2) | Starts the frozen engine (one folder in `Resources/engine` on macOS, the sidecar elsewhere) on a free port with a fresh launch token, opens the window, builds the native menus, checks for updates and stops the engine on exit |
 
 ## How they talk
 

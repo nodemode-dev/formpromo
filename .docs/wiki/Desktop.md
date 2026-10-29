@@ -13,10 +13,14 @@ Step by step:
 ```bash
 ./formpromo install-desktop          # once: Rust, the Tauri CLI, PyInstaller
 ./formpromo build-window             # frontend/dist
-./formpromo freeze                   # the frozen engine in src-tauri/binaries
+./formpromo freeze                   # the frozen engine: src-tauri/engine on macOS, src-tauri/binaries elsewhere
 ./formpromo desktop build            # tauri build; bundles in src-tauri/target/**/bundle
 ./formpromo desktop dev              # the shell against a dev engine
 ```
+
+## The engine inside the app
+
+On macOS the engine is frozen as one folder and shipped as `Resources/engine` (`tauri.macos.conf.json`); the shell starts it by path (`src-tauri/src/packaged.rs`), so a launch does not unpack the engine to a temporary folder first, which the sister apps measured at about a third of the one-file start time. With `APPLE_SIGNING_IDENTITY` set, PyInstaller signs every binary in the folder with the app's entitlements. On Windows and Linux the engine is one file, bundled as the Tauri sidecar.
 
 ## Menus
 
