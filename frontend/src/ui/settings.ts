@@ -11,14 +11,18 @@ function themeOptions(light: boolean): string {
 export async function openSettings(ctx: PanelCtx): Promise<void> {
   const choice = readChoice();
   const body = el(`<div class="st">
-<label class="st-row"><span class="st-text"><b>Open on the Templates page</b><span>When this is off, the window opens on the page you were last on.</span></span><span class="st-sw"></span></label>
+<label class="st-row"><span class="st-text"><b>Show Home at launch</b><span>When no kit is open, the window starts on Home.</span></span><span class="st-sw st-home"></span></label>
+<label class="st-row"><span class="st-text"><b>Open on the Templates page</b><span>When this is off, the window opens on the page you were last on.</span></span><span class="st-sw st-tpl"></span></label>
 <label class="st-row"><span class="st-text"><b>Theme</b><span>The window's surfaces and text, shared with the Form family.</span></span><select class="select st-theme" aria-label="Theme"><optgroup label="Dark">${themeOptions(false)}</optgroup><optgroup label="Light">${themeOptions(true)}</optgroup></select></label>
 <div class="st-row"><span class="st-text"><b>Accent</b><span>Buttons, selection and focus.</span></span><span class="st-accents" role="group" aria-label="Accent">${ACCENTS.map((c) => `<button type="button" class="st-accent" data-c="${c}" title="${c}" aria-label="Accent ${c}" style="--swatch:${c}"></button>`).join('')}</span></div>
 <div class="st-row"><span class="st-text"><b>Accent strength</b><span>How strongly the accent tints what it marks.</span></span><span class="st-int"></span></div>
 </div>`);
   const sw = switchControl((on) => ctx.prefs.set({ startOnTemplates: on }), 'Open on the Templates page');
   sw.set(ctx.prefs.value.startOnTemplates);
-  q(body, '.st-sw').appendChild(sw.el);
+  q(body, '.st-tpl').appendChild(sw.el);
+  const home = switchControl((on) => ctx.prefs.set({ autoShowHome: on }), 'Show Home at launch');
+  home.set(ctx.prefs.value.autoShowHome);
+  q(body, '.st-home').appendChild(home.el);
   const themeSel = q<HTMLSelectElement>(body, '.st-theme');
   themeSel.value = choice.theme;
   themeSel.addEventListener('change', () => setTheme(themeSel.value));

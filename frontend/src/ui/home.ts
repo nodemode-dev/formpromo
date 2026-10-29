@@ -1,0 +1,264 @@
+import '../styles/home.css';
+import type { PageId } from '../engine/prefs';
+import type { Aspect, Job } from '../engine/types';
+import { anyDialogOpen } from './dialogs';
+import { isMac, q, setClass, setHidden, setText } from './dom';
+import { HomeFiles, type HomeItem, type Tab } from './home-files';
+import { icon } from './icons';
+import { jobName } from './jobs-list';
+import type { PanelCtx } from './panel';
+
+export interface HomeDeps {
+  ctx: PanelCtx;
+  go: (page: PageId) => void;
+  newKit: () => void;
+  importTemplate: () => void;
+  help: () => void;
+  settings: () => void;
+}
+
+type Page = 'start' | Tab;
+
+const FORMATS = ['MP4', 'FC', 'FVXPROJ', 'FPTEMPLATE', 'GIF', 'SRT'];
+
+const TILES: ReadonlyArray<{ aspect: Aspect; label: string; name: string; w: number; h: number }> = [
+  { aspect: '16:9', label: '16:9', name: 'YouTube and sites', w: 1920, h: 1080 },
+  { aspect: '9:16', label: '9:16', name: 'Reels and Stories', w: 1080, h: 1920 },
+  { aspect: '1:1', label: '1:1', name: 'Feed square', w: 1080, h: 1080 },
+  { aspect: '4:5', label: '4:5', name: 'Feed portrait', w: 1080, h: 1350 },
+  { aspect: '3:4', label: '3:4', name: 'App Store portrait', w: 1200, h: 1600 },
+  { aspect: '886:1920', label: '9:19', name: 'Tall phone', w: 886, h: 1920 },
+];
+
+const OUTPUT_KINDS = new Set(['film', 'formcut', 'formvfx', 'encode']);
+const baseName = (p: string): string => p.split(/[\\/]/).pop() || p;
+
+export class HomeScreen {
+  readonly root: HTMLElement;
+  private readonly lists = new Map<string, HomeFiles>();
+  private page: Page = 'start';
+  private forced = false;
+  private lastWeight = 0;
+  private hadKit = false;
+  private readonly back: HTMLElement;
+
+  constructor(host: HTMLElement, private readonly d: HomeDeps) {
+    const mod = isMac ? '⌘' : 'Ctrl';
+    const navItem = (v: Page, ic: string, label: string): string => `<button class="cv-home-nav-item" type="button" data-v="${v}">${icon(ic, 16)}<span>${label}</span>${v === 'start' ? '' : '<span class="cv-home-count">0</span>'}</button>`;
+    const cmdItem = (cmd: string, ic: string, label: string): string => `<button class="cv-home-nav-item" type="button" data-cmd="${cmd}">${icon(ic, 16)}<span>${label}</span></button>`;
+    const key = (k: string): string => `<kbd class="cv-key">${mod}</kbd><kbd class="cv-key">${k}</kbd>`;
+    const formats = FORMATS.map((f) => `<span class="cv-home-format">${f}</span>`).join('');
+    const tiles = TILES.map((t) => `<button class="cv-home-size" type="button" data-aspect="${t.aspect}"><span class="cv-home-size-box"><span style="aspect-ratio: ${t.w} / ${t.h}"></span></span><span class="cv-home-size-name">${t.label} · ${t.name}</span><span class="cv-home-size-meta">${t.w} × ${t.h} px</span></button>`).join('');
+    const nav = `${navItem('start', 'home', 'Start')}${navItem('kits', 'kits', 'Kits')}${navItem('templates', 'templates', 'Templates')}${navItem('outputs', 'outputs', 'Outputs')}`;
+    this.root = document.createElement('section');
+    this.root.className = 'cv-home';
+    this.root.setAttribute('aria-label', 'Home');
+    this.root.hidden = true;
+    this.root.innerHTML = `<nav class="cv-home-nav" aria-label="Home">
+      <div class="cv-home-brand">formpromo <span>by nodemode.ai</span></div>
+      ${nav}
+      <div class="cv-home-nav-sep"></div>
+      <div class="cv-home-nav-title">Create</div>
+      ${cmdItem('new-kit', 'newFile', 'New kit')}${cmdItem('from-template', 'templates', 'New from a template')}${cmdItem('import-template', 'import', 'Import a template')}${cmdItem('add-media', 'image', 'Add media to the kit')}${cmdItem('agent', 'agents', 'Build with an agent')}
+      <div class="cv-home-nav-foot"><button class="cv-home-nav-item cv-home-back" type="button" data-back hidden>${icon('chevronLeft', 16)}<span>Back to the kit</span></button>${cmdItem('settings', 'settings', 'Settings')}${cmdItem('help', 'infoCircle', 'Help')}</div>
+    </nav>
+    <div class="cv-home-main">
+      <div class="cv-home-narrow">${nav}</div>
+      <div class="cv-home-page" data-page="start">
+        <div class="cv-home-head"><div><h1 class="cv-home-title"></h1><p class="cv-home-sub">Open a kit, or pick a template and make a film.</p></div></div>
+        <div class="cv-home-hero">
+          <span class="cv-home-hero-icon">${icon('film', 26)}</span>
+          <div class="cv-home-hero-text"><div class="cv-home-hero-title">Make a promo film</div>
+            <div class="cv-home-hero-sub">Fill a kit with your own images, video, music and sourced claims, pick a template, and render the film or hand it to FormCut, FormVFX or FormEncoder. Kits and templates stay editable.</div>
+            <div class="cv-home-formats">${formats}</div></div>
+          <div class="cv-home-hero-actions">
+            <button class="cv-home-action is-primary" type="button" data-cmd="new-kit">${icon('newFile', 16)}<span class="cv-home-label">New kit...</span>${key('N')}</button>
+            <button class="cv-home-action" type="button" data-v="kits">${icon('folderOpen', 16)}<span class="cv-home-label">Open a kit...</span>${key('O')}</button>
+            <button class="cv-home-action is-ghost" type="button" data-cmd="agent">${icon('agents', 16)}<span class="cv-home-label">Build with an agent</span></button>
+          </div>
+        </div>
+        <section class="cv-home-section"><div class="cv-home-section-head"><h2 class="cv-home-section-title">Recent kits</h2><button class="btn btn-ghost" type="button" data-v="kits">See all</button></div><div class="cv-home-slot" data-slot="start-kits"></div></section>
+        <section class="cv-home-section"><div class="cv-home-section-head"><h2 class="cv-home-section-title">Templates</h2><button class="btn btn-ghost" type="button" data-v="templates">All templates</button></div><div class="cv-home-slot" data-slot="start-templates"></div></section>
+        <section class="cv-home-section"><div class="cv-home-section-head"><h2 class="cv-home-section-title">Film formats</h2><button class="btn btn-ghost" type="button" data-cmd="from-template">More...</button></div><div class="cv-home-sizes">${tiles}</div></section>
+      </div>
+      <div class="cv-home-page" data-page="kits" hidden><div class="cv-home-head"><div><h1 class="cv-home-title">Kits</h1><p class="cv-home-sub">Every kit in the kits folder, the last opened first.</p></div><div class="cv-home-head-actions"><button class="btn btn-primary" type="button" data-cmd="new-kit">${icon('plus', 14)}<span>New kit</span></button></div></div><div class="cv-home-slot" data-slot="kits"></div></div>
+      <div class="cv-home-page" data-page="templates" hidden><div class="cv-home-head"><div><h1 class="cv-home-title">Templates</h1><p class="cv-home-sub">Built in and your own films.</p></div><div class="cv-home-head-actions"><button class="btn" type="button" data-cmd="import-template">${icon('import', 14)}<span>Import a template...</span></button></div></div><div class="cv-home-slot" data-slot="templates"></div></div>
+      <div class="cv-home-page" data-page="outputs" hidden><div class="cv-home-head"><div><h1 class="cv-home-title">Outputs</h1><p class="cv-home-sub">Films and projects made since the engine started, newest first.</p></div></div><div class="cv-home-slot" data-slot="outputs"></div></div>
+    </div>`;
+    this.back = q(this.root, '[data-back]');
+    const files = { list: (tab: Tab) => this.list(tab), open: (tab: Tab, item: HomeItem) => this.open(tab, item) };
+    const count = (v: Tab) => (n: number): void => {
+      for (const c of Array.from(this.root.querySelectorAll(`[data-v="${v}"] .cv-home-count`))) setText(c, String(n));
+    };
+    const mount = (slot: string, list: HomeFiles): void => {
+      q(this.root, `[data-slot="${slot}"]`).appendChild(list.root);
+      this.lists.set(slot, list);
+    };
+    mount('start-kits', new HomeFiles(files, { tab: 'kits', limit: 8, compact: true }));
+    mount('start-templates', new HomeFiles(files, { tab: 'templates', limit: 4, compact: true }));
+    mount('kits', new HomeFiles(files, { tab: 'kits', onCount: count('kits') }));
+    mount('templates', new HomeFiles(files, { tab: 'templates', onCount: count('templates') }));
+    mount('outputs', new HomeFiles(files, { tab: 'outputs', onCount: count('outputs') }));
+    this.root.addEventListener('click', (e) => this.click(e));
+    host.appendChild(this.root);
+    const st = d.ctx.store;
+    for (const ev of ['kits', 'templates', 'kit', 'template', 'jobs'] as const) st.events.on(ev, () => this.changed());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.isShown && this.weight() > 0 && !e.defaultPrevented && !anyDialogOpen()) {
+        e.preventDefault();
+        this.dismiss();
+      }
+    });
+    this.paint();
+    this.sync();
+  }
+
+  get isShown(): boolean {
+    return !this.root.hidden;
+  }
+
+  show(page?: Page): void {
+    if (page && page !== this.page) {
+      this.page = page;
+      this.paint();
+    }
+    this.forced = true;
+    this.sync();
+  }
+
+  dismiss(): void {
+    this.forced = false;
+    setHidden(this.root, true);
+  }
+
+  private click(e: MouseEvent): void {
+    const t = e.target as HTMLElement;
+    if (t.closest('[data-back]')) {
+      this.dismiss();
+      return;
+    }
+    const v = (t.closest('[data-v]') as HTMLElement | null)?.dataset.v as Page | undefined;
+    if (v) {
+      this.show(v);
+      return;
+    }
+    const aspect = (t.closest('[data-aspect]') as HTMLElement | null)?.dataset.aspect;
+    if (aspect) {
+      this.leave('templates');
+      document.dispatchEvent(new CustomEvent('formpromo:template-aspect', { detail: aspect }));
+      return;
+    }
+    const cmd = (t.closest('[data-cmd]') as HTMLElement | null)?.dataset.cmd;
+    if (!cmd) return;
+    if (cmd === 'new-kit') this.d.newKit();
+    else if (cmd === 'from-template') {
+      this.leave('templates');
+      document.dispatchEvent(new CustomEvent('formpromo:template-aspect', { detail: '' }));
+    } else if (cmd === 'import-template') this.d.importTemplate();
+    else if (cmd === 'add-media') {
+      if (this.d.ctx.store.state.kitId) this.leave('kits');
+      else this.d.newKit();
+    } else if (cmd === 'agent') this.leave('agents');
+    else if (cmd === 'settings') this.d.settings();
+    else if (cmd === 'help') this.d.help();
+  }
+
+  private leave(page: PageId): void {
+    this.dismiss();
+    this.d.go(page);
+  }
+
+  private open(tab: Tab, item: HomeItem): void {
+    const store = this.d.ctx.store;
+    if (tab === 'kits') {
+      this.leave('kits');
+      void store.selectKit(item.key);
+    } else if (tab === 'templates') {
+      this.leave(store.state.kitId ? 'preview' : 'templates');
+      void store.selectTemplate(item.key);
+    } else this.leave('outputs');
+  }
+
+  private list(tab: Tab): HomeItem[] {
+    const st = this.d.ctx.store.state;
+    if (tab === 'kits') {
+      const recent = this.d.ctx.prefs.value.recentKits;
+      return st.kits.map((k) => {
+        const r = recent.indexOf(k.id);
+        return {
+          key: k.id,
+          name: k.name || k.id,
+          kind: k.product || 'Kit',
+          meta: `${k.assets} ${k.assets === 1 ? 'asset' : 'assets'}, ${k.claims} ${k.claims === 1 ? 'claim' : 'claims'}`,
+          when: k.updated ?? 0,
+          rank: r >= 0 ? 1e13 - r : (k.updated ?? 0),
+          glyph: 'kits',
+          thumb: k.cover ? `/api/kits/${encodeURIComponent(k.id)}/thumb/${encodeURIComponent(k.cover)}` : undefined,
+          current: k.id === st.kitId,
+        };
+      });
+    }
+    if (tab === 'templates') {
+      return st.templates.map((t, i) => ({
+        key: t.id,
+        name: t.name || t.id,
+        kind: t.origin === 'builtin' ? 'Built in' : 'Yours',
+        meta: [t.cuts.join(', '), t.aspects.map((a) => (a === '886:1920' ? '9:19' : a)).join(' ')].filter(Boolean).join(' · '),
+        when: 0,
+        rank: (t.id === st.templateId ? 1e6 : 0) + (t.origin === 'user' ? 1e5 : 0) - i,
+        glyph: 'templates',
+        thumb: t.poster ? `/api/templates/${encodeURIComponent(t.id)}/poster?v=${encodeURIComponent(t.version)}` : undefined,
+        current: t.id === st.templateId,
+      }));
+    }
+    return Object.values(st.jobs)
+      .filter((j: Job) => j.state === 'done' && OUTPUT_KINDS.has(j.kind))
+      .map((j) => {
+        const file = typeof j.result?.file === 'string' ? j.result.file : '';
+        const params = j.params as { template?: string; kit?: string; cut?: string };
+        return {
+          key: j.id,
+          name: file ? baseName(file) : jobName(j),
+          kind: jobName(j),
+          meta: [params.template, params.cut, params.kit].filter(Boolean).join(' · '),
+          when: j.ended ?? 0,
+          rank: j.ended ?? 0,
+          glyph: j.kind === 'film' ? 'film' : j.kind === 'encode' ? 'formencoder' : j.kind === 'formvfx' ? 'formvfx' : 'formcut',
+        };
+      });
+  }
+
+  private weight(): number {
+    return this.d.ctx.store.state.kitId ? 1 : 0;
+  }
+
+  private changed(): void {
+    this.sync();
+    if (this.isShown) this.fill();
+  }
+
+  private paint(): void {
+    for (const n of Array.from(this.root.querySelectorAll<HTMLElement>('.cv-home-page'))) setHidden(n, n.dataset.page !== this.page);
+    for (const n of Array.from(this.root.querySelectorAll<HTMLElement>('.cv-home-nav-item[data-v]'))) setClass(n, 'is-active', n.dataset.v === this.page);
+    const h = new Date().getHours();
+    setText(q(this.root, '[data-page="start"] .cv-home-title'), h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening');
+  }
+
+  private fill(): void {
+    for (const l of this.lists.values()) l.refresh();
+  }
+
+  sync(): void {
+    const n = this.weight();
+    if (n > this.lastWeight) this.forced = false;
+    this.lastWeight = n;
+    if (n > 0) this.hadKit = true;
+    const on = this.forced || (n === 0 && !this.hadKit && this.d.ctx.prefs.value.autoShowHome);
+    if (on && this.root.hidden) {
+      this.paint();
+      this.fill();
+    }
+    setHidden(this.root, !on);
+    setHidden(this.back, n === 0);
+  }
+}

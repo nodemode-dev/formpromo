@@ -268,7 +268,7 @@ export class Store {
     if (id === this.state.kitId && (id === null || this.state.kit)) return;
     this.flushPatches();
     this.commit('kitId', id);
-    this.prefs.set({ kitId: id });
+    this.prefs.set(id ? { kitId: id, recentKits: [id, ...this.prefs.value.recentKits.filter((k) => k !== id)].slice(0, 12) } : { kitId: id });
     if (!id) {
       this.commit('kit', null);
       this.commit('kitCheck', null);

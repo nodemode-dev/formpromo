@@ -1044,8 +1044,12 @@ const descriptor: PanelDescriptor = {
       });
     }
     const offDrop = attachDropzone(dz, { onDrop: enqueue });
+    const onWindowDrop = (e: Event): void => enqueue((e as CustomEvent<DroppedFile[]>).detail);
+    document.addEventListener('formpromo:drop-files', onWindowDrop);
 
     q(root, '[data-act=new]').addEventListener('click', () => openNew(true));
+    const onNewKit = (): void => openNew(true);
+    document.addEventListener('formpromo:new-kit', onNewKit);
     const nameIn = q<HTMLInputElement>(newForm, 'input[name=name]');
     const idIn = q<HTMLInputElement>(newForm, 'input[name=id]');
     const productIn = q<HTMLInputElement>(newForm, 'input[name=product]');
@@ -1167,6 +1171,8 @@ const descriptor: PanelDescriptor = {
       dispose: () => {
         offs.forEach((off) => off());
         offDrop();
+        document.removeEventListener('formpromo:drop-files', onWindowDrop);
+        document.removeEventListener('formpromo:new-kit', onNewKit);
         cancelAnimationFrame(incomingFrame);
         for (const e of rowErrors.values()) window.clearTimeout(e.timer);
       },

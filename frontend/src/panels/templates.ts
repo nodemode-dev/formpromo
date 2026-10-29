@@ -181,6 +181,13 @@ function mountGallery(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     filters.aspect = aspectSel.value;
     render();
   });
+  const onAspect = (e: Event): void => {
+    const a = String((e as CustomEvent<string>).detail ?? '');
+    aspectSel.value = a;
+    filters.aspect = aspectSel.value;
+    render();
+  };
+  document.addEventListener('formpromo:template-aspect', onAspect);
   hostSel.addEventListener('change', () => {
     filters.host = hostSel.value;
     render();
@@ -402,7 +409,13 @@ function mountGallery(host: HTMLElement, ctx: PanelCtx): PanelHandle {
 
   const offs = (['templates', 'template', 'kit', 'boot'] as const).map((ev) => store.events.on(ev, render));
   render();
-  return { shown: render, dispose: () => offs.forEach((off) => off()) };
+  return {
+    shown: render,
+    dispose: () => {
+      offs.forEach((off) => off());
+      document.removeEventListener('formpromo:template-aspect', onAspect);
+    },
+  };
 }
 
 const descriptor: PanelDescriptor = {

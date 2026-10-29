@@ -1,8 +1,12 @@
 import { PAGES, type PageId } from '../engine/prefs';
 import type { State } from '../engine/store';
 import type { Aspect } from '../engine/types';
+import { importFlow } from '../panels/templates';
+import { VERSION } from '../version';
 import { anyDialogOpen } from './dialogs';
-import { isMac, q, qa, setAttr, setClass, setHidden, setStyleVar, setText, setTitle, syncOptions } from './dom';
+import { isMac, q, qa, setAttr, setClass, setHidden, setStyleVar, setText, setTitle, syncOptions, el } from './dom';
+import { collectDropped, filePicker } from './dropzone';
+import { HomeScreen } from './home';
 import type { PanelDescriptor, PanelCtx, PanelHandle, PanelId } from './panel';
 import { openSettings } from './settings';
 import { StatusBar } from './status';
@@ -34,6 +38,7 @@ export class Shell {
   private readonly docTitle: HTMLElement;
   private readonly ttTerminal: HTMLButtonElement;
   private readonly status: StatusBar;
+  private home: HomeScreen | null = null;
   private windowTitle = '';
   private page: PageId;
   private dockOpen = false;
@@ -58,6 +63,8 @@ export class Shell {
     this.bindDock();
     this.bindKeys();
     this.mountPanels();
+    this.mountHome();
+    this.bindWindowDrop();
     const s = this.ctx.store;
     const render = (): void => this.render(s.state);
     for (const ev of ['boot', 'conn', 'kits', 'templates', 'kit', 'kitCheck', 'template', 'selection', 'jobs', 'outputs', 'agents', 'asks', 'draft'] as const) s.events.on(ev, render);
@@ -71,7 +78,95 @@ export class Shell {
       this.setDock(!this.dockOpen);
       return;
     }
+    this.home?.dismiss();
     this.activate(page, false);
+  }
+
+  showHome(page?: 'start' | 'kits' | 'templates' | 'outputs'): void {
+    this.home?.show(page);
+  }
+
+  private mountHome(): void {
+    const picker = filePicker((files) => void this.importTemplates(files), { multiple: false, accept: '.fptemplate' });
+    document.body.appendChild(picker.input);
+    this.home = new HomeScreen(q(document, '#app'), {
+      ctx: this.ctx,
+      go: (page) => this.activate(page, false),
+      newKit: () => this.newKit(),
+      importTemplate: () => picker.open(),
+      help: () => void this.help(),
+      settings: () => void openSettings(this.ctx),
+    });
+    q(document, '#rail .rail-logo').addEventListener('click', () => this.home?.show('start'));
+  }
+
+  private newKit(): void {
+    this.home?.dismiss();
+    this.activate('kits', false);
+    document.dispatchEvent(new CustomEvent('formpromo:new-kit'));
+  }
+
+  private async importTemplates(files: File[]): Promise<void> {
+    const file = files.find((f) => f.name.toLowerCase().endsWith('.fptemplate'));
+    if (!file) return;
+    const id = await importFlow(this.ctx, file);
+    if (!id) return;
+    this.home?.dismiss();
+    this.activate('templates', false);
+    void this.ctx.store.selectTemplate(id);
+  }
+
+  private async help(): Promise<void> {
+    const body = el(`<div class="st"><p class="st-text"><b>formpromo v${VERSION}</b><span>Promo films from your own media, style and sourced claims. GPL-3.0-only, by nodemode.ai.</span></p>
+<p class="st-text"><b>How it works</b><span>Make a kit and fill it with images, video, music and logos, each with its licence. Set the style and the product's information and claims. Pick a template, preview it, then render the film or export it to FormCut, FormVFX or FormEncoder.</span></p>
+<p class="st-text"><b>Keys</b><span>${isMac ? 'Cmd' : 'Ctrl'}+N new kit, ${isMac ? 'Cmd' : 'Ctrl'}+O open a kit, ${isMac ? 'Cmd' : 'Ctrl'}+Shift+H Home, ${isMac ? 'Cmd' : 'Ctrl'}+J terminal, Alt+1 to 8 the pages. The README in the repository covers every page and command.</span></p></div>`);
+    await this.ctx.dialogs.show({ title: 'Help', width: 520, body, buttons: [{ label: 'Close', value: 'ok', kind: 'primary' }] });
+  }
+
+  private bindWindowDrop(): void {
+    const overlay = q(document, '.cv-drop');
+    const label = q(overlay, '.cv-drop-text');
+    let depth = 0;
+    const files = (e: DragEvent): boolean => !!e.dataTransfer && Array.from(e.dataTransfer.types ?? []).includes('Files');
+    const local = (e: DragEvent): boolean => !!(e.target as Element | null)?.closest?.('.kt-dz');
+    const show = (on: boolean): void => {
+      if (on) setText(label, this.ctx.store.state.kitId ? 'Drop to add to the kit, or a .fptemplate to import it' : 'Drop a .fptemplate to import it, or media to start a kit');
+      setHidden(overlay, !on);
+    };
+    window.addEventListener('dragenter', (e) => {
+      if (!files(e) || anyDialogOpen()) return;
+      depth += 1;
+      show(!local(e));
+    });
+    window.addEventListener('dragover', (e) => {
+      if (files(e)) show(!local(e) && !anyDialogOpen());
+    });
+    window.addEventListener('dragleave', () => {
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) show(false);
+    });
+    window.addEventListener('drop', (e) => {
+      depth = 0;
+      show(false);
+      if (!files(e) || !e.dataTransfer || local(e) || anyDialogOpen()) return;
+      e.preventDefault();
+      void collectDropped(e.dataTransfer).then((dropped) => {
+        if (!dropped.length) return;
+        const tpl = dropped.filter((d) => d.file.name.toLowerCase().endsWith('.fptemplate'));
+        if (tpl.length) {
+          void this.importTemplates(tpl.map((d) => d.file));
+          return;
+        }
+        if (!this.ctx.store.state.kitId) {
+          this.newKit();
+          this.ctx.toast('Make or pick a kit first, then drop the files again', 'info');
+          return;
+        }
+        this.home?.dismiss();
+        this.activate('kits', false);
+        document.dispatchEvent(new CustomEvent('formpromo:drop-files', { detail: dropped }));
+      });
+    });
   }
 
   currentPage(): PageId {
@@ -88,7 +183,10 @@ export class Shell {
       const page = b.dataset.page;
       if (page) {
         this.railButtons.set(page, b);
-        b.addEventListener('click', () => this.activate(page as PageId, false));
+        b.addEventListener('click', () => {
+          this.home?.dismiss();
+          this.activate(page as PageId, false);
+        });
       }
     }
   }
@@ -168,10 +266,26 @@ export class Shell {
         this.setDock(!this.dockOpen);
         return;
       }
+      if (mod && !e.shiftKey && !e.altKey && e.code === 'KeyN') {
+        e.preventDefault();
+        this.newKit();
+        return;
+      }
+      if (mod && !e.shiftKey && !e.altKey && e.code === 'KeyO') {
+        e.preventDefault();
+        this.home?.show('kits');
+        return;
+      }
+      if (mod && e.shiftKey && !e.altKey && e.code === 'KeyH') {
+        e.preventDefault();
+        this.home?.show('start');
+        return;
+      }
       if (e.altKey && !mod && !e.shiftKey && /^Digit[1-8]$/.test(e.code)) {
         const t = e.target as HTMLElement | null;
         if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
         e.preventDefault();
+        this.home?.dismiss();
         this.activate(PAGES[Number(e.code.slice(5)) - 1], false);
       }
     });

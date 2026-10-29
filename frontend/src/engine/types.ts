@@ -132,6 +132,8 @@ export interface KitRow {
   assets: number;
   claims: number;
   path: string;
+  cover?: string | null;
+  updated?: number;
 }
 
 export interface KitCheck {

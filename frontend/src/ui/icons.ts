@@ -79,6 +79,12 @@ const P: Record<string, string> = {
   policyAllow: '<path d="M12 3.500l7 2.500v5.500c0 4.200-2.800 7.800-7 9-4.200-1.200-7-4.800-7-9V6z"/><path d="M8.800 12l2.300 2.300 4.200-4.600"/>',
   policyBlock: '<circle cx="12" cy="12" r="8.500"/><path d="M6 6l12 12"/>',
   moon: '<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>',
+  viewGrid: '<rect x="4" y="4" width="6.500" height="6.500" rx="1.200"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.200"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.200"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.200"/>',
+  viewList: '<path d="M9 6.500h11M9 12h11M9 17.500h11"/><circle cx="5" cy="6.500" r=".900" fill="currentColor"/><circle cx="5" cy="12" r=".900" fill="currentColor"/><circle cx="5" cy="17.500" r=".900" fill="currentColor"/>',
+  history: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+  chevronLeft: '<path d="M14.500 6l-6 6 6 6"/>',
+  newFile: '<path d="M13.500 3.500H7a1.500 1.500 0 0 0-1.500 1.500v14A1.500 1.500 0 0 0 7 20.500h10a1.500 1.500 0 0 0 1.500-1.500V8.500z"/><path d="M13.500 3.500v5h5M12 11.500v6M9 14.500h6"/>',
+  home: '<path d="M4 11l8-6.500 8 6.500"/><path d="M6.500 9.500V19.500h11V9.500"/><path d="M10 19.500v-5h4v5"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.200M12 19.300v2.200M2.500 12h2.200M19.300 12h2.200M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M5.300 18.700l1.600-1.600M17.100 6.900l1.600-1.600"/>',
 };
 
