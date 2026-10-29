@@ -49,7 +49,7 @@ html[data-page="agents"] .rail-btn[data-page="agents"] .icon,
 .conn-dot[data-state="denied"] { background: var(--danger); }
 
 #topbar { grid-area: top; position: relative; z-index: var(--z-top); display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: 0 var(--space-4); background: var(--bg-0); border-bottom: 1px solid var(--line); }
-.kit-switch { display: grid; grid-template-columns: 16px minmax(0, 1fr) 14px; align-items: center; column-gap: var(--space-2); flex: none; width: var(--kit-switch-w); height: var(--ctl); padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--bg-2); color: var(--text); font-size: var(--fs-12); text-align: left; }
+.kit-switch { display: grid; grid-template-columns: 16px minmax(0, 1fr) 14px; align-items: center; column-gap: var(--space-2); flex: none; width: var(--kit-switch-w); height: var(--ctl-md); padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--bg-2); color: var(--text); font-size: var(--fs-12); text-align: left; }
 .kit-switch:hover { background: var(--bg-3); }
 .kit-switch .ks-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kit-switch .ks-label.is-empty { color: var(--text-3); }
@@ -59,13 +59,13 @@ html[data-page="templates"] #tpl-chip,
 html[data-page="editor"] #tpl-chip,
 html[data-page="preview"] #tpl-chip,
 html[data-page="outputs"] #tpl-chip { visibility: visible; }
-#tpl-chip .tpl-name { display: inline-flex; align-items: center; width: 168px; height: var(--ctl); padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--bg-2); font-size: var(--fs-12); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tpl-chip .tpl-name { display: inline-flex; align-items: center; width: 168px; height: var(--ctl-md); padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--bg-2); font-size: var(--fs-12); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #tpl-chip .tpl-name.is-empty { color: var(--text-3); }
 #tpl-chip .select { width: 112px; }
 #tpl-chip .seg > button { min-width: 36px; }
 
 .top-spacer { flex: 1; min-width: 0; }
-.pill { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; height: var(--ctl); padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--r-pill); background: var(--bg-2); color: var(--text-2); font-size: var(--fs-12); white-space: nowrap; }
+.pill { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; height: var(--ctl-md); padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--r-pill); background: var(--bg-2); color: var(--text-2); font-size: var(--fs-12); white-space: nowrap; }
 .pill:hover { background: var(--bg-3); color: var(--text); }
 .pill .pill-text { display: inline-block; min-width: 64px; text-align: left; font-variant-numeric: tabular-nums; }
 .pill[data-tone="warn"] { color: var(--warn); }

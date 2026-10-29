@@ -16,7 +16,7 @@
 .out-opts .out-f-wide { grid-column: 1 / -1; }
 .out-opts .out-f-half { grid-column: span 2; }
 .out-opts > .field:not(.out-f-wide) { min-width: 0; }
-.out-switch { display: flex; align-items: center; height: var(--ctl); }
+.out-switch { display: flex; align-items: center; height: var(--ctl-md); }
 .out-aspects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); }
 .out-aspect { display: grid; grid-template-columns: 16px 40px minmax(0, 1fr); align-items: center; column-gap: var(--space-2); color: var(--text-2); font-size: var(--fs-12); }
 .out-aspect.is-off { opacity: 0.45; }
@@ -56,10 +56,10 @@
 .out-table th:nth-child(6) { width: 11%; }
 .out-th-act { width: 140px; }
 .out-c-act { text-align: right; }
-.out-table-wrap > .out-empty { position: absolute; left: 0; right: 0; top: var(--ctl); padding: var(--space-5) var(--space-3); text-align: center; font-size: var(--fs-12); }
+.out-table-wrap > .out-empty { position: absolute; left: 0; right: 0; top: var(--ctl-md); padding: var(--space-5) var(--space-3); text-align: center; font-size: var(--fs-12); }
 .out-files { position: relative; min-height: 80px; max-height: 240px; overflow: auto; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg-2); }
 .out-files > .out-empty { padding: var(--space-6) var(--space-3); text-align: center; font-size: var(--fs-12); }
-.out-file { display: grid; grid-template-columns: 84px 200px minmax(0, 1fr) var(--ctl); align-items: center; column-gap: var(--space-3); height: 36px; padding: 0 var(--space-2) 0 var(--space-3); border-bottom: 1px solid var(--line-soft); font-size: var(--fs-11); }
+.out-file { display: grid; grid-template-columns: 84px 200px minmax(0, 1fr) var(--ctl-md); align-items: center; column-gap: var(--space-3); height: 36px; padding: 0 var(--space-2) 0 var(--space-3); border-bottom: 1px solid var(--line-soft); font-size: var(--fs-11); }
 .out-file .chip { justify-content: center; }
 .out-file-name { overflow: hidden; color: var(--text); text-overflow: ellipsis; white-space: nowrap; }
 .out-file-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

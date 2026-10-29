@@ -4,7 +4,7 @@
 .kits-root.has-drawer { grid-template-columns: 272px minmax(0, 1fr) 328px; }
 
 .kt-side { display: flex; flex-direction: column; min-height: 0; padding: var(--space-4) var(--space-3) var(--space-3) var(--space-4); border-right: 1px solid var(--line-soft); gap: var(--space-2); }
-.kt-head { display: flex; align-items: center; justify-content: space-between; height: var(--ctl); }
+.kt-head { display: flex; align-items: center; justify-content: space-between; height: var(--ctl-md); }
 .kt-title { color: var(--text-2); font-size: var(--fs-12); font-weight: 600; }
 .kt-new { display: grid; gap: var(--space-1); height: 64px; }
 .kt-new.is-closed { visibility: hidden; }
@@ -33,7 +33,7 @@
 .kt-empty { min-height: 240px; }
 .kt-body { display: grid; gap: var(--space-4); align-content: start; }
 
-.kt-dz { display: grid; align-content: space-between; height: 132px; padding: var(--space-3) var(--space-4); border: 1px dashed var(--line-strong); border-radius: var(--r-lg); background: var(--bg-2); transition: border-color var(--t-fast), background var(--t-fast); }
+.kt-dz { display: grid; align-content: space-between; height: 132px; padding: var(--space-3) var(--space-4); border: 1px dashed var(--line-strong); border-radius: var(--radius-xl); background: var(--bg-2); transition: border-color var(--t-fast), background var(--t-fast); }
 .kt-dz-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); height: 32px; }
 .kt-dz-copy { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .kt-dz-icon { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: var(--r); background: var(--bg-3); color: var(--accent); }
@@ -114,7 +114,7 @@
 .kt-drawer { min-width: 0; overflow: hidden; border-left: 1px solid var(--line-soft); background: var(--bg-1); z-index: var(--z-drawer); }
 .kits-root:not(.has-drawer) .kt-drawer { visibility: hidden; border-left: 0; }
 .kt-drawer-in { display: grid; align-content: start; gap: var(--space-3); width: 328px; height: 100%; padding: var(--space-3) var(--space-4) var(--space-4); overflow-y: auto; }
-.kd-head { display: flex; align-items: center; justify-content: space-between; height: var(--ctl); }
+.kd-head { display: flex; align-items: center; justify-content: space-between; height: var(--ctl-md); }
 .kd-title { color: var(--text); font-size: var(--fs-13); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kd-media { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-md); background: var(--bg-0); overflow: hidden; }
 .kd-img, .kd-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--film-void); }
