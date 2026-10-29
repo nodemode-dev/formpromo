@@ -1,5 +1,6 @@
-import { normalize, type Commands } from './commands';
-import type { MenuDef } from './menu';
+import type { Commands } from './commands';
+import { normalize } from './keys';
+import { placePalette, type MenuDef } from './menu';
 
 export const MENUS_IN_WINDOW_KEY = 'formpromo.menusInWindow';
 
@@ -48,6 +49,7 @@ export class NativeMenus {
   private live: Live[] = [];
 
   constructor(private readonly commands: Commands, private readonly menus: MenuDef[], private readonly appName: string) {
+    placePalette(commands, menus);
     for (const ev of ['pointerup', 'keyup', 'focusin'] as const) window.addEventListener(ev, () => this.refresh());
   }
 

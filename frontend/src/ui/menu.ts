@@ -1,5 +1,6 @@
-import { keyText, type Commands } from './commands';
+import { PALETTE_ID, type Commands } from './commands';
 import { el, setClass } from './dom';
+import { keyText } from './keys';
 import type { Popup, PopupEntry } from './popup';
 
 export type MenuItem = string | '-';
@@ -8,6 +9,12 @@ export interface MenuDef {
   label: string;
   items: MenuItem[];
   nativeOnly?: boolean;
+}
+
+export function placePalette(commands: Commands, menus: MenuDef[]): void {
+  const view = menus.find((m) => m.label === 'View') ?? menus.find((m) => !m.nativeOnly);
+  if (view && !menus.some((m) => m.items.includes(PALETTE_ID))) view.items.unshift(PALETTE_ID, '-');
+  for (const m of menus) for (const id of m.items) if (id !== '-' && !commands.groups.has(id)) commands.groups.set(id, m.label);
 }
 
 export function entriesOf(commands: Commands, items: MenuItem[]): PopupEntry[] {
@@ -30,6 +37,7 @@ export class MenuBar {
   private open: number | null = null;
 
   constructor(host: HTMLElement, private readonly commands: Commands, private readonly menus: MenuDef[], private readonly popup: Popup) {
+    placePalette(commands, menus);
     menus.forEach((m, i) => {
       if (m.nativeOnly) return;
       const b = el<HTMLButtonElement>('<button class="cv-menu-btn" type="button" role="menuitem" aria-haspopup="menu"></button>');
