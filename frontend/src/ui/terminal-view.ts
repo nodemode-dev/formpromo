@@ -40,7 +40,13 @@ export class TerminalView {
       this.fitTimer = window.setTimeout(() => this.fit(), 60);
     });
     this.ro.observe(stage);
+    document.addEventListener('nm:ui-settings-changed', this.onTheme);
   }
+
+  private readonly onTheme = (): void => {
+    const theme = this.theme();
+    for (const s of this.sessions.values()) s.term.options.theme = theme;
+  };
 
   private load(): Promise<Libs> {
     this.libs ??= Promise.all([import('@xterm/xterm'), import('@xterm/addon-fit'), import('@xterm/xterm/css/xterm.css')]).then(([x, f]) => ({ Terminal: x.Terminal, FitAddon: f.FitAddon }));
@@ -49,21 +55,21 @@ export class TerminalView {
 
   private theme(): Record<string, string> {
     return {
-      background: token('--bg-0', '#0b090d'),
-      foreground: token('--text', '#f4f1f6'),
-      cursor: token('--accent', '#ff4f7a'),
-      cursorAccent: token('--bg-0', '#0b090d'),
-      selectionBackground: token('--accent-dim', 'rgba(255,79,122,0.16)'),
-      black: token('--bg-3', '#221d27'),
-      red: token('--danger', '#ff5d5d'),
-      green: token('--ok', '#3ecf8e'),
-      yellow: token('--warn', '#ffae2b'),
-      blue: token('--info', '#6aa8ff'),
+      background: token('--bg-primary', '#111111'),
+      foreground: token('--text-primary', '#f7f7f7'),
+      cursor: token('--accent-color', '#ff4f7a'),
+      cursorAccent: token('--bg-primary', '#111111'),
+      selectionBackground: token('--accent-color-dim', '#ff4f7a33'),
+      black: token('--bg-tertiary', '#222127'),
+      red: token('--danger', '#ef4444'),
+      green: token('--ok', '#22c55e'),
+      yellow: token('--warn', '#fbbf24'),
+      blue: token('--info', '#60a5fa'),
       magenta: token('--violet', '#9a5cff'),
-      cyan: token('--info', '#6aa8ff'),
-      white: token('--text-2', '#b3abbd'),
-      brightBlack: token('--text-3', '#80778b'),
-      brightWhite: token('--text', '#f4f1f6'),
+      cyan: token('--info', '#60a5fa'),
+      white: token('--text-secondary', '#a4a4a4'),
+      brightBlack: token('--text-muted', '#717072'),
+      brightWhite: token('--text-primary', '#f7f7f7'),
     };
   }
 
@@ -213,6 +219,7 @@ export class TerminalView {
 
   dispose(): void {
     this.ro.disconnect();
+    document.removeEventListener('nm:ui-settings-changed', this.onTheme);
     for (const id of [...this.sessions.keys()]) this.detach(id);
   }
 }

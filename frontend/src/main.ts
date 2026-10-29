@@ -12,6 +12,7 @@ import type { PanelCtx } from './ui/panel';
 import { Popup } from './ui/popup';
 import { Shell } from './ui/shell';
 import { tauriBridge } from './ui/tauri';
+import { applyTheme } from './ui/themes';
 import { toast } from './ui/toast';
 
 const FONT_CAP_MS = 2500;
@@ -56,6 +57,7 @@ async function loadBoot(client: Client): Promise<BootInfo | null> {
 }
 
 async function start(): Promise<void> {
+  applyTheme();
   const client = new Client();
   const prefs = new Prefs();
   const store = new Store(client, prefs);
