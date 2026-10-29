@@ -7,17 +7,17 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 
-from . import __version__
-from .agent import agent_config as cfg
-from .agent import consent, session, terminal
-from .agent import workspace as agent_workspace
-from .agent.agents_router import require_window
-from .agent.bus import bus
+from .. import __version__
+from ..agent import agent_config as cfg
+from ..agent import consent, session, terminal
+from ..agent import workspace as agent_workspace
+from ..agent.bus import bus
+from ..engine import EngineError, catalog, ingest, jsonfile, kits, outputs, posters, templates
+from ..engine.outputs import film
+from ..engine.paths import ROOTS, WORKSPACE
+from .agents import require_window
 from .api import _engine
-from .api_jobs import check_params, submit_job
-from .engine import EngineError, catalog, ingest, jsonfile, kits, outputs, posters, templates
-from .engine.outputs import film
-from .engine.paths import ROOTS, WORKSPACE
+from .jobs import check_params, submit_job
 
 router = APIRouter(prefix="/api", tags=["window"])
 KEY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,120}$")

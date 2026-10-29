@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 
-from . import agent_config as cfg
-from . import connect, consent, session
-from .bus import bus
+from ..agent import agent_config as cfg
+from ..agent import connect, consent, session
+from ..agent.bus import bus
 
 router = APIRouter(prefix="/api/agent", tags=["agents"])
 

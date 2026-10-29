@@ -2,9 +2,9 @@ import asyncio
 
 from fastapi import APIRouter, Request
 
-from . import claude_code, terminal
-from .agents_router import require_window
-from .terminal_router import _body, failed
+from ..agent import claude_code, terminal
+from .agents import require_window
+from .terminal import _body, failed
 
 router = APIRouter(prefix="/api/agent/claude", tags=["claude"])
 

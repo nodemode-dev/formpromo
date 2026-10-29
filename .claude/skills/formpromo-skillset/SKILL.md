@@ -14,7 +14,7 @@ Route the change, read the living log for that area, then edit by hand.
 | Contracts: kit, template, promo document | `contracts/*.schema.json`, `contracts/README.md` | the README itself |
 | Engine, no UI | `backend/app/engine/` (paths, schema, ingest, kits, templates, resolve, stage, music) | `backend/HASHOUT_LOG.md` |
 | Command line and dispatcher | `backend/app/cli.py`, `backend/app/launch.py`, `./formpromo`, `formpromo.bat` | `backend/HASHOUT_LOG.md` |
-| Service | `backend/app/main.py`, `backend/app/api.py`, `backend/app/server.py` | `backend/HASHOUT_LOG.md` |
+| Service | `backend/app/main.py`, `backend/app/routers/`, `backend/app/server.py` | `backend/HASHOUT_LOG.md` |
 | Agent stack | `backend/app/agent/`, `setup/mcp_stdio.py`, `setup/agents.py` | `backend/HASHOUT_LOG.md` |
 | Pipeline and timeline | `pipeline/`, `pipeline/timeline/timeline.html`, `data/` | `pipeline/HASHOUT_LOG.md` |
 | Templates | `templates/builtin/[id]/template.json` | `contracts/README.md` |

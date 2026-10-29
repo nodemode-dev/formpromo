@@ -4,8 +4,8 @@ import json
 
 from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 
-from . import session, terminal
-from .agents_router import require_window
+from ..agent import session, terminal
+from .agents import require_window
 
 router = APIRouter(prefix="/api/terminal", tags=["terminal"])
 

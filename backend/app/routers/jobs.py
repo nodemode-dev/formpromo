@@ -5,9 +5,9 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 
-from .agent import tools
-from .agent.agents_router import require_window
-from .engine import EngineError, jobs, music, outputs, posters, stage, templates
+from ..agent import tools
+from ..engine import EngineError, jobs, music, outputs, posters, stage, templates
+from .agents import require_window
 
 router = APIRouter(prefix="/api", tags=["jobs"])
 BUILD_KINDS = ("film", "formcut", "formvfx", "encode", "contact-sheet", "preview")
@@ -77,7 +77,7 @@ def _music(params: dict, job: jobs.Job):
 
 
 def _preview(params: dict, job: jobs.Job):
-    from .api_preview import run_preview
+    from .preview import run_preview
     return run_preview(params, job)
 
 

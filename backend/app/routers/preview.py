@@ -7,12 +7,12 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
 
-from .agent import tools
-from .agent.agents_router import require_window
-from .api_window import kit_folder
-from .engine import jobs, stage
-from .engine.outputs import film
-from .engine.outputs.base import asset_map
+from ..agent import tools
+from ..engine import jobs, stage
+from ..engine.outputs import film
+from ..engine.outputs.base import asset_map
+from .agents import require_window
+from .window import kit_folder
 
 router = APIRouter(prefix="/api", tags=["preview"])
 FILES = {"film.html": "text/html", "world.js": "text/javascript", "data.js": "text/javascript", "cursor.svg": "image/svg+xml"}

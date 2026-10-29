@@ -4,9 +4,9 @@ import json
 from fastapi import APIRouter, Request, Response
 
 from .. import __version__
-from . import agent_config as cfg
-from . import consent, session, tools
-from .bus import bus
+from ..agent import agent_config as cfg
+from ..agent import consent, session, tools
+from ..agent.bus import bus
 
 router = APIRouter(tags=["mcp"])
 VERSIONS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"]

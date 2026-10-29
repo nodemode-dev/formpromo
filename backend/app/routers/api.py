@@ -5,13 +5,13 @@ from pathlib import Path
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 
-from . import __version__, sysmem
-from .agent import agent_config as cfg
-from .agent import session
-from .agent.agents_router import require_window
-from .agent.bus import bus
-from .agent.tools import _build
-from .engine import EngineError, kits, templates
+from .. import __version__, sysmem
+from ..agent import agent_config as cfg
+from ..agent import session
+from ..agent.bus import bus
+from ..agent.tools import _build
+from ..engine import EngineError, kits, templates
+from .agents import require_window
 
 router = APIRouter(prefix="/api", tags=["engine"])
 CHUNK = 1 << 20

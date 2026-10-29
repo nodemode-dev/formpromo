@@ -2,10 +2,10 @@ import asyncio
 
 from fastapi import APIRouter, HTTPException, Request
 
-from . import agent_config as cfg
-from . import claude_code, connect, terminal, workspace
-from .agents_router import require_window
-from .bus import bus
+from ..agent import agent_config as cfg
+from ..agent import claude_code, connect, terminal, workspace
+from ..agent.bus import bus
+from .agents import require_window
 
 router = APIRouter(prefix="/api/agent", tags=["agents"])
 

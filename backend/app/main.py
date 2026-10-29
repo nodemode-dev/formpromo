@@ -5,18 +5,17 @@ from fastapi import FastAPI
 
 from . import __version__, panel
 from .agent import agent_config as cfg
-from .agent import agents_router, claude_router, discovery, install_router, mcp_router, terminal, terminal_router
+from .agent import discovery, terminal
 from .agent.bus import bus
 from .agent.local_guard import LocalGuard
-from .api import router as api_router
-from .api_jobs import router as jobs_router
-from .api_preview import router as preview_router
-from .api_window import router as window_router
 from .engine import jobs
+from .routers import agents, api, claude, files, install, mcp, preview, window
+from .routers import jobs as jobs_routes
+from .routers import terminal as terminal_routes
 from .window_static import mount_window
 
-ROUTERS = (api_router, window_router, preview_router, jobs_router, agents_router.router, install_router.router, claude_router.router,
-           terminal_router.router, mcp_router.router)
+ROUTERS = (api.router, window.router, preview.router, jobs_routes.router, files.router, agents.router, install.router, claude.router,
+           terminal_routes.router, mcp.router)
 
 
 @asynccontextmanager
