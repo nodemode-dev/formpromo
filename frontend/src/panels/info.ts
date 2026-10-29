@@ -1,10 +1,12 @@
 import '../styles/p-info.css';
 import type { Claim, ClaimStatus, Feature, FeatureCut, Info, Kit, KitCheck, SourceKind } from '../engine/types';
-import { el, escapeHtml, patchList, q, qa, setAttr, setClass, setDisabled, setHidden, setHtml, setText, setTitle, setValue, syncOptions } from '../ui/dom';
+import { el, escapeHtml, patchList, q, qa, setAttr, setClass, setDisabled, setHidden, setHtml, setStyleVar, setText, setTitle, setValue, syncOptions } from '../ui/dom';
 import type { PanelDescriptor } from '../ui/panel';
 import { segmented, switchControl, type Segmented, type Switch } from '../ui/widgets';
 
 type Sec = 'product' | 'claims' | 'copy' | 'features' | 'platforms';
+type StatusFilter = 'all' | ClaimStatus;
+type UseFilter = 'any' | 'used' | 'unused';
 
 const REF = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 const SECTIONS: Array<{ id: Sec; label: string; icon: string }> = [
@@ -90,17 +92,62 @@ const descriptor: PanelDescriptor = {
     <div class="in-main">
       <div class="in-server field-error"></div>
       <section class="in-pane" data-sec="product">
-        <div class="in-pane-head"><h2 class="in-h">Product</h2></div>
-        <div class="in-msg field-error"></div>
-        <div class="in-fields"></div>
+        <div class="in-pane-head"><h2 class="in-h">Product</h2><span class="in-note">What the film says the product is. The card on the right reads as the film will.</span></div>
+        <div class="in-prod">
+          <div class="in-prod-main">
+            <div class="in-card in-prod-form">
+              <div class="in-fields"></div>
+              <div class="in-msg field-error"></div>
+            </div>
+            <div class="in-card in-tc">
+              <div class="in-card-head"><span class="in-card-t">Claims</span><span class="in-tc-n"></span><span class="in-sp"></span><button type="button" class="btn btn-sm" data-go="claims" data-filter="all">${ic('claim', 14)}<span>Open in Claims</span></button></div>
+              <div class="in-tc-list"></div>
+              <div class="in-tc-empty"><span class="in-tc-ic">${ic('claim', 16)}</span><span>No claims yet. Every sentence the film says about the product starts as a claim.</span></div>
+            </div>
+          </div>
+          <aside class="in-sum" aria-label="Summary">
+            <div class="in-film" aria-label="As it reads in a film">
+              <div class="in-film-logo"><img alt=""></div>
+              <div class="in-film-name"></div>
+              <div class="in-film-tag"></div>
+              <div class="in-film-foot"><span class="in-film-url"></span><span class="in-film-by"></span></div>
+            </div>
+            <div class="in-stats">
+              <button type="button" class="in-stat" data-go="claims" data-filter="verified" data-tone="ok"><span class="in-stat-n"></span><span class="in-stat-l">Verified</span></button>
+              <button type="button" class="in-stat" data-go="claims" data-filter="check" data-tone="warn"><span class="in-stat-n"></span><span class="in-stat-l">To check</span></button>
+              <button type="button" class="in-stat" data-go="claims" data-filter="cut"><span class="in-stat-n"></span><span class="in-stat-l">Cut</span></button>
+            </div>
+            <div class="in-card in-links">
+              <button type="button" class="in-link" data-go="features"><span class="in-link-ic">${ic('take', 16)}</span><span class="in-link-l">Features</span><span class="badge" data-n="features"></span><span class="in-link-go">${ic('chevronRight', 14)}</span></button>
+              <button type="button" class="in-link" data-go="platforms"><span class="in-link-ic">${ic('link', 16)}</span><span class="in-link-l">Platforms</span><span class="badge" data-n="platforms"></span><span class="in-link-go">${ic('chevronRight', 14)}</span></button>
+              <button type="button" class="in-link" data-go="copy"><span class="in-link-ic">${ic('quote', 16)}</span><span class="in-link-l">Copy lines</span><span class="badge" data-n="copy"></span><span class="in-link-go">${ic('chevronRight', 14)}</span></button>
+            </div>
+            <div class="in-card in-srcs">
+              <div class="in-card-head"><span class="in-card-t">Where the claims come from</span></div>
+              <div class="in-srcs-list"></div>
+            </div>
+          </aside>
+        </div>
       </section>
       <section class="in-pane" data-sec="claims">
         <div class="in-pane-head"><h2 class="in-h">Claims</h2><span class="in-note">Every sentence about the product is a claim with a source.</span><button type="button" class="btn btn-sm" data-act="add-claim">${ic('plus', 14)}<span>Add claim</span></button></div>
-        <div class="in-claims"></div>
+        <div class="in-bar">
+          <div class="in-f-status"></div>
+          <div class="in-f-use"></div>
+          <label class="in-search"><span class="in-search-ic">${ic('search', 14)}</span><input class="input" type="search" placeholder="Search id, sentence or source" aria-label="Search claims" spellcheck="false" autocomplete="off"></label>
+          <span class="in-shown"></span>
+        </div>
+        <div class="in-table">
+          <div class="in-thead"><span></span><span>Id</span><span>Claim</span><span>Source</span><span>Status</span><span>Used by</span><span></span></div>
+          <div class="in-claims"></div>
+          <div class="in-none" hidden>No claim matches the filter.</div>
+        </div>
       </section>
       <section class="in-pane" data-sec="copy">
-        <div class="in-pane-head"><h2 class="in-h">Copy</h2><span class="in-note">Named lines of on-screen text that are not claims.</span></div>
-        <form class="in-copy-add" autocomplete="off"><input class="input mono" name="key" placeholder="new_line_name" aria-label="Copy line name" spellcheck="false"><button type="submit" class="btn btn-sm">${ic('plus', 14)}<span>Add line</span></button></form>
+        <div class="in-pane-head"><h2 class="in-h">Copy</h2><span class="in-note">Named lines of on-screen text that are not claims.</span>
+          <label class="in-search"><span class="in-search-ic">${ic('search', 14)}</span><input class="input" type="search" name="copy-search" placeholder="Search lines" aria-label="Search copy" spellcheck="false" autocomplete="off"></label>
+          <form class="in-copy-add" autocomplete="off"><input class="input mono" name="key" placeholder="new_line_name" aria-label="Copy line name" spellcheck="false"><button type="submit" class="btn btn-sm">${ic('plus', 14)}<span>Add line</span></button></form>
+        </div>
         <div class="in-msg field-error"></div>
         <div class="in-copy"></div>
       </section>
@@ -110,17 +157,33 @@ const descriptor: PanelDescriptor = {
         <div class="in-features"></div>
       </section>
       <section class="in-pane" data-sec="platforms">
-        <div class="in-pane-head"><h2 class="in-h">Platforms and call to action</h2></div>
+        <div class="in-pane-head"><h2 class="in-h">Platforms and call to action</h2><span class="in-note">Where the product runs, and what the last card asks the viewer to do.</span></div>
         <div class="in-msg field-error"></div>
         <div class="in-plat">
-          <div class="field"><label>Platforms</label>
-            <div class="in-chips"></div>
-            <form class="in-plat-add" autocomplete="off"><input class="input" name="platform" placeholder="Add a platform" aria-label="Platform" spellcheck="false"><button type="submit" class="btn btn-sm">${ic('plus', 14)}<span>Add</span></button></form>
-            <div class="in-presets"></div>
+          <div class="in-plat-side">
+            <div class="in-card">
+              <div class="in-card-head"><span class="in-card-t">Platforms</span></div>
+              <div class="in-chips"></div>
+              <form class="in-plat-add" autocomplete="off"><input class="input" name="platform" placeholder="Add a platform" aria-label="Platform" spellcheck="false"><button type="submit" class="btn btn-sm">${ic('plus', 14)}<span>Add</span></button></form>
+              <div class="in-presets-l label">Common platforms</div>
+              <div class="in-presets"></div>
+            </div>
+            <div class="in-card in-cta">
+              <div class="in-card-head"><span class="in-card-t">Call to action</span></div>
+              <div class="field"><label>Text</label><input class="input" name="cta-text" placeholder="Download free" spellcheck="false" autocomplete="off"></div>
+              <div class="field"><label>Address</label><input class="input" name="cta-url" placeholder="https://" spellcheck="false" autocomplete="off"></div>
+            </div>
           </div>
-          <div class="in-cta">
-            <div class="field"><label>Call to action text</label><input class="input" name="cta-text" placeholder="Download free" spellcheck="false" autocomplete="off"></div>
-            <div class="field"><label>Call to action address</label><input class="input" name="cta-url" placeholder="https://" spellcheck="false" autocomplete="off"></div>
+          <div class="in-card in-end">
+            <div class="in-card-head"><span class="in-card-t">End card</span><span class="in-note">As the last card reads in a film</span></div>
+            <div class="in-end-stage">
+              <div class="in-film in-film-end">
+                <div class="in-film-name"></div>
+                <div class="in-end-cta"></div>
+                <div class="in-film-foot"><span class="in-film-url"></span></div>
+                <div class="in-end-plat"></div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -176,7 +239,7 @@ const descriptor: PanelDescriptor = {
 
     const navButtons = new Map<Sec, HTMLButtonElement>();
     for (const s of SECTIONS) {
-      const b = el<HTMLButtonElement>(`<button type="button" class="in-nav-btn" data-sec="${s.id}"><span class="in-nav-ic">${ic(s.icon, 16)}</span><span class="in-nav-label">${s.label}</span><span class="badge in-nav-n"></span></button>`);
+      const b = el<HTMLButtonElement>(`<button type="button" class="in-nav-btn" data-sec="${s.id}" title="${s.label}" aria-label="${s.label}"><span class="in-nav-ic">${ic(s.icon, 16)}</span><span class="in-nav-label">${s.label}</span><span class="badge in-nav-n"></span></button>`);
       b.addEventListener('click', () => show(s.id));
       nav.appendChild(b);
       navButtons.set(s.id, b);
@@ -190,7 +253,7 @@ const descriptor: PanelDescriptor = {
     const productFields = q(panes.get('product') as HTMLElement, '.in-fields');
     const productMsg = msgOf('product');
     for (const f of PRODUCT_FIELDS) {
-      const wrap = el(`<div class="field"><label></label><input class="input" spellcheck="false" autocomplete="off"></div>`);
+      const wrap = el(`<div class="field" data-k="${f.key}"><label></label><input class="input" spellcheck="false" autocomplete="off"></div>`);
       setText(q(wrap, 'label'), f.label + (f.key === 'name' ? ' (required)' : ''));
       const input = q<HTMLInputElement>(wrap, 'input');
       input.placeholder = f.placeholder;
@@ -208,7 +271,161 @@ const descriptor: PanelDescriptor = {
       fillSelect(logoSel, [{ value: '', label: 'No logo' }, ...logos], cur);
     });
 
-    const claimsHost = q(panes.get('claims') as HTMLElement, '.in-claims');
+    const prodPane = panes.get('product') as HTMLElement;
+    const film = q(prodPane, '.in-film');
+    const filmImg = q<HTMLImageElement>(film, 'img');
+    filmImg.addEventListener('load', () => filmImg.classList.add('is-loaded'));
+    filmImg.addEventListener('error', () => filmImg.classList.remove('is-loaded'));
+    const tcList = q(prodPane, '.in-tc-list');
+    const tcEmpty = q(prodPane, '.in-tc-empty');
+    const srcList = q(prodPane, '.in-srcs-list');
+    for (const b of qa<HTMLButtonElement>(root, '[data-go]')) b.addEventListener('click', () => {
+      const sec = b.dataset.go as Sec;
+      if (sec === 'claims') goClaims((b.dataset.filter as StatusFilter | undefined) ?? 'all', null);
+      else show(sec);
+    });
+    const bare = (u: string): string => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
+
+    function paintFilm(node: HTMLElement, k: Kit): void {
+      const pal = k.style?.palette ?? {};
+      const display = (k.style?.type?.display ?? '').replace(/["\\]/g, '');
+      setStyleVar(node, '--pv-bg', pal.void ?? pal.surface ?? '');
+      setStyleVar(node, '--pv-fg', pal.text ?? '');
+      setStyleVar(node, '--pv-dim', pal.dim ?? '');
+      setStyleVar(node, '--pv-accent', pal.accent ?? '');
+      setStyleVar(node, '--pv-font', display ? `"${display}", var(--font-ui)` : '');
+      setText(q(node, '.in-film-name'), k.info.product.name || 'Untitled');
+      setText(q(node, '.in-film-url'), bare(k.info.product.url ?? ''));
+    }
+
+    function paintLogo(k: Kit): void {
+      if (!settled) return;
+      const logo = k.assets.find((a) => a.id === k.info.product.logo);
+      const missing = missingAssets(k, st().kitCheck);
+      const v = (logo?.sha256 ?? '').slice(0, 12);
+      const want = logo && THUMB_KINDS.has(logo.kind) && !missing.has(logo.id) ? `/api/kits/${encodeURIComponent(k.id)}/asset/${encodeURIComponent(logo.id)}/file?v=${v}` : '';
+      if ((filmImg.dataset.want ?? '') === want) return;
+      filmImg.dataset.want = want;
+      filmImg.classList.remove('is-loaded');
+      if (want) filmImg.src = want;
+      else filmImg.removeAttribute('src');
+    }
+
+    syncs.push((i, k) => {
+      paintFilm(film, k);
+      paintLogo(k);
+      setText(q(film, '.in-film-tag'), i.product.tagline ?? '');
+      setText(q(film, '.in-film-by'), i.product.by ? `by ${i.product.by}` : '');
+      for (const b of qa(prodPane, '.in-stat')) setText(q(b, '.in-stat-n'), String(i.claims.filter((c) => c.status === b.dataset.filter).length));
+      setText(q(prodPane, '[data-n=features]'), String((i.features ?? []).length));
+      setText(q(prodPane, '[data-n=platforms]'), String((i.platforms ?? []).length));
+      setText(q(prodPane, '[data-n=copy]'), String(Object.keys(i.copy ?? {}).length));
+      const checks = i.claims.filter((c) => c.status === 'check');
+      const tcN = q(prodPane, '.in-tc-n');
+      setText(tcN, checks.length ? `${checks.length} to check, listed first` : i.claims.length ? 'Nothing to check' : '');
+      setAttr(tcN, 'data-tone', checks.length ? 'warn' : null);
+      const ordered = [...checks, ...i.claims.filter((c) => c.status !== 'check')];
+      setHidden(tcEmpty, ordered.length > 0);
+      setHidden(tcList, ordered.length === 0);
+      patchList(tcList, ordered, {
+        key: (c) => c.id,
+        create: () => {
+          const b = el<HTMLButtonElement>(`<button type="button" class="in-tc-row"><span class="in-tc-dot"></span><span class="in-tc-id mono"></span><span class="in-tc-text"></span><span class="in-tc-src"></span><span class="in-tc-go">${ic('chevronRight', 14)}</span></button>`);
+          b.addEventListener('click', () => goClaims(b.dataset.status === 'check' ? 'check' : 'all', b.dataset.key ?? null));
+          return b;
+        },
+        update: (b, c) => {
+          b.dataset.status = c.status;
+          setText(q(b, '.in-tc-id'), c.id);
+          setText(q(b, '.in-tc-text'), c.text);
+          setText(q(b, '.in-tc-src'), `${c.source.kind} · ${c.source.ref}`);
+          setTitle(b, `${c.text}\n${c.source.kind}: ${c.source.ref}`);
+        },
+      });
+      const kinds = SOURCE_KINDS.map((kind) => ({ kind, n: i.claims.filter((c) => c.source.kind === kind).length }));
+      const max = Math.max(1, ...kinds.map((x) => x.n));
+      patchList(srcList, kinds, {
+        key: (x) => x.kind,
+        create: () => el(`<div class="in-src"><span class="in-src-k mono"></span><span class="in-src-bar"><span></span></span><span class="in-src-n"></span></div>`),
+        update: (n, x) => {
+          setText(q(n, '.in-src-k'), x.kind);
+          setText(q(n, '.in-src-n'), String(x.n));
+          setStyleVar(q(n, '.in-src-bar'), '--w', `${Math.round((x.n / max) * 100)}%`);
+          setClass(n, 'is-zero', x.n === 0);
+        },
+      });
+    });
+
+    const claimsPane = panes.get('claims') as HTMLElement;
+    const claimsHost = q(claimsPane, '.in-claims');
+    const noneMsg = q(claimsPane, '.in-none');
+    const shownLabel = q(claimsPane, '.in-shown');
+    const searchIn = q<HTMLInputElement>(claimsPane, '.in-search input');
+    let statusFilter: StatusFilter = 'all';
+    let useFilter: UseFilter = 'any';
+    const statusSeg = segmented<StatusFilter>([{ value: 'all', label: 'All' }, ...STATUSES.map((s) => ({ value: s as StatusFilter, label: s === 'check' ? 'To check' : s[0].toUpperCase() + s.slice(1) }))], (v) => {
+      statusFilter = v;
+      statusSeg.set(v);
+      filterClaims();
+    }, 'Show claims by status');
+    for (const b of qa(statusSeg.el, 'button')) b.insertAdjacentHTML('beforeend', '<span class="in-cnt"></span>');
+    statusSeg.set(statusFilter);
+    q(claimsPane, '.in-f-status').appendChild(statusSeg.el);
+    const useSeg = segmented<UseFilter>([{ value: 'any', label: 'Any use' }, { value: 'used', label: 'Used' }, { value: 'unused', label: 'Unused' }], (v) => {
+      useFilter = v;
+      useSeg.set(v);
+      filterClaims();
+    }, 'Show claims by use');
+    useSeg.set(useFilter);
+    q(claimsPane, '.in-f-use').appendChild(useSeg.el);
+    searchIn.addEventListener('input', () => filterClaims());
+
+    function filterClaims(): void {
+      const needle = searchIn.value.trim().toLowerCase();
+      let shown = 0;
+      let total = 0;
+      for (const n of Array.from(claimsHost.children) as HTMLElement[]) {
+        total += 1;
+        const keep = n.dataset.saved !== '1' || n.classList.contains('is-open') || n.contains(document.activeElement);
+        const status = n.dataset.status || 'verified';
+        const hay = `${q<HTMLInputElement>(n, '.cl-id input').value} ${q<HTMLTextAreaElement>(n, 'textarea').value} ${q<HTMLInputElement>(n, '.cl-src input').value}`.toLowerCase();
+        const match = (statusFilter === 'all' || status === statusFilter) && (useFilter === 'any' || (useFilter === 'used') === (n.dataset.used === '1')) && (!needle || hay.includes(needle));
+        const vis = keep || match;
+        setHidden(n, !vis);
+        if (vis) shown += 1;
+      }
+      setHidden(noneMsg, shown > 0 || total === 0);
+      setText(shownLabel, shown === total ? `${total} ${total === 1 ? 'claim' : 'claims'}` : `${shown} of ${total}`);
+      const claims = kit()?.info.claims ?? [];
+      for (const b of qa(statusSeg.el, 'button')) {
+        const v = b.dataset.v as StatusFilter;
+        setText(q(b, '.in-cnt'), String(v === 'all' ? claims.length : claims.filter((c) => c.status === v).length));
+      }
+    }
+
+    function goClaims(filter: StatusFilter, id: string | null): void {
+      statusFilter = filter;
+      statusSeg.set(filter);
+      useFilter = 'any';
+      useSeg.set('any');
+      searchIn.value = '';
+      show('claims');
+      filterClaims();
+      const row = id ? claimsHost.querySelector<HTMLElement>(`[data-key="${CSS.escape(claimUid(id))}"]`) : null;
+      if (row) {
+        openRow(row, 'pin');
+        row.scrollIntoView({ block: 'nearest' });
+      } else q(claimsPane, '.in-table').scrollTop = 0;
+    }
+
+    function openRow(n: HTMLElement, how: 'pin' | 'focus' | null): void {
+      if (how && n.dataset.open === 'pin') return;
+      if (how) n.dataset.open = how;
+      else delete n.dataset.open;
+      setClass(n, 'is-open', !!how);
+      setAttr(q(n, '.cl-open'), 'aria-expanded', how ? 'true' : 'false');
+    }
+
     const drafts: ClaimDraft[] = [];
     const adopted = new Map<string, string>();
     const segs = new WeakMap<HTMLElement, Segmented<ClaimStatus>>();
@@ -255,19 +472,36 @@ const descriptor: PanelDescriptor = {
         const at = drafts.findIndex((d) => d.uid === n.dataset.key);
         if (at >= 0) drafts.splice(at, 1);
         n.dataset.saved = '1';
+        if (n.dataset.open === 'pin') n.dataset.open = 'focus';
       }
     }
 
     function createClaimRow(): HTMLElement {
       const n = el(`<div class="in-claim">
-  <div class="cl-id"><input class="input mono" placeholder="claim-id" aria-label="Claim id" spellcheck="false" autocomplete="off"><div class="cl-used"></div></div>
-  <div class="cl-main">
-    <textarea class="textarea" rows="2" placeholder="The sentence the film says" aria-label="Claim text" spellcheck="true"></textarea>
-    <div class="cl-src"><select class="select" aria-label="Source kind"></select><input class="input" placeholder="Where it comes from (required)" aria-label="Source" spellcheck="false" autocomplete="off"><input class="input" placeholder="Note" aria-label="Source note" spellcheck="false" autocomplete="off"></div>
-    <div class="cl-msg field-error"></div>
-  </div>
-  <div class="cl-side"><div class="cl-seg"></div><span class="chip cl-state"></span><button type="button" class="icon-btn" aria-label="Remove claim">${ic('trash', 16)}</button></div>
+  <span class="cl-state"></span>
+  <div class="cl-id"><input class="input mono" placeholder="claim-id" aria-label="Claim id" spellcheck="false" autocomplete="off"></div>
+  <div class="cl-text"><textarea class="textarea" rows="1" placeholder="The sentence the film says" aria-label="Claim text" spellcheck="true"></textarea></div>
+  <div class="cl-src"><select class="select" aria-label="Source kind"></select><input class="input" placeholder="Where it comes from (required)" aria-label="Source" spellcheck="false" autocomplete="off"><input class="input" placeholder="Note" aria-label="Source note" spellcheck="false" autocomplete="off"></div>
+  <div class="cl-seg"></div>
+  <div class="cl-used"></div>
+  <div class="cl-acts"><button type="button" class="icon-btn cl-open" aria-label="Edit in full" title="Edit in full" aria-expanded="false">${ic('chevronDown', 16)}</button><button type="button" class="icon-btn cl-del" aria-label="Remove claim" title="Remove claim">${ic('trash', 16)}</button></div>
+  <div class="cl-msg field-error"></div>
 </div>`);
+      q(n, '.cl-open').addEventListener('click', () => {
+        const open = n.classList.contains('is-open');
+        openRow(n, open ? null : 'pin');
+        if (!open) requestAnimationFrame(() => n.scrollIntoView({ block: 'nearest' }));
+        else filterClaims();
+      });
+      n.addEventListener('focusin', (e) => {
+        const t = e.target as HTMLElement;
+        if (t instanceof HTMLTextAreaElement || t.matches('.cl-src input:nth-of-type(2)')) {
+          if (!n.classList.contains('is-open')) {
+            openRow(n, 'focus');
+            requestAnimationFrame(() => n.scrollIntoView({ block: 'nearest' }));
+          }
+        }
+      });
       syncOptions(q<HTMLSelectElement>(n, '.cl-src select'), SOURCE_KINDS.map((k) => ({ value: k, label: k })), 'doc');
       const seg = segmented<ClaimStatus>(STATUSES.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) })), (s) => {
         n.dataset.status = s;
@@ -298,7 +532,7 @@ const descriptor: PanelDescriptor = {
         saveClaim(n);
       });
       for (const f of qa<HTMLElement>(n, '.cl-src select, .cl-src input')) f.addEventListener(f instanceof HTMLSelectElement ? 'change' : 'input', () => saveClaim(n));
-      q(n, '.icon-btn').addEventListener('click', () => {
+      q(n, '.cl-del').addEventListener('click', () => {
         const id = idIn.value.trim();
         if (n.dataset.saved === '1') void apply((i) => ({ ...i, claims: i.claims.filter((c) => c.id !== id) }), q(n, '.cl-msg'));
         else {
@@ -315,6 +549,11 @@ const descriptor: PanelDescriptor = {
           setText(q(n, '.cl-msg'), '');
           renderClaims();
         }
+        if (n.dataset.saved === '1' && n.dataset.open === 'focus') {
+          openRow(n, null);
+          q<HTMLTextAreaElement>(n, 'textarea').scrollTop = 0;
+        }
+        requestAnimationFrame(() => filterClaims());
       });
       return n;
     }
@@ -322,7 +561,7 @@ const descriptor: PanelDescriptor = {
     function paintState(n: HTMLElement): void {
       const status = (n.dataset.status as ClaimStatus) || 'verified';
       const chip = q(n, '.cl-state');
-      setText(chip, status === 'check' ? 'Builds with a warning' : status === 'cut' ? 'Never used' : 'Verified');
+      setTitle(chip, status === 'check' ? 'To check: builds with a warning' : status === 'cut' ? 'Cut: never used' : 'Verified');
       setAttr(chip, 'data-tone', status === 'check' ? 'warn' : status === 'cut' ? null : 'ok');
       setClass(n, 'is-cut', status === 'cut');
       setClass(n, 'is-check', status === 'check');
@@ -337,6 +576,7 @@ const descriptor: PanelDescriptor = {
         segs.get(n)?.set(c.status);
         setValue(idIn, c.id);
         setValue(q(n, 'textarea'), c.text);
+        setTitle(q(n, 'textarea'), c.text);
         setValue(q(n, '.cl-src select'), c.source.kind);
         setValue(q(n, '.cl-src input:nth-of-type(1)'), c.source.ref);
         setValue(q(n, '.cl-src input:nth-of-type(2)'), c.source.note ?? '');
@@ -347,8 +587,13 @@ const descriptor: PanelDescriptor = {
         if (!n.dataset.touched) setText(q(n, '.cl-msg'), 'Not saved yet: it needs a sentence and a source');
       }
       const id = idIn.value.trim();
-      const users = features.filter((f) => f.claim === id && id).map((f) => `feature ${f.id}`);
-      setHtml(q(n, '.cl-used'), users.length ? users.map((u) => `<span class="chip">${escapeHtml(u)}</span>`).join('') : '<span class="muted">Not used by a feature</span>', users.join('|'));
+      const users = features.filter((f) => f.claim === id && id).map((f) => f.id);
+      const used = q(n, '.cl-used');
+      setHtml(used, users.length ? users.map((u) => `<span class="chip" title="Feature ${escapeHtml(u)}">${escapeHtml(u)}</span>`).join('') : '<span class="cl-unused">Unused</span>', users.join('|'));
+      setTitle(used, users.length ? `Used by feature ${users.join(', ')}` : 'Not used by a feature');
+      if (users.length) n.dataset.used = '1';
+      else delete n.dataset.used;
+      if (n.dataset.saved !== '1' && !n.dataset.open) openRow(n, 'pin');
       paintState(n);
     }
 
@@ -365,6 +610,7 @@ const descriptor: PanelDescriptor = {
         create: createClaimRow,
         update: (n, r) => syncClaimRow(n, r.claim, features),
       });
+      filterClaims();
     }
 
     q(root, '[data-act=add-claim]').addEventListener('click', () => {
@@ -428,8 +674,23 @@ const descriptor: PanelDescriptor = {
           setHidden(q(n, 'textarea'), !list);
           setValue(q(n, 'input'), list ? '' : String(v));
           setValue(q(n, 'textarea'), list ? v.join('\n') : '');
+          setClass(n, 'is-list', list);
         },
       });
+      filterCopy();
+    }
+
+    const copySearch = q<HTMLInputElement>(panes.get('copy') as HTMLElement, 'input[name=copy-search]');
+    copySearch.addEventListener('input', () => filterCopy());
+    function filterCopy(): void {
+      const needle = copySearch.value.trim().toLowerCase();
+      const copy = kit()?.info.copy ?? {};
+      for (const n of Array.from(copyHost.children) as HTMLElement[]) {
+        const key = n.dataset.key ?? '';
+        const v = copy[key];
+        const hay = `${key} ${Array.isArray(v) ? v.join(' ') : (v ?? '')}`.toLowerCase();
+        setHidden(n, !!needle && !hay.includes(needle) && !n.contains(document.activeElement));
+      }
     }
 
     const featHost = q(panes.get('features') as HTMLElement, '.in-features');
@@ -459,13 +720,11 @@ const descriptor: PanelDescriptor = {
 
     function createFeatureCard(id: string): HTMLElement {
       const n = el(`<article class="in-feat">
-  <div class="ft-head"><span class="ft-id mono"></span><span class="ft-sp"></span><button type="button" class="icon-btn" data-act="up" aria-label="Move up">${ic('arrowUp', 16)}</button><button type="button" class="icon-btn" data-act="down" aria-label="Move down">${ic('arrowDown', 16)}</button><button type="button" class="icon-btn" data-act="remove" aria-label="Remove feature">${ic('trash', 16)}</button></div>
+  <div class="ft-head"><span class="ft-id mono"></span><div class="ft-kind" title="Kind"></div><div class="ft-wide" title="Wide"><span class="ft-wide-sw"></span><span class="ft-wide-l">Wide</span></div><span class="ft-sp"></span><button type="button" class="icon-btn" data-act="up" aria-label="Move up" title="Move up">${ic('arrowUp', 16)}</button><button type="button" class="icon-btn" data-act="down" aria-label="Move down" title="Move down">${ic('arrowDown', 16)}</button><button type="button" class="icon-btn" data-act="remove" aria-label="Remove feature" title="Remove feature">${ic('trash', 16)}</button></div>
   <div class="ft-row ft-r2"><div class="field"><label>Title</label><input class="input" name="title" spellcheck="false" autocomplete="off"></div><div class="field"><label>Sub</label><input class="input" name="sub" spellcheck="false" autocomplete="off"></div></div>
-  <div class="ft-row ft-r3">
-    <div class="field"><label>Claim</label><select class="select" name="claim"></select></div>
-    <div class="field"><label>Kind</label><div class="ft-kind"></div></div>
+  <div class="ft-row ft-r2">
     <div class="field ft-takef"><label>Take</label><div class="ft-take"><div class="ft-thumb"><img alt=""></div><select class="select" name="take"></select></div></div>
-    <div class="field"><label>Wide</label><div class="ft-wide"></div></div>
+    <div class="field"><label>Claim</label><select class="select" name="claim"></select></div>
   </div>
   <div class="ft-row ft-r2"><div class="field"><label>Retitle text</label><input class="input" name="retitle-text" spellcheck="false" autocomplete="off"></div><div class="field"><label>Retitle at event</label><input class="input" name="retitle-event" spellcheck="false" autocomplete="off"></div></div>
   <div class="ft-cuts">
@@ -513,7 +772,7 @@ const descriptor: PanelDescriptor = {
         else delete next.wide;
         return next as unknown as Feature;
       }), 'Wide');
-      q(n, '.ft-wide').appendChild(wide.el);
+      q(n, '.ft-wide-sw').appendChild(wide.el);
       featSwitches.set(n, wide);
       q(n, '[data-act=up]').addEventListener('click', () => moveFeature(id, -1));
       q(n, '[data-act=down]').addEventListener('click', () => moveFeature(id, 1));
@@ -667,10 +926,17 @@ const descriptor: PanelDescriptor = {
         setValue(ctaUrl, k.info.cta?.url ?? '');
       }
     });
-    syncs.push((i) => {
+    const endCard = q(platPane, '.in-film-end');
+    syncs.push((i, k) => {
       setValue(ctaText, i.cta?.text ?? '');
       setValue(ctaUrl, i.cta?.url ?? '');
       const list = i.platforms ?? [];
+      paintFilm(endCard, k);
+      const cta = q(endCard, '.in-end-cta');
+      setText(cta, i.cta?.text ?? 'No call to action');
+      setClass(cta, 'is-empty', !i.cta?.text);
+      setText(q(endCard, '.in-film-url'), bare(i.cta?.url ?? i.product.url ?? ''));
+      setText(q(endCard, '.in-end-plat'), list.join('  ·  '));
       patchList(chipsHost, list, {
         key: (p) => p,
         create: (p) => {
@@ -728,10 +994,15 @@ const descriptor: PanelDescriptor = {
         queueMicrotask(() => {
           settled = true;
           renderFeatures();
+          const k = kit();
+          if (k) paintLogo(k);
         });
       }),
       ctx.store.events.on('kitCheck', () => {
-        if (kit()) renderFeatures();
+        const k = kit();
+        if (!k) return;
+        renderFeatures();
+        paintLogo(k);
       }),
       ctx.store.events.on('error', (e) => {
         if (e.scope === 'kit info') setText(serverErr, e.message);
