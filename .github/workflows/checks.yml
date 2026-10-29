@@ -27,6 +27,27 @@ jobs:
       - name: Family layers and app tests
         working-directory: backend
         run: python -m pytest tests -q -p no:cacheprovider
+      - name: Agent skill references follow the engine
+        run: ./formpromo agents sync --check
+
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Text rules (no emoji, no em dash in Markdown)
+        run: python3 setup/lint_text.py
+      - name: Shell scripts parse
+        run: |
+          for f in formpromo formpromo_oc_install build_app setup/lib.sh setup/boot_all setup/clean setup/build_frontend setup/desktop_build setup/desktop_dev setup/freeze_backend setup/install_desktop backend/boot_backend backend/oc_install frontend/boot_frontend frontend/oc_install; do
+            bash -n "$f" || { echo "syntax error in $f"; exit 1; }
+          done
+      - name: Python compiles
+        run: python3 -m compileall -q backend/app setup pipeline
+      - name: README Code size table is current
+        run: python3 setup/line_counts.py --check
 
   packages:
     runs-on: ubuntu-latest

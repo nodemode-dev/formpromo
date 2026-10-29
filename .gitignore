@@ -19,3 +19,15 @@ src-tauri/gen/
 src-tauri/permissions/
 backend/dist-engine/
 backend/build/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.log
+*.pem
+*.key
+*.p12
+*.pfx
+.claude/settings.local.json
+frontend/node_modules/
+frontend/dist/
