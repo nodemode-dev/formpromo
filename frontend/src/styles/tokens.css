@@ -4,6 +4,7 @@
   --accent-color: #ff4f7a;
   --accent-color-dim: #ff4f7a33;
   --accent-color-hover: color-mix(in srgb, var(--accent-color) 82%, #ffffff);
+  --accent-color-press: color-mix(in srgb, var(--accent-color) 88%, #000000);
   --accent-intensity: 1;
   --accent-tint: color-mix(in srgb, var(--accent-color) 6%, transparent);
   --accent-tint-strong: color-mix(in srgb, var(--accent-color) 10%, transparent);
@@ -13,11 +14,6 @@
   --accent-ink: color-mix(in srgb, var(--accent-color) calc(80% * var(--accent-intensity)), var(--text-primary));
   --accent-wash: color-mix(in srgb, var(--accent-color) calc(10% * var(--accent-intensity)), transparent);
   --text-on-accent: #14060b;
-  --accent: var(--accent-color);
-  --accent-hover: var(--accent-color-hover);
-  --accent-press: color-mix(in srgb, var(--accent-color) 88%, #000000);
-  --accent-dim: var(--accent-color-dim);
-  --on-accent: var(--text-on-accent);
   --violet: #9a5cff;
   --gold: #ffae2b;
 
@@ -25,6 +21,7 @@
   --bg-secondary: #17151b;
   --bg-tertiary: #222127;
   --bg-node: #191919;
+  --bg-elevated: color-mix(in srgb, var(--bg-tertiary) 95%, var(--text-primary));
   --border-color: #2a2a2a;
   --border-light: #34333a;
   --text-primary: #f7f7f7;
@@ -52,20 +49,6 @@
   --cta-bg-hover: #f2f2f2;
   --cta-text: #000000;
 
-  --bg-0: var(--bg-primary);
-  --bg-1: var(--bg-secondary);
-  --bg-2: var(--bg-node);
-  --bg-3: var(--bg-tertiary);
-  --bg-4: color-mix(in srgb, var(--bg-tertiary) 95%, var(--text-primary));
-  --scrim: var(--bg-scrim);
-
-  --line: var(--border-color);
-  --line-strong: var(--border-light);
-  --line-soft: var(--border-soft);
-
-  --text: var(--text-primary);
-  --text-2: var(--text-secondary);
-  --text-3: var(--text-muted);
   --text-disabled: color-mix(in srgb, var(--text-muted) 55%, var(--bg-primary));
 
   --ok: #22c55e;
@@ -84,10 +67,8 @@
   --danger-dim: color-mix(in srgb, var(--danger) 14%, transparent);
   --info-dim: color-mix(in srgb, var(--info) 14%, transparent);
 
-  --focus: 0 0 0 2px var(--bg-1), 0 0 0 4px var(--accent-line);
+  --focus: 0 0 0 2px var(--bg-secondary), 0 0 0 4px var(--accent-line);
   --film-void: #050506;
-  --hover: var(--bg-hover);
-  --selected: var(--accent-tint-strong);
 
   --glass-bg: color-mix(in srgb, var(--surface-2) 82%, transparent);
   --glass-border: color-mix(in srgb, var(--text-primary) 16%, transparent);
@@ -111,11 +92,6 @@
   --radius-lg: 10px;
   --radius-xl: 12px;
   --radius-pill: 999px;
-  --r-xs: var(--radius-xs);
-  --r-sm: var(--radius-sm);
-  --r: var(--radius);
-  --r-md: var(--radius-md);
-  --r-pill: var(--radius-pill);
 
   --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', system-ui, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, 'JetBrains Mono', monospace;
@@ -138,24 +114,18 @@
   --transition-fast: 0.15s ease;
   --transition-normal: 0.25s ease;
   --ease-glass: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --t-fast: var(--transition-fast);
-  --t-norm: 0.2s var(--ease-glass);
+  --transition-glass: 0.2s var(--ease-glass);
 
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
   --shadow-window: 0 24px 60px rgba(0, 0, 0, 0.6);
-  --sh-pop: var(--shadow-lg);
-  --sh-modal: var(--shadow-window);
 
   --cv-titlebar-h: 40px;
   --cv-options-h: 40px;
   --cv-status-h: 28px;
   --cv-rail-w: 52px;
   --cv-traffic-w: 0px;
-  --rail-w: var(--cv-rail-w);
-  --top-h: var(--cv-options-h);
-  --strip-h: var(--cv-status-h);
   --dock-min: 140px;
   --kit-switch-w: 240px;
 
@@ -202,9 +172,4 @@ body.theme-light {
   --border-soft: rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 4px 14px rgba(96, 90, 70, 0.16);
   --shadow-window: 0 18px 44px rgba(96, 90, 70, 0.22);
-  --hover: var(--bg-hover);
-  --line-soft: var(--border-soft);
-  --scrim: var(--bg-scrim);
-  --sh-pop: var(--shadow-lg);
-  --sh-modal: var(--shadow-window);
 }
