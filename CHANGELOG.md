@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.8.0 · 2026-10-29
+
+- A command palette (Ctrl or Cmd Shift P, and Cmd K on macOS) that finds and runs any command, also first in the View menu
+- Add from disk works in the browser too, through a file browser in the window; in the desktop app Show in folder now opens the file manager at the file
+- The template viewer and the agent consent prompt use the same dialog as everything else; a menu never stays open over a dialog, and a new consent request always starts on Decline
+- A window that fails to start shows why instead of staying blank
+- Fixes: thumbnails that kept an old picture, kit fonts that made the style card jump, a missing poster asked for again and again, the editor's preview squeezed in a small window, a timeline drag that could stick, a minute's wait on a preview page with no film, a menu that would not close from its own button, and icon sizes
+- Checks cancel a pull request's older runs and stop any job after 20 minutes
+
 ## v2.7.0 · 2026-10-29
 
 - On macOS the engine ships as one folder inside the app and starts by path, so the app no longer unpacks it to a temporary folder at every launch
