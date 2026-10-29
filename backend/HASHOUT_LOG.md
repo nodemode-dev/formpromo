@@ -2,6 +2,12 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v2.3.0 · a cover and a time on each kit row
+
+- Why: the window's Home lists kits as cards, most recent first, like the sisters' project lists; a row had no picture and no time.
+- `engine/kits.py` `listing()` adds `cover` (the id of the kit's first `image` asset, else its first `logo`, else `null`) and `updated` (the mtime of `kit.json`, seconds). The window draws the cover through the existing `GET /api/kits/{id}/thumb/{asset}`. The MCP `kit_list` tool returns the same rows, so agents see the two fields too; nothing reads them besides the window.
+- Checked: the 75 backend tests pass.
+
 ## v2.2.0 · memory in the health reply
 
 - Why: the family status bar (formvis map D1) shows "Memory {used} of {total} GB" and turns it amber above 85 percent. The window had no way to know, and `performance.memory` is Chromium-only, so it would be blank in the macOS webview.

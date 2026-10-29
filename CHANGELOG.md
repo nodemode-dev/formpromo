@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.3.0 · 2026-10-29
+
+- A Home screen like the other Form apps: Start with a greeting, "Make a promo film" with New kit and Open a kit, your recent kits with their pictures, templates with their posters, and six film-format tiles that open the matching templates; plus Kits, Templates and Outputs pages with filter, sort and grid or list view
+- Home shows at launch when no kit is open (a switch in Settings turns that off), and comes back from the logo at the top of the rail or Ctrl or Cmd Shift H; Escape, any page or opening a kit leaves it
+- Ctrl or Cmd N starts a new kit, Ctrl or Cmd O opens the list of kits, and Help lists the keys
+- Drop files anywhere on the window: a .fptemplate is imported, media goes into the open kit
+- The engine lists each kit's cover picture and when it last changed
+
 ## v2.2.0 · 2026-10-29
 
 - A title bar across the top, as in the other Form apps: the open template (or kit) at the left with a dot while it has unsaved changes, "formpromo" in the middle, and the light or dark switch, Terminal and Settings at the right; on macOS it lines up with the window buttons
