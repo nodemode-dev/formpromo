@@ -2,11 +2,11 @@
 
 Generated from the FormPromo engine by `./formpromo agents sync`; do not edit by hand.
 
-34 tools on the `formpromo` server. Read-only tools never ask the person; every other tool asks once per agent per session in the FormPromo window while the policy is ask, and the ones marked always asks ask every time.
+35 tools on the `formpromo` server. Read-only tools never ask the person; every other tool asks once per agent per session in the FormPromo window while the policy is ask, and the ones marked always asks ask every time.
 
 ## Contents
 
-`status` `kit_list` `kit_get` `kit_create` `kit_add_assets` `kit_set_info` `kit_set_style` `kit_check` `music_beds` `template_list` `template_describe` `template_check` `template_create` `template_duplicate` `template_update` `template_export` `template_import` `build` `approval_status` `outputs` `export_film` `export_formcut` `preview_frame` `export_formvfx` `contact_sheet` `lint` `beat_grid` `check_film` `export_loop` `encode` `build_status` `terminal_open` `terminal_send` `terminal_read` · Prompts
+`status` `kit_list` `kit_get` `kit_create` `kit_add_assets` `kit_set_info` `kit_set_style` `kit_check` `music_beds` `template_list` `template_describe` `template_check` `scene_params` `template_create` `template_duplicate` `template_update` `template_export` `template_import` `build` `approval_status` `outputs` `export_film` `export_formcut` `preview_frame` `export_formvfx` `contact_sheet` `lint` `beat_grid` `check_film` `export_loop` `encode` `build_status` `terminal_open` `terminal_send` `terminal_read` · Prompts
 
 ## status
 
@@ -97,6 +97,14 @@ Validate a template.
 Kind: read-only.
 
 Arguments: `template` (string).
+
+## scene_params
+
+The controls each scene type takes in a template scene's params and per-aspect layouts (the card wall's rise, ripple, grid and camera, every scene's look and motion): key, label, kind (choice, number, toggle, colour, text), default, range or options, and when it applies. Values outside it fail template_check and build. type narrows it to one scene type.
+
+Kind: read-only.
+
+Arguments: `type?` (string).
 
 ## template_create
 

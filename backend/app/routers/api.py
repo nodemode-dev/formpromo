@@ -98,6 +98,11 @@ def template_list() -> dict:
     return {"templates": templates.listing()}
 
 
+@router.get("/scene-params")
+def scene_params() -> dict:
+    return templates.scene_params()
+
+
 @router.get("/templates/{template_id}")
 def template_get(template_id: str) -> dict:
     return _engine(templates.load, template_id)[0]

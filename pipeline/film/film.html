@@ -32,6 +32,9 @@ document.documentElement.style.setProperty('--accent', F.style.accent);
 const MOT = F.motion || { profile: { name: 'crisp', dur: 1, step: 1, budget: null, freq: 1, damp: 0, travel: 1, drift: 1, ease: 10, hold: .8 }, table: {} };
 let P = MOT.profile;
 const profileFor = sh => (sh && sh.params && MOT.table[sh.params.profile]) || MOT.profile;
+let CUR = null;
+const opt = (sh, k, d) => { const p = sh && sh.params; return p && p[k] !== undefined && p[k] !== null ? p[k] : d; };
+const paint = v => String(v).charAt(0) === '#' ? v : (typeof F.style[v] === 'string' && F.style[v]) || (F.style.palette || {})[v] || `var(--${String(v).replace(/[^a-z0-9-]/g, '')})`;
 const SAFE = F.safe ? { x0: F.safe.left * W, x1: W - F.safe.right * W, y0: F.safe.top * H, y1: H - F.safe.bottom * H } : null;
 const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
 const lerp = (a, b, p) => a + (b - a) * p;
@@ -60,7 +63,7 @@ const slotAsset = (sh, n) => { const s = sh.slots && sh.slots[n]; const r = Arra
 const beat = 60 / (F.bpm || 120);
 const slotAssets = (sh, n) => { const s = sh.slots && sh.slots[n]; return (Array.isArray(s) ? s : s ? [s] : []).flatMap(r => !r || !r.asset ? [] : Array.isArray(r.asset) ? r.asset : [r.asset]).map(id => F.assets[id]).filter(Boolean); };
 const stillOf = (a, end) => !a ? null : a.frames ? { url: a.dir + '/' + a.frames[end === false ? 0 : a.frames.length - 1].file, w: a.w, h: a.h } : a;
-const lay = sh => (sh.params && sh.params.layout) || (PORTRAIT ? 'stack' : 'row');
+const lay = sh => (sh.params && sh.params.layout !== 'auto' && sh.params.layout) || (PORTRAIT ? 'stack' : 'row');
 const ordinal = (i, types) => F.shots.slice(0, i).filter(x => types.includes(x.type)).length;
 function cover(img, a, w, h, z, fx, fy) {
   const s = Math.max(w / a.w, h / a.h) * (z || 1), x = (w - a.w * s) * (fx === undefined ? .5 : fx), y = (h - a.h * s) * (fy === undefined ? .5 : fy);
@@ -68,10 +71,11 @@ function cover(img, a, w, h, z, fx, fy) {
 }
 
 function ground(scene, seed) {
-  const g = el('div', 'ground');
+  const g = el('div', 'ground'), mode = opt(CUR, 'background', 'glow'), k = +opt(CUR, 'glow', 1);
   const a = ['20% 30%', '80% 70%', '70% 20%', '30% 80%'][seed % 4], b = ['85% 85%', '15% 20%', '20% 75%', '75% 25%'][seed % 4];
-  g.style.background = `radial-gradient(ellipse 55% 45% at ${a}, ${hex(F.style.accent, .16)}, transparent 70%),` +
-    `radial-gradient(ellipse 50% 50% at ${b}, ${hex(F.style.p1, .13)}, transparent 70%), var(--void)`;
+  g.style.background = mode === 'plain' ? 'var(--void)' : mode === 'wash' ? `linear-gradient(180deg, ${hex(F.style.accent, .22 * k)}, transparent 72%), radial-gradient(ellipse 60% 50% at ${b}, ${hex(F.style.p1, .1 * k)}, transparent 70%), var(--void)` :
+    `radial-gradient(ellipse 55% 45% at ${a}, ${hex(F.style.accent, .16 * k)}, transparent 70%),` +
+    `radial-gradient(ellipse 50% 50% at ${b}, ${hex(F.style.p1, .13 * k)}, transparent 70%), var(--void)`;
   scene.appendChild(g);
   return g;
 }
@@ -112,6 +116,7 @@ function keepIn(line) {
 }
 function words(parent, text, sizePx, weight, opts) {
   opts = opts || {};
+  sizePx *= +opt(CUR, 'text_scale', 1);
   const line = el('div', 'line', `font-size:${sizePx}px;font-weight:${weight};letter-spacing:${opts.track || '-.035em'};line-height:1.05`);
   const items = opts.cycle && opts.cycle.length ? opts.cycle : null;
   let src0 = String(text);
@@ -398,7 +403,7 @@ B['feature-split'] = (sh, i, take) => {
 };
 const fxOf = (sh) => {
   const p = sh.params || {}, dur = sh.frames / FPS, list = slotList(sh, 'cycle');
-  const hl = slotText(sh, 'highlight') || (typeof p.highlight === 'string' ? p.highlight : ''), cy = list.length ? list : Array.isArray(p.cycle) ? p.cycle.map(String) : [];
+  const hl = slotText(sh, 'highlight') || (typeof p.highlight === 'string' ? p.highlight : ''), cy = list.length ? list : Array.isArray(p.cycle) ? p.cycle.map(String) : typeof p.cycle === 'string' ? p.cycle.split(/\s*[,|]\s*/).filter(Boolean) : [];
   const o = {};
   if (hl) o.highlight = hl;
   if (cy.length) { o.cycle = cy; o.per = Math.min(2.2, Math.max(1, (dur - 1.1) / cy.length)); }
@@ -556,33 +561,61 @@ B['before-after'] = (sh, i) => {
     set(card, { transform: `translateY(${((1 - e) * 70 * U).toFixed(2)}px) rotateX(${lerp(4, .5, tw(t, 0, dur, inOut2)).toFixed(3)}deg) scale(${lerp(.95, 1, e).toFixed(4)})` });
   } };
 };
+const CW = { rise: 'stagger', rise_order: 'rows', rise_origin: 'centre', rise_direction: 'left', rise_seed: 1, rise_gap: .05, rise_delay: 0, rise_spring: 1.8, rise_damping: .8,
+  rise_depth: 260, rise_crest: .35, rise_fade: true, columns: 0, rows: 4, card_size: 1, card_gap: 26, card_radius: 14, card_shadow: 1, brick: false, wall_y: 0,
+  tilt_start: 58, tilt_end: 46, turn_start: -10, turn_end: -6, drift: 1, drift_direction: 'up-right', perspective: 1600, title: true, title_size: 1, title_position: 'top' };
+const CW_DRIFT = { 'up-right': [1, 1], 'up-left': [-1, 1], up: [0, 1], down: [0, -1], right: [1, 0], left: [-1, 0] };
+const seeded = n => { let x = (Math.floor(+n) || 0) * 2654435761 + 1013904223 >>> 0; return () => { x = x + 0x6D2B79F5 >>> 0; let z = Math.imul(x ^ x >>> 15, 1 | x); z = z + Math.imul(z ^ z >>> 7, 61 | z) ^ z; return ((z ^ z >>> 14) >>> 0) / 4294967296; }; };
 B['card-wall'] = (sh, i) => {
   const s = el('div', 'scene'); ground(s, i);
-  const dur = sh.frames / FPS;
+  const dur = sh.frames / FPS, q = k => opt(sh, k, CW[k]);
   const stills = slotAssets(sh, 'stills').map(a => stillOf(a)).filter(Boolean);
   const box = el('div', 'stage'); s.appendChild(box);
-  const L = lay(sh), stack = L === 'stack', sq = L === 'square';
-  const head = words(box, slotText(sh, 'title'), (stack ? 96 : 104) * U, 700, { accentLast: true });
-  head.line.style.top = (stack ? H * .12 : H * .1) + 'px';
-  const floor = el('div', 'stage', `perspective:${1600 * U}px;perspective-origin:50% 20%`); s.appendChild(floor);
-  const plane = el('div', '', `position:absolute;left:50%;top:${stack ? H * .36 : sq ? H * .38 : H * .34}px;transform-style:preserve-3d`); floor.appendChild(plane);
-  const cols = stack ? 3 : sq ? 4 : 5, rows = 4, cw = (stack ? W * .3 : sq ? W * .26 : W * .21), chh = cw * .5625, gap = 26 * U;
+  const L = lay(sh), stack = L === 'stack', sq = L === 'square', low = q('title_position') === 'bottom';
+  const head = q('title') ? words(box, slotText(sh, 'title'), (stack ? 96 : 104) * U * q('title_size'), 700, { accentLast: true }) : null;
+  if (head) head.line.style.top = (low ? H - (stack ? H * .12 : H * .1) - head.h : stack ? H * .12 : H * .1) + 'px';
+  const floor = el('div', 'stage', `perspective:${q('perspective') * U}px;perspective-origin:50% 20%`); s.appendChild(floor);
+  if (low) s.appendChild(box);
+  const plane = el('div', '', `position:absolute;left:50%;top:${(stack ? H * .36 : sq ? H * .38 : H * .34) + q('wall_y') * H}px;transform-style:preserve-3d`); floor.appendChild(plane);
+  const cols = Math.round(q('columns')) || (stack ? 3 : sq ? 4 : 5), rows = Math.max(1, Math.round(q('rows'))), cw = (stack ? W * .3 : sq ? W * .26 : W * .21) * q('card_size'), chh = cw * .5625, gap = q('card_gap') * U;
+  const brick = !!q('brick'), shade = +q('card_shadow'), depth = +q('rise_depth'), fade = !!q('rise_fade'), mode = q('rise'), G = +q('rise_gap'), crest = ['ripple', 'wave'].includes(mode) ? +q('rise_crest') : 0;
   const tiles = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const a = stills.length ? stills[(r * cols + c + r) % stills.length] : null;
-    const t = el('div', 'card', `left:${(c - cols / 2) * (cw + gap) + (r % 2 ? (cw + gap) / 2 : 0) - (r % 2 ? (cw + gap) / 2 : 0)}px;top:${r * (chh + gap)}px;width:${cw}px;height:${chh}px;` +
-      `border-radius:${14 * U}px;box-shadow:0 ${20 * U}px ${50 * U}px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)`);
+    const a = stills.length ? stills[(r * cols + c + r) % stills.length] : null, x = (c - cols / 2) * (cw + gap) + (r % 2 ? (cw + gap) / 2 : 0) - (r % 2 && !brick ? (cw + gap) / 2 : 0);
+    const t = el('div', 'card', `left:${x}px;top:${r * (chh + gap)}px;width:${cw}px;height:${chh}px;` +
+      `border-radius:${q('card_radius') * U}px;box-shadow:0 ${20 * U * shade}px ${50 * U * shade}px rgba(0,0,0,${Math.min(1, .6 * shade)}),0 0 0 1px rgba(255,255,255,.08)`);
     const img = el('img'); t.appendChild(img); if (a) src(img, a.url);
-    plane.appendChild(t); tiles.push({ t, img, a, r, c });
+    if (opt(sh, 'card_colour')) t.style.background = paint(sh.params.card_colour);
+    plane.appendChild(t); tiles.push({ t, img, a, r, c, x: x + cw / 2, y: r * (chh + gap) + chh / 2, da: 0, db: 0 });
   }
+  const unit = cw + gap, xs = tiles.map(o => o.x), ys = tiles.map(o => o.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const rank = (key, group) => tiles.slice().sort((p, o) => key(p) - key(o) || p.r - o.r || p.c - o.c).forEach((o, k) => { o.da = G * k * .5; o.db = G * group(o); });
+  if (mode === 'stagger') {
+    const ord = q('rise_order'), mid = o => Math.hypot((o.x - (x0 + x1) / 2) / unit, (o.y - (y0 + y1) / 2) / unit);
+    if (ord === 'columns') rank(o => o.c * rows + o.r, o => o.c);
+    else if (ord === 'centre') rank(mid, o => Math.round(mid(o)));
+    else if (ord === 'diagonal') rank(o => (o.r + o.c) * 1000 + o.r, o => o.r + o.c);
+    else tiles.forEach(o => { o.da = G * (o.r * cols + o.c) * .5; o.db = G * o.r; });
+  } else if (mode === 'ripple') {
+    const org = q('rise_origin'), ox = /left/.test(org) ? x0 : /right/.test(org) ? x1 : (x0 + x1) / 2, oy = /top/.test(org) ? y0 : /bottom/.test(org) ? y1 : (y0 + y1) / 2;
+    tiles.forEach(o => { o.da = G * 3 * Math.hypot((o.x - ox) / unit, (o.y - oy) / unit); });
+  } else if (mode === 'wave') {
+    const dir = q('rise_direction'), along = dir === 'right' ? o => (x1 - o.x) / unit : dir === 'top' ? o => (o.y - y0) / unit : dir === 'bottom' ? o => (y1 - o.y) / unit : o => (o.x - x0) / unit;
+    tiles.forEach(o => { o.da = G * 3 * along(o); });
+  } else if (mode === 'random') {
+    const rnd = seeded(q('rise_seed'));
+    tiles.forEach(o => { o.da = G * tiles.length * .5 * rnd(); });
+  }
+  const D = +q('rise_delay'), f0 = +q('rise_spring'), z0 = +q('rise_damping'), dv = CW_DRIFT[q('drift_direction')] || CW_DRIFT['up-right'], dm = +q('drift');
+  const t0 = q('tilt_start'), t1 = q('tilt_end'), r0 = q('turn_start'), r1 = q('turn_end');
   return { root: s, cues: [{ t: 0, k: 'whoosh' }], update(t) {
-    head.rise(t, -.1, .07);
+    if (head) head.rise(t, -.1, .07);
     const drift = tw(t, 0, dur, inOut2);
-    set(plane, { transform: `translateX(${(-cw * .5 + drift * cw * .35).toFixed(2)}px) translateY(${(-drift * chh * .6).toFixed(2)}px) rotateX(${lerp(58, 46, drift).toFixed(3)}deg) rotateZ(${lerp(-10, -6, drift).toFixed(3)}deg)` });
+    set(plane, { transform: `translateX(${(-cw * .5 + drift * cw * .35 * dv[0] * dm).toFixed(2)}px) translateY(${(-drift * chh * .6 * dv[1] * dm).toFixed(2)}px) rotateX(${lerp(t0, t1, drift).toFixed(3)}deg) rotateZ(${lerp(r0, r1, drift).toFixed(3)}deg)` });
     tiles.forEach(o => {
-      const k = spring(t - .05 * (o.r * cols + o.c) * .5 - .05 * o.r, 1.8, .8);
+      const lt = t - o.da - o.db - D, k = spring(lt, f0, z0), lift = crest && lt > .2 && lt < .9 ? crest * depth * .5 * Math.sin(Math.PI * (lt - .2) / .7) : 0;
       if (o.a) cover(o.img, o.a, cw, chh);
-      set(o.t, { transform: `translateZ(${((1 - k) * -260 * U).toFixed(2)}px)`, opacity: clamp01(k * 1.6).toFixed(3) });
+      set(o.t, { transform: `translateZ(${((1 - k) * -depth * U + lift * U).toFixed(2)}px)`, opacity: fade ? clamp01(k * 1.6).toFixed(3) : '1' });
     });
   } };
 };
@@ -1109,7 +1142,9 @@ B['hero-loop'] = (sh, i) => {
 const slotList = (sh, n) => { const s = sh.slots && sh.slots[n]; return (Array.isArray(s) ? s : s ? [s] : []).flatMap(r => !r ? [] : Array.isArray(r.text) ? r.text : r.text ? [r.text] : []); };
 function bigLine(parent, text, size, top, opts) { const w = words(parent, text, size, 700, opts || { accentLast: true }); w.line.style.top = top + 'px'; return w; }
 const quietGround = (scene, lift) => {
-  const g = el('div', 'ground', `background:radial-gradient(ellipse 62% 46% at 50% ${lift ? 80 : 114}%,${hex(F.style.accent, lift ? .2 : .09)},transparent 72%),radial-gradient(ellipse 80% 60% at 50% -8%,rgba(255,255,255,.07),transparent 72%),var(--void)`);
+  const mode = opt(CUR, 'background', 'glow'), k = +opt(CUR, 'glow', 1);
+  const g = el('div', 'ground', mode === 'plain' ? 'background:var(--void)' : mode === 'wash' ? `background:linear-gradient(180deg,${hex(F.style.accent, .22 * k)},transparent 72%),var(--void)` :
+    `background:radial-gradient(ellipse 62% 46% at 50% ${lift ? 80 : 114}%,${hex(F.style.accent, (lift ? .2 : .09) * k)},transparent 72%),radial-gradient(ellipse 80% 60% at 50% -8%,rgba(255,255,255,${.07 * k}),transparent 72%),var(--void)`);
   scene.appendChild(g);
   return g;
 };
@@ -4708,9 +4743,9 @@ B['chart'] = (sh, i) => {
   } };
 };
 const scenes = F.shots.map((sh, i) => {
-  words.first = i === 0;
+  words.first = i === 0; CUR = sh;
   const b = (B[sh.type] || B.generic)(sh, i);
-  words.first = false;
+  words.first = false; CUR = null;
   if (hasExample(sh)) b.root.appendChild(tag('Example text', true));
   root.appendChild(b.root);
   return { sh, b, a: sh.start, z: sh.start + sh.frames };
@@ -4719,6 +4754,7 @@ const PRODUCT = ['feature-card', 'take-card', 'step-card', 'zoom-tour', 'device'
   'chapter', 'bento', 'card-wall', 'family-grid', 'maker-card', 'lower-third', 'annotate'];
 const WIN = { whip: [7, 7], zoom: [6, 6], blur: [4, 4], dip: [3, 0], hard: [0, 0] };
 function seamKind(prev, next, k) {
+  if (WIN[opt(next, 'enter', 'auto')]) return next.params.enter;
   if (next.type === 'end-card') return 'dip';
   if (['logo-morph', 'boot-splash', 'exit-sting', 'title-3d', 'keynote-lines', 'lit-plate', 'keynote-word'].includes(next.type)) return 'dip';
   if (['micro-ui', 'theme-wipe', 'icon-grid', 'faq'].includes(next.type)) return 'dip';
@@ -4776,7 +4812,7 @@ const caps = F.captions && F.captions.pages.length ? (() => {
 const STEADY = new Set(['plate-camera', 'launch-burst', 'montage', 'story-frame', 'app-capture', 'lower-third', 'hero-loop', 'ambient-loop', 'credits', 'countdown', 'logo-sting', 'bumper', 'event-card', 'kinetic', 'broll-drift', 'transition', 'logo-morph', 'boot-splash', 'exit-sting', 'title-3d', 'cover-loop']);
 function driftOf(x, f) {
   if (f === undefined || STEADY.has(x.sh.type)) return '';
-  const p = clamp01((f - x.a) / Math.max(1, x.sh.frames)), d = profileFor(x.sh).drift;
+  const p = clamp01((f - x.a) / Math.max(1, x.sh.frames)), d = profileFor(x.sh).drift * +opt(x.sh, 'push', 1);
   return ` translate(${(-W * .009 * p * d).toFixed(2)}px,${(-H * .006 * p * d).toFixed(2)}px) scale(${(1 + .04 * p * d).toFixed(5)})`;
 }
 function styleRoot(x, o, f) { const tf = (o.transform || '') + driftOf(x, f); set(x.b.root, { transform: tf || 'none', filter: o.filter || 'none', opacity: o.opacity === undefined ? '1' : String(o.opacity) }); }
@@ -4806,8 +4842,8 @@ window.seekToFrame = async (f) => {
   }
   hbv.setAttribute('stdDeviation', `${blurStd.toFixed(2)} 0`);
   for (const x of shown) if (!active.has(x)) { x.b.root.classList.remove('on'); styleRoot(x, {}); }
-  for (const [x, o] of active) { x.b.root.classList.add('on'); styleRoot(x, o, f); P = profileFor(x.sh); x.b.update((f - x.a) / FPS); }
-  P = MOT.profile;
+  for (const [x, o] of active) { x.b.root.classList.add('on'); styleRoot(x, o, f); P = profileFor(x.sh); CUR = x.sh; x.b.update((f - x.a) / FPS * +opt(x.sh, 'speed', 1)); }
+  P = MOT.profile; CUR = null;
   shown = new Set(active.keys());
   if (caps) caps.update(f);
   const g = Math.floor(f / FPS * 12);

@@ -7,6 +7,7 @@ The three documents FormPromo reads and writes. A kit says what a product is and
 | `promo-kit.schema.json` | A kit: product info, claims with sources, copy, features, style, assets, music beds, targets | `formpromo-kit` |
 | `template.schema.json` | A template, built-in or user: scenes with slot bindings, and per cut a timed sequence | `formpromo-template` |
 | `promo-document.schema.json` | One resolved film: shots with frames and filled slots, the assets and claims it uses | `formpromo-document` |
+| `scene-params.json` | Not a schema: the catalogue of controls each scene type takes in its `params`, read by the template editor, the resolver and agents (see Scene params) | `formpromo-scene-params` |
 
 Worked example, the formvis launch films of v1.0.0 written out as data: `examples/formvis-launch/kit.json`, `templates/builtin/launch-film/template.json`, and the expected document for the 26 s cut on Graphite Run, `examples/formvis-launch/c26__graphite-run.document.json` (its shot timing is v1.1.0's `data/versions.js`, so the resolver can be checked against it).
 
@@ -33,7 +34,7 @@ These are optional and format_version stays 1: a kit or document without them is
 - `style.safe_area.preset` (`feed`, `stories`, `youtube`, `app-store`) with `top`, `bottom`, `left`, `right` overriding single edges (fractions of height for top and bottom, of width for left and right). Each preset keeps a table of margins per aspect: a 9:16 story keeps the top 14 percent and the bottom 22 percent clear of the platform's name bar and reply box, a 16:9 YouTube film keeps the bottom 10 percent clear of the player's controls, an App Store preview keeps 6 to 8 percent. The film sets headline, quote, statement, end-card, caption and tag text inside the zone, and `export film --safe-overlay` (the `safe_overlay` tool option) shades the zone on review stills. The v1 `x` and `y` still work and the lint reads both.
 - claim `evidence` (`measured`, `target`, `sample`) and claim `data` (`title`, `unit`, `points` of `label`, `value` and an optional `shown` string, at most 12; `data` needs `evidence`). `kit_check` errors on a target that holds chart numbers without saying "target" in its text or data title, and on repeated labels. A document slot carries the claim's `evidence` and `data`. The `chart` scene draws them exactly as given: bars grow while their numbers count up, then the bars turn into a line. `sample` wears an "Illustrative data" label on every frame, `target` is drawn dashed with "Target, not a result". The stat-reveal template's cut `r12` shows it for the sample kit's claim `results`.
 - asset kind `transcript` (`.srt` or `.vtt`) with the role `transcript`, hints `offset` (seconds to shift the cues) and `cuts` (the cuts that burn it in). A document then carries `captions`: pages of two to four words with each word's time, taken from the cue's own inline `<00:00:01.200>` stamps or, when the file has none, spread over the cue by character count (`estimated`). The film draws them word-synced inside the safe zone, the lint checks page length, reading speed, sync and flicker gaps (`caption-length`, `caption-rate`, `caption-sync`, `caption-gap`), and a film export writes `name.srt` and `name.vtt` beside the MP4.
-- scene params `highlight` (a phrase) and `cycle` (a list of words, or a `cycle` list slot) on `headline`, `statement`, `quote` and `end-card`: a highlight sweep behind the phrase, and a rotating word that takes the `{}` in the line (added when the line has none).
+- scene params `highlight` (a phrase) and `cycle` (words separated by commas, or a `cycle` list slot) on `headline`, `statement`, `quote` and `end-card`: a highlight sweep behind the phrase, and a rotating word that takes the `{}` in the line (added when the line has none).
 
 ## Bindings
 
@@ -66,7 +67,7 @@ A scene type is a renderer the preview and each host output know. The template's
 | `plate-camera` | A picture under a slow camera (push or pan) | image |
 | `app-reveal` | Pull back to the whole picture, onto the app's canvas; the window floats out on a marker; a lead, name and maker | image, take, lead, name, by |
 | `feature-card` | One recorded take in a floating window with a zoom panel on the result, its title typed in, keycaps from its event log | title, sub, take |
-| `card-wall` | A tilted wall of stills | title, stills |
+| `card-wall` | A tilted wall of stills rising out of the floor; how they rise (together, one by one, a ripple, a wave, random), the grid, the camera and the title are params (see Scene params) | title, stills |
 | `headline-pills` | A lead line, a typed title and a row of pills | lead, title, pills |
 | `terminal-type` | A terminal typing a setup, then a typed title | terminal, title |
 | `consent` | The app's consent dialog, the click landing on a marker | backdrop, take, title, title_short, sub |
@@ -184,6 +185,74 @@ Each type's own numbers (camera framings, moments in a take, which event retitle
 A scene may carry `layouts`, an object keyed by aspect (`16:9`, `9:16`, `1:1`, `4:5`, `886:1920`, `3:4`; each key must be one of the template's `aspects`). Each value is a partial `params` object that the resolver merges over the scene's `params` when it builds for that aspect, so the promo document's shot carries plain `params` and an output never sees `layouts`. The key `layout` names the arrangement a scene type draws: `stack` (one column, for tall frames), `row` (side by side, for wide frames) and `square`. A scene type reads the names it knows and treats any other as `row`. With no `layout` the preview picks `stack` for a tall frame and `row` for every other, which is what v2.0.0 drew, so a template without `layouts` builds the same document as before. Merge order is the scene's `params`, then `layouts[aspect]`, then the item's own `wide` and `retitle`.
 
 The preview reads `layout` in `feature-card` and `take-card`, `headline`, `before-after`, `card-wall`, `split-screen`, `slide`, `plan-card`, `app-capture` and `bento`; `square` has its own drawing in `feature-card` (its split form), `before-after`, `card-wall`, `split-screen`, `plan-card` and `bento`, and is drawn as `row` elsewhere. FormCut and FormVFX read only the shot's frames and slots, and size by the document's width and height, so they need no layout.
+
+## Scene params
+
+`scene-params.json` says what every scene type accepts in a scene's `params` and in each `layouts` entry, so an editor can draw real controls and the engine can refuse what a type does not take. It is served as `GET /api/scene-params` and the MCP tool `scene_params` (read-only, `type` narrows it to one scene type).
+
+```json
+{ "format": "formpromo-scene-params", "format_version": 1,
+  "types": { "card-wall": { "label": "Card wall", "groups": [ { "id": "rise", "label": "Rise", "icon": "rise", "params": [
+    { "key": "rise", "label": "How the cards arrive", "kind": "choice", "default": "stagger",
+      "options": [ { "value": "together", "label": "Together", "icon": "together" }, { "value": "ripple", "label": "Ripple", "icon": "ripple" } ], "help": "..." },
+    { "key": "rise_gap", "label": "Time between cards", "kind": "number", "min": 0, "max": 0.4, "step": 0.01, "unit": "s", "default": 0.05,
+      "when": { "key": "rise", "in": ["stagger", "ripple", "wave", "random"] } } ] } ] } } }
+```
+
+- `types` holds every scene type the film renderer draws, each built-in template's types among them, with a `label` and its `groups`. A type with nothing to set would have `"groups": []`.
+- A group has `id`, `label`, `params` and optionally `icon`, a name from the window's icon set (`rise`, `grid`, `motion`, `type`, `palette`, `text`, `sliders`). A choice option may carry an `icon` too.
+- Every param has `key`, `label`, `kind` and `default`, and optionally `help` (one sentence) and `when` (`{ "key": "rise", "in": ["ripple", "wave"] }`: show and apply it only while that other param of the same scene holds one of those values, its default counting).
+- Kinds: `choice` (`options`, each `value` and `label`; the value must be one of them), `number` (`min`, `max`, `step`, optional `unit` such as `s`, `px`, `deg`, `Hz`, `x` for a multiplier, `bars`, `frames`; a whole `step` with a whole `min` means a whole number), `toggle` (true or false), `colour` (a hex colour `#rgb` or `#rrggbb`, or a palette name: `accent`, `p1` to `p4`, `ink`, `dim`, `void`, or a name from the kit's palette such as `paint-2`), `text` (a string).
+- Defaults are what the scene draws with the key left out, so a template without params renders exactly as before. Pixel lengths are at 1080 pixels on the frame's short side and scale with it.
+- Validation: `formpromo template check`, the template editor's Validate, `template_check`, saving or importing a user template, and every build refuse a key the scene's type does not declare and a value of the wrong kind or out of range, naming the place, the key, its label, the type and the range (`scenes/wall/params/rise_gap (Time between cards, card-wall scene): 0.9 is out of range; it takes 0 to 0.4 s`). `layouts` entries are checked the same way. A type missing from the catalogue takes the plain scene's (`generic`) params.
+- The schema keeps `params` values to strings, numbers and booleans; a list such as the old `cycle` array is written as text.
+
+Every scene type takes these where its drawing has them:
+
+| Group | Key | What it does | Range, default |
+| --- | --- | --- | --- |
+| Look | `layout` | The arrangement (`auto`, `row`, `stack`, `square`); `auto` picks stack for a tall frame, row otherwise | auto |
+| Look | `text_scale` | Scales every line the scene sets with the word rise (types that use it) | 0.5 to 1.6, 1 |
+| Look | `background` | The floor behind the scene: `glow` (two soft colour glows), `wash` (accent from the top), `plain` | glow |
+| Look | `glow` | Strength of the glow or wash | 0 to 2, 1 |
+| Motion | `profile` | The motion profile for this scene only (`kit`, `calm`, `crisp`, `lively`) | kit |
+| Motion | `speed` | Plays the scene's entrances and moves faster or slower; the scene keeps its length | 0.5 to 2, 1 |
+| Motion | `push` | The slow push in over the scene (not on the steady types such as loops, stings and kinetic type) | 0 to 3, 1 |
+| Motion | `enter` | How the scene arrives from the one before (`auto`, `whip`, `zoom`, `blur`, `dip`, `hard`) | auto |
+
+The card wall takes the most:
+
+| Group | Key | What it does | Range, default |
+| --- | --- | --- | --- |
+| Rise | `rise` | `together`, `stagger` (one by one), `ripple` (rings spreading from a point), `wave` (a sweep from one side), `random` | stagger |
+| Rise | `rise_order` | Stagger order: `rows`, `columns`, `centre` (outward), `diagonal` | rows |
+| Rise | `rise_origin` | Ripple origin: `centre`, `top-left`, `top-right`, `bottom-left`, `bottom-right` | centre |
+| Rise | `rise_direction` | Wave start side: `left`, `right`, `top`, `bottom` | left |
+| Rise | `rise_seed` | Random order seed | 0 to 999, 1 |
+| Rise | `rise_gap` | Delay between cards, rings or steps | 0 to 0.4 s, 0.05 |
+| Rise | `rise_crest` | Ripple and wave: how far a card lifts past the wall as the crest passes, as a share of the depth | 0 to 1, 0.35 |
+| Rise | `rise_delay` | Wait before the first card | 0 to 2 s, 0 |
+| Rise | `rise_spring` | Spring speed | 0.5 to 4 Hz, 1.8 |
+| Rise | `rise_damping` | Settle (lower overshoots) | 0.3 to 1, 0.8 |
+| Rise | `rise_depth` | How far below the wall a card starts | 0 to 800 px, 260 |
+| Rise | `rise_fade` | Fade cards in as they rise | true |
+| Wall | `columns` | Columns; 0 lets the layout choose (5 wide, 4 square, 3 tall) | 0 to 8, 0 |
+| Wall | `rows` | Rows | 1 to 8, 4 |
+| Wall | `card_size` | Scales the layout's card width | 0.5 to 2, 1 |
+| Wall | `card_gap`, `card_radius` | Gap and corner radius | 0 to 80 px, 26; 0 to 60 px, 14 |
+| Wall | `card_shadow` | Shadow strength | 0 to 2, 1 |
+| Wall | `card_colour` | Behind a card with no picture | #0d0d10 |
+| Wall | `brick` | Offset every second row by half a card | false |
+| Wall | `wall_y` | Moves the wall up or down, as a share of the frame height | -0.3 to 0.3, 0 |
+| Camera | `tilt_start`, `tilt_end` | Tilt back over the scene | 0 to 80 deg, 58 and 46 |
+| Camera | `turn_start`, `turn_end` | Rotation over the scene | -45 to 45 deg, -10 and -6 |
+| Camera | `drift`, `drift_direction` | How far and which way the wall travels (`up-right`, `up-left`, `up`, `down`, `right`, `left`) | 0 to 3, 1; up-right |
+| Camera | `perspective` | Lower exaggerates depth | 600 to 4000 px, 1600 |
+| Title | `title`, `title_size`, `title_position` | Show the title, its size, `top` or `bottom` | true; 0.5 to 1.6, 1; top |
+
+The other type-specific keys (`from` on the countdowns, `max` and `limit` on the lists, `kind` on `micro-ui` and `reel-hook`, `winner` on `choice`, `style` on `use-case` and `keynote-lines`, `number` on `chapter`, `count` and `first_style` on `transition`, the `kinetic` modes, `highlight`, `cycle` and `key` on the type scenes, `click_on` and `short_below_frames` on `consent`) are listed in the file with their ranges. A few keys built-in templates carry for the formvis film timeline (`land_on`, `pulse_on`, `camera_switch_bars`, `span_hint`, `move`, `camera`, `ease_share`) are declared so those templates stay valid; their help says the preview does not read them yet.
+
+FormCut and FormVFX place a card wall as its first still with the title over it and no per-card animation, so they have no card keyframes to carry these params into.
 
 ## User templates
 

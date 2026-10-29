@@ -44,6 +44,12 @@
     "aspect": { "enum": ["16:9", "9:16", "1:1", "4:5", "886:1920", "3:4"] },
     "marker": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$" },
     "role": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" },
+    "params": {
+      "type": "object",
+      "description": "The scene's controls. contracts/scene-params.json declares, per scene type, every key it takes with its kind, default and range or options; template check, the template editor's Validate and the resolver refuse a key the type does not declare and a value outside its range. A key left out renders with its default.",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]{0,31}$" },
+      "additionalProperties": { "type": ["string", "number", "boolean"] }
+    },
     "scene": {
       "type": "object",
       "required": ["type"],
@@ -57,14 +63,16 @@
           "propertyNames": { "pattern": "^[a-z][a-z0-9_]{0,31}$" },
           "additionalProperties": { "$ref": "#/$defs/binding" }
         },
-        "params": { "type": "object" },
+        "params": { "$ref": "#/$defs/params" },
         "layouts": {
           "type": "object",
-          "description": "Per-aspect layout: the keys are aspects, each value is a partial params object merged over params when the document is built for that aspect. The key layout names the scene type's arrangement (for example stack, row or square). An aspect without an entry keeps params as they are.",
+          "description": "Per-aspect layout: the keys are aspects, each value is a partial params object merged over params when the document is built for that aspect. The key layout names the scene type's arrangement (for example stack, row or square). An aspect without an entry keeps params as they are. Each entry is checked against contracts/scene-params.json like params.",
           "propertyNames": { "$ref": "#/$defs/aspect" },
           "additionalProperties": {
-            "type": "object",
-            "properties": { "layout": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" } }
+            "allOf": [
+              { "$ref": "#/$defs/params" },
+              { "properties": { "layout": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" } } }
+            ]
           }
         },
         "transition": {

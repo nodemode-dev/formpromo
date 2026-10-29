@@ -2,7 +2,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import EngineError, captions, kits
+from . import EngineError, captions, kits, templates
 
 ILLUSTRATIVE = re.compile(r"lorem ipsum|placeholder|\bTBD\b|\bTODO\b|\bXXX+\b|\byour [a-z ]{1,24} here\b|\b(?:example|sample|dummy) (?:text|copy|data|name)\b|\billustrative\b", re.I)
 KIT_ONLY_STYLE = ("references", "palette_origin")
@@ -276,6 +276,9 @@ def resolve(kit: dict, template: dict, cut: str, track: str | None = None, aspec
     for m in bed["markers"]:
         if bed["markers"][m] > seconds:
             raise EngineError(f"bed {cut} of {music['id'] if music else 'the silent bed'}: marker {m} is after the bed's end")
+    bad = [e for sid, sc in template["scenes"].items() for e in templates.scene_param_errors(sc, sid)]
+    if bad:
+        raise EngineError(f"template {template['id']} has scene params FormPromo cannot use:\n  " + "\n  ".join(bad))
     placed = _timeline(_expand(kit, template, cut, roles), bed["markers"], bar, seconds, cut, 0.5 / fps)
     total = round(seconds * fps)
     slots = _Slots(kit, roles)

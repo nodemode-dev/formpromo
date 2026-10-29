@@ -2,14 +2,88 @@ import json
 import re
 import shutil
 import zipfile
+from functools import lru_cache
 from pathlib import Path, PurePosixPath
 
 from . import EngineError, jsonfile, posters, schema
-from .paths import BUILTIN_TEMPLATES, root
+from .paths import BUILTIN_TEMPLATES, CONTRACTS, root
 
 TEMPLATE_FILE = "template.json"
 ZIP_DATE = (1980, 1, 1, 0, 0, 0)
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+SCENE_PARAMS = "scene-params.json"
+HEX = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+PALETTE_NAME = re.compile(r"^[a-z][a-z0-9-]{0,31}$")
+
+
+@lru_cache(maxsize=1)
+def scene_params() -> dict:
+    return json.loads((CONTRACTS / SCENE_PARAMS).read_text(encoding="utf-8"))
+
+
+def declared_params(kind: str) -> dict[str, dict]:
+    types = scene_params()["types"]
+    spec = types.get(kind) or types["generic"]
+    return {p["key"]: p for g in spec["groups"] for p in g["params"]}
+
+
+def _shown(v) -> str:
+    return f"{v:g}" if isinstance(v, float) else str(v)
+
+
+def _range(p: dict) -> str:
+    unit = f" {p['unit']}" if p.get("unit") else ""
+    return f"{_shown(p['min'])} to {_shown(p['max'])}{unit}"
+
+
+def _param_problem(p: dict, value) -> str | None:
+    kind = p["kind"]
+    if kind == "number":
+        whole = float(p.get("step", 0)).is_integer() and float(p["min"]).is_integer()
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return f"{json.dumps(value)} is not a number; it takes {'a whole number' if whole else 'a number'} from {_range(p)}"
+        if value < p["min"] or value > p["max"]:
+            return f"{_shown(value)} is out of range; it takes {_range(p)}"
+        if whole and not float(value).is_integer():
+            return f"{_shown(value)} is not a whole number; it takes a whole number from {_range(p)}"
+        return None
+    if kind == "choice":
+        values = [o["value"] for o in p["options"]]
+        return None if value in values else f"{json.dumps(value)} is not one of {', '.join(json.dumps(v) for v in values)}"
+    if kind == "toggle":
+        return None if isinstance(value, bool) else f"{json.dumps(value)} is not true or false"
+    if kind == "colour":
+        ok = isinstance(value, str) and (HEX.match(value) or PALETTE_NAME.match(value))
+        return None if ok else f"{json.dumps(value)} is not a colour; it takes a hex colour such as #0d0d10 or a palette name such as accent"
+    if kind == "text":
+        return None if isinstance(value, str) else f"{json.dumps(value)} is not text"
+    return f"the catalogue gives it a kind FormPromo does not know ({kind})"
+
+
+def param_errors(kind: str, params, where: str) -> list[str]:
+    if not isinstance(params, dict):
+        return [f"{where}: params must be an object"]
+    declared = declared_params(kind)
+    known = kind in scene_params()["types"]
+    errs = []
+    for key, value in params.items():
+        p = declared.get(key)
+        if p is None:
+            errs.append(f"{where}/{key}: the {kind} scene has no param {key!r}" + ("" if known else " (it is not in contracts/scene-params.json, so only the plain scene's params apply)")
+                        + f"; it takes {', '.join(sorted(declared))}")
+            continue
+        problem = _param_problem(p, value)
+        if problem:
+            errs.append(f"{where}/{key} ({p['label']}, {kind} scene): {problem}")
+    return errs
+
+
+def scene_param_errors(scene: dict, sid: str) -> list[str]:
+    kind = scene.get("type", "")
+    errs = param_errors(kind, scene.get("params", {}), f"scenes/{sid}/params")
+    for asp, extra in (scene.get("layouts") or {}).items():
+        errs += param_errors(kind, extra, f"scenes/{sid}/layouts/{asp}")
+    return errs
 
 
 def _scan(base: Path) -> dict[str, Path]:
@@ -102,6 +176,7 @@ def check(tpl: dict) -> list[str]:
             if "scene_for" in step and step.get("each") != "info.features":
                 errs.append(f"{where}: scene_for needs each: info.features")
     for sid, scene in scenes.items():
+        errs += scene_param_errors(scene, sid)
         for asp in scene.get("layouts", {}):
             if asp not in tpl["aspects"]:
                 errs.append(f"scenes/{sid}/layouts/{asp}: the template does not list the aspect {asp}")

@@ -60,6 +60,8 @@ TOOLS = [
     _tool("template_list", "Built-in and user templates, with their cuts, aspects and outputs.", {}, read_only=True),
     _tool("template_describe", "A template's whole document: needs, scenes with their slot bindings, and each cut's sequence.", {"template": _STR}, ["template"], read_only=True),
     _tool("template_check", "Validate a template.", {"template": _STR}, ["template"], read_only=True),
+    _tool("scene_params", "The controls each scene type takes in a template scene's params and per-aspect layouts (the card wall's rise, ripple, grid and camera, every scene's look and motion): key, label, kind (choice, number, toggle, colour, text), default, range or options, and when it applies. Values outside it fail template_check and build. type narrows it to one scene type.",
+          {"type": _STR}, read_only=True),
     _tool("template_create", "Create a blank user template.", {"id": _STR, "name": _STR}, ["id"]),
     _tool("template_duplicate", "Copy a template (built in or user) to a new user template.", {"source": _STR, "id": _STR, "name": _STR}, ["source", "id"]),
     _tool("template_update", "Replace a user template's document. Built-in templates cannot be changed. Asks the person every time.",
@@ -213,6 +215,13 @@ def _run(name: str, args: dict, consent_state, owner: str) -> object:
     if name == "template_check":
         errors = templates.check(templates.load(args["template"])[0])
         return {"valid": not errors, "errors": errors}
+    if name == "scene_params":
+        catalogue = templates.scene_params()
+        if not args.get("type"):
+            return catalogue
+        if args["type"] not in catalogue["types"]:
+            raise EngineError(f"no scene type {args['type']!r}; scene_params with no type lists all {len(catalogue['types'])}")
+        return {**catalogue, "types": {args["type"]: catalogue["types"][args["type"]]}}
     if name == "template_create":
         return {"created": str(templates.new(args["id"], args.get("name") or args["id"]))}
     if name == "template_duplicate":

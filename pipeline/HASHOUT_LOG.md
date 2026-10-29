@@ -2,6 +2,13 @@
 
 Context for the pipeline scripts, kept here instead of in code comments. Newest first.
 
+## v2.9.0 · scene params in `film/film.html`, the card wall's rise
+
+- Why: the owner could not edit the card wall or make its cards rise one by one or as a ripple; every number in it was fixed in code.
+- The card wall reads all its numbers from params through a `CW` table of defaults equal to the old values, so an empty params object draws the same pixels; the old stagger and drift arithmetic is kept term for term. Ripple delays each card by its distance from the chosen point, so rings spread outward, and adds a crest that lifts a card as the ring passes; wave does the same along one axis; random uses a seeded generator, so one seed always gives one order.
+- Shared controls reach every scene through one path: a `CUR` scene pointer lets `ground`, `quietGround` and `words` read `background`, `glow` and `text_scale`; the seam picker honours `enter`; the frame drift honours `push`; `seekToFrame` scales scene time by `speed`; `lay()` treats `auto` as unset; `fxOf` also reads `cycle` as comma-separated text.
+- Checked: every built-in template rendered before and after over its first three aspects and first cut, two points per scene, 1206 frames: 1204 identical; the two that differ (`how-it-works` frame 240 in 16:9 and 9:16) also change between two renders of the unchanged code. In 16:9 the wall's left edge sits off frame by default, as before, so a top-left ripple starts just outside the picture.
+
 ## Unreleased · capture drivers, stepped takes of any web app, redaction at capture
 
 - Why: `lib.boot` and `lib2.boot2` open `http://127.0.0.1:5190/` and wait for `window.formvis.engine`, so another app's takes could not use them. The TidalMap films wrote their own Node capture (`cap_promo*.mjs`, four copies), first as a real-time CDP screencast; the owner saw the opening pull-back stutter ("the screen capture is a little choppy on the zoom"), because screencast frames arrive when the browser happens to paint and the edit sped the take up. The fix there was a stepped capture (one wheel step, two animation frames, a 40 ms settle, a network-idle wait every 10 steps, one screenshot, played 1:1), plus `frame_diff.py` to prove it. Its plan also notes that Flutter web animations (CanvasKit's Tide Play and wind particles) do not step on a film clock. It then signed in as the e2e test account and repainted the account chip's email on every frame afterwards (`patch_account_chip.py`).
