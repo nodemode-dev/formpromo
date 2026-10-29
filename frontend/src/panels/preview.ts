@@ -63,12 +63,21 @@ function mountPreview(host: HTMLElement, ctx: PanelCtx): PanelHandle {
 <div class="pv-strip" aria-label="Scenes"></div>
 </div>
 <aside class="pv-report">
-<section class="pv-card"><h3>Build</h3><dl class="pv-facts"><dt>Length</dt><dd class="pv-f-len"></dd><dt>Size</dt><dd class="pv-f-size"></dd><dt>Track</dt><dd class="pv-f-track"></dd><dt>Shots</dt><dd class="pv-f-shots"></dd></dl><div class="pv-error" hidden></div></section>
-<section class="pv-card"><h3>Shots</h3><div class="pv-shots"></div></section>
-<section class="pv-card"><h3>Claims used</h3><div class="pv-claims"></div></section>
-<section class="pv-card pv-check"><h3>Claims under check</h3><div class="pv-checks"></div></section>
-<section class="pv-card"><h3>Notes</h3><div class="pv-notes"></div></section>
-<section class="pv-card"><h3>Credits</h3><div class="pv-credits"></div></section>
+<section class="pv-card pv-build-card"><h3>Build</h3><dl class="pv-facts"><dt>Length</dt><dd class="pv-f-len"></dd><dt>Size</dt><dd class="pv-f-size"></dd><dt>Track</dt><dd class="pv-f-track"></dd><dt>Checks</dt><dd class="pv-f-checks"></dd></dl><div class="pv-error" hidden></div></section>
+<section class="pv-card pv-lists" data-tab="shots">
+<div class="pv-tabs" role="tablist" aria-label="Build report">
+<button type="button" class="pv-tab" role="tab" data-tab="shots"><span>Shots</span><span class="pv-tab-n"></span></button>
+<button type="button" class="pv-tab" role="tab" data-tab="claims"><span>Claims</span><span class="pv-tab-n"></span></button>
+<button type="button" class="pv-tab pv-check" role="tab" data-tab="checks" title="Claims under check"><span>Check</span><span class="pv-tab-n"></span></button>
+<button type="button" class="pv-tab" role="tab" data-tab="notes"><span>Notes</span><span class="pv-tab-n"></span></button>
+<button type="button" class="pv-tab" role="tab" data-tab="credits"><span>Credits</span><span class="pv-tab-n"></span></button>
+</div>
+<div class="pv-pane" data-pane="shots" role="tabpanel"><div class="pv-shots"></div></div>
+<div class="pv-pane" data-pane="claims" role="tabpanel"><div class="pv-claims"></div></div>
+<div class="pv-pane" data-pane="checks" role="tabpanel"><div class="pv-checks"></div></div>
+<div class="pv-pane" data-pane="notes" role="tabpanel"><div class="pv-notes"></div></div>
+<div class="pv-pane" data-pane="credits" role="tabpanel"><div class="pv-credits"></div></div>
+</section>
 </aside>
 <div class="pv-chooser" hidden><div class="pv-chooser-box"><div class="pv-chooser-icon">${icon('preview', 22)}</div><div class="pv-chooser-title"></div><div class="pv-chooser-text"></div><div class="pv-chooser-actions"><button type="button" class="btn btn-primary pv-ch-kit">Pick a kit</button><button type="button" class="btn pv-ch-tpl">Pick a template</button></div></div></div>
 </div>`);
@@ -86,6 +95,34 @@ function mountPreview(host: HTMLElement, ctx: PanelCtx): PanelHandle {
   let loadedSig = '';
   let timer = 0;
   let currentShot = -1;
+  const lists = q(root, '.pv-lists');
+  const shotList = q(root, '.pv-shots');
+  const tabBtns = Array.from(lists.querySelectorAll<HTMLButtonElement>('.pv-tab'));
+  let tab = 'shots';
+  const showTab = (next: string): void => {
+    tab = next;
+    setAttr(lists, 'data-tab', tab);
+    for (const b of tabBtns) {
+      const on = b.dataset.tab === tab;
+      setClass(b, 'is-active', on);
+      setAttr(b, 'aria-selected', on ? 'true' : 'false');
+      setAttr(b, 'tabindex', on ? '0' : '-1');
+    }
+  };
+  tabBtns.forEach((b, i) => {
+    b.addEventListener('click', () => showTab(b.dataset.tab ?? 'shots'));
+    b.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const next = tabBtns[(i + (e.key === 'ArrowRight' ? 1 : tabBtns.length - 1)) % tabBtns.length];
+      showTab(next.dataset.tab ?? 'shots');
+      next.focus();
+    });
+  });
+  showTab(tab);
+  const counts = (r: Rich | null, n: Record<string, number>): void => {
+    for (const b of tabBtns) setText(q(b, '.pv-tab-n'), r ? String(n[b.dataset.tab ?? ''] ?? 0) : '');
+  };
 
   const aspectSeg = segmented<string>(ASPECTS.map((a) => ({ value: a, label: a })), (a) => {
     const [w, h] = a.split(':').map(Number);
@@ -138,9 +175,12 @@ function mountPreview(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     setText(q(root, '.pv-f-len'), r ? `${(r.frames / fps).toFixed(1)} s, ${r.frames} frames at ${fps} fps` : 'Not built');
     setText(q(root, '.pv-f-size'), r ? `${r.width} x ${r.height}` : '');
     setText(q(root, '.pv-f-track'), r ? r.track || 'Silent bed' : '');
-    setText(q(root, '.pv-f-shots'), r ? String(r.shots.length) : '');
+    const checkCount = r?.claims_under_check?.length ?? 0;
+    const factChecks = q(root, '.pv-f-checks');
+    setText(factChecks, r ? (checkCount ? `${checkCount} ${checkCount === 1 ? 'claim builds' : 'claims build'} with a warning` : 'Every claim verified') : '');
+    setClass(factChecks, 'is-warn', checkCount > 0);
     const shots = r?.shots ?? [];
-    const shotsEl = q(root, '.pv-shots');
+    const shotsEl = shotList;
     rows(shotsEl, shots, (s) => `${s.id}@${s.start}`, (n, s) => {
       const cells = n.children;
       setText(cells[0], s.id);
@@ -187,6 +227,7 @@ function mountPreview(host: HTMLElement, ctx: PanelCtx): PanelHandle {
       setTitle(n, `${a.kind}`);
     }, '<div class="pv-credit"><span class="mono"></span><span></span><span></span></div>');
     empty(q(root, '.pv-credits'), 'No assets', r !== null && credits.length === 0);
+    counts(r, { shots: shots.length, claims: used.length, checks: checks.length, notes: notes.length, credits: credits.length });
     rows(strip, shots, (s) => `${s.id}@${s.start}`, (n, s) => {
       setStyleVar(n, 'flex-grow', String(s.frames));
       setAttr(n, 'data-c', String(hue(s.type)));
@@ -205,6 +246,7 @@ function mountPreview(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     if (idx === currentShot) return;
     currentShot = idx;
     nodes.forEach((n, i) => setClass(n, 'is-current', i === idx));
+    Array.from(shotList.querySelectorAll<HTMLElement>(':scope > .pv-row')).forEach((n, i) => setClass(n, 'is-current', i === idx));
   };
   const offFrame = player.events.on('frame', ({ frame }) => highlight(frame));
 

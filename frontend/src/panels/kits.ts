@@ -150,7 +150,7 @@ const descriptor: PanelDescriptor = {
   <div class="kt-wrap">
     <div class="kt-main">
       <div class="kt-empty"></div>
-      <div class="kt-body">
+      <div class="kt-body" data-tab="assets">
         <div class="kt-dz" data-dz>
           <div class="kt-dz-top">
             <div class="kt-dz-copy"><span class="kt-dz-icon">${ic('upload', 18)}</span><span class="kt-dz-title">Drop images, video, audio or fonts here</span><span class="kt-dz-hint">Every file needs a licence</span></div>
@@ -163,7 +163,14 @@ const descriptor: PanelDescriptor = {
           </div>
           <ul class="kt-incoming" hidden></ul>
         </div>
-        <section class="kt-lib">
+        <div class="kt-tabs" role="tablist" aria-label="Kit sections">
+          <button type="button" class="kt-tab" role="tab" data-tab="assets"><span>Assets</span><span class="kt-tab-n"></span></button>
+          <button type="button" class="kt-tab" role="tab" data-tab="music"><span>Music</span><span class="kt-tab-n"></span></button>
+          <button type="button" class="kt-tab" role="tab" data-tab="targets"><span>Targets and motion</span><span class="kt-tab-n"></span></button>
+          <button type="button" class="kt-tab" role="tab" data-tab="evidence"><span>Evidence and charts</span><span class="kt-tab-n"></span></button>
+          <span class="kt-tab-note"></span>
+        </div>
+        <section class="kt-pane kt-lib" data-pane="assets" role="tabpanel">
           <div class="kt-lib-bar">
             <button type="button" class="chip kt-problems" data-act="problems">Problems <span class="kt-problems-n">0</span></button>
             <div class="kt-kinds"></div>
@@ -174,42 +181,39 @@ const descriptor: PanelDescriptor = {
             <div class="kt-lib-scroll">
               <table class="table kt-table">
                 <colgroup><col class="c-thumb"><col class="c-id"><col class="c-kind"><col class="c-role"><col class="c-meta"><col class="c-sha"><col class="c-lic"><col class="c-credit"><col class="c-status"><col class="c-more"></colgroup>
-                <thead><tr><th></th><th>Asset</th><th>Kind</th><th>Role</th><th>Size</th><th>sha256</th><th>Licence</th><th>Credit</th><th>Status</th><th></th></tr></thead>
+                <thead><tr><th class="c-thumb"></th><th class="c-id">Asset</th><th class="c-kind">Kind</th><th class="c-role">Role</th><th class="c-meta">Size</th><th class="c-sha">sha256</th><th class="c-lic">Licence</th><th class="c-credit">Credit</th><th class="c-status">Status</th><th class="c-more"></th></tr></thead>
                 <tbody></tbody>
               </table>
             </div>
             <div class="kt-lib-empty"></div>
           </div>
         </section>
-        <section class="kt-sec">
-          <div class="kt-sec-head"><span class="kt-sec-title">Music</span><span class="kt-sec-note">Tracks and the beds cut from them</span></div>
+        <section class="kt-pane kt-sec" data-pane="music" role="tabpanel">
           <div class="kt-box kt-music-box"><div class="kt-box-scroll"><table class="table kt-mini kt-music">
-            <colgroup><col style="width:220px"><col style="width:64px"><col style="width:84px"><col style="width:84px"><col style="width:64px"><col><col style="width:112px"></colgroup>
+            <colgroup><col class="m-track"><col class="m-bpm"><col class="m-cut"><col class="m-sec"><col class="m-bars"><col><col class="m-act"></colgroup>
             <thead><tr><th>Track</th><th>BPM</th><th>Cut</th><th>Seconds</th><th>Bars</th><th>Markers</th><th></th></tr></thead><tbody></tbody></table></div><div class="kt-box-empty">No tracks in this kit</div></div>
         </section>
-        <section class="kt-sec">
-          <div class="kt-sec-head"><span class="kt-sec-title">Targets</span><span class="kt-sec-note">The films this kit asks for</span></div>
-          <div class="kt-box kt-target-box"><div class="kt-box-scroll"><table class="table kt-mini kt-targets">
-            <colgroup><col style="width:220px"><col style="width:96px"><col style="width:84px"><col style="width:160px"><col><col style="width:48px"></colgroup>
-            <thead><tr><th>Id</th><th>Cut</th><th>Aspect</th><th>Track</th><th>Size</th><th></th></tr></thead><tbody></tbody></table></div><div class="kt-box-empty">No targets yet</div></div>
-          <form class="kt-tg-add" autocomplete="off">
-            <input class="input mono" name="id" placeholder="id" aria-label="Target id" spellcheck="false">
-            <input class="input mono" name="cut" placeholder="cut" aria-label="Cut" spellcheck="false">
-            <select class="select" name="aspect" aria-label="Aspect"></select>
-            <select class="select" name="track" aria-label="Track"></select>
-            <button type="submit" class="btn btn-sm">${ic('plus', 14)}<span>Add target</span></button>
-          </form>
-          <div class="kt-tg-err field-error"></div>
-        </section>
-        <section class="kt-sec kt-look">
-          <div class="kt-sec-head"><span class="kt-sec-title">Motion and safe zone</span><span class="kt-sec-note">How every film of this kit moves, and where its text stays clear of platform buttons</span></div>
-          <div class="kt-look-grid">
+        <section class="kt-pane kt-films" data-pane="targets" role="tabpanel">
+          <div class="kt-films-main">
+            <div class="kt-box kt-target-box"><div class="kt-box-scroll"><table class="table kt-mini kt-targets">
+              <colgroup><col class="t-id"><col class="t-cut"><col class="t-aspect"><col class="t-track"><col><col class="t-act"></colgroup>
+              <thead><tr><th>Id</th><th>Cut</th><th>Aspect</th><th>Track</th><th>Size</th><th></th></tr></thead><tbody></tbody></table></div><div class="kt-box-empty">No targets yet</div></div>
+            <form class="kt-tg-add" autocomplete="off">
+              <input class="input mono" name="id" placeholder="id" aria-label="Target id" spellcheck="false">
+              <input class="input mono" name="cut" placeholder="cut" aria-label="Cut" spellcheck="false">
+              <select class="select" name="aspect" aria-label="Aspect"></select>
+              <select class="select" name="track" aria-label="Track"></select>
+              <button type="submit" class="btn btn-sm">${ic('plus', 14)}<span>Add target</span></button>
+            </form>
+            <div class="kt-tg-err field-error"></div>
+          </div>
+          <div class="kt-look">
+            <div class="kt-look-head"><span class="kt-sec-title">Motion and safe zone</span><span class="kt-sec-note">How every film of this kit moves, and where its text stays clear of platform buttons</span></div>
             <div class="field"><label for="kt-profile">Motion profile</label><select class="select" id="kt-profile" name="profile"><option value="">Not set</option><option value="calm">Calm</option><option value="crisp">Crisp</option><option value="lively">Lively</option></select><div class="kt-hint kl-profile"></div></div>
             <div class="field"><label for="kt-zone">Safe zone</label><select class="select" id="kt-zone" name="zone"><option value="">Not set</option><option value="feed">Feed</option><option value="stories">Stories</option><option value="youtube">YouTube</option><option value="app-store">App Store</option></select><div class="kt-hint kl-zone"></div></div>
           </div>
         </section>
-        <section class="kt-sec kt-ev">
-          <div class="kt-sec-head"><span class="kt-sec-title">Evidence and charts</span><span class="kt-sec-note">What kind of statement each claim is, and the numbers the chart scene draws</span></div>
+        <section class="kt-pane kt-ev" data-pane="evidence" role="tabpanel">
           <div class="kt-ev-box">
             <ul class="kt-ev-list"></ul>
             <div class="kt-ev-edit">
@@ -305,6 +309,48 @@ const descriptor: PanelDescriptor = {
     const evPoints = q<HTMLTextAreaElement>(evBox, '#kev-points');
     const evMsg = q(evBox, '.kev-msg');
     const evEmpty = q(evBox, '.kt-box-empty');
+    const tabNote = q(root, '.kt-tab-note');
+    const TAB_NOTE: Record<string, string> = {
+      assets: '',
+      music: 'Tracks and the beds cut from them',
+      targets: 'The films this kit asks for',
+      evidence: 'What kind of statement each claim is, and the numbers the chart scene draws',
+    };
+    let tab = 'assets';
+    const tabBtns = qa<HTMLButtonElement>(root, '.kt-tab');
+    tabBtns.forEach((b, i) => {
+      b.addEventListener('click', () => {
+        tab = b.dataset.tab ?? 'assets';
+        renderTabs(st().kit);
+      });
+      b.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const next = tabBtns[(i + (e.key === 'ArrowRight' ? 1 : tabBtns.length - 1)) % tabBtns.length];
+        tab = next.dataset.tab ?? 'assets';
+        renderTabs(st().kit);
+        next.focus();
+      });
+    });
+
+    function renderTabs(kit: Kit | null): void {
+      setAttr(body, 'data-tab', tab);
+      setText(tabNote, TAB_NOTE[tab] ?? '');
+      const counts: Record<string, string> = {
+        assets: kit ? String(kit.assets.length) : '',
+        music: kit ? String(kit.music.length) : '',
+        targets: kit ? String(kit.targets.length) : '',
+        evidence: kit ? String(kit.info.claims.length) : '',
+      };
+      for (const b of qa<HTMLButtonElement>(root, '.kt-tab')) {
+        const k = b.dataset.tab ?? '';
+        setClass(b, 'is-active', k === tab);
+        setAttr(b, 'aria-selected', k === tab ? 'true' : 'false');
+        setAttr(b, 'tabindex', k === tab ? '0' : '-1');
+        setText(q(b, '.kt-tab-n'), counts[k] ?? '');
+      }
+      for (const p of qa(root, '.kt-pane')) setAttr(p, 'aria-hidden', p.dataset.pane === tab ? 'false' : 'true');
+    }
 
     syncOptions(tgAspect, ASPECTS.map((a) => ({ value: a, label: a })), '16:9');
     patchList(licDl, LICENCE_PRESETS, { key: (v) => v, create: () => document.createElement('option'), update: (n, v) => ((n as HTMLOptionElement).value = v) });
@@ -1155,6 +1201,7 @@ const descriptor: PanelDescriptor = {
       renderTargets(kit);
       renderLook(kit);
       renderEvidence(kit);
+      renderTabs(kit);
       renderDrawer(kit);
     }
 
