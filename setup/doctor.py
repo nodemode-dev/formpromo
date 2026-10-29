@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import importlib.util
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -26,6 +27,9 @@ def main() -> int:
     url = discovery.running_engine(timeout=1)
     line(url is not None, f"engine answering{' at ' + url if url else ''}", f"./{cfg.APP_ID} serve")
     print(f"data folder: {cfg.data_dir()}")
+    from app.engine import paths
+    source = "--workspace or FORMPROMO_WORKSPACE" if os.environ.get("FORMPROMO_WORKSPACE") else "workspace in " + os.environ.get("FORMPROMO_CONFIG", "formpromo.config.json")
+    print(f"workspace: {paths.WORKSPACE} (from {source})")
     return 0 if good else 1
 
 

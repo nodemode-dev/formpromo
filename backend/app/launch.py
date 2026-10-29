@@ -9,7 +9,22 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPTS = {"mcp": "mcp_stdio.py", "agents": "agents.py", "doctor": "doctor.py", "packages": "build_packages.py"}
+SCRIPTS = {"mcp": "mcp_stdio.py", "agents": "agents.py", "doctor": "doctor.py", "packages": "build_packages.py", "paths-check": "paths_check.py"}
+ROOT_FLAGS = {"--workspace": "FORMPROMO_WORKSPACE", "--config": "FORMPROMO_CONFIG"}
+
+
+def take_root_flags(argv: list[str]) -> list[str]:
+    while argv:
+        name, eq, value = argv[0].partition("=")
+        if name not in ROOT_FLAGS:
+            break
+        if not eq:
+            if len(argv) < 2:
+                raise SystemExit(f"formpromo: {name} needs a folder or file")
+            value, argv = argv[1], argv[1:]
+        os.environ[ROOT_FLAGS[name]] = str(Path(os.path.expanduser(value)).resolve())
+        argv = argv[1:]
+    return argv
 
 
 def say(text: str) -> None:
@@ -91,7 +106,7 @@ def dev() -> int:
 
 
 def main() -> int:
-    argv = sys.argv[1:]
+    argv = take_root_flags(sys.argv[1:])
     head = argv[0] if argv else ""
     if not argv:
         return window()

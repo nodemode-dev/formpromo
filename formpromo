@@ -4,7 +4,7 @@ PY="python3"
 if [ -x "$ROOT/backend/venv/bin/python" ]; then PY="$ROOT/backend/venv/bin/python"; fi
 export PYTHONPATH="$ROOT/backend${PYTHONPATH:+:$PYTHONPATH}"
 case "${1:-}" in
-  ""|dev) exec "$PY" -m app.launch "$@" ;;
+  ""|dev|--workspace|--workspace=*|--config|--config=*) exec "$PY" -m app.launch "$@" ;;
   install) shift; exec "$ROOT/formpromo_oc_install" "$@" ;;
   install-desktop) shift; exec "$ROOT/setup/install_desktop" "$@" ;;
   desktop)
@@ -21,6 +21,7 @@ case "${1:-}" in
   agents) shift; exec "$PY" "$ROOT/setup/agents.py" "$@" ;;
   doctor) shift; exec "$PY" "$ROOT/setup/doctor.py" "$@" ;;
   packages) shift; exec "$PY" "$ROOT/setup/build_packages.py" "$@" ;;
+  paths-check) shift; exec "$PY" "$ROOT/setup/paths_check.py" "$@" ;;
   claude) shift; exec "$PY" -m app.agent.claude_code "$@" ;;
   *) exec "$PY" -m app.cli "$@" ;;
 esac

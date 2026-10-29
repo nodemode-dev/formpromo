@@ -37,6 +37,8 @@ jobs:
           python-version: "3.12"
       - name: The FormVFX panel package builds the same bytes twice
         run: python3 setup/build_packages.py --check
+      - name: No fixed home or scratch paths in scripts, pages or data
+        run: python3 setup/paths_check.py
 
   frontend:
     runs-on: ubuntu-latest
@@ -80,3 +82,5 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Window smoke (F7)
         run: python -m pytest frontend/tests/window -q -p no:cacheprovider
+      - name: Capture redaction (shadow roots, frames, text after masking)
+        run: python -m pytest pipeline/capture/tests -q -p no:cacheprovider

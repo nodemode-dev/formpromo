@@ -176,6 +176,17 @@ def film_setup(args) -> int:
     return 0
 
 
+SCRIPTS = {("timeline", "render"): "timeline/render.py", ("timeline", "deliver"): "timeline/deliver.py",
+           ("capture", "take"): "capture/stepped.py", ("capture", "smooth"): "capture/smooth.py", ("capture", "redact"): "capture/redact.py"}
+
+
+def pipeline_script(args) -> int:
+    from .engine.outputs.film import python
+
+    script = REPO / "pipeline" / SCRIPTS[(args.group, args.cmd)]
+    return subprocess.run([*python(), str(script), *args.rest]).returncode
+
+
 def render(args) -> int:
     doc, folder = _build(args)
     film = Path(args.film) if args.film else root("film")
@@ -201,6 +212,20 @@ def music_beds(args) -> int:
     lines = [f"{r['track']:20s} {r['cut']:7s} {r['bpm']:6.1f} bpm {r['seconds']:7.2f} s {r['bars']:6.2f} bars  " +
              " ".join(f"{k}={v}" for k, v in sorted(r["markers"].items(), key=lambda kv: kv[1])) for r in rows]
     _out(args, rows, "\n".join(lines) if lines else "the kit has no music beds")
+    return 0
+
+
+def music_fit(args) -> int:
+    from .engine import bedfit
+    rep = bedfit.fit(args.file, args.seconds, args.out, args.drop_at, args.drop, args.ending_bars, args.max_stretch, args.dry_run)
+    m = rep["markers"]
+    text = (f"{Path(rep['source']['file']).name}: {rep['source']['bpm']:g} bpm ({rep['source']['bpm_range'][0]:g} to {rep['source']['bpm_range'][1]:g}), "
+            f"drop at {rep['drop_source_s']:.2f} s in the track\n"
+            f"bed {rep['seconds']:g} s from {len(rep['pieces'])} piece(s) on bar lines, stretch {rep['stretch_pct']:+g} %"
+            + (f", {len(rep['removed_silent_bars'])} near-silent stretch(es) taken out" if rep["removed_silent_bars"] else "")
+            + "\nmarkers: " + ", ".join(f"{k} {v:g} s" for k, v in m.items())
+            + (f"\nnote: {rep['note']}" if rep.get("note") else "") + (f"\n-> {rep['file']} (and .json)" if rep.get("file") else ""))
+    _out(args, rep, text)
     return 0
 
 
@@ -289,8 +314,9 @@ def sheet_cmd(args) -> int:
 
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="formpromo", description="FormPromo: kits and templates in, promo documents and previews out.",
-                                epilog="The dispatcher also takes: (no word) or dev to open the window, serve, mcp, agents, doctor, packages, claude, "
-                                       "install, install-desktop, desktop build|dev. Each answers --help.")
+                                epilog="The dispatcher also takes: (no word) or dev to open the window, serve, mcp, agents, doctor, packages, paths-check, claude, "
+                                       "install, install-desktop, desktop build|dev. Each answers --help. Before any of them, "
+                                       "--workspace DIR and --config FILE choose the workspace and the paths config for that run.")
     p.add_argument("--version", action="version", version=f"formpromo {__version__}")
     sub = p.add_subparsers(dest="group", required=True)
 
@@ -350,6 +376,16 @@ def parser() -> argparse.ArgumentParser:
     film = sub.add_parser("film", help="the render stage folder").add_subparsers(dest="cmd", required=True)
     s = film.add_parser("setup", help="copy the render scripts, timeline and data into the film folder"); s.add_argument("--film"); s.set_defaults(fn=film_setup)
 
+    tl = sub.add_parser("timeline", help="any seekToFrame timeline page: frames out, then one gated MP4").add_subparsers(dest="cmd", required=True)
+    for name, text in (("render", "frame-step a timeline page into numbered frames (resumable, shardable); --help for its options"),
+                       ("deliver", "mux the frames with the bed and gate the MP4 (frames, audio length, size, music offset); --help for its options")):
+        tl.add_parser(name, help=text, add_help=False)
+    cap = sub.add_parser("capture", help="stepped capture of any web app, smoothness check, redaction").add_subparsers(dest="cmd", required=True)
+    for name, text in (("take", "record the takes a JSON file declares, one step and one paint per frame; --help for its options"),
+                       ("smooth", "frame-to-frame differences of a take: repeated frames and jumps"),
+                       ("redact", "paint a redaction spec's rectangles over frames already recorded, into a copy")):
+        cap.add_parser(name, help=text, add_help=False)
+
     s = sub.add_parser("lint", help="motion lint over a built promo document: critical, high and medium findings with a fix each")
     s.add_argument("kit", nargs="?", help="a kit, or a promo document file"); s.add_argument("--template"); s.add_argument("--cut"); s.add_argument("--track")
     s.add_argument("--aspect"); s.add_argument("--document", help="a promo document file instead of a kit"); s.add_argument("--waive", help="comma list of rule ids to leave out")
@@ -373,6 +409,12 @@ def parser() -> argparse.ArgumentParser:
 
     mus = sub.add_parser("music", help="beds and track analysis").add_subparsers(dest="cmd", required=True)
     s = mus.add_parser("beds"); s.add_argument("kit"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=music_beds)
+    s = mus.add_parser("fit", help="fit any track to a length: beats and bars found from the audio (tempo may drift), near-silent breaks taken out, "
+                                   "cut on bar lines, the drop placed where asked, the rest within a small stretch")
+    s.add_argument("file"); s.add_argument("--seconds", type=float, required=True); s.add_argument("--out", help="default: <track>__<seconds>s.wav beside it")
+    s.add_argument("--drop-at", type=float, help="where the drop lands in the bed, seconds"); s.add_argument("--drop", type=float, help="where the drop is in the track, seconds (default: found)")
+    s.add_argument("--ending-bars", type=int, default=2); s.add_argument("--max-stretch", type=float, default=0.03, help="largest tempo change allowed, a fraction")
+    s.add_argument("--dry-run", action="store_true", help="plan only, write nothing"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=music_fit)
     s = mus.add_parser("cut", help="cut a track's bed for a template's cuts (or one cut of any length): drop1 a bar in, the hit near the end")
     s.add_argument("kit"); s.add_argument("--track", required=True); s.add_argument("--template"); s.add_argument("--cut"); s.add_argument("--seconds", type=float)
     s.add_argument("--replace", action="store_true"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=music_cut)
@@ -385,7 +427,11 @@ def parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = parser().parse_args(argv)
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) > 1 and (argv[0], argv[1]) in SCRIPTS:
+        args = argparse.Namespace(fn=pipeline_script, group=argv[0], cmd=argv[1], rest=argv[2:])
+    else:
+        args = parser().parse_args(argv)
     try:
         return args.fn(args)
     except EngineError as e:

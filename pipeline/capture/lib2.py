@@ -335,22 +335,11 @@ class Shot:
 MAC_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
 
 
-def boot2(p, scale=2, w=1920, h=1080, mac=True):
+def boot2(p, scale=2, w=1920, h=1080, mac=True, driver=None):
     from lib import ARGS
-    b = p.chromium.launch(args=ARGS)
-    kw = {"viewport": {"width": w, "height": h}, "device_scale_factor": scale}
-    if mac:
-        kw["user_agent"] = MAC_UA
-    ctx = b.new_context(**kw)
-    if mac:
-        ctx.add_init_script("Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'MacIntel' });")
-    ctx.add_init_script(CLOCK_JS)
-    pg = ctx.new_page(); pg.errs = []
-    pg.on("pageerror", lambda e: pg.errs.append(str(e)))
-    pg.goto("http://127.0.0.1:5190/")
-    pg.wait_for_function("window.formvis && window.formvis.engine", timeout=60000)
-    pg.wait_for_timeout(800)
-    return b, ctx, pg
+    from drivers import FormvisDriver
+    mac_js = ["Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'MacIntel' });"] if mac else []
+    return (driver or FormvisDriver()).boot(p, ARGS, w, h, scale, user_agent=MAC_UA if mac else None, init_scripts=[*mac_js, CLOCK_JS])
 
 
 def doc_to_page(pg, x, y):

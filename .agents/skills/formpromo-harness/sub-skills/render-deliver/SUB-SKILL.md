@@ -9,6 +9,8 @@ description: Renders frames, encodes 1080p under 30 MB and 4K, verifies sync, an
 
 `pipeline/render/render.py [version] --out [dir] --start --end [--scale 2 --assets assets4k]` writes JPEG frames, resumable. Run two shards for two cores (`run_g.sh`, `run_4k.sh`). Agent-act frames are the slowest; split shards by cost, not count, or add a helper on the tail range.
 
+A page of your own (a hand-cut `timeline.html` for another app) needs no copy of `render.py`: `./formpromo timeline render PAGE [--query '?cut=30'] [--frames 0,270] [--shards 2]` frame-steps any page with `seekToFrame(f)` and `TOTAL_FRAMES` (other names through `--ready` and `--total`, one canvas through `--clip '#c'`), and `./formpromo timeline deliver FRAMES OUT.mp4 --audio BED --max-mb 30` encodes and runs the gate below. README, Your own timeline page, has the contract.
+
 ## Encode
 
 - `encode.py`: archive at CRF 15, then the delivery copy under 29 MB (archive copy if it fits, else two-pass at the computed bitrate). 1080p 2:19 lands near 28 MB at 1.46 Mbps.
@@ -23,7 +25,7 @@ description: Renders frames, encodes 1080p under 30 MB and 4K, verifies sync, an
 
 ## Gate before sending
 
-- `verify.py`: frames exact, audio length exact, size under 30 MB, music offset 0 ms.
+- `verify.py` (or `./formpromo timeline deliver --check FILM --audio BED --frames N` for any film): frames exact, audio length exact, size under 30 MB, music offset 0 ms.
 - Contact sheet every 2 to 3 s and look at it.
 - Anything over 25 MB goes through the decapped skill (split, verify roundtrip, send all parts plus stitch script in one call, paste the user note).
 

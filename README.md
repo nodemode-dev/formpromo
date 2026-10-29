@@ -26,9 +26,10 @@ Agents load `.claude/skills/formpromo-harness/SKILL.md` to make promos and `.cla
 | `examples/formvis-launch/` | The formvis launch films as a kit, and the expected document for the 26 s cut |
 | `backend/app/engine/` | The engine, no UI: ingest, kits, templates, the resolver, staging, music |
 | `backend/app/cli.py`, `./formpromo` | The command line over the engine (`formpromo.bat` on Windows) |
-| `pipeline/capture/` | Playwright drivers that record the app: `lib.py` (stepped 4K capture, cursor, film clock), `shots/*.py` (one per take), `run_cc.py` + `pilot_*.py` (real Claude Code agent session), `start_servers.sh`, `record_all.sh` |
+| `pipeline/capture/` | Playwright drivers that record the app: `drivers.py` (how a take boots: formvis, or any web app), `lib.py` (stepped 4K capture, cursor, film clock), `shots/*.py` (one per take), `stepped.py` + `filmclock.js` (stepped takes of any web app from a JSON file), `redact.py`, `smooth.py`, `run_cc.py` + `pilot_*.py` (real Claude Code agent session), `start_servers.sh`, `record_all.sh` |
 | `pipeline/audio/` | Track analysis (`analyze.py`, `grid.py`, `bars.py`), bed building and splicing (`beds.py`, `conform.py`), per-version EDLs |
 | `pipeline/timeline/timeline.html` | The film: one page, `seekToFrame(f)`, every scene a pure function of the frame |
+| `pipeline/timeline/render.py`, `deliver.py` | `./formpromo timeline render PAGE` frame-steps any page that keeps the timeline contract (below) into frames; `./formpromo timeline deliver FRAMES OUT.mp4 --audio BED` muxes and gates them |
 | `pipeline/render/` | `prep.py` (display frames, zoom-panel crops, edit plan), `intro.py` (intro plate and placeholder), `render.py` (frame stepper), `encode.py` / `encode4k.py`, `verify.py`, `sheet.py`, run scripts |
 | `pipeline/previz/` | The approved previz pages and the version timeline builder |
 | `plan/` | The three plan revisions (v3 is the shot-by-shot script), the doc-to-HTML converter |
@@ -68,6 +69,7 @@ To regenerate the set after editing the master: `npx tauri icon brand/formpromo_
 ./formpromo kit check my-app
 ./formpromo build --kit examples/formvis-launch/kit.json --template launch-film --cut c26 --track graphite-run
 ./formpromo music cut my-app --track my-track --template social-teaser   # a bed of the track for every cut of a template
+./formpromo music fit ~/music/track.mp3 --seconds 30 --drop-at 6   # any track, any tempo: cut on its own bars, drop placed, .wav + .json markers
 ./formpromo export film --kit my-app --template feature-spotlight --cut s30 --out ~/Promos/spotlight.mp4
 ./formpromo export formcut --kit my-app --template feature-spotlight --cut s30 --aspect 9:16 --out ~/Promos
 ./formpromo export formvfx --kit my-app --template feature-spotlight --cut s30
@@ -153,6 +155,64 @@ formcompiler (nodemode-ai/formcompiler, `apps/formpromo.json`) builds and publis
 3. Cut `compile_vX.Y.Z` from that commit and push it. formcompiler waits for a green `checks` run at the branch's commit, runs `install`, `install-desktop` and `desktop build` on macOS, Linux and Windows, builds the panel package with `setup/build_packages.py --out builds/packages`, and drafts the release `formpromo-vX.Y.Z` with the installers, the `.formpkg`, `SHA256SUMS.txt` and this changelog section as its notes.
 4. Publish the draft. The catalogue feed then lists FormPromo in `apps.json` and the panel in the signed `extensions.json`, where FormPortal finds both.
 
+## Your own timeline page
+
+A film cut by hand as one HTML page (the formvis films' method, used since for other apps) renders and delivers through the command line instead of a copy of `render.py`:
+
+```bash
+./formpromo timeline render film/timeline.html                       # every frame -> film/out/timeline/f00000.jpg ..., resumable
+./formpromo timeline render film/timeline.html --frames 0,270,1500    # test stills
+./formpromo timeline render film/timeline.html --query '?cut=30'      # another cut of the same page -> film/out/timeline-cut-30
+./formpromo timeline render film/timeline.html --shards 2             # two browsers over halves of the range
+./formpromo timeline deliver film/out/timeline-cut-30 film/out/promo_30s.mp4 --audio audio/mix.wav --max-mb 30
+./formpromo timeline deliver --check film/out/promo_30s.mp4 --audio audio/mix.wav --frames 900
+```
+
+The page's contract: `window.seekToFrame(f)` draws frame `f` from the frame number alone (it may return a promise, awaited before the shot), `window.TOTAL_FRAMES` is the frame count, and `window.__ready`, an array of promises, holds whatever must load first; `window.FPS` is read when set (30 otherwise). A page with other names passes them: `--ready 'window.ready' --total 'window.TOTAL'`; `--clip '#c'` captures one element (a canvas) instead of the viewport; `--size 1080x1920` and `--scale 2` set the viewport and device scale. Any console error stops the render. The frames folder carries `render.json` (page, size, scale, frame count, fps), so `deliver` knows what to expect and a second render into the same folder from another page or size is refused unless `--force`.
+
+`deliver` encodes H.264 at CRF 16 with `+faststart` and bt709 tags, and when the file comes out over `--max-mb` (30 by default) it encodes again in two passes at the bitrate that fits. It then gates the file and exits 1 unless every gate passes: the exact frame count, audio within 50 ms of the frame count, under the budget, and the bed's offset in the film 0 ms by cross-correlating 50 ms envelopes. Without `--audio` the film is silent and the music gates are skipped.
+
+## Capturing any web app
+
+The formvis takes boot through `drivers.FormvisDriver` (it waits for `window.formvis.engine`); any other app records through the generic driver, from a takes file:
+
+```bash
+./formpromo capture take takes.json                  # every take -> rec/<slug>/f/00000.jpg ..., shot.json, concat.txt
+./formpromo capture take takes.json --only t_pullback
+./formpromo capture smooth rec/t_pullback --strict   # repeated frames and jumps, exit 1 on either
+./formpromo capture redact rec/c7_tideplay --spec takes.json   # paint the spec's rectangles over frames already shot, into rec/c7_tideplay_redacted
+```
+
+```json
+{
+  "driver": {"kind": "web", "url": "https://app.example.com/map", "ready": "window.appReady", "init_scripts": ["seed.js"],
+             "local_storage": {"onboarding_done": "true"}, "idle": {"floor_ms": 4000, "cap_ms": 45000, "quiet_ms": 2500}, "settle_ms": 3000},
+  "viewport": [1920, 1080], "scale": 1, "fps": 30, "format": "jpeg", "quality": 92,
+  "redact": [{"replace": "e2e-test@example.com", "with": "support@example.com"}, {"forbid": "e2e-test@example.com"}],
+  "takes": [
+    {"slug": "t_pullback", "url": "https://app.example.com/map?zoom=14", "steps": 310, "clock": "paint", "idle_every": 10,
+     "motion": {"kind": "wheel", "at": [960, 540], "dy": 860, "ease": "smooth"}},
+    {"slug": "t_sheet", "steps": 240, "before": [{"click": [960, 540]}, {"wait": 6000}],
+     "motion": {"kind": "wheel", "at": [960, 864], "dy": 330, "ease": "linear"}},
+    {"slug": "t_tideplay", "steps": 150, "clock": "film", "redact": [{"rect": [1738, 16, 140, 26], "mode": "text", "text": "support@example.com", "size": 15}]}
+  ]
+}
+```
+
+Every take is stepped: a motion step, then the frame is advanced and painted, then one screenshot, so the take plays at exactly `fps` however long each step took, with no speed-up in the edit. Motions are `hold`, `wheel` (`dx`, `dy` in total, spread by `ease`: `smooth`, `sine` or `linear`), `drag` (`from`, `to`) and `js` (an expression `(i, u, d) => ...` called each step). `before` runs clicks, waits, selectors, scripts, a network `idle` or a nudge `drag` before the first frame. `init_scripts` (paths beside the takes file) seed sign-in or app state; keep credentials out of the takes file and the repository.
+
+The clock decides what moves between frames:
+
+- `paint` (default): the app runs on real time; each step waits two animation frames, `settle_ms` (40), and every `idle_every` steps for the network to go quiet. For motion the take drives itself (wheel, drag, scroll), where the app's own animations are not in the shot or may run at real speed.
+- `film`: `filmclock.js` is installed before the app's scripts and, from the first frame, `requestAnimationFrame`, `performance.now`, `Date`, timers, CSS and Web Animations, video and audio all advance by exactly 1/fps per frame and never in between. Use it for animations the app runs on its own ticker, including Flutter web: CanvasKit draws from `requestAnimationFrame` timestamps, so its tickers step with the film. Workers, WebGL shaders that read their own time, and server-pushed state are outside the clock; check the take with `capture smooth` and a contact sheet.
+- `hook`: the app exposes its own step function and the take names it (`"hook": "window.__promoStep"`, called as `await hook(i, ms)` each frame). Use it when an app keeps its own clock, for example a debug-only entry that advances Flutter's `SchedulerBinding` or a simulation by `ms`.
+
+If none of these moves an animation, record it at real time with a high frame rate and conform it in the edit.
+
+Redaction happens while capturing, so a test account never reaches a frame on disk. Page masks reach the main document, every open shadow root and every frame (iframes included): `selector` masks (`blur`, `fill`, `hide`) are injected as a style into each of them, `replace` swaps text in each, and `forbid` strings are looked for in text nodes, inputs, `aria-label`, `title`, `alt` and `placeholder`. A string counts as masked only when its element or an ancestor in the composed tree (across shadow hosts) matches a configured mask selector, and computed style confirms that mask took effect: a blur of at least 6 px on the matched element (`blur`), the text's element computing hidden (`hide`, `fill`), or for `fill` its text painting transparent with no shadow, no stroke and no `background-clip: text` on it or any ancestor (gradient text is transparent and fully visible). Computed style alone never makes text count as masked: hidden or transparent text that no mask selector covers still stops the take. `fill` and `hide` also add `:host(selector) *` rules inside each shadow root, and blur radii under 6 px are raised to 6. A `replace` source counts as forbidden too. The masks are applied and checked before every screenshot and checked again right after it: text that appeared in between (an async update, the next animation frame) makes the frame be shot again, up to three times, and a frame is written only when both checks are clean. A forbidden string that cannot be masked, a frame that cannot be checked, or a late string that keeps coming back stops the take and deletes its folder. `rect` masks (`fill`, `blur`, `pixelate`, or `text` to repaint a replacement string on the sampled background) are painted onto the pixels before they are written.
+
+What DOM masking cannot see: closed shadow roots, and text drawn into a canvas, which includes every Flutter CanvasKit app, WebGL and canvas charts. For those, mask by `rect` and look at the frames (a contact sheet, or `capture redact` over a take already shot); `forbid` cannot vouch for them. `pipeline/capture/tests/test_redact.py` covers shadow roots, iframes, text that appears after masking and the closed shadow root limit (run in the window job, which has Chromium).
+
 ## The v1 pipeline
 
 ```bash
@@ -183,7 +243,7 @@ Every root the scripts read comes from `formpromo.config.json`. `workspace` defa
 | `kits` | your kits, one folder each (`kit.json`, `media/`, `builds/`) |
 | `templates_user` | your own templates, one folder each |
 
-Overrides, strongest first: `FORMPROMO_<ROOT>` for one root (for example `FORMPROMO_DELIVER`), `FORMPROMO_WORKSPACE`, and `FORMPROMO_CONFIG` for another config file. The render and capture scripts also run from copies inside `film/` and `capture/`, as before; the `run_*.sh` and `record_all.sh` scripts set `FORMPROMO_REPO` for those copies, and you set it yourself when you run a copy by hand.
+Overrides, strongest first: `FORMPROMO_<ROOT>` for one root (for example `FORMPROMO_DELIVER`), `FORMPROMO_WORKSPACE`, and `FORMPROMO_CONFIG` for another config file. On the command line, `--workspace DIR` and `--config FILE` before the command word set the same two for one run (`./formpromo --workspace ~/promo-work render ...`, or `formpromo.bat --workspace D:\promo-work render ...` on Windows); `./formpromo doctor` prints the workspace in use and where it came from. CI runs `./formpromo paths-check` (`setup/paths_check.py`), which fails when a home or scratch path (`/home/<user>/`, `/Users/<user>/`, `C:\Users\`, `/tmp/claude*/`) is written into a script, page or data file; Markdown is not checked, and `--list` names the files it allows by name and why. The render and capture scripts also run from copies inside `film/` and `capture/`, as before; the `run_*.sh` and `record_all.sh` scripts set `FORMPROMO_REPO` for those copies, and you set it yourself when you run a copy by hand.
 
 ## License
 

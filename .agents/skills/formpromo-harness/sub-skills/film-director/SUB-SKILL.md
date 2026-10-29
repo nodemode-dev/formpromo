@@ -13,6 +13,7 @@ Owns the brief and the plan. Output is `plan/plan_vN.md` in the shape of `plan/p
 2. Structure in four acts: cold open and reveal, feature cards (one idea per card, about two bars each), the agent act (real Claude Code session over MCP, consent click in the music's silence, launch on the biggest drop), close (platforms, price, end card).
 3. Build previz from real captures (`pipeline/previz/`) and get approval before capture.
 4. Ask only what changes the build: runtime and cuts, tracks, staged results, logo, legal-sensitive copy. Everything else is a stated default.
+   Tracks: the formvis films had four cleared tracks with a near-silent break for the consent click; a new film rarely has them. Settle the music first (`sub-skills/music-sync/SUB-SKILL.md`, When no cleared track exists). A track with no break puts the consent click on a held bar or a one-beat stop; fit a track of any tempo with `music fit`.
 5. The plan's last open question is never the edit itself: when capture is done, the films get rendered.
 
 ## Copy rules
