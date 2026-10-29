@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="brand/formpromo_icon_macos.png" width="160" height="160" alt="FormPromo app icon">
+  <img src="assets/formpromo_icon_macos.png" width="160" height="160" alt="FormPromo app icon">
 </p>
 
 # FormPromo
@@ -35,11 +35,11 @@ Agents load `.claude/skills/formpromo-harness/SKILL.md` to make promos and `.cla
 | `pipeline/previz/` | The approved previz pages and the version timeline builder |
 | `plan/` | The formvis films' three plan revisions (v3 is the shot-by-shot script, and the harness's film director writes new plans in its shape), the doc-to-HTML converter |
 | `data/` | `versions.js` (12 versions: shots, frames, music markers), `intro.js` (opener camera), `documents.js` (promo documents the timeline plays; empty in the repo), the shot-timing CSV |
-| `brand/` | FormPromo icon sources: `formpromo_icon_macos.png` (1024 master), `formpromo_glyph.svg` (vector) |
+| `assets/` | FormPromo icon sources: `formpromo_icon_macos.png` (1024 master), `formpromo_glyph.svg` (vector), and `formpromo_cursor.svg`, the white cursor with its drop shadow that every film uses for a pointer |
 | `frontend/` | The window: vanilla TypeScript and Vite; the engine serves its `dist` at `/`. `oc_install` installs the packages, `boot_frontend` runs the dev server |
 | `src-tauri/` | The desktop shell: starts the frozen engine as a sidecar on a free port, hands it a fresh launch token, opens the window and stops the engine on exit (`tauri.conf.json`, `src/main.rs`) |
 | `backend/formpromo_engine.py`, `setup/freeze_backend`, `setup/desktop_build` | The frozen engine entry (serve, mcp, `--selfcheck`, `--script`), its PyInstaller build, and the whole desktop build; `setup/install_desktop` checks the toolchain |
-| `src-tauri/icons/` | App bundle icon set at the path Tauri reads: `32x32.png`, `64x64.png`, `128x128.png`, `128x128@2x.png`, `icon.png`, `icon.icns`, `icon.ico` |
+| `src-tauri/icons/` | App bundle icon set at the path Tauri reads: `32x32.png`, `64x64.png`, `128x128.png`, `128x128@2x.png`, `icon.png`, `icon.icns`, `icon.ico`, and the Windows Store tiles `Square30x30Logo.png` to `Square310x310Logo.png` and `StoreLogo.png` |
 
 ## App icon
 
@@ -57,7 +57,7 @@ The icon set is the desktop app's; `src-tauri/tauri.conf.json` points at it:
 }
 ```
 
-To regenerate the set after editing the master: `npx tauri icon brand/formpromo_icon_macos.png` (writes to `src-tauri/icons/`).
+To regenerate the set after editing the master: `npx tauri icon assets/formpromo_icon_macos.png` (writes to `src-tauri/icons/`; keep the desktop and Store files and delete the `android` and `ios` folders it also writes).
 
 ## Command line
 

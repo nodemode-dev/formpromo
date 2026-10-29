@@ -75,7 +75,7 @@ Run these steps in this order whenever they apply. Each step's own gate must pas
 | Rule | What it means here |
 | --- | --- |
 | No clicks, ticks, whooshes or swishes in a mix | They go only to a muted second, non-default audio track. Hits, booms, risers and swells are the mix |
-| The owner's white cursor | Any pointer is `brand/formpromo_cursor.svg`, white with a drop shadow; never a drawn arrow or an app's default cursor |
+| The owner's white cursor | Any pointer is `assets/formpromo_cursor.svg`, white with a drop shadow; never a drawn arrow or an app's default cursor |
 | Claims need sources | Every number and name on screen is a claim in the kit with a source; sample data is labelled "Illustrative data" |
 | One render or Chromium at a time | Never start a second render, a browser or a heavy model beside a running one |
 | Media stays out | Footage, music, stock and rendered output live in the workspace, not the repository (the royalty-free files this pack carries are the owner's recorded exception, listed in its NOTICE) |

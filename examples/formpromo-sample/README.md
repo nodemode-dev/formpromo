@@ -4,7 +4,7 @@ A kit about FormPromo itself, made only of assets this repository owns. It is th
 
 | Part | What it is | Licence |
 | --- | --- | --- |
-| `media/brand/` | `formpromo_glyph.svg` (a copy of `brand/formpromo_glyph.svg`) and `formpromo_icon.webp` (`brand/formpromo_icon_macos.png` at 512 px, the kit's logo) | the brand folder, GPL-3.0-only |
+| `media/brand/` | `formpromo_glyph.svg` (a copy of `assets/formpromo_glyph.svg`) and `formpromo_icon.webp` (`assets/formpromo_icon_macos.png` at 512 px, the kit's logo) | the brand folder, GPL-3.0-only |
 | `media/takes/t-*` | Eight takes: frames of the FormPromo window (kits, info and claims, templates, template editor, preview, outputs, agents, terminal) captured headless with Playwright at 1920 x 1080, with the clicks that were made as events. The last frame of a take is the one cards, walls and fans use as its still | captures of FormPromo, GPL-3.0-only |
 | `media/stills/` | The intro picture (the Preview page, with `hints` for the camera and the canvas rectangle the cold open lands on), a backdrop (the template gallery), the two pictures `split-compare` sets side by side (the gallery without and with a kit picked), a platform still and three exports for the export fan | captures of FormPromo, GPL-3.0-only |
 | `kit.json` | Product info (FormPromo, by nodemode.ai, https://formai.tools, GPL-3.0-only), sourced claims, copy, eight features, style (the rose accent `#ff4f7a` on the dark surfaces of `frontend/src/styles/tokens.css`), the timing bed and its markers, and targets | GPL-3.0-only |

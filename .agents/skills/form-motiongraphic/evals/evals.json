@@ -41,7 +41,7 @@
       "files": [],
       "expected_behavior": [
         "Routes through motion-director to FormPromo (feature-spotlight, how-it-works or zoom-tour with a recorded take).",
-        "Uses the owner's white cursor with drop shadow, brand/formpromo_cursor.svg, and not the macOS-style arrow of explainer-default.",
+        "Uses the owner's white cursor with drop shadow, assets/formpromo_cursor.svg, and not the macOS-style arrow of explainer-default.",
         "Labels any sample figures on screen Illustrative data."
       ]
     },

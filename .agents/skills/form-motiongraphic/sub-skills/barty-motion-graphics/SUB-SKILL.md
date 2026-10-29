@@ -10,7 +10,7 @@ description: "Hub for the Barty-Bart motion-graphics family: six video skills th
 - Hub for the Barty-Bart family. In FormPromo each member is a recipe to read, not a renderer: `explainer-default` maps to `feature-spotlight` and `how-it-works`, `explainer-engaging` to `zoom-tour`, `explainer-high-energy` to `social-teaser`, `motion-broll` to `lower-thirds` and the caption pass, `sound-effects` to the muted second track only.
 - Hosts: the film renderer for the finished MP4, FormCut or FormVFX for the editable project, FormEncoder for deliveries. Drive them with the `formpromo-harness` skill.
 - The demo clips under `assets/demos/` are royalty-free upstream examples (MIT repository) kept here by the owner's allowance as references to watch; they are not FormPromo output.
-- Standing rules in FormPromo: no clicks, ticks, whooshes or swishes in a mix (they go only to a muted second audio track); any pointer is the owner's white cursor with drop shadow (`brand/formpromo_cursor.svg`); every claim has a source and sample data is labelled "Illustrative data"; one render or Chromium at a time. Where the text below says otherwise, these win.
+- Standing rules in FormPromo: no clicks, ticks, whooshes or swishes in a mix (they go only to a muted second audio track); any pointer is the owner's white cursor with drop shadow (`assets/formpromo_cursor.svg`); every claim has a source and sample data is labelled "Illustrative data"; one render or Chromium at a time. Where the text below says otherwise, these win.
 
 Free video-editing skills for Claude Code from Barty-Bart/motion-graphics. Each skill does one job and renders from code to MP4. The six specialists live beside this hub as their own sub-skills.
 

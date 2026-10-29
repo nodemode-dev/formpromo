@@ -45,7 +45,7 @@ DATA=(
   --add-data "$ROOT/data${SEP}data"
   --add-data "$ROOT/setup/agents.py${SEP}setup"
   --add-data "$ROOT/setup/doctor.py${SEP}setup"
-  --add-data "$ROOT/brand${SEP}brand"
+  --add-data "$ROOT/assets${SEP}assets"
 )
 [ -d "$ROOT/examples/formpromo-sample" ] && DATA+=(--add-data "$ROOT/examples/formpromo-sample${SEP}examples/formpromo-sample")
 pyinstaller --noconfirm --clean "$MODE" --name formpromo-engine \

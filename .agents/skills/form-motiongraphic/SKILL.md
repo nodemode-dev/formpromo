@@ -98,7 +98,7 @@ The skill folder is read-only on most surfaces. Restore bundles and banks into a
 2. **Real facts only.** Numbers, names, logos and claims come from the user or a cited source and live in the kit as claims. Placeholder or sample data is labelled "Illustrative data".
 3. **Deterministic time for anything exported.** A piece rendered to video or GIF is a function of frame or seek time, never wall-clock.
 4. **Licences travel.** Every sound, track, icon set and vendored file keeps its licence, and the credits are written beside each export.
-5. **FormPromo's standing rules win.** No clicks, ticks, whooshes or swishes in a mix (they go only to a muted second audio track); any pointer is the owner's white cursor with drop shadow (`brand/formpromo_cursor.svg`); one render or Chromium at a time. Where a recipe says otherwise, these apply.
+5. **FormPromo's standing rules win.** No clicks, ticks, whooshes or swishes in a mix (they go only to a muted second audio track); any pointer is the owner's white cursor with drop shadow (`assets/formpromo_cursor.svg`); one render or Chromium at a time. Where a recipe says otherwise, these apply.
 6. **The family's own house rules win inside that family**, unless they contradict rule 5. `motion-director` names conflicts when it chains families.
 
 ## Evaluations

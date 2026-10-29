@@ -8,7 +8,7 @@ description: Make a 10–30 second continuous-shot explainer for any product, re
 ## In FormPromo
 
 - Maps to the `zoom-tour` and `agent-act` templates for one hero element travelling a workflow. Hosts: the film renderer, then FormCut or FormVFX.
-- Any pointer in the chain is the owner's white cursor with drop shadow (`brand/formpromo_cursor.svg`). The hero's "pitched tick or mallet" contacts are not allowed in the mix: put them on the muted second audio track only.
+- Any pointer in the chain is the owner's white cursor with drop shadow (`assets/formpromo_cursor.svg`). The hero's "pitched tick or mallet" contacts are not allowed in the mix: put them on the muted second audio track only.
 - Does not apply: the upstream render script as FormPromo's renderer. Remotion, HyperFrames, After Effects and any hosted service are an outside path, not FormPromo's renderer; use them only when the person asks for that stack, and bring the result back as a take or an asset in the kit.
 
 A one-take visual story. A single **hero element** (in the reference style, a white ball that starts as a toggle's knob) travels through a chain of small interface "stations", and each station reacts to it: it rolls along a slider and pushes it to 100, falls off the end and bounces down a stack of notifications that pop up as it passes, lands on a keyboard and bounces key to key typing a word, hits return and is launched back into the air. The camera **never cuts**: it keeps the hero near the centre and zooms in for each interaction, and at the climax it pulls far out so the viewer sees the whole course laid out at once, before diving back in to where it all started.
@@ -92,7 +92,7 @@ The camera is the hard part; get it right before polishing anything else.
 
 - **Default palette** (dark iOS-like): canvas `#0C0C0E`, dot grid `#1E1E22`, surfaces `#1C1C1F` / `#2C2C2E`, text `#F2F2F7`, secondary `#8E8E93`, accent `#0A84FF`, hero white `#FFFFFF`. Brand colours replace the accent; the hero stays the brightest thing on screen. A light variant (canvas `#F2F2F4`, hero = accent) is fine if the brand is light.
 - Real-looking system UI: toggles, sliders with tick marks, notification cards with an app icon square, a title, a body line and `now`; a keyboard with key caps and a return key. Font: SF-like (Inter or Geist).
-- A cursor may start the chain (clicks the first station) and then gets out of the way. (FormPromo: it is the owner's white cursor with drop shadow, `brand/formpromo_cursor.svg`.)
+- A cursor may start the chain (clicks the first station) and then gets out of the way. (FormPromo: it is the owner's white cursor with drop shadow, `assets/formpromo_cursor.svg`.)
 - **Banned:** cuts, fades to black, text overlays that explain what is happening (the stations' own labels are the only text), more than one hero, stations that do not react, physics that look floaty.
 
 ### Sound
