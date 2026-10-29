@@ -30,8 +30,8 @@
 .ed-scene-main { display: flex; flex-direction: column; min-width: 0; }
 .ed-scene-id { overflow: hidden; font-size: var(--fs-12); text-overflow: ellipsis; white-space: nowrap; }
 .ed-scene-type { overflow: hidden; color: var(--text-3); font-size: var(--fs-11); text-overflow: ellipsis; white-space: nowrap; }
-.ed-scene-ops { display: none; }
-.ed-scene:hover .ed-scene-ops, .ed-scene.is-selected .ed-scene-ops { display: flex; }
+.ed-scene-ops { display: flex; visibility: hidden; }
+.ed-scene:hover .ed-scene-ops, .ed-scene.is-selected .ed-scene-ops, .ed-scene:focus-within .ed-scene-ops { visibility: visible; }
 .ed-scene-ops .icon-btn { width: 22px; height: 22px; }
 .ed-centre { grid-area: centre; display: grid; grid-template-rows: minmax(0, 1fr) 264px; min-width: 0; min-height: 0; }
 .ed-preview { display: flex; flex-direction: column; min-height: 0; padding: var(--space-3) var(--space-4) 0; }
