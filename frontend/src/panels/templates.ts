@@ -131,13 +131,18 @@ function mountGallery(host: HTMLElement, ctx: PanelCtx): PanelHandle {
 <select class="select tg-host" aria-label="Host"><option value="">Any host</option>${HOSTS.map((h) => `<option value="${h}">${h}</option>`).join('')}</select>
 <label class="tg-fit"><span class="tg-fit-sw"></span><span class="tg-fit-text">Fits the kit</span></label>
 <span class="tg-spacer"></span>
-<button type="button" class="btn tg-import">${icon('import', 14)}<span>Import</span></button>
-<button type="button" class="btn tg-posters is-invisible">${icon('image', 14)}<span class="tg-posters-text">Make posters</span></button>
-<button type="button" class="btn btn-primary tg-new">${icon('plus', 14)}<span>New blank</span></button>
+<div class="tg-end">
+<button type="button" class="btn tg-import" title="Import a template file">${icon('import', 14)}<span class="tg-btn-text">Import</span></button>
+<button type="button" class="btn btn-primary tg-new" title="New blank template">${icon('plus', 14)}<span class="tg-btn-text">New blank</span></button>
+</div>
 <input class="tg-file" type="file" accept=".fptemplate,.zip" hidden>
 </div>
-<div class="tg-tags"></div>
-<div class="tg-count"></div>
+<div class="tg-sub">
+<div class="tg-tagbox"><div class="tg-tags" role="group" aria-label="Tags"></div></div>
+<button type="button" class="btn btn-sm tg-more is-invisible" aria-expanded="false"><span class="tg-more-text">More</span>${icon('chevronDown', 12)}</button>
+<span class="tg-count"></span>
+<button type="button" class="btn btn-sm tg-posters is-invisible">${icon('image', 14)}<span class="tg-posters-text">Make posters</span></button>
+</div>
 <div class="tg-scroll"><div class="tg-grid"></div><div class="tg-empty" hidden><div class="tg-empty-title"></div><div class="tg-empty-text"></div></div></div>
 </div>`);
   slot.appendChild(root);
@@ -155,7 +160,70 @@ function mountGallery(host: HTMLElement, ctx: PanelCtx): PanelHandle {
   const fileInput = q<HTMLInputElement>(root, '.tg-file');
   const fitLabel = q(root, '.tg-fit');
   const fitText = q(root, '.tg-fit-text');
+  const moreBtn = q<HTMLButtonElement>(root, '.tg-more');
+  const moreText = q(root, '.tg-more-text');
+  const scroller = q(root, '.tg-scroll');
   let posterJob: string | null = null;
+  let tagsOpen = false;
+
+  const edges = (): void => {
+    if (!tagsOpen) {
+      const max = tagsEl.scrollWidth - tagsEl.clientWidth;
+      setClass(tagsEl, 'fade-l', tagsEl.scrollLeft > 1);
+      setClass(tagsEl, 'fade-r', tagsEl.scrollLeft < max - 1);
+    }
+    const rest = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+    setClass(scroller, 'fade-t', scroller.scrollTop > 1);
+    setClass(scroller, 'fade-b', rest > 1);
+  };
+
+  const measureTags = (): void => {
+    let hidden = 0;
+    if (!tagsOpen) {
+      const right = tagsEl.clientWidth;
+      for (const c of Array.from(tagsEl.children) as HTMLElement[]) if (c.offsetLeft + c.offsetWidth > right) hidden += 1;
+    }
+    setClass(moreBtn, 'is-invisible', !tagsOpen && hidden === 0);
+    setText(moreText, tagsOpen ? 'Fewer' : `${hidden} more`);
+    setAttr(moreBtn, 'aria-expanded', tagsOpen ? 'true' : 'false');
+    setClass(moreBtn, 'is-open', tagsOpen);
+    edges();
+  };
+
+  const setTagsOpen = (open: boolean): void => {
+    if (tagsOpen === open) return;
+    tagsOpen = open;
+    setClass(tagsEl, 'is-open', open);
+    if (open) {
+      setClass(tagsEl, 'fade-l', false);
+      setClass(tagsEl, 'fade-r', false);
+    } else tagsEl.scrollLeft = 0;
+    measureTags();
+  };
+
+  moreBtn.addEventListener('click', () => setTagsOpen(!tagsOpen));
+  tagsEl.addEventListener('scroll', edges, { passive: true });
+  scroller.addEventListener('scroll', edges, { passive: true });
+  tagsEl.addEventListener(
+    'wheel',
+    (e) => {
+      if (tagsOpen || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      tagsEl.scrollLeft += e.deltaY;
+    },
+    { passive: false },
+  );
+  const onDocDown = (e: PointerEvent): void => {
+    if (tagsOpen && !(e.target as Element).closest('.tg-tags, .tg-more')) setTagsOpen(false);
+  };
+  const onDocKey = (e: KeyboardEvent): void => {
+    if (tagsOpen && e.key === 'Escape') setTagsOpen(false);
+  };
+  document.addEventListener('pointerdown', onDocDown, true);
+  document.addEventListener('keydown', onDocKey);
+  const ro = new ResizeObserver(() => measureTags());
+  ro.observe(tagsEl);
+  ro.observe(scroller);
 
   const wave = segmented<string>(
     [{ value: 'all', label: 'All' }, { value: '1', label: '1' }, { value: '2', label: '2' }, { value: '3', label: '3' }, { value: '4', label: '4' }, { value: '5', label: '5' }, { value: 'user', label: 'User' }],
@@ -308,7 +376,9 @@ function mountGallery(host: HTMLElement, ctx: PanelCtx): PanelHandle {
         const b = el<HTMLButtonElement>('<button type="button" class="chip tg-tag"></button>');
         b.addEventListener('click', () => {
           filters.tag = filters.tag === t ? '' : t;
+          setTagsOpen(false);
           render();
+          if (filters.tag) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         });
         return b;
       },
@@ -322,11 +392,13 @@ function mountGallery(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     setText(q(emptyEl, '.tg-empty-title'), noUser ? 'No templates of your own yet' : 'No template matches');
     setText(q(emptyEl, '.tg-empty-text'), noUser ? 'Duplicate a built-in template or start blank.' : 'Loosen a filter or clear the search.');
     setText(fitText, st.kit ? `Fits ${st.kit.name}` : 'Fits the kit');
+    setTitle(fitLabel, st.kit ? `Only templates ${st.kit.name} can build` : 'Pick a kit to check the fit');
     fitLabel.classList.toggle('is-off', !st.kit);
     const lacking = rows.filter((r) => !r.poster).length;
     setClass(postersBtn, 'is-invisible', lacking === 0 && !posterJob);
     setDisabled(postersBtn, !!posterJob);
     if (!posterJob) setText(postersText, `Make posters (${lacking})`);
+    measureTags();
   };
 
   const duplicate = async (src: string): Promise<void> => {
@@ -415,6 +487,9 @@ function mountGallery(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     shown: render,
     dispose: () => {
       offs.forEach((off) => off());
+      ro.disconnect();
+      document.removeEventListener('pointerdown', onDocDown, true);
+      document.removeEventListener('keydown', onDocKey);
       document.removeEventListener('formpromo:template-aspect', onAspect);
     },
   };
