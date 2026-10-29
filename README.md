@@ -4,7 +4,7 @@
 
 # FormPromo
 
-![version](https://img.shields.io/badge/version-v2.8.0-f97316) ![license](https://img.shields.io/badge/license-GPL--3.0-3A7BFF)
+![version](https://img.shields.io/badge/version-v2.9.0-f97316) ![license](https://img.shields.io/badge/license-GPL--3.0-3A7BFF)
 
 FormPromo is the Form family's promo app: a kit of your images, video, music, style and claims, one of 76 templates, a preview, and a real FormCut or FormVFX project, a rendered film or a FormEncoder delivery at the end, in a desktop window, from the command line, from an agent over MCP, or from a panel inside FormVFX. The repo also keeps the pipeline that made the formvis promo films (2:19, 67 s, 26 s, music-synced, 1080p and 4K), the method the templates grew from. Every shot is the real app, recorded frame by frame in headless Chromium; the edit is a deterministic HTML timeline rendered frame by frame; the music decides every cut.
 
@@ -258,15 +258,15 @@ Lines that are not blank, in files git tracks, by area (`./formpromo counts` pri
 
 | Area | Files | Lines |
 | --- | ---: | ---: |
-| Engine service (Python) | 66 | 7,969 |
-| Interface (TypeScript) | 50 | 11,352 |
-| Interface styles (CSS) | 21 | 1,308 |
+| Engine service (Python) | 67 | 8,257 |
+| Interface (TypeScript) | 51 | 13,205 |
+| Interface styles (CSS) | 22 | 1,882 |
 | Desktop shell (Rust, Tauri) | 5 | 427 |
 | FormVFX panel | 10 | 1,124 |
 | Setup and CLI | 26 | 1,273 |
-| Film pipeline (v1, Python and HTML) | 71 | 9,984 |
-| Contracts (JSON Schema) | 3 | 681 |
-| Total | 252 | 34,118 |
+| Film pipeline (v1, Python and HTML) | 71 | 10,020 |
+| Contracts (JSON Schema) | 4 | 15,604 |
+| Total | 256 | 51,792 |
 
 ## Trademarks
 

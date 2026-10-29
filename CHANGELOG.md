@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.9.0 · 2026-10-29
+
+- The sample kit is replaced when this build ships a newer revision of it: a copy made by an earlier build (which still said Apache-2.0) is moved aside to `formpromo-sample.old-<stamp>`, never deleted, and the posters drawn from it are retired; everything in the sample now reads GPL-3.0-only
+- The sample's timing beds are generated inside the engine the first time the kit is used, so the sample kit has its music in the desktop app too
+- The template editor has real controls: pick a scene type to add, and in the Scene tab set how it looks and moves (the card wall rises together, one by one, as a ripple from a corner or the centre, as a wave, or at random), with sliders, switches and colour pickers, per aspect if you want, and a preview that follows; slots pick kit assets from a menu, and the inspector can be resized
+- Scene settings are one catalogue, `contracts/scene-params.json`, served at `GET /api/scene-params` and as the MCP tool `scene_params`; values outside it fail the check
+- Every page fits the window without a page scroll: Templates tiles fill the width, Import and New blank sit at the right, Kits and Preview use tabs, and Info, Style, Agents and Outputs are laid out in columns that adapt to the window
+- Home lists every page of the app, your kits and templates, with no half-shown row at the bottom
+- Style needs no scroll, and its preview is editable in place: the name, tagline and address, colours and fonts
+- Preferences use a gear icon, no longer the same sun as the light theme
+
 ## v2.8.0 · 2026-10-29
 
 - A command palette (Ctrl or Cmd Shift P, and Cmd K on macOS) that finds and runs any command, also first in the View menu
