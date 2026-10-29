@@ -17,7 +17,8 @@ Agents load `.claude/skills/formpromo-harness/SKILL.md` to make promos and `.cla
 | `.claude/skills/` | `formpromo-harness` (making promos, with the capture, music, timeline and render stages of the film method) and `formpromo-skillset` (changing the code), mirrored to `.agents/skills` |
 | `backend/app/agent/` | The agent stack: request guard, tokens, consent, the MCP server, the stdio relay, client install, terminals, the Claude Code bridge, the agent folder |
 | `backend/tests/` | The family test layers (F1 to F5, F9), run in CI by `.github/workflows/checks.yml` (with the panel package and the window's build) |
-| `setup/` | `agents.py` (sync, install, status, policy), `mcp_stdio.py`, `doctor.py` |
+| `setup/` | `agents.py` (sync, install, status, policy), `mcp_stdio.py`, `doctor.py`, `lib.sh` (shared shell helpers), `boot_all`, `clean`, `build_frontend`, `freeze_backend`, `desktop_build`, `desktop_dev`, `install_desktop` (each with a `.bat` twin), `lint_text.py` (the text rules), `line_counts.py` (the Code size table), `build_packages.py`, `paths_check.py`; `./formpromo help` lists the verbs that run them |
+| `.docs/` | `BRANCHING.md` and `wiki/`, which `.github/workflows/wiki.yml` publishes to the GitHub wiki |
 | `formpromo.config.json` | The workspace and every root the pipeline reads (see Paths) |
 | `pipeline/config.py` | Loads the config; `python3 pipeline/config.py <root>` prints one root. Each pipeline folder has an `fpconfig.py` that imports it |
 | `contracts/` | The kit, template and promo document schemas, and their rules (`contracts/README.md`) |
@@ -32,7 +33,7 @@ Agents load `.claude/skills/formpromo-harness/SKILL.md` to make promos and `.cla
 | `pipeline/timeline/render.py`, `deliver.py` | `./formpromo timeline render PAGE` frame-steps any page that keeps the timeline contract (below) into frames; `./formpromo timeline deliver FRAMES OUT.mp4 --audio BED` muxes and gates them |
 | `pipeline/render/` | `prep.py` (display frames, zoom-panel crops, edit plan), `intro.py` (intro plate and placeholder), `render.py` (frame stepper), `encode.py` / `encode4k.py`, `verify.py`, `sheet.py`, run scripts |
 | `pipeline/previz/` | The approved previz pages and the version timeline builder |
-| `plan/` | The three plan revisions (v3 is the shot-by-shot script), the doc-to-HTML converter |
+| `plan/` | The formvis films' three plan revisions (v3 is the shot-by-shot script, and the harness's film director writes new plans in its shape), the doc-to-HTML converter |
 | `data/` | `versions.js` (12 versions: shots, frames, music markers), `intro.js` (opener camera), `documents.js` (promo documents the timeline plays; empty in the repo), the shot-timing CSV |
 | `brand/` | FormPromo icon sources: `formpromo_icon_macos.png` (1024 master), `formpromo_glyph.svg` (vector) |
 | `frontend/` | The window: vanilla TypeScript and Vite; the engine serves its `dist` at `/`. `oc_install` installs the packages, `boot_frontend` runs the dev server |
@@ -244,6 +245,22 @@ Every root the scripts read comes from `formpromo.config.json`. `workspace` defa
 | `templates_user` | your own templates, one folder each |
 
 Overrides, strongest first: `FORMPROMO_<ROOT>` for one root (for example `FORMPROMO_DELIVER`), `FORMPROMO_WORKSPACE`, and `FORMPROMO_CONFIG` for another config file. On the command line, `--workspace DIR` and `--config FILE` before the command word set the same two for one run (`./formpromo --workspace ~/promo-work render ...`, or `formpromo.bat --workspace D:\promo-work render ...` on Windows); `./formpromo doctor` prints the workspace in use and where it came from. CI runs `./formpromo paths-check` (`setup/paths_check.py`), which fails when a home or scratch path (`/home/<user>/`, `/Users/<user>/`, `C:\Users\`, `/tmp/claude*/`) is written into a script, page or data file; Markdown is not checked, and `--list` names the files it allows by name and why. The render and capture scripts also run from copies inside `film/` and `capture/`, as before; the `run_*.sh` and `record_all.sh` scripts set `FORMPROMO_REPO` for those copies, and you set it yourself when you run a copy by hand.
+
+## Code size
+
+Lines that are not blank, in files git tracks, by area (`./formpromo counts` prints this table and `--check` fails in CI when it is out of date):
+
+| Area | Files | Lines |
+| --- | ---: | ---: |
+| Engine service (Python) | 64 | 7,907 |
+| Interface (TypeScript) | 43 | 10,552 |
+| Interface styles (CSS) | 17 | 1,315 |
+| Desktop shell (Rust, Tauri) | 3 | 372 |
+| FormVFX panel | 10 | 1,124 |
+| Setup and CLI | 26 | 1,196 |
+| Film pipeline (v1, Python and HTML) | 71 | 9,984 |
+| Contracts (JSON Schema) | 3 | 681 |
+| Total | 237 | 33,131 |
 
 ## License
 

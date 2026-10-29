@@ -1,0 +1,33 @@
+# Agents
+
+FormPromo is built to be driven by agents as well as by hand.
+
+## Connect one
+
+```bash
+./formpromo agents install      # the MCP server and the harness skill into Claude Code, Codex and Cursor
+./formpromo agents status       # clients found, the consent policy, skills in step
+./formpromo claude              # Claude Code in the agent folder with this server and the skill
+```
+
+In this repository `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` already run `./formpromo mcp`, which starts the engine headless when nothing answers.
+
+## Consent
+
+Read-only tools never ask. A changing tool asks once per agent per session in the FormPromo window, and replacing a template asks every time. `./formpromo agents policy allowed|ask|blocked` sets the policy; ask is the default. With no window open and the policy at ask, an outside agent is told to open FormPromo to approve.
+
+## Skills
+
+| Skill | For |
+| --- | --- |
+| `formpromo-harness` | Making promos through the MCP tools and the command line |
+| `formpromo-skillset` | Changing FormPromo's own code |
+| `form-motiongraphic` | Choosing a motion approach and recipe |
+| `intro-ai-skillset` | Logo stings, intros, boot and exit animations |
+| `ui-ux-icons-skills` | Theme tokens and inline icons |
+
+They live in `.claude/skills`; `./formpromo agents sync` regenerates the harness's tool and template references and mirrors every skill to `.agents/skills`. CI runs `agents sync --check` and fails when they drift from the engine.
+
+## Terminals
+
+The window's Terminal panel opens a shell, Claude Code, Codex or Cursor per tab, always in the agent folder. An agent can open its own with `terminal_open`, which asks the person every time. `FORMPROMO_TERMINAL=0` turns terminals off.
