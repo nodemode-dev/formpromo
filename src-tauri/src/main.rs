@@ -84,7 +84,7 @@ fn open_main(handle: &tauri::AppHandle, url: tauri::Url) {
         })
         .unwrap_or(FALLBACK_LOGICAL);
     let builder = WebviewWindowBuilder::new(handle, "main", WebviewUrl::External(url))
-        .title("FormPromo")
+        .title("formpromo")
         .visible(reveal::BUILD_VISIBLE)
         .background_color(reveal::BACKGROUND)
         .disable_drag_drop_handler()

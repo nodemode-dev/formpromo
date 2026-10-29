@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark light">
-  <title>FormPromo</title>
+  <title>formpromo</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/formpromo-logo.png" as="image">
   <!--fonts-->
@@ -100,6 +100,16 @@
 </head>
 <body>
   <div id="app">
+    <header class="cv-titlebar" data-tauri-drag-region>
+      <div class="cv-tb-doc" data-tauri-drag-region></div>
+      <div class="cv-tb-app" data-tauri-drag-region>formpromo</div>
+      <div class="cv-title-tools" data-tauri-drag-region>
+        <button type="button" class="cv-tt-btn" data-tt="theme" title="Light or dark" aria-label="Switch between light and dark"><span class="cv-tt-sun"><i data-icon="sun" data-size="16"></i></span><span class="cv-tt-moon"><i data-icon="moon" data-size="16"></i></span></button>
+        <button type="button" class="cv-tt-btn" data-tt="terminal" title="Terminal (Ctrl+J)" aria-label="Terminal"><i data-icon="terminal" data-size="16"></i></button>
+        <button type="button" class="cv-tt-btn" data-tt="settings" id="tt-settings" title="Settings" aria-label="Settings"><i data-icon="settings" data-size="16"></i></button>
+      </div>
+    </header>
+
     <nav id="rail" aria-label="Pages">
       <div class="rail-logo"><img src="/formpromo-logo.png" width="28" height="28" alt="FormPromo" draggable="false"></div>
       <div class="rail-group">
@@ -111,11 +121,6 @@
         <button type="button" class="rail-btn" data-page="preview" title="Preview" aria-label="Preview"><i data-icon="preview" data-size="20"></i><span class="rail-badge" hidden></span></button>
         <button type="button" class="rail-btn" data-page="outputs" title="Outputs" aria-label="Outputs"><i data-icon="outputs" data-size="20"></i><span class="rail-badge" hidden></span></button>
         <button type="button" class="rail-btn" data-page="agents" title="Agents" aria-label="Agents"><i data-icon="agents" data-size="20"></i><span class="rail-badge" hidden></span></button>
-      </div>
-      <div class="rail-foot">
-        <button type="button" class="rail-btn" id="rail-settings" data-settings="1" title="Settings" aria-label="Settings"><i data-icon="settings" data-size="20"></i></button>
-        <button type="button" class="rail-btn" id="rail-terminal" data-dock="terminal" title="Terminal (Ctrl+J)" aria-label="Terminal"><i data-icon="terminal" data-size="20"></i></button>
-        <span id="conn-dot" class="conn-dot" data-state="down" title="Connecting to the engine"></span>
       </div>
     </nav>
 
@@ -135,7 +140,6 @@
         <select class="select tpl-track" aria-label="Track" disabled><option value="" data-key="__empty">No music</option></select>
       </div>
       <span class="top-spacer"></span>
-      <button type="button" id="job-pill" class="pill" title="Jobs" aria-label="Jobs"><i data-icon="spinner" data-size="14"></i><span class="pill-text">No jobs</span></button>
       <button type="button" id="check-badge" class="pill" title="Kit check" aria-label="Kit check"><i data-icon="ok" data-size="14"></i><span class="pill-text">No kit</span></button>
     </header>
 
@@ -152,7 +156,13 @@
 
     <section id="dock" aria-label="Terminal"><div id="dock-resizer" role="separator" aria-orientation="horizontal"></div><div id="dock-terminal" class="dock-host"></div></section>
 
-    <footer id="strip"><span id="strip-text">Connecting to the engine</span><span id="strip-version">v2.1.0</span></footer>
+    <footer class="cv-status">
+      <span class="cv-st-engine" data-state="down"><span class="cv-st-dot"></span><span class="cv-st-engine-text">Engine offline</span></span>
+      <span class="cv-st-mem"></span>
+      <span class="cv-st-hint">Connecting to the engine</span>
+      <button type="button" class="cv-st-busy" title="Jobs" aria-label="Jobs"><span class="cv-st-busy-text">Working</span><span class="cv-st-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></span><span class="cv-st-steps"></span></button>
+      <span class="cv-st-ver" id="strip-version">v2.1.0</span>
+    </footer>
 
     <div id="no-session" hidden>
       <div class="ns-card">

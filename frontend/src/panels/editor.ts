@@ -134,7 +134,6 @@ function mapLanes(cut: Cut | undefined, scenes: Record<string, Scene>, shots: Dr
 function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
   const { store, icons: icon, catalog } = ctx;
   const slot = host.querySelector<HTMLElement>('[data-slot=body]') ?? host;
-  const baseTitle = document.title;
   const root = el(`<div class="ed">
 <div class="ed-toolbar">
 <div class="ed-title"><span class="ed-name"></span><span class="chip ed-origin"></span><span class="ed-dirty" hidden>Unsaved</span></div>
@@ -1144,7 +1143,6 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     setText(origin, d.origin === 'builtin' ? 'Built-in' : 'User');
     origin.dataset.tone = d.origin === 'builtin' ? '' : 'info';
     setHidden(q(root, '.ed-dirty'), !st.dirty);
-    if (active) document.title = `${st.dirty ? '* ' : ''}${baseTitle}`;
     setClass(root, 'is-readonly', ro);
     const errs = st.validation;
     const banner = q(root, '.ed-banner');
@@ -1305,7 +1303,6 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     },
     hidden() {
       active = false;
-      document.title = baseTitle;
       if (player.playing()) player.pause();
     },
     dispose() {

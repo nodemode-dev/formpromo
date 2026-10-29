@@ -1,11 +1,15 @@
 import { PAGES, type PageId } from '../engine/prefs';
 import type { State } from '../engine/store';
 import type { Aspect } from '../engine/types';
-import { VERSION } from '../version';
 import { anyDialogOpen } from './dialogs';
 import { isMac, q, qa, setAttr, setClass, setHidden, setStyleVar, setText, setTitle, syncOptions } from './dom';
 import type { PanelDescriptor, PanelCtx, PanelHandle, PanelId } from './panel';
 import { openSettings } from './settings';
+import { StatusBar } from './status';
+import { inTauri } from './tauri';
+import { THEMES, readChoice, setTheme } from './themes';
+
+const APP = 'formpromo';
 
 const modules = import.meta.glob<{ default: PanelDescriptor }>('../panels/*.ts', { eager: true });
 
@@ -26,10 +30,11 @@ export class Shell {
   private readonly cutSelect: HTMLSelectElement;
   private readonly trackSelect: HTMLSelectElement;
   private readonly aspectButtons: HTMLButtonElement[];
-  private readonly jobPill: HTMLElement;
   private readonly checkPill: HTMLElement;
-  private readonly connDot: HTMLElement;
-  private readonly strip: HTMLElement;
+  private readonly docTitle: HTMLElement;
+  private readonly ttTerminal: HTMLButtonElement;
+  private readonly status: StatusBar;
+  private windowTitle = '';
   private page: PageId;
   private dockOpen = false;
 
@@ -39,20 +44,20 @@ export class Shell {
     this.cutSelect = q(document, '#tpl-chip .tpl-cut');
     this.trackSelect = q(document, '#tpl-chip .tpl-track');
     this.aspectButtons = qa<HTMLButtonElement>(document, '#tpl-chip .tpl-aspect button');
-    this.jobPill = q(document, '#job-pill');
     this.checkPill = q(document, '#check-badge');
-    this.connDot = q(document, '#conn-dot');
-    this.strip = q(document, '#strip-text');
+    this.docTitle = q(document, '.cv-tb-doc');
+    this.ttTerminal = q<HTMLButtonElement>(document, '.cv-tt-btn[data-tt="terminal"]');
+    this.status = new StatusBar(q(document, '.cv-status'), ctx.store, ctx.client, () => this.activate('outputs', false));
     this.page = ctx.prefs.value.startOnTemplates ? 'templates' : ctx.prefs.value.page;
   }
 
   init(): void {
     this.bindRail();
+    this.bindTitle();
     this.bindTopbar();
     this.bindDock();
     this.bindKeys();
     this.mountPanels();
-    setText(q(document, '#strip-version'), `v${VERSION}`);
     const s = this.ctx.store;
     const render = (): void => this.render(s.state);
     for (const ev of ['boot', 'conn', 'kits', 'templates', 'kit', 'kitCheck', 'template', 'selection', 'jobs', 'outputs', 'agents', 'asks', 'draft'] as const) s.events.on(ev, render);
@@ -84,12 +89,28 @@ export class Shell {
       if (page) {
         this.railButtons.set(page, b);
         b.addEventListener('click', () => this.activate(page as PageId, false));
-      } else if (b.dataset.settings) {
-        b.addEventListener('click', () => void openSettings(this.ctx));
-      } else if (b.dataset.dock) {
-        this.railButtons.set(b.dataset.dock, b);
-        b.addEventListener('click', () => this.setDock(!this.dockOpen));
       }
+    }
+  }
+
+  private bindTitle(): void {
+    q(document, '.cv-tt-btn[data-tt="theme"]').addEventListener('click', () => setTheme(THEMES[readChoice().theme]?.light ? 'studio' : 'light'));
+    this.ttTerminal.addEventListener('click', () => this.setDock(!this.dockOpen));
+    q(document, '.cv-tt-btn[data-tt="settings"]').addEventListener('click', () => void openSettings(this.ctx));
+    const term = `Terminal (${isMac ? 'Cmd' : 'Ctrl'}+J)`;
+    setTitle(this.ttTerminal, term);
+  }
+
+  private setWindowTitle(title: string): void {
+    if (title === this.windowTitle) return;
+    this.windowTitle = title;
+    document.title = title;
+    if (!inTauri()) return;
+    try {
+      const tauri = (window as unknown as { __TAURI_INTERNALS__?: { invoke?: (cmd: string, args?: unknown) => unknown } }).__TAURI_INTERNALS__;
+      void Promise.resolve(tauri?.invoke?.('set_window_title', { title })).catch(() => undefined);
+    } catch {
+      return;
     }
   }
 
@@ -108,7 +129,6 @@ export class Shell {
     this.cutSelect.addEventListener('change', () => s.setSelection({ cut: this.cutSelect.value || null }));
     this.trackSelect.addEventListener('change', () => s.setSelection({ track: this.trackSelect.value }));
     for (const b of this.aspectButtons) b.addEventListener('click', () => s.setSelection({ aspect: b.dataset.aspect as Aspect }));
-    this.jobPill.addEventListener('click', () => this.activate('outputs', false));
     this.checkPill.addEventListener('click', () => this.activate('kits', false));
   }
 
@@ -195,7 +215,8 @@ export class Shell {
       this.root.style.removeProperty('--dock-h');
       this.root.removeAttribute('data-dock');
     }
-    setClass(this.railButtons.get('terminal') ?? null, 'is-active', open);
+    setClass(this.ttTerminal, 'is-on', open);
+    setAttr(this.ttTerminal, 'aria-pressed', open ? 'true' : 'false');
     const m = this.mounted.get('terminal');
     if (open) m?.handle.shown?.();
     else m?.handle.hidden?.();
@@ -227,9 +248,11 @@ export class Shell {
       setClass(b, 'is-active', st.selection.aspect === a);
     }
 
-    const running = Object.values(st.jobs).filter((j) => j.state === 'queued' || j.state === 'running').length;
-    setText(q(this.jobPill, '.pill-text'), running ? `${running} running` : 'No jobs');
-    setClass(this.jobPill, 'is-busy', running > 0);
+    const docName = t?.name || st.kit?.name || '';
+    const shown = docName ? `${t && st.dirty ? '• ' : ''}${docName}` : '';
+    setText(this.docTitle, shown);
+    setTitle(this.docTitle, t && st.kit ? `${t.name} with the ${st.kit.name || st.kitId} kit` : shown);
+    this.setWindowTitle(shown ? `${shown} - ${APP}` : APP);
 
     const check = st.kitCheck;
     const pillText = q(this.checkPill, '.pill-text');
@@ -250,18 +273,7 @@ export class Shell {
       setAttr(this.checkPill, 'data-tone', 'ok');
     }
 
-    setAttr(this.connDot, 'data-state', st.conn);
-    setTitle(this.connDot, st.conn === 'up' ? 'Connected to the engine' : st.conn === 'denied' ? 'No session with the engine' : 'Reconnecting to the engine');
-    if (st.conn === 'up') {
-      setText(this.strip, 'Connected to the engine');
-      setAttr(this.strip, 'data-tone', null);
-    } else if (st.conn === 'denied') {
-      setText(this.strip, 'This window lost its session; reopen FormPromo');
-      setAttr(this.strip, 'data-tone', 'error');
-    } else {
-      setText(this.strip, 'Reconnecting');
-      setAttr(this.strip, 'data-tone', 'warn');
-    }
+    this.status.render(st);
 
     for (const [id, m] of this.mounted) {
       const btn = this.railButtons.get(id);
