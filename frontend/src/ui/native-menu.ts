@@ -99,10 +99,16 @@ export class NativeMenus {
       ];
       for (const m of this.menus) {
         const items: unknown[] = [];
+        let gap = false;
         for (const id of m.items) {
           if (id === '-') {
-            if (items.length) items.push(await sep());
+            gap = items.length > 0;
             continue;
+          }
+          if (id === 'settings' || id === 'about') continue;
+          if (gap) {
+            items.push(await sep());
+            gap = false;
           }
           if (id === 'window-minimize') items.push(await api.PredefinedMenuItem.new({ item: 'Minimize' }));
           else if (id === 'window-zoom') items.push(await api.PredefinedMenuItem.new({ item: 'Maximize' }));

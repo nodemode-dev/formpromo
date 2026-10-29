@@ -330,7 +330,7 @@ export class Shell {
     );
     const menus: MenuDef[] = [
       { label: 'File', items: ['new-kit', 'open-kit', 'import-template', '-', 'home'] },
-      { label: 'Edit', items: ['undo', 'redo', '-', 'cut', 'copy', 'paste', 'select-all'] },
+      { label: 'Edit', items: ['undo', 'redo', '-', 'cut', 'copy', 'paste', 'select-all', '-', 'settings'] },
       { label: 'View', items: [...pages.map(([p]) => `go-${p}`), '-', 'terminal', 'light-theme', '-', 'menus-in-window'] },
       { label: 'Window', items: ['window-minimize', 'window-zoom', '-', 'window-fullscreen'], nativeOnly: true },
       { label: 'Help', items: ['help', 'about'] },
