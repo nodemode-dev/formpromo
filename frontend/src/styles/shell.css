@@ -14,7 +14,12 @@
 .cv-tt-moon, body.theme-light .cv-tt-sun { display: none !important; }
 body.theme-light .cv-tt-moon { display: grid !important; }
 @media (max-width: 1259px) { .cv-tb-doc, .cv-tb-app { display: none; } }
-@media (max-width: 1419px) { .has-overlay-titlebar .cv-tb-app { display: none; } }
+@media (max-width: 1419px) { .has-overlay-titlebar:not(.has-native-menus) .cv-tb-app { display: none; } }
+.cv-menubar { grid-column: 1; display: flex; align-items: center; gap: 2px; min-width: 0; }
+.has-native-menus .cv-menubar { display: none; }
+.cv-menu-btn { height: 26px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius); background: transparent; color: var(--text-secondary); font-size: var(--fs-13); white-space: nowrap; }
+.cv-menu-btn:hover, .cv-menu-btn.is-open { background: var(--surface-raised); color: var(--text-primary); }
+.cv-menu-btn:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; }
 
 #rail { grid-area: rail; position: relative; z-index: var(--z-rail); display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-2) 0; background: var(--bg-0); border-right: 1px solid var(--line); }
 .rail-logo { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: var(--space-1); padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; cursor: pointer; }

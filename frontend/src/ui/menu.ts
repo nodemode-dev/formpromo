@@ -1,0 +1,78 @@
+import { keyText, type Commands } from './commands';
+import { el, setClass } from './dom';
+import type { Popup, PopupEntry } from './popup';
+
+export type MenuItem = string | '-';
+
+export interface MenuDef {
+  label: string;
+  items: MenuItem[];
+  nativeOnly?: boolean;
+}
+
+export function entriesOf(commands: Commands, items: MenuItem[]): PopupEntry[] {
+  const out: PopupEntry[] = [];
+  for (const id of items) {
+    if (id === '-') {
+      if (out.length && out[out.length - 1] !== '-') out.push('-');
+      continue;
+    }
+    const c = commands.get(id);
+    if (!c) continue;
+    out.push({ label: c.label, key: c.keys?.[0] ? keyText(c.keys[0]) : undefined, enabled: commands.enabled(id), checked: c.checked?.(), run: () => commands.run(id) });
+  }
+  while (out.length && out[out.length - 1] === '-') out.pop();
+  return out;
+}
+
+export class MenuBar {
+  private readonly buttons: HTMLButtonElement[] = [];
+  private open: number | null = null;
+
+  constructor(host: HTMLElement, private readonly commands: Commands, private readonly menus: MenuDef[], private readonly popup: Popup) {
+    menus.forEach((m, i) => {
+      if (m.nativeOnly) return;
+      const b = el<HTMLButtonElement>('<button class="cv-menu-btn" type="button" role="menuitem" aria-haspopup="menu"></button>');
+      b.textContent = m.label;
+      b.dataset.menu = String(i);
+      b.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        if (this.open === i) this.close();
+        else this.show(i);
+      });
+      b.addEventListener('pointerenter', () => {
+        if (this.open !== null && this.open !== i) this.show(i);
+      });
+      b.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          this.show(i);
+        }
+      });
+      host.appendChild(b);
+      this.buttons.push(b);
+    });
+  }
+
+  private show(i: number): void {
+    const b = this.buttons.find((x) => x.dataset.menu === String(i));
+    if (!b) return;
+    for (const x of this.buttons) setClass(x, 'is-open', x === b);
+    this.open = i;
+    this.popup.onClose = null;
+    this.popup.close();
+    this.popup.below(b, entriesOf(this.commands, this.menus[i].items), 220);
+    this.popup.onClose = () => {
+      if (this.open === i) {
+        this.open = null;
+        setClass(b, 'is-open', false);
+      }
+    };
+  }
+
+  close(): void {
+    if (this.open === null) return;
+    this.popup.close();
+  }
+}

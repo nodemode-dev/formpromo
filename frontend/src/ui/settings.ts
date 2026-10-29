@@ -1,5 +1,6 @@
 import '../styles/settings.css';
 import { el, escapeHtml, q, qa, setClass } from './dom';
+import { isTauriMac, menusInWindow, setMenusInWindow } from './native-menu';
 import type { PanelCtx } from './panel';
 import { ACCENTS, THEMES, readChoice, setAccent, setIntensity, setTheme } from './themes';
 import { slider, switchControl } from './widgets';
@@ -16,7 +17,17 @@ export async function openSettings(ctx: PanelCtx): Promise<void> {
 <label class="st-row"><span class="st-text"><b>Theme</b><span>The window's surfaces and text, shared with the Form family.</span></span><select class="select st-theme" aria-label="Theme"><optgroup label="Dark">${themeOptions(false)}</optgroup><optgroup label="Light">${themeOptions(true)}</optgroup></select></label>
 <div class="st-row"><span class="st-text"><b>Accent</b><span>Buttons, selection and focus.</span></span><span class="st-accents" role="group" aria-label="Accent">${ACCENTS.map((c) => `<button type="button" class="st-accent" data-c="${c}" title="${c}" aria-label="Accent ${c}" style="--swatch:${c}"></button>`).join('')}</span></div>
 <div class="st-row"><span class="st-text"><b>Accent strength</b><span>How strongly the accent tints what it marks.</span></span><span class="st-int"></span></div>
+${isTauriMac() ? '<label class="st-row"><span class="st-text"><b>Menus in the window</b><span>Keep the menus in the title bar instead of the macOS menu bar, from the next start.</span></span><span class="st-sw st-menus"></span></label>' : ''}
 </div>`);
+  const menusSlot = body.querySelector<HTMLElement>('.st-menus');
+  if (menusSlot) {
+    const menus = switchControl((on) => {
+      setMenusInWindow(on);
+      ctx.toast(on ? 'The menus stay in the window from the next start.' : 'The menus go to the menu bar from the next start.', 'info');
+    }, 'Menus in the window');
+    menus.set(menusInWindow());
+    menusSlot.appendChild(menus.el);
+  }
   const sw = switchControl((on) => ctx.prefs.set({ startOnTemplates: on }), 'Open on the Templates page');
   sw.set(ctx.prefs.value.startOnTemplates);
   q(body, '.st-tpl').appendChild(sw.el);

@@ -6,7 +6,10 @@ import { VERSION } from '../version';
 import { anyDialogOpen } from './dialogs';
 import { isMac, q, qa, setAttr, setClass, setHidden, setStyleVar, setText, setTitle, syncOptions, el } from './dom';
 import { collectDropped, filePicker } from './dropzone';
+import { Commands } from './commands';
 import { HomeScreen } from './home';
+import { MenuBar, type MenuDef } from './menu';
+import { NativeMenus, isTauriMac, menusInWindow, setMenusInWindow, wantsNativeMenus } from './native-menu';
 import type { PanelDescriptor, PanelCtx, PanelHandle, PanelId } from './panel';
 import { openSettings } from './settings';
 import { StatusBar } from './status';
@@ -39,6 +42,10 @@ export class Shell {
   private readonly ttTerminal: HTMLButtonElement;
   private readonly status: StatusBar;
   private home: HomeScreen | null = null;
+  private readonly commands = new Commands();
+  private lastField: HTMLElement | null = null;
+  private templatePicker: { open(): void } | null = null;
+  private refreshMenus: () => void = () => undefined;
   private windowTitle = '';
   private page: PageId;
   private dockOpen = false;
@@ -89,6 +96,7 @@ export class Shell {
   private mountHome(): void {
     const picker = filePicker((files) => void this.importTemplates(files), { multiple: false, accept: '.fptemplate' });
     document.body.appendChild(picker.input);
+    this.templatePicker = picker;
     this.home = new HomeScreen(q(document, '#app'), {
       ctx: this.ctx,
       go: (page) => this.activate(page, false),
@@ -258,36 +266,80 @@ export class Shell {
   }
 
   private bindKeys(): void {
+    const c = this.commands;
+    const field = (n: EventTarget | null): HTMLElement | null => {
+      const t = n as HTMLElement | null;
+      if (!t || !(t instanceof HTMLElement)) return null;
+      if (t.isContentEditable || t.tagName === 'TEXTAREA') return t;
+      if (t.tagName === 'INPUT' && /^(text|search|url|email|number|password|tel|)$/.test((t as HTMLInputElement).type)) return t;
+      return null;
+    };
+    document.addEventListener('focusin', (e) => {
+      const f = field(e.target);
+      if (f) this.lastField = f;
+    });
+    const edit = (action: string): void => {
+      const f = this.lastField;
+      if (f && f.isConnected) f.focus();
+      document.execCommand(action === 'select-all' ? 'selectAll' : action);
+    };
+    const pages: Array<[PageId, string]> = [['kits', 'Kits'], ['style', 'Style'], ['info', 'Info and Claims'], ['templates', 'Templates'], ['editor', 'Template Editor'], ['preview', 'Preview'], ['outputs', 'Outputs'], ['agents', 'Agents']];
+    c.add(
+      { id: 'new-kit', label: 'New Kit...', keys: ['Mod+N'], run: () => this.newKit() },
+      { id: 'open-kit', label: 'Open Kit...', keys: ['Mod+O'], run: () => this.home?.show('kits') },
+      { id: 'import-template', label: 'Import Template...', run: () => this.templatePicker?.open() },
+      { id: 'home', label: 'Home', keys: ['Mod+Shift+H'], run: () => this.home?.show('start') },
+      { id: 'undo', label: 'Undo', run: () => edit('undo') },
+      { id: 'redo', label: 'Redo', run: () => edit('redo') },
+      { id: 'cut', label: 'Cut', run: () => edit('cut') },
+      { id: 'copy', label: 'Copy', run: () => edit('copy') },
+      { id: 'paste', label: 'Paste', run: () => edit('paste') },
+      { id: 'select-all', label: 'Select All', run: () => edit('select-all') },
+      ...pages.map(([page, label], i) => ({
+        id: `go-${page}`,
+        label,
+        keys: [`Alt+${i + 1}`],
+        checked: () => this.page === page && !this.home?.isShown,
+        run: () => {
+          this.home?.dismiss();
+          this.activate(page, false);
+        },
+      })),
+      { id: 'terminal', label: 'Terminal', keys: ['Mod+J'], inFields: true, checked: () => this.dockOpen, run: () => this.setDock(!this.dockOpen) },
+      { id: 'light-theme', label: 'Light Theme', checked: () => !!THEMES[readChoice().theme]?.light, run: () => setTheme(THEMES[readChoice().theme]?.light ? 'studio' : 'light') },
+      {
+        id: 'menus-in-window',
+        label: 'Menus in Window',
+        enabled: isTauriMac,
+        checked: menusInWindow,
+        run: () => {
+          const on = !menusInWindow();
+          setMenusInWindow(on);
+          this.ctx.toast(on ? 'The menus stay in the window from the next start.' : 'The menus go to the menu bar from the next start.', 'info');
+        },
+      },
+      { id: 'settings', label: 'Settings...', keys: ['Mod+,'], run: () => void openSettings(this.ctx) },
+      { id: 'help', label: 'formpromo Help', keys: ['F1'], inFields: true, run: () => void this.help() },
+      { id: 'about', label: 'About formpromo', run: () => void this.ctx.dialogs.notice(`formpromo v${VERSION}`, 'Promo films from your own media, style and sourced claims. Copyright (C) 2026 NodeAgentc, Inc. Free software under the GNU General Public License, version 3.') },
+    );
+    const menus: MenuDef[] = [
+      { label: 'File', items: ['new-kit', 'open-kit', 'import-template', '-', 'home'] },
+      { label: 'Edit', items: ['undo', 'redo', '-', 'cut', 'copy', 'paste', 'select-all'] },
+      { label: 'View', items: [...pages.map(([p]) => `go-${p}`), '-', 'terminal', 'light-theme', '-', 'menus-in-window'] },
+      { label: 'Window', items: ['window-minimize', 'window-zoom', '-', 'window-fullscreen'], nativeOnly: true },
+      { label: 'Help', items: ['help', 'about'] },
+    ];
+    new MenuBar(q(document, '.cv-menubar'), c, menus, this.ctx.popup);
+    if (wantsNativeMenus()) {
+      const native = new NativeMenus(c, menus, APP);
+      void native.build();
+      for (const ev of ['kit', 'template', 'draft', 'selection'] as const) this.ctx.store.events.on(ev, () => native.refresh());
+      document.addEventListener('nm:ui-settings-changed', () => native.refresh());
+      this.refreshMenus = () => native.refresh();
+    }
     window.addEventListener('keydown', (e) => {
-      if (anyDialogOpen()) return;
-      const mod = isMac ? e.metaKey : e.ctrlKey;
-      if (mod && !e.shiftKey && !e.altKey && e.code === 'KeyJ') {
-        e.preventDefault();
-        this.setDock(!this.dockOpen);
-        return;
-      }
-      if (mod && !e.shiftKey && !e.altKey && e.code === 'KeyN') {
-        e.preventDefault();
-        this.newKit();
-        return;
-      }
-      if (mod && !e.shiftKey && !e.altKey && e.code === 'KeyO') {
-        e.preventDefault();
-        this.home?.show('kits');
-        return;
-      }
-      if (mod && e.shiftKey && !e.altKey && e.code === 'KeyH') {
-        e.preventDefault();
-        this.home?.show('start');
-        return;
-      }
-      if (e.altKey && !mod && !e.shiftKey && /^Digit[1-8]$/.test(e.code)) {
-        const t = e.target as HTMLElement | null;
-        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-        e.preventDefault();
-        this.home?.dismiss();
-        this.activate(PAGES[Number(e.code.slice(5)) - 1], false);
-      }
+      if (anyDialogOpen() || e.defaultPrevented) return;
+      c.handleKey(e);
     });
   }
 
@@ -316,6 +368,7 @@ export class Shell {
     if (prev !== page) this.mounted.get(prev)?.handle.hidden?.();
     this.mounted.get(page)?.handle.shown?.();
     if (remember) this.ctx.prefs.set({ page });
+    this.refreshMenus();
   }
 
   setDock(open: boolean, silent = false): void {
@@ -330,6 +383,7 @@ export class Shell {
       this.root.removeAttribute('data-dock');
     }
     setClass(this.ttTerminal, 'is-on', open);
+    this.refreshMenus();
     setAttr(this.ttTerminal, 'aria-pressed', open ? 'true' : 'false');
     const m = this.mounted.get('terminal');
     if (open) m?.handle.shown?.();
