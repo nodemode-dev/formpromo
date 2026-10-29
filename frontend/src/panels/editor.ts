@@ -1,16 +1,95 @@
 import '../styles/p-editor.css';
 import { barSeconds, rulerTicks } from '../engine/timing';
 import type { State } from '../engine/store';
-import type { Aspect, Cut, PreviewResult, Scene, Step, Template } from '../engine/types';
+import type { Aspect, Asset, Claim, Cut, PreviewResult, Scene, Step, Template } from '../engine/types';
 import { ASPECTS } from '../engine/types';
-import { el, escapeHtml, patchList, q, qa, setAttr, setClass, setDisabled, setHidden, setStyleVar, setText, setTitle, setValue } from '../ui/dom';
+import { el, escapeHtml, patchList, q, qa, setAttr, setClass, setDisabled, setHidden, setHtml, setStyleVar, setText, setTitle, setValue } from '../ui/dom';
 import type { PanelCtx, PanelDescriptor, PanelHandle } from '../ui/panel';
+import { paramPanel, readableType, type ParamPanel, type SceneParams } from '../ui/param-controls';
 import { createPlayer } from '../ui/player';
-import { segmented, switchControl } from '../ui/widgets';
+import { segmented, switchControl, type Segmented, type Switch } from '../ui/widgets';
 import { importFlow } from './templates';
 
 type J = any;
 type Tab = 'template' | 'cut' | 'scene' | 'step';
+
+const TAB_HINTS: Record<Tab, string> = {
+  template: 'The name, tags and aspects of the whole template. Pick a scene on the left to change how it looks.',
+  cut: 'A cut is one length of the promo. Its steps play in order on the timeline below.',
+  scene: 'How the selected scene looks and moves, and what fills it from the kit.',
+  step: 'When the selected step plays in this cut, and for how long. Click a lane on the timeline to pick one.',
+};
+
+const TYPE_ICONS: Array<[RegExp, string]> = [
+  [/wall|grid|bento|family|tiles|logo-grid|name-grid|icon-grid/, 'viewGrid'],
+  [/logo|sting|bumper|morph/, 'logo'],
+  [/terminal|cli|keycaps/, 'terminal'],
+  [/agent|consent|chat/, 'agents'],
+  [/quote/, 'quote'],
+  [/chart|bar-race|line-growth|kpi|stat|audiogram/, 'audio'],
+  [/take|reel|talking|montage|broll|loop|hero|camera/, 'take'],
+  [/screenshot|app-|device|platform|micro-ui|frame|zoom/, 'preview'],
+  [/list|agenda|changelog|faq|roadmap|milestone|compare|dont|issue/, 'viewList'],
+  [/end-|credits|chapter|slide|transition|wipe|exit|boot/, 'film'],
+  [/headline|kinetic|keynote|type|statement|title|word|poster|specimen/, 'font'],
+  [/card|plan|signup|speaker|maker|event|session|step|use-case/, 'templates'],
+  [/map/, 'pin'],
+  [/palette/, 'style'],
+];
+
+const iconForType = (type: string): string => TYPE_ICONS.find(([re]) => re.test(type))?.[1] ?? 'editor';
+
+const FROM_LABELS: Record<string, string> = {
+  'info.product.name': 'Product name',
+  'info.product.by': 'Maker',
+  'info.product.tagline': 'Tagline',
+  'info.product.url': 'Web address',
+  'info.product.repository': 'Repository',
+  'info.product.licence': 'Licence',
+  'info.cta.text': 'Call to action',
+  'info.cta.url': 'Call to action link',
+  'info.platforms': 'Platforms',
+  'info.features.title': 'Feature titles',
+  'item.title': "Each item's title",
+  'item.sub': "Each item's subtitle",
+  'item.id': "Each item's id",
+  'item.claim': "Each item's claim",
+};
+
+const fromLabel = (path: string): string => {
+  if (FROM_LABELS[path]) return FROM_LABELS[path];
+  if (path.startsWith('info.copy.')) return `Copy: ${readableType(path.slice(10)).toLowerCase()}`;
+  if (path.startsWith('style.palette.')) return `Palette: ${path.slice(14)}`;
+  return path;
+};
+
+const roleLabel = (role: string): string => (role === 'features.take' ? "Every feature's take" : role === 'item.take' ? "Each item's take" : readableType(role));
+
+const clip = (s: string, n: number): string => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}...` : s);
+
+const THUMB_KINDS = new Set(['image', 'video', 'logo', 'take', 'still-set']);
+
+function dig(root: unknown, parts: string[]): unknown {
+  let v: unknown = root;
+  for (const p of parts) {
+    if (v === null || typeof v !== 'object') return undefined;
+    v = (v as Record<string, unknown>)[p];
+  }
+  return v;
+}
+
+function placeOf(path: string): string {
+  const parts = path.split('/');
+  if (parts[0] === 'scenes' && parts[1]) {
+    const tail = parts[2] === 'slots' && parts[3] ? `, slot ${parts[3]}` : parts[2] === 'params' && parts[3] ? `, setting ${parts[3]}` : parts[2] === 'layouts' && parts[3] ? `, ${parts[3]} settings` : parts[2] ? `, ${parts[2]}` : '';
+    return `Scene ${parts[1]}${tail}`;
+  }
+  if (parts[0] === 'cuts' && parts[1]) {
+    const tail = parts[2] === 'sequence' && /^\d+$/.test(parts[3] ?? '') ? `, step ${Number(parts[3]) + 1}` : parts[2] ? `, ${parts[2]}` : '';
+    return `Cut ${parts[1]}${tail}`;
+  }
+  return parts[0] ? readableType(parts[0]) : 'Template';
+}
 
 interface DrySpan {
   id: string;
@@ -45,13 +124,6 @@ const EACH = [
   { value: 'info.claims', label: 'Each claim' },
   { value: 'info.platforms', label: 'Each platform' },
 ];
-const KINDS = [
-  { value: 'none', label: 'Unbound' },
-  { value: 'text', label: 'Text' },
-  { value: 'from', label: 'Kit field' },
-  { value: 'claim', label: 'Claim' },
-  { value: 'role', label: 'Asset role' },
-];
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
@@ -81,18 +153,6 @@ function kindOf(b: J): string {
   if ('role' in b) return 'role';
   return 'none';
 }
-
-const valueOf = (b: J): string => {
-  const k = kindOf(b);
-  return k === 'none' ? '' : String(b[k] ?? '');
-};
-
-const fallbackOf = (b: J): string => {
-  const k = kindOf(b);
-  if (k === 'from') return String(b.fallback_from ?? b.fallback ?? '');
-  if (k === 'role') return String(b.fallback_role ?? '');
-  return '';
-};
 
 function mapLanes(cut: Cut | undefined, scenes: Record<string, Scene>, shots: DryBuild['shots']): Lane[] {
   if (!cut) return [];
@@ -150,8 +210,10 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
 <div class="ed-left">
 <div class="ed-sec-head"><span>Scenes</span><button type="button" class="icon-btn ed-addscene" aria-label="Add scene" title="Add scene">${icon('plus', 16)}</button></div>
 <div class="ed-scenes"></div>
+<div class="ed-empty ed-scenes-empty" hidden><b>No scenes yet</b><span>A scene is one kind of shot, like a wall of cards or an end card. Add one with the + above, then place it in a cut with + Step.</span><button type="button" class="btn btn-sm ed-addscene2">${icon('plus', 14)}<span>Add a scene</span></button></div>
 <div class="ed-sec-head ed-problems-head"><span>Problems</span><span class="badge ed-problems-count">0</span></div>
 <div class="ed-problems"></div>
+<div class="ed-empty ed-problems-empty"><span>Nothing to fix. Problems show here as you edit; click one to go to its field.</span></div>
 </div>
 <div class="ed-centre">
 <div class="ed-preview">
@@ -168,7 +230,9 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
 </div>
 </div>
 <div class="ed-right">
+<div class="ed-split" role="separator" aria-orientation="vertical" aria-label="Resize the inspector" title="Drag to resize the inspector, double-click to reset"></div>
 <div class="ed-tabs"></div>
+<div class="ed-tabhint"></div>
 <div class="ed-panes">
 <div class="ed-pane" data-pane="template"></div>
 <div class="ed-pane" data-pane="cut"></div>
@@ -177,6 +241,7 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
 </div>
 </div>
 <div class="ed-chooser" hidden><div class="ed-chooser-box"><div class="ed-chooser-icon">${icon('editor', 22)}</div><div class="ed-chooser-title">Pick a template to edit</div><div class="ed-chooser-text">Built-in templates are read only. Duplicate one to make it yours, or start from a blank template.</div><div class="ed-chooser-actions"><button type="button" class="btn btn-primary ed-ch-dup">Duplicate a built-in</button><button type="button" class="btn ed-ch-blank">Start blank</button></div></div></div>
+<div class="ed-picker" hidden role="dialog" aria-label="Add a scene"><div class="ed-picker-head"><div><div class="ed-picker-title">Add a scene</div><div class="ed-picker-sub">Pick the kind of shot. You can change everything about it afterwards.</div></div><button type="button" class="icon-btn ed-picker-close" aria-label="Close" title="Close">${icon('close', 16)}</button></div><input class="input ed-picker-search" type="search" placeholder="Search scene types" spellcheck="false" autocomplete="off"><div class="ed-picker-list"></div><div class="ed-picker-none" hidden>No scene type matches that.</div></div>
 <datalist id="ed-dl-from"></datalist><datalist id="ed-dl-claim"></datalist><datalist id="ed-dl-role"></datalist><datalist id="ed-dl-act"></datalist>
 </div>`);
   slot.appendChild(root);
@@ -190,7 +255,30 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
   let lanes: Lane[] = [];
   let previewSig = '';
   let previewSeq = 0;
-  let paramsInvalid = false;
+  let aspectOnly = false;
+  let fastPreview = false;
+  let sceneParams: SceneParams = { types: {} };
+  let sceneParamsState: 'loading' | 'ready' | 'missing' = 'loading';
+  const folded = new Set<string>();
+  const loadSceneParams = async (): Promise<void> => {
+    if (sceneParamsState === 'ready') return;
+    try {
+      const r = await ctx.client.get<SceneParams>('/api/scene-params');
+      sceneParams = r && typeof r === 'object' && r.types ? r : { types: {} };
+      sceneParamsState = 'ready';
+    } catch {
+      sceneParamsState = 'missing';
+    }
+    render();
+  };
+  const typeLabel = (type: string): string => sceneParams.types[type]?.label ?? readableType(type);
+  const typeBlurb = (type: string): string => {
+    const d = sceneParams.types[type]?.description;
+    if (d) return d;
+    const slots = catalog.value.types[type]?.slots ?? [];
+    return slots.length ? `Fills ${slots.join(', ')}` : 'No slots to fill';
+  };
+  const curAspect = (): string => store.state.selection.aspect ?? draft()?.aspects[0] ?? '16:9';
 
   const draft = (): Template | null => store.state.templateDraft;
   const readOnly = (): boolean => {
@@ -371,24 +459,153 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
   });
   paneOf('cut').appendChild(cPane);
 
-  const sPane = section('Scene');
-  const sceneIdText = el(`<div class="ed-idrow"><span class="ed-idrow-id mono"></span><button type="button" class="btn btn-sm ed-rename">Rename</button></div>`);
-  sPane.appendChild(sceneIdText);
-  sPane.append(
+  const fold = (title: string, hint: string, open: boolean): { node: HTMLElement; body: HTMLElement; extra: HTMLElement } => {
+    const node = el(`<section class="ed-fold"><div class="ed-fold-head"><button type="button" class="ed-fold-toggle" aria-expanded="true"><span class="ed-fold-chev">${icon('chevronDown', 14)}</span><span class="ed-fold-title"></span></button><span class="ed-fold-extra"></span></div><div class="ed-fold-hint"></div><div class="ed-fold-body"></div></section>`);
+    setText(q(node, '.ed-fold-title'), title);
+    setText(q(node, '.ed-fold-hint'), hint);
+    setHidden(q(node, '.ed-fold-hint'), !hint);
+    const toggle = q<HTMLButtonElement>(node, '.ed-fold-toggle');
+    const apply = (o: boolean): void => {
+      setClass(node, 'is-folded', !o);
+      setAttr(toggle, 'aria-expanded', o ? 'true' : 'false');
+    };
+    apply(open);
+    toggle.addEventListener('click', () => apply(node.classList.contains('is-folded')));
+    return { node, body: q(node, '.ed-fold-body'), extra: q(node, '.ed-fold-extra') };
+  };
+
+  const sPane = el('<div class="ed-fields ed-scenepane"></div>');
+  const sNone = el('<div class="ed-empty ed-scene-none"><b>No scene selected</b><span>Pick a scene in the list on the left, or click a bar on the timeline, to see how it looks and what fills it.</span></div>');
+  const sHead = el(`<div class="ed-shead"><span class="ed-shead-icon"></span><div class="ed-shead-main"><div class="ed-shead-name"></div><div class="ed-shead-sub"><span class="ed-shead-id mono"></span><span class="ed-shead-act"></span></div></div><button type="button" class="btn btn-sm ed-rename">${icon('edit', 13)}<span>Rename</span></button></div>`);
+  const sDesc = el('<div class="ed-shead-desc"></div>');
+  sPane.append(sNone, sHead, sDesc);
+
+  const look = fold('Look and motion', '', true);
+  const aspectSw = switchControl((on) => {
+    aspectOnly = on;
+    render();
+  }, 'Edit for this aspect only');
+  const aspectRow = el('<div class="ed-aspectonly"><span class="ed-aspectonly-text">Edit for this aspect only</span><span class="chip ed-aspectonly-chip"></span></div>');
+  aspectRow.appendChild(aspectSw.el);
+  const lookNote = el('<div class="ed-looknote"></div>');
+  const paramsHost = el('<div class="ed-params"></div>');
+  const paramsEmpty = el('<div class="ed-empty ed-params-empty"><span></span></div>');
+  look.body.append(aspectRow, lookNote, paramsHost, paramsEmpty);
+  sPane.appendChild(look.node);
+  const panels = new Map<string, ParamPanel>();
+  const layoutsOf = (s: Scene | undefined): Record<string, Record<string, unknown>> => (((s as J)?.layouts ?? {}) as Record<string, Record<string, unknown>>);
+  const writeParams = (fn: (target: Record<string, unknown>) => void): void => {
+    const aspect = curAspect();
+    const only = aspectOnly;
+    fastPreview = true;
+    edit((t) => {
+      const s = t.scenes[sceneId] as J;
+      if (!s) return;
+      if (only) {
+        const layouts = { ...(s.layouts ?? {}) };
+        const target = { ...(layouts[aspect] ?? {}) };
+        fn(target);
+        if (Object.keys(target).length) layouts[aspect] = target;
+        else delete layouts[aspect];
+        if (Object.keys(layouts).length) s.layouts = layouts;
+        else delete s.layouts;
+      } else {
+        const target = { ...(s.params ?? {}) };
+        fn(target);
+        if (Object.keys(target).length) s.params = target;
+        else delete s.params;
+      }
+    });
+  };
+  const panelFor = (type: string): ParamPanel | null => {
+    const def = sceneParams.types[type];
+    if (!def || !def.groups?.length) return null;
+    let p = panels.get(type);
+    if (!p) {
+      p = paramPanel(type, def, {
+        folded,
+        onChange: (key, value) => writeParams((t) => {
+          if (value === undefined) delete t[key];
+          else t[key] = value;
+        }),
+        onReset: (keys) => writeParams((t) => {
+          for (const k of keys) delete t[k];
+        }),
+      });
+      panels.set(type, p);
+      paramsHost.appendChild(p.el);
+    }
+    return p;
+  };
+  refreshers.push(() => {
+    const s = curScene();
+    const type = s?.type ?? '';
+    const aspect = curAspect();
+    const ro = readOnly();
+    setHidden(sNone, !!s);
+    for (const n of [sHead, sDesc, look.node]) setHidden(n, !s);
+    setHtml(q(sHead, '.ed-shead-icon'), icon(iconForType(type), 20), type);
+    setText(q(sHead, '.ed-shead-name'), s ? typeLabel(type) : '');
+    setTitle(q(sHead, '.ed-shead-name'), type);
+    setText(q(sHead, '.ed-shead-id'), sceneId);
+    setText(q(sHead, '.ed-shead-act'), s?.act ? `in ${s.act}` : '');
+    setText(sDesc, s ? s.label || typeBlurb(type) : '');
+    setDisabled(q<HTMLButtonElement>(sHead, '.ed-rename'), ro || !s);
+    const panel = s ? panelFor(type) : null;
+    for (const [k, p] of panels) setHidden(p.el, k !== type || !panel);
+    setHidden(aspectRow, !panel);
+    setHidden(lookNote, !panel);
+    setHidden(paramsEmpty, !!panel || !s);
+    setText(q(paramsEmpty, 'span'), sceneParamsState === 'loading' ? 'Loading the settings for this kind of scene.' : sceneParamsState === 'missing' ? 'The engine sent no settings catalogue, so this scene\'s settings can only be changed as JSON under Advanced.' : `${typeLabel(type)} has no settings to adjust. What fills it is under Content.`);
+    if (!s || !panel) return;
+    const layouts = layoutsOf(s);
+    const mineHere = Object.keys(layouts[aspect] ?? {});
+    aspectSw.set(aspectOnly);
+    setDisabled(q<HTMLInputElement>(aspectSw.el, 'input'), ro);
+    setText(q(aspectRow, '.ed-aspectonly-chip'), aspect);
+    const others = Object.keys(layouts).filter((a) => a !== aspect);
+    setText(lookNote, aspectOnly
+      ? `Changes apply to ${aspect} only, over the scene's own settings. Reset a setting to follow the scene again.`
+      : mineHere.length
+        ? `Changes apply to every aspect. ${aspect} keeps its own value for ${mineHere.length === 1 ? 'one setting' : `${mineHere.length} settings`}, marked below.`
+        : others.length
+          ? `Changes apply to every aspect. ${others.join(' and ')} keep${others.length === 1 ? 's' : ''} its own values for some settings.`
+          : 'Changes apply to every aspect and show in the preview straight away.');
+    setClass(lookNote, 'is-aspect', aspectOnly);
+    panel.set({
+      own: (aspectOnly ? layouts[aspect] : s.params) ?? {},
+      base: aspectOnly ? s.params ?? {} : undefined,
+      disabled: ro,
+      palette: Object.entries(store.state.kit?.style.palette ?? {}).map(([name, hex]) => ({ name, hex: String(hex) })),
+      overridden: aspectOnly ? undefined : new Set(mineHere),
+      overrideNote: `${aspect} has its own`,
+      pathOf: (key) => (aspectOnly ? `scenes/${sceneId}/layouts/${aspect}/${key}` : `scenes/${sceneId}/params/${key}`),
+    });
+  });
+
+  const content = fold('Content', 'What fills each part of this scene, taken from the kit.', true);
+  const slotList = el('<div class="ed-slotlist"></div>');
+  const slotsEmpty = el('<div class="ed-empty"><span>This kind of scene has nothing to fill.</span></div>');
+  content.body.append(slotList, slotsEmpty);
+  sPane.appendChild(content.node);
+
+  const details = fold('Details', 'The kind of scene, the act it belongs to, its label and its fades.', false);
+  sPane.appendChild(details.node);
+  details.body.append(
     selectInput({
-      label: 'Type',
-      options: () => [...new Set([...catalog.sceneTypes(), curScene()?.type ?? ''].filter(Boolean))].sort().map((t) => ({ value: t, label: t })),
+      label: 'Kind of scene',
+      options: () => [...new Set([...catalog.sceneTypes(), ...Object.keys(sceneParams.types), curScene()?.type ?? ''].filter(Boolean))].map((t) => ({ value: t, label: typeLabel(t) })).sort((a, b) => a.label.localeCompare(b.label)),
       get: () => curScene()?.type ?? '',
       set: (v) => edit((t) => void (t.scenes[sceneId] && (t.scenes[sceneId].type = v))),
       path: () => `scenes/${sceneId}/type`,
     }),
-    textInput({ label: 'Act', list: 'ed-dl-act', get: () => curScene()?.act ?? '', set: (v) => edit((t) => {
+    textInput({ label: 'Act', list: 'ed-dl-act', hint: 'Scenes in one act share a colour in the list and on the timeline', get: () => curScene()?.act ?? '', set: (v) => edit((t) => {
       const s = t.scenes[sceneId];
       if (!s) return;
       if (v) s.act = v;
       else delete s.act;
     }), path: () => `scenes/${sceneId}/act` }),
-    textInput({ label: 'Label', get: () => curScene()?.label ?? '', set: (v) => edit((t) => {
+    textInput({ label: 'Label', hint: 'A note on what this scene is for', get: () => curScene()?.label ?? '', set: (v) => edit((t) => {
       const s = t.scenes[sceneId];
       if (!s) return;
       if (v) s.label = v;
@@ -413,115 +630,303 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
       path: () => `scenes/${sceneId}/transition/${side}`,
     }));
   }
-  sPane.appendChild(trans);
-  const paramsArea = el<HTMLTextAreaElement>('<textarea class="textarea ed-json mono" rows="6" spellcheck="false"></textarea>');
-  const paramsField = field('Params (JSON)', paramsArea, '');
-  paramsArea.addEventListener('input', () => {
-    let parsed: unknown;
-    try {
-      parsed = paramsArea.value.trim() === '' ? {} : JSON.parse(paramsArea.value);
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Params must be a JSON object');
-    } catch (e) {
-      paramsInvalid = true;
-      paramsArea.classList.add('is-invalid');
-      setText(q(paramsField, '.field-error'), e instanceof Error ? e.message : 'Not valid JSON');
-      q(paramsField, '.field-error').classList.remove('is-hint');
-      return;
-    }
-    paramsInvalid = false;
-    paramsArea.classList.remove('is-invalid');
-    q(paramsField, '.field-error').classList.add('is-hint');
-    edit((t) => {
-      const s = t.scenes[sceneId];
-      if (!s) return;
-      if (Object.keys(parsed as object).length) s.params = parsed as J;
-      else delete s.params;
-    });
-  });
-  refreshers.push(() => {
-    const s = curScene();
-    if (!paramsInvalid) setValue(paramsArea, s?.params && Object.keys(s.params).length ? JSON.stringify(s.params, null, 2) : '');
-    setAttr(paramsArea, 'data-path', `scenes/${sceneId}/params`);
-    setDisabled(paramsArea, readOnly());
-    if (!paramsInvalid) {
-      const keys = s ? catalog.value.types[s.type]?.params ?? [] : [];
-      setText(q(paramsField, '.field-error'), keys.length ? `Keys this type reads: ${keys.join(', ')}` : 'This type reads no params');
-    }
-  });
-  sPane.appendChild(paramsField);
-  const slotsWrap = el('<div class="ed-slots"><div class="ed-pane-title">Slots</div><div class="ed-slotlist"></div></div>');
-  sPane.appendChild(slotsWrap);
-  paneOf('scene').appendChild(sPane);
+  details.body.appendChild(trans);
 
-  const setBinding = (slotName: string, kind: string, value: string, fb: string, many: boolean): void => {
-    edit((t) => {
-      const s = t.scenes[sceneId];
-      if (!s) return;
-      s.slots = s.slots ?? {};
-      let b: J;
-      if (kind === 'none') {
-        delete s.slots[slotName];
-        if (!Object.keys(s.slots).length) delete s.slots;
+  const jsonField = (o: { label: string; hint: () => string; get: () => unknown; set: (v: Record<string, unknown> | undefined) => void; path: () => string }): HTMLElement => {
+    const area = el<HTMLTextAreaElement>('<textarea class="textarea ed-json mono" rows="5" spellcheck="false"></textarea>');
+    const f = field(o.label, area, '');
+    const err = q(f, '.field-error');
+    let bad = false;
+    let shownFor = '';
+    area.addEventListener('input', () => {
+      let parsed: unknown;
+      try {
+        parsed = area.value.trim() === '' ? {} : JSON.parse(area.value);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('This must be a JSON object');
+      } catch (e) {
+        bad = true;
+        area.classList.add('is-invalid');
+        setText(err, e instanceof Error ? e.message : 'Not valid JSON');
+        err.classList.remove('is-hint');
         return;
       }
-      if (kind === 'text') b = { text: value };
-      else if (kind === 'claim') b = { claim: value };
-      else if (kind === 'from') {
-        b = { from: value };
-        if (fb) b[/^(info|style|item)\./.test(fb) ? 'fallback_from' : 'fallback'] = fb;
-      } else {
-        b = { role: value };
-        if (fb) b.fallback_role = fb;
-        if (many) b.many = true;
-      }
-      s.slots[slotName] = b;
+      bad = false;
+      area.classList.remove('is-invalid');
+      err.classList.add('is-hint');
+      const obj = parsed as Record<string, unknown>;
+      o.set(Object.keys(obj).length ? obj : undefined);
     });
+    refreshers.push(() => {
+      if (shownFor !== sceneId) {
+        shownFor = sceneId;
+        bad = false;
+        area.classList.remove('is-invalid');
+        err.classList.add('is-hint');
+      }
+      const v = o.get();
+      if (!bad) {
+        setValue(area, v && typeof v === 'object' && Object.keys(v).length ? JSON.stringify(v, null, 2) : '');
+        setText(err, o.hint());
+      }
+      setAttr(area, 'data-path', o.path());
+      setDisabled(area, readOnly());
+    });
+    return f;
   };
+  const writeScene = (key: 'params' | 'layouts' | 'slots', v: Record<string, unknown> | undefined): void => edit((t) => {
+    const s = t.scenes[sceneId] as J;
+    if (!s) return;
+    if (v) s[key] = v;
+    else delete s[key];
+  });
+  const advanced = fold('Advanced', 'The same scene as raw JSON, for agents and power users. Edits here and above stay in step.', false);
+  advanced.body.append(
+    jsonField({
+      label: 'Settings (params)',
+      hint: () => {
+        const keys = curScene() ? catalog.value.types[curScene()?.type ?? '']?.params ?? [] : [];
+        return keys.length ? `Keys built-in templates set: ${keys.join(', ')}` : 'Every aspect reads these';
+      },
+      get: () => curScene()?.params,
+      set: (v) => writeScene('params', v),
+      path: () => `scenes/${sceneId}/params`,
+    }),
+    jsonField({ label: 'Per aspect settings (layouts)', hint: () => 'Keyed by aspect, merged over the settings above', get: () => (curScene() as J)?.layouts, set: (v) => writeScene('layouts', v), path: () => `scenes/${sceneId}/layouts` }),
+    jsonField({ label: 'Slot bindings (slots)', hint: () => 'text, from, claim or role, as in contracts/README.md', get: () => curScene()?.slots, set: (v) => writeScene('slots', v), path: () => `scenes/${sceneId}/slots` }),
+  );
+  sPane.appendChild(advanced.node);
+  refreshers.push(() => {
+    const s = !!curScene();
+    for (const n of [content.node, details.node, advanced.node]) setHidden(n, !s);
+  });
+  paneOf('scene').appendChild(sPane);
+
+  const slotSample = (type: string, name: string): J => (catalog.value.types[type]?.sample?.slots as J)?.[name];
+  const isAssetSlot = (type: string, name: string, b: J): boolean => {
+    const k = kindOf(b);
+    if (k !== 'none') return k === 'role';
+    const sk = kindOf(slotSample(type, name));
+    if (sk !== 'none') return sk === 'role';
+    return /still|image|logo|take|asset|picture|video|backdrop|poster|shot|clip/.test(name);
+  };
+  const setSlot = (name: string, b: J | null): void => edit((t) => {
+    const s = t.scenes[sceneId];
+    if (!s) return;
+    const slots = { ...(s.slots ?? {}) } as Record<string, J>;
+    if (b === null) delete slots[name];
+    else slots[name] = b;
+    if (Object.keys(slots).length) s.slots = slots;
+    else delete s.slots;
+  });
+  const kitText = (path: string): string | undefined => {
+    const kit = store.state.kit as J;
+    if (!kit) return undefined;
+    const [head, ...rest] = path.split('.');
+    if (head === 'item') return undefined;
+    const v = dig(kit[head], rest);
+    if (v === undefined || v === null || v === '') return undefined;
+    if (Array.isArray(v)) return v.map((x) => (typeof x === 'object' ? (x as J)?.title ?? (x as J)?.text ?? '' : String(x))).filter(Boolean).join(', ');
+    return typeof v === 'object' ? JSON.stringify(v) : String(v);
+  };
+  const fromPaths = (): string[] => [
+    'info.product.name', 'info.product.by', 'info.product.tagline', 'info.product.url', 'info.product.repository', 'info.product.licence', 'info.cta.text', 'info.cta.url', 'info.platforms',
+    ...Object.keys(store.state.kit?.info.copy ?? {}).map((k) => `info.copy.${k}`),
+    'item.title', 'item.sub',
+  ];
+  const roleAssets = (role: string): Asset[] => {
+    const kit = store.state.kit;
+    if (!kit) return [];
+    if (role === 'features.take' || role === 'item.take') {
+      const byId = new Map(kit.assets.map((a) => [a.id, a]));
+      return (kit.info.features ?? []).map((f) => byId.get(f.take)).filter((a): a is Asset => !!a);
+    }
+    return kit.assets.filter((a) => a.role === role);
+  };
+  const boundAssets = (b: J): Asset[] => {
+    const first = roleAssets(String(b?.role ?? ''));
+    const list = first.length ? first : b?.fallback_role ? roleAssets(String(b.fallback_role)) : [];
+    return b?.many || b?.role === 'item.take' ? list : list.slice(0, 1);
+  };
+  const roleChoices = (): string[] => [...new Set(['features.take', 'item.take', ...(store.state.kit?.assets ?? []).map((a) => a.role ?? '').filter(Boolean), ...catalog.roles()])];
+  const thumbOf = (a: Asset): string => `/api/kits/${encodeURIComponent(store.state.kitId ?? '')}/thumb/${encodeURIComponent(a.id)}?v=${(a.sha256 ?? '').slice(0, 12)}`;
+  const claimOf = (id: string): Claim | undefined => store.state.kit?.info.claims.find((c) => c.id === id);
+  const slotSegs = new WeakMap<HTMLElement, Segmented<string>>();
+  const slotMany = new WeakMap<HTMLElement, Switch>();
+  const SLOT_KINDS = [{ value: 'from', label: 'Kit text', title: 'A field of the kit, such as the product name or a line of copy' }, { value: 'claim', label: 'Claim', title: 'One of the kit\'s checked claims' }, { value: 'text', label: 'Wording', title: 'Words that belong to this template' }];
 
   const slotCreate = (): HTMLElement => {
-    const row = el(`<div class="ed-slot"><div class="ed-slot-name mono"></div><select class="select ed-slot-kind"></select><input class="input ed-slot-value" type="text" spellcheck="false" autocomplete="off"><input class="input ed-slot-fb" type="text" spellcheck="false" autocomplete="off" placeholder="Fallback"><label class="ed-slot-many"><input type="checkbox"><span>many</span></label></div>`);
-    const kind = q<HTMLSelectElement>(row, '.ed-slot-kind');
-    const value = q<HTMLInputElement>(row, '.ed-slot-value');
+    const row = el(`<div class="ed-slot"><div class="ed-slot-head"><span class="ed-slot-icon"></span><span class="ed-slot-name"></span><span class="ed-slot-kind"></span><button type="button" class="icon-btn ed-slot-clear" aria-label="Leave this slot empty" title="Leave this slot empty">${icon('close', 13)}</button></div><button type="button" class="ed-pick"><span class="ed-pick-main"><span class="ed-pick-label"></span><span class="ed-pick-sub"></span></span>${icon('chevronDown', 14)}</button><input class="input ed-slot-text" type="text" spellcheck="true" autocomplete="off" placeholder="The words to show"><div class="ed-slot-say"></div><div class="ed-thumbs"></div><div class="ed-slot-note"></div><label class="ed-slot-fbwrap"><span>If the kit has none, show</span><input class="input ed-slot-fb" type="text" spellcheck="false" autocomplete="off" placeholder="Nothing"></label><div class="ed-slot-line ed-slot-many"><span>Use every asset, not only the first</span></div><div class="ed-slot-line ed-slot-fbrole"><span>If the kit has none, use</span><select class="select"></select></div><button type="button" class="btn btn-sm ed-slot-info">${icon('infoCircle', 13)}<span>Change or reorder on the Info page</span></button></div>`);
+    const name = (): string => row.dataset.key ?? '';
+    const cur = (): J => curScene()?.slots?.[name()] as J;
+    const seg = segmented<string>(SLOT_KINDS, (k) => {
+      const b = cur();
+      const was = kindOf(b);
+      if (k === was) return;
+      const text = was === 'text' ? String(b.text) : was === 'from' ? kitText(String(b.from)) ?? String(b.fallback ?? '') : was === 'claim' ? claimOf(String(b.claim))?.text ?? '' : '';
+      if (k === 'text') setSlot(name(), { text });
+      else if (k === 'from') {
+        const copy = Object.keys(store.state.kit?.info.copy ?? {});
+        const guess = copy.find((c) => c === name() || c.endsWith(`_${name()}`));
+        setSlot(name(), { from: guess ? `info.copy.${guess}` : 'info.product.name', ...(text ? { fallback: text } : {}) });
+      } else {
+        const first = store.state.kit?.info.claims.find((c) => c.status !== 'cut');
+        setSlot(name(), { claim: first?.id ?? 'item.claim' });
+      }
+    }, 'Comes from');
+    q(row, '.ed-slot-kind').appendChild(seg.el);
+    slotSegs.set(row, seg);
+    const many = switchControl((on) => {
+      const b = { ...cur() };
+      if (on) b.many = true;
+      else delete b.many;
+      setSlot(name(), b);
+    }, 'Use every asset');
+    q(row, '.ed-slot-many').appendChild(many.el);
+    slotMany.set(row, many);
+    q(row, '.ed-slot-clear').addEventListener('click', () => setSlot(name(), null));
+    const text = q<HTMLInputElement>(row, '.ed-slot-text');
+    text.addEventListener('input', () => setSlot(name(), { text: text.value }));
     const fb = q<HTMLInputElement>(row, '.ed-slot-fb');
-    const many = q<HTMLInputElement>(row, '.ed-slot-many input');
-    const apply = (): void => setBinding(row.dataset.key ?? '', kind.value, value.value, fb.value, many.checked);
-    kind.addEventListener('change', apply);
-    value.addEventListener('input', apply);
-    fb.addEventListener('input', apply);
-    many.addEventListener('change', apply);
+    fb.addEventListener('input', () => {
+      const b = { ...cur() };
+      if (fb.value) b.fallback = fb.value;
+      else delete b.fallback;
+      setSlot(name(), b);
+    });
+    const fbRole = q<HTMLSelectElement>(row, '.ed-slot-fbrole select');
+    fbRole.addEventListener('change', () => {
+      const b = { ...cur() };
+      if (fbRole.value) b.fallback_role = fbRole.value;
+      else delete b.fallback_role;
+      setSlot(name(), b);
+    });
+    q(row, '.ed-slot-info').addEventListener('click', () => ctx.go('info'));
+    q(row, '.ed-pick').addEventListener('click', (e) => {
+      const btn = e.currentTarget as HTMLElement;
+      const b = cur();
+      const k = kindOf(b);
+      const type = curScene()?.type ?? '';
+      const asset = isAssetSlot(type, name(), b);
+      const clear = { label: 'Leave empty', hint: 'the scene leaves it out', run: () => setSlot(name(), null) };
+      let items: Array<J>;
+      if (asset) {
+        items = roleChoices().map((r) => {
+          const n = roleAssets(r).length;
+          return { label: roleLabel(r), hint: r === 'item.take' ? 'per item' : `${n} ${n === 1 ? 'asset' : 'assets'}`, checked: b?.role === r, run: () => setSlot(name(), { ...(k === 'role' ? b : {}), role: r, ...(r === 'features.take' ? { many: true } : {}) }) };
+        });
+      } else if (k === 'claim') {
+        items = [
+          { label: "Each item's claim", hint: 'per item', checked: b.claim === 'item.claim', run: () => setSlot(name(), { claim: 'item.claim' }) },
+          ...(store.state.kit?.info.claims ?? []).map((c) => ({ label: clip(c.text, 52), hint: c.status === 'verified' ? c.id : `${c.id}, ${c.status}`, enabled: c.status !== 'cut', checked: b.claim === c.id, run: () => setSlot(name(), { claim: c.id }) })),
+        ];
+      } else {
+        items = fromPaths().map((p) => ({ label: fromLabel(p), hint: clip(kitText(p) ?? (p.startsWith('item.') ? 'per item' : 'not in this kit'), 30), checked: k === 'from' && b.from === p, run: () => setSlot(name(), { ...(k === 'from' ? b : {}), from: p }) }));
+      }
+      ctx.popup.below(btn, [...items, '-', clear], Math.max(260, btn.getBoundingClientRect().width));
+    });
     return row;
   };
   const slotUpdate = (row: HTMLElement, name: string): void => {
-    const b = curScene()?.slots?.[name] as J;
+    const s = curScene();
+    const b = s?.slots?.[name] as J;
     const k = kindOf(b);
-    setText(q(row, '.ed-slot-name'), name);
-    const kind = q<HTMLSelectElement>(row, '.ed-slot-kind');
-    syncOptions(kind, KINDS, k);
-    const value = q<HTMLInputElement>(row, '.ed-slot-value');
-    const fb = q<HTMLInputElement>(row, '.ed-slot-fb');
-    const many = q<HTMLInputElement>(row, '.ed-slot-many input');
-    setValue(value, valueOf(b));
-    setValue(fb, fallbackOf(b));
-    if (many.checked !== !!b?.many) many.checked = !!b?.many;
-    setAttr(value, 'list', k === 'from' ? 'ed-dl-from' : k === 'claim' ? 'ed-dl-claim' : k === 'role' ? 'ed-dl-role' : null);
-    setAttr(fb, 'list', k === 'from' ? 'ed-dl-from' : k === 'role' ? 'ed-dl-role' : null);
-    setAttr(row, 'data-path', `scenes/${sceneId}/slots/${name}`);
-    setAttr(value, 'data-path', `scenes/${sceneId}/slots/${name}`);
-    setAttr(value, 'placeholder', k === 'text' ? 'Fixed wording' : k === 'from' ? 'info.product.name' : k === 'claim' ? 'claim id' : k === 'role' ? 'asset role' : '');
-    setHidden(value, k === 'none');
-    setHidden(fb, k !== 'from' && k !== 'role');
-    setHidden(q(row, '.ed-slot-many'), k !== 'role');
     const ro = readOnly();
-    for (const c of [kind, value, fb, many]) setDisabled(c, ro);
+    const asset = isAssetSlot(s?.type ?? '', name, b);
+    const path = `scenes/${sceneId}/slots/${name}`;
+    setAttr(row, 'data-path', path);
+    setClass(row, 'is-empty', k === 'none');
+    setText(q(row, '.ed-slot-name'), readableType(name));
+    setTitle(q(row, '.ed-slot-name'), `Slot ${name}`);
+    const ic = asset ? 'image' : k === 'claim' ? 'claim' : k === 'text' ? 'quote' : 'font';
+    setHtml(q(row, '.ed-slot-icon'), icon(ic, 14), ic);
+    const seg = slotSegs.get(row);
+    seg?.set(k === 'none' ? null : k);
+    seg?.enable(ro ? [] : null);
+    setHidden(q(row, '.ed-slot-kind'), asset);
+    setDisabled(q<HTMLButtonElement>(row, '.ed-slot-clear'), ro || k === 'none');
+    const pick = q<HTMLButtonElement>(row, '.ed-pick');
+    setHidden(pick, k === 'text');
+    setDisabled(pick, ro);
+    let label = '';
+    let sub = '';
+    let say = '';
+    if (k === 'from') {
+      label = fromLabel(String(b.from));
+      sub = String(b.from);
+      const v = kitText(String(b.from));
+      say = v ?? (String(b.from).startsWith('item.') ? 'Comes from each item when a step repeats this scene for each feature or claim.' : b.fallback ? `Not in this kit, so it shows: ${b.fallback}` : 'Not in this kit, so the scene leaves it out.');
+      setClass(q(row, '.ed-slot-say'), 'is-missing', v === undefined);
+    } else if (k === 'claim') {
+      const c = b.claim === 'item.claim' ? undefined : claimOf(String(b.claim));
+      label = b.claim === 'item.claim' ? "Each item's claim" : c ? `Claim ${c.id}` : `Claim ${b.claim}`;
+      sub = c && c.status !== 'verified' ? `marked ${c.status}` : '';
+      say = b.claim === 'item.claim' ? 'Each item shows its own claim.' : c ? c.text : 'The kit has no claim with this id.';
+      setClass(q(row, '.ed-slot-say'), 'is-missing', b.claim !== 'item.claim' && !c);
+    } else if (k === 'role') {
+      const list = boundAssets(b);
+      label = roleLabel(String(b.role));
+      sub = b.role === 'item.take' ? 'per item' : `${list.length} ${list.length === 1 ? 'asset' : 'assets'}${b.many ? ', all of them' : ''}`;
+    } else if (k === 'none') {
+      label = asset ? 'Choose assets' : 'Choose what fills it';
+      sub = 'empty';
+      say = 'Nothing fills this, so the scene leaves it out.';
+      setClass(q(row, '.ed-slot-say'), 'is-missing', false);
+    }
+    setText(q(row, '.ed-pick-label'), label);
+    setText(q(row, '.ed-pick-sub'), sub);
+    setText(q(row, '.ed-slot-say'), say);
+    setHidden(q(row, '.ed-slot-say'), !say || k === 'role' || k === 'text');
+    const text = q<HTMLInputElement>(row, '.ed-slot-text');
+    setHidden(text, k !== 'text');
+    if (k === 'text') setValue(text, String(b.text ?? ''));
+    setDisabled(text, ro);
+    setAttr(text, 'data-path', k === 'text' ? path : null);
+    const assets = k === 'role' ? boundAssets(b) : [];
+    const thumbs = q(row, '.ed-thumbs');
+    setHidden(thumbs, k !== 'role' || assets.length === 0);
+    patchList(thumbs, assets.slice(0, 12), {
+      key: (a) => a.id,
+      create: () => el('<div class="ed-thumb"><span class="ed-thumb-icon"></span><img alt="" decoding="async" loading="lazy"></div>'),
+      update: (n, a) => {
+        const img = q<HTMLImageElement>(n, 'img');
+        const ok = THUMB_KINDS.has(a.kind) && !a.missing && !!store.state.kitId;
+        setHtml(q(n, '.ed-thumb-icon'), icon(a.kind === 'logo' ? 'logo' : a.kind === 'take' || a.kind === 'video' ? 'take' : 'image', 16), a.kind);
+        if (ok) setAttr(img, 'src', thumbOf(a));
+        setHidden(img, !ok);
+        setTitle(n, `${a.id}${a.role ? `, ${a.role}` : ''}`);
+      },
+    });
+    let note = '';
+    if (k === 'role') {
+      const role = String(b.role);
+      const n = assets.length;
+      if (role === 'features.take') note = n ? `The takes of the kit's ${n} features, in the kit's order${n > 12 ? `; the first 12 shown` : ''}.` : 'The kit has no features with takes yet.';
+      else if (role === 'item.take') note = n ? `Each repeat shows its own item's take; the kit has ${n}.` : 'The kit has no features with takes yet.';
+      else note = n ? '' : `The kit has no asset with the role ${role}. Give one that role on the Kits page.`;
+    }
+    setText(q(row, '.ed-slot-note'), note);
+    setHidden(q(row, '.ed-slot-note'), !note);
+    const fb = q<HTMLInputElement>(row, '.ed-slot-fb');
+    setHidden(q(row, '.ed-slot-fbwrap'), k !== 'from');
+    if (k === 'from') setValue(fb, String(b.fallback ?? ''));
+    setDisabled(fb, ro);
+    setHidden(q(row, '.ed-slot-many'), k !== 'role' || b.role === 'item.take');
+    const many = slotMany.get(row);
+    many?.set(!!b?.many);
+    if (many) setDisabled(q<HTMLInputElement>(many.el, 'input'), ro);
+    const fbRole = q<HTMLSelectElement>(row, '.ed-slot-fbrole select');
+    setHidden(q(row, '.ed-slot-fbrole'), k !== 'role');
+    if (k === 'role') syncOptions(fbRole, [{ value: '', label: 'Nothing' }, ...roleChoices().filter((r) => r !== b.role).map((r) => ({ value: r, label: roleLabel(r) }))], String(b.fallback_role ?? ''));
+    setDisabled(fbRole, ro);
+    setHidden(q(row, '.ed-slot-info'), !(k === 'role' && (b.role === 'features.take' || b.role === 'item.take')));
   };
   refreshers.push(() => {
     const s = curScene();
     const names = s ? [...new Set([...(catalog.value.types[s.type]?.slots ?? []), ...Object.keys(s.slots ?? {})])] : [];
-    patchList(q(slotsWrap, '.ed-slotlist'), names, { key: (n) => n, create: slotCreate, update: slotUpdate });
-    setText(q(sceneIdText, '.ed-idrow-id'), sceneId);
-    setDisabled(q<HTMLButtonElement>(sceneIdText, '.ed-rename'), readOnly() || !s);
+    patchList(slotList, names, { key: (n) => n, create: slotCreate, update: slotUpdate });
+    setHidden(slotsEmpty, !s || names.length > 0);
   });
-  q(sceneIdText, '.ed-rename').addEventListener('click', async () => {
+  q(sHead, '.ed-rename').addEventListener('click', async () => {
     const old = sceneId;
     const next = await ctx.dialogs.prompt({ title: 'Rename scene', label: 'Scene id', value: old, pattern: REF, error: 'Letters, digits, dot, dash and underscore' });
     const t = draft();
@@ -753,8 +1158,19 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
 
   const scenesEl = q(root, '.ed-scenes');
   const sceneRow = (): HTMLElement => {
-    const row = el(`<div class="ed-scene"><i class="ed-act"></i><div class="ed-scene-main"><span class="ed-scene-id mono"></span><span class="ed-scene-type"></span></div><span class="ed-scene-ops"><button type="button" class="icon-btn ed-sc-up" aria-label="Move up" title="Move up">${icon('arrowUp', 16)}</button><button type="button" class="icon-btn ed-sc-down" aria-label="Move down" title="Move down">${icon('arrowDown', 16)}</button><button type="button" class="icon-btn ed-sc-dup" aria-label="Duplicate scene" title="Duplicate scene">${icon('duplicate', 16)}</button><button type="button" class="icon-btn ed-sc-del" aria-label="Delete scene" title="Delete scene">${icon('trash', 16)}</button></span></div>`);
+    const row = el(`<div class="ed-scene"><i class="ed-act"></i><span class="ed-scene-icon"></span><div class="ed-scene-main"><span class="ed-scene-id mono"></span><span class="ed-scene-type"></span></div><span class="ed-scene-dur tabular"></span><span class="ed-scene-ops"><button type="button" class="icon-btn ed-sc-more" aria-label="Scene actions" title="Move, duplicate or delete">${icon('more', 16)}</button></span><span hidden><button type="button" class="ed-sc-up"></button><button type="button" class="ed-sc-down"></button><button type="button" class="ed-sc-dup"></button><button type="button" class="ed-sc-del"></button></span></div>`);
     const id = (): string => row.dataset.key ?? '';
+    q(row, '.ed-sc-more').addEventListener('click', (e) => {
+      const keys = Object.keys(draft()?.scenes ?? {});
+      const i = keys.indexOf(id());
+      ctx.popup.below(e.currentTarget as HTMLElement, [
+        { label: 'Move up', enabled: i > 0, run: () => q<HTMLButtonElement>(row, '.ed-sc-up').click() },
+        { label: 'Move down', enabled: i >= 0 && i < keys.length - 1, run: () => q<HTMLButtonElement>(row, '.ed-sc-down').click() },
+        { label: 'Duplicate', run: () => q<HTMLButtonElement>(row, '.ed-sc-dup').click() },
+        '-',
+        { label: 'Delete', run: () => q<HTMLButtonElement>(row, '.ed-sc-del').click() },
+      ], 160);
+    });
     row.addEventListener('click', (e) => {
       if ((e.target as HTMLElement).closest('.ed-scene-ops')) return;
       sceneId = id();
@@ -806,25 +1222,86 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     return row;
   };
 
-  q(root, '.ed-addscene').addEventListener('click', (e) => {
-    const types = catalog.sceneTypes();
-    ctx.popup.below(e.currentTarget as HTMLElement, types.map((t) => ({
-      label: t,
-      hint: (catalog.value.types[t]?.slots ?? []).length ? `${catalog.value.types[t].slots.length} slots` : '',
-      run: () => {
-        const t0 = draft();
-        if (!t0) return;
-        let id = t;
-        let n = 2;
-        while (t0.scenes[id]) id = `${t}-${n++}`;
-        const sample = clone((catalog.value.types[t]?.sample ?? { type: t }) as Scene);
-        edit((tt) => void (tt.scenes[id] = sample));
-        sceneId = id;
-        tab = 'scene';
-        render();
+  const picker = q(root, '.ed-picker');
+  const pickerList = q(root, '.ed-picker-list');
+  const pickerSearch = q<HTMLInputElement>(root, '.ed-picker-search');
+  const addScene = (t: string): void => {
+    const t0 = draft();
+    if (!t0) return;
+    let id = t;
+    let n = 2;
+    while (t0.scenes[id]) id = `${t}-${n++}`;
+    const sample = clone((catalog.value.types[t]?.sample ?? { type: t }) as Scene);
+    edit((tt) => void (tt.scenes[id] = sample));
+    sceneId = id;
+    tab = 'scene';
+    closePicker();
+    render();
+  };
+  const pickerTypes = (): string[] => [...new Set([...catalog.sceneTypes(), ...Object.keys(sceneParams.types)])].sort((a, b) => typeLabel(a).localeCompare(typeLabel(b)));
+  const filterPicker = (): void => {
+    const needle = pickerSearch.value.trim().toLowerCase();
+    let shown = 0;
+    for (const n of Array.from(pickerList.children) as HTMLElement[]) {
+      const hit = !needle || (n.dataset.search ?? '').includes(needle);
+      setHidden(n, !hit);
+      if (hit) shown += 1;
+    }
+    setHidden(q(root, '.ed-picker-none'), shown > 0);
+  };
+  const fillPicker = (): void => {
+    patchList(pickerList, pickerTypes(), {
+      key: (t) => t,
+      create: () => {
+        const b = el<HTMLButtonElement>('<button type="button" class="ed-ptype"><span class="ed-ptype-icon"></span><span class="ed-ptype-main"><span class="ed-ptype-label"></span><span class="ed-ptype-desc"></span></span><span class="ed-ptype-meta"></span></button>');
+        b.addEventListener('click', () => addScene(b.dataset.key ?? ''));
+        return b;
       },
-    })), 240);
+      update: (n, t) => {
+        setHtml(q(n, '.ed-ptype-icon'), icon(iconForType(t), 18), t);
+        setText(q(n, '.ed-ptype-label'), typeLabel(t));
+        setText(q(n, '.ed-ptype-desc'), typeBlurb(t));
+        const used = catalog.value.types[t]?.used_by?.length ?? 0;
+        const groups = sceneParams.types[t]?.groups?.reduce((a, g) => a + (g.params?.length ?? 0), 0) ?? 0;
+        setText(q(n, '.ed-ptype-meta'), groups ? `${groups} settings` : used ? `in ${used} ${used === 1 ? 'template' : 'templates'}` : '');
+        n.dataset.search = `${t} ${typeLabel(t)} ${typeBlurb(t)}`.toLowerCase();
+      },
+    });
+    filterPicker();
+  };
+  const openPicker = (): void => {
+    if (readOnly()) return;
+    fillPicker();
+    setHidden(picker, false);
+    pickerSearch.value = '';
+    filterPicker();
+    pickerList.scrollTop = 0;
+    pickerSearch.focus({ preventScroll: true });
+  };
+  function closePicker(): void {
+    setHidden(picker, true);
+  }
+  pickerSearch.addEventListener('input', filterPicker);
+  pickerSearch.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closePicker();
+    if (e.key === 'Enter') {
+      const first = (Array.from(pickerList.children) as HTMLElement[]).find((n) => !n.hidden);
+      if (first) addScene(first.dataset.key ?? '');
+    }
   });
+  picker.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closePicker();
+  });
+  q(root, '.ed-picker-close').addEventListener('click', closePicker);
+  const onDocDown = (e: PointerEvent): void => {
+    if (picker.hidden) return;
+    const t = e.target as HTMLElement;
+    if (picker.contains(t) || t.closest('.ed-addscene, .ed-addscene2')) return;
+    closePicker();
+  };
+  document.addEventListener('pointerdown', onDocDown);
+  q(root, '.ed-addscene').addEventListener('click', () => (picker.hidden ? openPicker() : closePicker()));
+  q(root, '.ed-addscene2').addEventListener('click', openPicker);
 
   q(root, '.ed-addstep').addEventListener('click', () => {
     const t = draft();
@@ -860,6 +1337,12 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
       return p !== '' && (path === p || path.startsWith(`${p}/`) || p.startsWith(`${path}/`));
     });
     candidates.sort((a, b) => (b.getAttribute('data-path') ?? '').length - (a.getAttribute('data-path') ?? '').length);
+    const target = candidates.find((n) => !n.closest('[hidden]'));
+    if (target && target.offsetParent === null) {
+      for (let f = target.closest<HTMLElement>('.ed-fold.is-folded, .pc-group.is-folded'); f; f = f.parentElement?.closest<HTMLElement>('.ed-fold.is-folded, .pc-group.is-folded') ?? null) {
+        f.querySelector<HTMLButtonElement>('.ed-fold-toggle, .pc-gtoggle')?.click();
+      }
+    }
     const hit = candidates.find((n) => n.offsetParent !== null);
     if (hit) {
       hit.scrollIntoView({ block: 'nearest' });
@@ -1083,13 +1566,15 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
       if (seq !== tl.seq) return;
       tl = { dry: tl.dry, error: e instanceof Error ? e.message.split('\n')[0] : String(e), sig, seq };
     }
-    drawTimeline();
+    render();
   };
 
   let pvTimer = 0;
   const schedulePreview = (): void => {
     window.clearTimeout(pvTimer);
-    pvTimer = window.setTimeout(() => void runPreview(), 800);
+    const wait = fastPreview ? 280 : 800;
+    fastPreview = false;
+    pvTimer = window.setTimeout(() => void runPreview(), wait);
   };
   const runPreview = async (): Promise<void> => {
     const st = store.state;
@@ -1172,26 +1657,45 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     patchList(problemsEl, errs, {
       key: (e) => e,
       create: (e) => {
-        const b = el<HTMLButtonElement>('<button type="button" class="ed-problem"></button>');
+        const b = el<HTMLButtonElement>(`<button type="button" class="ed-problem"><span class="ed-problem-where"></span><span class="ed-problem-what"></span><span class="ed-problem-go">${icon('chevronRight', 12)}</span></button>`);
         b.addEventListener('click', () => focusPath(e));
         return b;
       },
       update: (n, e) => {
-        setText(n, e);
-        setTitle(n, e);
+        const cut = e.indexOf(': ');
+        const where = cut > 0 && !e.slice(0, cut).includes(' ') ? e.slice(0, cut) : '';
+        setText(q(n, '.ed-problem-where'), where ? placeOf(where) : 'Template');
+        setText(q(n, '.ed-problem-what'), where ? e.slice(cut + 2) : e);
+        setTitle(n, `${e}\nClick to go to this field`);
       },
     });
+    setHidden(q(root, '.ed-problems-empty'), errs.length > 0);
+    const fps = tl.dry?.fps ?? 30;
+    const durs = new Map<string, number>();
+    for (const ln of mapLanes(cut, d.scenes, tl.dry?.shots ?? [])) {
+      const f = ln.spans.reduce((a, s) => a + s.frames, 0);
+      if (f > 0) durs.set(ln.step.scene, (durs.get(ln.step.scene) ?? 0) + f);
+    }
     patchList(scenesEl, Object.entries(d.scenes), {
       key: ([id]) => id,
       create: sceneRow,
       update: (n, [id, s]) => {
         setText(q(n, '.ed-scene-id'), id);
-        setText(q(n, '.ed-scene-type'), `${s.type}${s.act ? `, ${s.act}` : ''}`);
+        setText(q(n, '.ed-scene-type'), `${typeLabel(s.type)}${s.act ? `, ${s.act}` : ''}`);
+        setTitle(q(n, '.ed-scene-type'), s.label ?? s.type);
+        setHtml(q(n, '.ed-scene-icon'), icon(iconForType(s.type), 16), s.type);
+        const f = durs.get(id);
+        setText(q(n, '.ed-scene-dur'), f ? `${(f / fps).toFixed(1)} s` : tl.dry ? 'unused' : '');
+        setTitle(q(n, '.ed-scene-dur'), f ? `${f} frames in cut ${cut?.id ?? ''}` : tl.dry ? `Cut ${cut?.id ?? ''} does not play this scene` : '');
+        setClass(n, 'is-unused', !!tl.dry && !f);
         q(n, '.ed-act').dataset.act = String(actHue(s.act ?? ''));
         setClass(n, 'is-selected', tab === 'scene' && id === sceneId);
         for (const b of qa<HTMLButtonElement>(n, '.ed-scene-ops button')) setDisabled(b, ro);
       },
     });
+    setHidden(q(root, '.ed-scenes-empty'), Object.keys(d.scenes).length > 0);
+    setDisabled(q<HTMLButtonElement>(root, '.ed-addscene2'), ro);
+    setText(q(root, '.ed-tabhint'), TAB_HINTS[tab]);
     syncOptions(cutSel, d.cuts.map((c) => ({ value: c.id, label: `${c.id}, ${c.seconds}s` })), st.selection.cut ?? '');
     aspectSeg.set(st.selection.aspect);
     aspectSeg.enable(d.aspects);
@@ -1264,7 +1768,51 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
   q(root, '.ed-revert').addEventListener('click', () => store.revertDraft());
   q(root, '.ed-validate').addEventListener('click', async () => {
     const errs = await store.validateDraft();
-    ctx.toast(errs.length ? `${errs.length} ${errs.length === 1 ? 'problem' : 'problems'} found` : 'The template is valid', errs.length ? 'error' : 'ok');
+    ctx.toast(errs.length ? `${errs.length} ${errs.length === 1 ? 'problem' : 'problems'} found; showing the first` : 'The template is valid', errs.length ? 'error' : 'ok');
+    if (errs.length) focusPath(errs[0]);
+  });
+
+  const SPLIT_KEY = 'formpromo.editor.inspector';
+  const split = q(root, '.ed-split');
+  const clampRight = (w: number): number => Math.round(Math.max(320, Math.min(w, Math.max(320, root.clientWidth - 240 - 520))));
+  const applyRight = (w: number | null): void => {
+    if (w === null) root.style.removeProperty('--ed-right');
+    else setStyleVar(root, '--ed-right', `${clampRight(w)}px`);
+  };
+  try {
+    const saved = Number(localStorage.getItem(SPLIT_KEY));
+    if (saved > 0) applyRight(saved);
+  } catch {
+    applyRight(null);
+  }
+  split.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    split.setPointerCapture(e.pointerId);
+    const right = root.getBoundingClientRect().right;
+    setClass(root, 'is-resizing', true);
+    const move = (m: PointerEvent): void => applyRight(right - m.clientX);
+    const up = (): void => {
+      split.removeEventListener('pointermove', move);
+      split.removeEventListener('pointerup', up);
+      split.removeEventListener('pointercancel', up);
+      setClass(root, 'is-resizing', false);
+      try {
+        localStorage.setItem(SPLIT_KEY, String(q(root, '.ed-right').getBoundingClientRect().width | 0));
+      } catch {
+        return;
+      }
+    };
+    split.addEventListener('pointermove', move);
+    split.addEventListener('pointerup', up);
+    split.addEventListener('pointercancel', up);
+  });
+  split.addEventListener('dblclick', () => {
+    applyRight(null);
+    try {
+      localStorage.removeItem(SPLIT_KEY);
+    } catch {
+      return;
+    }
   });
   const fileInput = q<HTMLInputElement>(root, '.ed-file');
   q(root, '.ed-import').addEventListener('click', () => fileInput.click());
@@ -1298,6 +1846,7 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
   const offs = (['draft', 'template', 'selection', 'kit'] as const).map((ev) => store.events.on(ev, onChange));
   offs.push(catalog.events.on('change', render));
   void catalog.load();
+  void loadSceneParams();
   render();
 
   return {
@@ -1305,15 +1854,18 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
       active = true;
       tl.sig = '';
       previewSig = '';
+      if (sceneParamsState === 'missing') void loadSceneParams();
       render();
       measure();
       schedulePreview();
     },
     hidden() {
       active = false;
+      closePicker();
       if (player.playing()) player.pause();
     },
     dispose() {
+      document.removeEventListener('pointerdown', onDocDown);
       offs.forEach((off) => off());
       offFrame();
       roPlayer.disconnect();

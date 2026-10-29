@@ -1,0 +1,45 @@
+.pc, .pc-gbody, .pc-row, .pc-colour { grid-template-columns: minmax(0, 1fr); }
+.pc { display: grid; gap: var(--space-2); }
+.pc-group { border: 1px solid var(--border-soft); border-radius: var(--radius-md); background: var(--bg-node); }
+.pc-ghead { display: flex; align-items: center; gap: var(--space-2); height: 36px; padding: 0 var(--space-2) 0 var(--space-1); }
+.pc-gtoggle { display: flex; flex: 1; align-items: center; gap: var(--space-1); min-width: 0; height: 28px; padding: 0 var(--space-1); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-primary); font-size: var(--fs-12); font-weight: 600; text-align: left; }
+.pc-gtoggle:hover { background: var(--bg-hover); }
+.pc-chev { display: grid; flex: none; color: var(--text-muted); transition: transform var(--transition-fast); }
+.pc-group.is-folded .pc-chev { transform: rotate(-90deg); }
+.pc-gtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-gcount { flex: none; margin-left: var(--space-1); color: var(--accent-color); font-size: var(--fs-10); font-weight: 500; }
+.pc-greset { flex: none; }
+.pc-greset.is-off, .pc-reset.is-off { visibility: hidden; }
+.pc-ghelp { padding: 0 var(--space-3) var(--space-2); color: var(--text-muted); font-size: var(--fs-11); line-height: 1.4; }
+.pc-gbody { display: grid; gap: var(--space-1); padding: 0 var(--space-2) var(--space-2); }
+.pc-group.is-folded .pc-ghelp, .pc-group.is-folded .pc-gbody { display: none; }
+.pc-row { display: grid; gap: var(--space-1); padding: var(--space-1) var(--space-2) var(--space-2); border-radius: var(--radius-sm); }
+.pc-row:hover { background: var(--bg-hover); }
+.pc-head { display: flex; align-items: center; gap: var(--space-1); min-height: 24px; }
+.pc-mark { flex: none; width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+.pc-row.is-changed .pc-mark { background: var(--accent-color); }
+.pc-label { overflow: hidden; color: var(--text-secondary); font-size: var(--fs-12); text-overflow: ellipsis; white-space: nowrap; }
+.pc-row.is-changed .pc-label { color: var(--text-primary); }
+.pc-note { flex: none; overflow: hidden; color: var(--gold); font-size: var(--fs-10); white-space: nowrap; }
+.pc-inline { display: flex; flex: 1; justify-content: flex-end; }
+.pc-reset { width: var(--ctl-sm); height: var(--ctl-sm); }
+.pc-help { color: var(--text-muted); font-size: var(--fs-11); line-height: 1.4; }
+.pc-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--seg-min, 64px), 1fr)); width: 100%; }
+.pc-seg > button { min-width: 0; overflow: hidden; }
+.pc-seg > button.is-active { box-shadow: inset 0 0 0 1px var(--accent-line); color: var(--text-primary); }
+.pc-select { width: 100%; }
+.pc-num { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1); }
+.pc-num .slider { grid-template-columns: minmax(0, 1fr) 60px; }
+.pc-num .range::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--accent-color) var(--fill, 0%), var(--bg-elevated) var(--fill, 0%)); }
+.pc-num .range:disabled::-webkit-slider-thumb { background: var(--text-disabled); }
+.pc-unit { min-width: 18px; color: var(--text-muted); font-size: var(--fs-11); }
+.pc-colour { display: grid; gap: var(--space-2); }
+.pc-swatches { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.pc-sw { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--ctl-sm); padding: 0 var(--space-2) 0 var(--space-1); border: 1px solid var(--border-color); border-radius: var(--radius-pill); background: var(--bg-secondary); color: var(--text-secondary); font-size: var(--fs-11); }
+.pc-sw i { width: 14px; height: 14px; flex: none; border-radius: 50%; background: var(--swatch, transparent); box-shadow: inset 0 0 0 1px var(--border-light); }
+.pc-sw:hover:not(:disabled) { color: var(--text-primary); border-color: var(--border-light); }
+.pc-sw.is-active { border-color: var(--accent-color); background: var(--accent-tint); color: var(--text-primary); }
+.pc-sw:disabled { cursor: default; opacity: 0.6; }
+.pc-custom { grid-template-columns: var(--ctl-md) minmax(0, 120px); }
+.pc-custom.is-active .colour-swatch { box-shadow: 0 0 0 2px var(--accent-color); }
+.pc-text { width: 100%; }
