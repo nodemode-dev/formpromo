@@ -315,6 +315,10 @@ const descriptor: PanelDescriptor = {
     });
     licIn.addEventListener('change', () => ctx.prefs.set({ licence: licIn.value.trim() }));
     roleIn.addEventListener('change', () => ctx.prefs.set({ role: roleIn.value.trim() }));
+    ctx.prefs.events.on('change', (p) => {
+      setValue(licIn, p.licence);
+      setValue(roleIn, p.role);
+    });
     roleIn.addEventListener('input', () => {
       roleIn.classList.remove('is-invalid');
       setHint('');

@@ -311,7 +311,7 @@ export interface BootInfo {
   app: string;
   version: string;
   window: boolean;
-  roots: { workspace: string; kits: string; templates_user: string; film: string };
+  roots: { workspace: string; kits: string; templates_user: string; film: string; data?: string; data_source?: string; agent?: string };
   tools: { ffmpeg: boolean; chromium: boolean; terminal: boolean };
   kits: KitRow[];
   templates: TemplateRow[];

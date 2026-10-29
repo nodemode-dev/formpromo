@@ -105,8 +105,9 @@ async function start(): Promise<void> {
   if (boot) {
     store.hydrate(boot);
     const want = prefs.value;
-    if (want.kitId && boot.kits.some((k) => k.id === want.kitId)) await store.selectKit(want.kitId);
-    if (want.templateId && boot.templates.some((t) => t.id === want.templateId)) await store.selectTemplate(want.templateId);
+    if (want.reopenLast && want.kitId && boot.kits.some((k) => k.id === want.kitId)) await store.selectKit(want.kitId);
+    if (want.reopenLast && want.templateId && boot.templates.some((t) => t.id === want.templateId)) await store.selectTemplate(want.templateId);
+    prefs.events.on('change', (p) => document.documentElement.classList.toggle('reduce-motion', p.reduceMotion));
     void Promise.all([store.refreshOutputs(), store.refreshJobs(), store.refreshAgents(), catalog.load()]);
     store.start();
   } else {

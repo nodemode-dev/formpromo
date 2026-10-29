@@ -17,6 +17,8 @@ a:hover { color: var(--accent-hover); }
 .icon-spin { animation: fp-spin 0.9s linear infinite; transform-origin: 50% 50%; }
 @keyframes fp-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .icon-spin { animation-duration: 3s; } }
+:root.reduce-motion *, :root.reduce-motion *::before, :root.reduce-motion *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+:root.reduce-motion .icon-spin { animation-duration: 3s; }
 
 .tabular { font-variant-numeric: tabular-nums; }
 .mono { font-family: var(--font-mono); }

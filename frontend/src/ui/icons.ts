@@ -84,6 +84,12 @@ const P: Record<string, string> = {
   history: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
   chevronLeft: '<path d="M14.500 6l-6 6 6 6"/>',
   newFile: '<path d="M13.500 3.500H7a1.500 1.500 0 0 0-1.500 1.500v14A1.500 1.500 0 0 0 7 20.500h10a1.500 1.500 0 0 0 1.500-1.500V8.500z"/><path d="M13.500 3.500v5h5M12 11.500v6M9 14.500h6"/>',
+  pfGeneral: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/><path d="M4 12h3M11 12h9"/><circle cx="9" cy="12" r="2"/>',
+  pfInterface: '<rect x="3.500" y="4.500" width="17" height="15" rx="2"/><path d="M3.500 9h17"/><circle cx="6.500" cy="6.800" r=".600" fill="currentColor"/><path d="M8 13.500h5M8 16h8"/>',
+  pfWorkspace: '<rect x="3.500" y="4.500" width="17" height="15" rx="2"/><path d="M9 4.500v15M9 14h11.500"/>',
+  pfOutputs: '<path d="M12 3.500v11"/><path d="M8 10.500l4 4 4-4"/><path d="M4.500 15.500v3a1.500 1.500 0 0 0 1.500 1.500h12a1.500 1.500 0 0 0 1.500-1.500v-3"/>',
+  pfPlugins: '<path d="M9 3.500v5M15 3.500v5"/><path d="M6.500 8.500h11v3a5.500 5.500 0 0 1-11 0z"/><path d="M12 17v3.500"/>',
+  pfFold: '<path d="M11.500 7l-5 5 5 5M18 7l-5 5 5 5"/>',
   home: '<path d="M4 11l8-6.500 8 6.500"/><path d="M6.500 9.500V19.500h11V9.500"/><path d="M10 19.500v-5h4v5"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.200M12 19.300v2.200M2.500 12h2.200M19.300 12h2.200M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M5.300 18.700l1.600-1.600M17.100 6.900l1.600-1.600"/>',
 };

@@ -56,6 +56,67 @@ export function trapTab(box: HTMLElement, e: KeyboardEvent): void {
   }
 }
 
+export class Dialog {
+  readonly scrim: HTMLElement;
+  readonly box: HTMLElement;
+  readonly head: HTMLElement;
+  readonly body: HTMLElement;
+  readonly foot: HTMLElement;
+  private lastFocus: HTMLElement | null = null;
+  onClose: (() => void) | null = null;
+
+  constructor(title: string, width = 440) {
+    this.scrim = el(`<div class="scrim" hidden><div class="dialog" role="dialog" aria-modal="true" tabindex="-1"><div class="dialog-head"><span class="dialog-title"></span><button class="icon-btn" type="button" data-close aria-label="Close" title="Close">${icon('close', 16)}</button></div><div class="dialog-body"></div><div class="dialog-foot"></div></div></div>`);
+    this.box = q(this.scrim, '.dialog');
+    this.head = q(this.scrim, '.dialog-head');
+    this.body = q(this.scrim, '.dialog-body');
+    this.foot = q(this.scrim, '.dialog-foot');
+    this.box.style.setProperty('--dialog-w', `${width}px`);
+    setText(q(this.scrim, '.dialog-title'), title);
+    q(this.scrim, '[data-close]').addEventListener('click', () => this.close());
+    this.scrim.addEventListener('pointerdown', (e) => {
+      if (e.target === this.scrim) this.close();
+    });
+    this.scrim.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        this.close();
+      } else if (e.key === 'Tab') trapTab(this.box, e);
+    });
+    document.getElementById('overlay-root')?.appendChild(this.scrim);
+  }
+
+  get isOpen(): boolean {
+    return !this.scrim.hidden;
+  }
+
+  open(focus?: HTMLElement | null): void {
+    if (this.isOpen) return;
+    this.lastFocus = document.activeElement as HTMLElement | null;
+    this.scrim.hidden = false;
+    openCount += 1;
+    (focus ?? this.box).focus({ preventScroll: true });
+  }
+
+  close(): void {
+    if (!this.isOpen) return;
+    this.scrim.hidden = true;
+    openCount = Math.max(0, openCount - 1);
+    this.onClose?.();
+    if (this.scrim.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+    this.lastFocus?.focus?.({ preventScroll: true });
+  }
+
+  button(label: string, kind: '' | 'primary' | 'danger', run: () => void): HTMLButtonElement {
+    const b = el<HTMLButtonElement>(`<button type="button" class="btn${kind ? ` btn-${kind}` : ''}"></button>`);
+    b.textContent = label;
+    b.addEventListener('click', run);
+    this.foot.appendChild(b);
+    return b;
+  }
+}
+
 export class Dialogs {
   private readonly scrim: HTMLElement;
   private readonly box: HTMLElement;

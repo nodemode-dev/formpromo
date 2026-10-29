@@ -11,7 +11,7 @@ import { HomeScreen } from './home';
 import { MenuBar, type MenuDef } from './menu';
 import { NativeMenus, isTauriMac, menusInWindow, setMenusInWindow, wantsNativeMenus } from './native-menu';
 import type { PanelDescriptor, PanelCtx, PanelHandle, PanelId } from './panel';
-import { openSettings } from './settings';
+import { Preferences, type Section } from './preferences';
 import { StatusBar } from './status';
 import { inTauri } from './tauri';
 import { THEMES, readChoice, setTheme } from './themes';
@@ -42,6 +42,7 @@ export class Shell {
   private readonly ttTerminal: HTMLButtonElement;
   private readonly status: StatusBar;
   private home: HomeScreen | null = null;
+  private prefsDialog: Preferences | null = null;
   private readonly commands = new Commands();
   private lastField: HTMLElement | null = null;
   private templatePicker: { open(): void } | null = null;
@@ -93,6 +94,11 @@ export class Shell {
     this.home?.show(page);
   }
 
+  openPreferences(section?: Section): void {
+    this.prefsDialog ??= new Preferences(this.ctx);
+    this.prefsDialog.open(section);
+  }
+
   private mountHome(): void {
     const picker = filePicker((files) => void this.importTemplates(files), { multiple: false, accept: '.fptemplate' });
     document.body.appendChild(picker.input);
@@ -103,7 +109,7 @@ export class Shell {
       newKit: () => this.newKit(),
       importTemplate: () => picker.open(),
       help: () => void this.help(),
-      settings: () => void openSettings(this.ctx),
+      settings: () => this.openPreferences(),
     });
     q(document, '#rail .rail-logo').addEventListener('click', () => this.home?.show('start'));
   }
@@ -202,7 +208,7 @@ export class Shell {
   private bindTitle(): void {
     q(document, '.cv-tt-btn[data-tt="theme"]').addEventListener('click', () => setTheme(THEMES[readChoice().theme]?.light ? 'studio' : 'light'));
     this.ttTerminal.addEventListener('click', () => this.setDock(!this.dockOpen));
-    q(document, '.cv-tt-btn[data-tt="settings"]').addEventListener('click', () => void openSettings(this.ctx));
+    q(document, '.cv-tt-btn[data-tt="settings"]').addEventListener('click', () => this.openPreferences());
     const term = `Terminal (${isMac ? 'Cmd' : 'Ctrl'}+J)`;
     setTitle(this.ttTerminal, term);
   }
@@ -318,7 +324,7 @@ export class Shell {
           this.ctx.toast(on ? 'The menus stay in the window from the next start.' : 'The menus go to the menu bar from the next start.', 'info');
         },
       },
-      { id: 'settings', label: 'Settings...', keys: ['Mod+,'], run: () => void openSettings(this.ctx) },
+      { id: 'settings', label: 'Preferences...', keys: ['Mod+,'], run: () => this.openPreferences() },
       { id: 'help', label: 'formpromo Help', keys: ['F1'], inFields: true, run: () => void this.help() },
       { id: 'about', label: 'About formpromo', run: () => void this.ctx.dialogs.notice(`formpromo v${VERSION}`, 'Promo films from your own media, style and sourced claims. Copyright (C) 2026 NodeAgentc, Inc. Free software under the GNU General Public License, version 3.') },
     );

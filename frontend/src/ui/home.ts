@@ -60,7 +60,7 @@ export class HomeScreen {
       <div class="cv-home-nav-sep"></div>
       <div class="cv-home-nav-title">Create</div>
       ${cmdItem('new-kit', 'newFile', 'New kit')}${cmdItem('from-template', 'templates', 'New from a template')}${cmdItem('import-template', 'import', 'Import a template')}${cmdItem('add-media', 'image', 'Add media to the kit')}${cmdItem('agent', 'agents', 'Build with an agent')}
-      <div class="cv-home-nav-foot"><button class="cv-home-nav-item cv-home-back" type="button" data-back hidden>${icon('chevronLeft', 16)}<span>Back to the kit</span></button>${cmdItem('settings', 'settings', 'Settings')}${cmdItem('help', 'infoCircle', 'Help')}</div>
+      <div class="cv-home-nav-foot"><button class="cv-home-nav-item cv-home-back" type="button" data-back hidden>${icon('chevronLeft', 16)}<span>Back to the kit</span></button>${cmdItem('settings', 'settings', 'Preferences')}${cmdItem('help', 'infoCircle', 'Help')}</div>
     </nav>
     <div class="cv-home-main">
       <div class="cv-home-narrow">${nav}</div>
