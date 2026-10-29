@@ -27,35 +27,19 @@ body.theme-light .cv-tt-moon { display: grid !important; }
 .rail-logo:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 1px; }
 .rail-logo img { display: block; width: 28px; height: 28px; }
 .rail-group { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
-.rail-btn { position: relative; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text-muted); transition: background var(--transition-fast), color var(--transition-fast); }
-.rail-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
-.rail-btn::before { content: ''; position: absolute; left: -6px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--accent-color); opacity: 0; }
-html[data-page="kits"] .rail-btn[data-page="kits"],
-html[data-page="style"] .rail-btn[data-page="style"],
-html[data-page="info"] .rail-btn[data-page="info"],
-html[data-page="templates"] .rail-btn[data-page="templates"],
-html[data-page="editor"] .rail-btn[data-page="editor"],
-html[data-page="preview"] .rail-btn[data-page="preview"],
-html[data-page="outputs"] .rail-btn[data-page="outputs"],
-html[data-page="agents"] .rail-btn[data-page="agents"],
-.rail-btn.is-active { background: var(--bg-tertiary); color: var(--text-primary); }
-html[data-page="kits"] .rail-btn[data-page="kits"]::before,
-html[data-page="style"] .rail-btn[data-page="style"]::before,
-html[data-page="info"] .rail-btn[data-page="info"]::before,
-html[data-page="templates"] .rail-btn[data-page="templates"]::before,
-html[data-page="editor"] .rail-btn[data-page="editor"]::before,
-html[data-page="preview"] .rail-btn[data-page="preview"]::before,
-html[data-page="outputs"] .rail-btn[data-page="outputs"]::before,
-html[data-page="agents"] .rail-btn[data-page="agents"]::before { opacity: 1; }
-html[data-page="kits"] .rail-btn[data-page="kits"] .icon,
-html[data-page="style"] .rail-btn[data-page="style"] .icon,
-html[data-page="info"] .rail-btn[data-page="info"] .icon,
-html[data-page="templates"] .rail-btn[data-page="templates"] .icon,
-html[data-page="editor"] .rail-btn[data-page="editor"] .icon,
-html[data-page="preview"] .rail-btn[data-page="preview"] .icon,
-html[data-page="outputs"] .rail-btn[data-page="outputs"] .icon,
-html[data-page="agents"] .rail-btn[data-page="agents"] .icon,
-.rail-btn.is-active .icon { color: var(--accent-color); }
+html[data-page="kits"] :is(#page-kits, .rail-btn[data-page="kits"]),
+html[data-page="style"] :is(#page-style, .rail-btn[data-page="style"]),
+html[data-page="info"] :is(#page-info, .rail-btn[data-page="info"]),
+html[data-page="templates"] :is(#page-templates, .rail-btn[data-page="templates"]),
+html[data-page="editor"] :is(#page-editor, .rail-btn[data-page="editor"]),
+html[data-page="preview"] :is(#page-preview, .rail-btn[data-page="preview"]),
+html[data-page="outputs"] :is(#page-outputs, .rail-btn[data-page="outputs"]),
+html[data-page="agents"] :is(#page-agents, .rail-btn[data-page="agents"]),
+.rail-btn[aria-current="page"] { --cur-display: flex; --cur-mark: 1; --cur-bg: var(--bg-tertiary); --cur-fg: var(--text-primary); --cur-icon: var(--accent-color); }
+.rail-btn { position: relative; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--radius-md); background: var(--cur-bg, transparent); color: var(--cur-fg, var(--text-muted)); transition: background var(--transition-fast), color var(--transition-fast); }
+.rail-btn:hover { background: var(--cur-bg, var(--bg-hover)); color: var(--text-primary); }
+.rail-btn::before { content: ''; position: absolute; left: -6px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--accent-color); opacity: var(--cur-mark, 0); }
+.rail-btn .icon { color: var(--cur-icon, currentColor); }
 .rail-badge { position: absolute; top: 3px; right: 3px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: var(--radius-pill); background: var(--bg-elevated); color: var(--text-primary); font-size: 9px; font-weight: 600; line-height: 14px; text-align: center; font-variant-numeric: tabular-nums; }
 .rail-badge[hidden] { display: none; }
 .rail-badge[data-tone="ok"] { background: var(--ok); color: var(--text-on-accent); }
@@ -88,15 +72,7 @@ html[data-page="outputs"] #tpl-chip { visibility: visible; }
 .pill[data-tone="ok"] { color: var(--ok); }
 
 #pages { grid-area: pages; position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--bg-secondary); }
-.page { display: none; height: 100%; min-width: 0; flex-direction: column; overflow: hidden; }
-html[data-page="kits"] #page-kits,
-html[data-page="style"] #page-style,
-html[data-page="info"] #page-info,
-html[data-page="templates"] #page-templates,
-html[data-page="editor"] #page-editor,
-html[data-page="preview"] #page-preview,
-html[data-page="outputs"] #page-outputs,
-html[data-page="agents"] #page-agents { display: flex; }
+.page { display: var(--cur-display, none); height: 100%; min-width: 0; flex-direction: column; overflow: hidden; }
 .page-head { display: flex; flex-direction: column; justify-content: center; gap: 2px; flex: none; height: 64px; padding: 0 var(--space-6); border-bottom: 1px solid var(--border-soft); }
 .page-title { font-size: var(--fs-18); font-weight: 600; line-height: 24px; letter-spacing: -0.01em; }
 .page-lead { color: var(--text-muted); font-size: var(--fs-12); line-height: 16px; }
@@ -149,9 +125,3 @@ html[data-page="agents"] #page-agents { display: flex; }
 .ns-title { font-size: var(--fs-18); font-weight: 600; }
 .ns-text { color: var(--text-secondary); font-size: var(--fs-13); line-height: 1.55; }
 .ns-text code { padding: 1px var(--space-1); border-radius: var(--radius-xs); background: var(--bg-tertiary); font-family: var(--font-mono); font-size: var(--fs-12); }
-
-@media (max-width: 900px) {
-  :root { --kit-switch-w: 168px; }
-  #tpl-chip .tpl-name { width: 112px; }
-  #tpl-chip .select { width: 88px; }
-}
