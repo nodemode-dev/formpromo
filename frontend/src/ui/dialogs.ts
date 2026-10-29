@@ -1,4 +1,4 @@
-import { el, escapeHtml, q, setText } from './dom';
+import { el, escapeHtml, q, qa, setText } from './dom';
 import { icon } from './icons';
 
 export interface DialogButton {
@@ -41,6 +41,21 @@ export function holdOverlay(): () => void {
   };
 }
 
+export function trapTab(box: HTMLElement, e: KeyboardEvent): void {
+  const list = qa<HTMLElement>(box, 'button:not(:disabled), [tabindex="0"], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href]').filter((n) => n.offsetParent !== null);
+  if (!list.length) return;
+  const first = list[0];
+  const last = list[list.length - 1];
+  const at = document.activeElement;
+  if (!box.contains(at) || (e.shiftKey && (at === first || at === box))) {
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+  } else if (!e.shiftKey && at === last) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
 export class Dialogs {
   private readonly scrim: HTMLElement;
   private readonly box: HTMLElement;
@@ -71,6 +86,8 @@ export class Dialogs {
           e.preventDefault();
           primary.click();
         }
+      } else if (e.key === 'Tab') {
+        trapTab(this.box, e);
       }
     });
     document.getElementById('overlay-root')?.appendChild(this.scrim);

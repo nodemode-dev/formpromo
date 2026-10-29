@@ -1,4 +1,5 @@
 import type { Store } from '../engine/store';
+import { holdOverlay, trapTab } from './dialogs';
 import { el, q, setHidden, setText } from './dom';
 import { icon } from './icons';
 
@@ -18,6 +19,7 @@ export function mountConsent(store: Store): void {
   const alwaysBtn = q<HTMLButtonElement>(scrim, '[data-act=always]');
   let currentId: number | null = null;
   let returnFocus: HTMLElement | null = null;
+  let release: (() => void) | null = null;
 
   const render = (): void => {
     const asks = store.state.asks;
@@ -26,6 +28,8 @@ export function mountConsent(store: Store): void {
       currentId = null;
       if (!scrim.hidden) {
         setHidden(scrim, true);
+        release?.();
+        release = null;
         returnFocus?.focus?.({ preventScroll: true });
         returnFocus = null;
       }
@@ -42,6 +46,7 @@ export function mountConsent(store: Store): void {
     setHidden(alwaysBtn, !!ask.always_asks);
     if (scrim.hidden) {
       returnFocus = document.activeElement as HTMLElement | null;
+      release = holdOverlay();
       setHidden(scrim, false);
       q<HTMLButtonElement>(scrim, '[data-act=decline]').focus({ preventScroll: true });
     }
@@ -54,6 +59,7 @@ export function mountConsent(store: Store): void {
   });
   scrim.addEventListener('keydown', (e) => {
     e.stopPropagation();
+    if (e.key === 'Tab') trapTab(q(scrim, '.dialog'), e);
   });
   store.events.on('asks', render);
   render();
