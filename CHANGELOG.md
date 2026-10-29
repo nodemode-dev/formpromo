@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.6.0 · 2026-10-29
+
+- The desktop app can update itself from the formpromo-updates feed, offering a new version in a dialog once release signing is set up
+- `./formpromo help` lists every command, and new ones match the other Form apps: `boot`, `backend`, `frontend`, `build-window`, `freeze`, `lint-text`, `counts` and `clean`
+- Checks also run the text rules, every shell script, the Python compile, the agent skills against the engine, and the README's new Code size table
+- A wiki (Getting Started, Architecture, Desktop, Agents, Releasing), the branching rules, and the FormVFX panel's contract in `docs/PLUGINS.md`
+
 ## v2.5.0 · 2026-10-29
 
 - Preferences like the other Form apps (Ctrl or Cmd comma, the gear, or Edit > Preferences): a side rail of sections, each a card you can fold, following the section in view

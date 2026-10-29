@@ -2,6 +2,13 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## v2.6.0 · family parity, phase 7: structure
+
+- The window's source is unchanged in this version; the work is in the setup scripts, CI, docs and the desktop shell (see `backend/HASHOUT_LOG.md`, v2.6.0).
+- `./formpromo boot` now runs this Vite server beside the engine, `./formpromo build-window` builds `dist`, and `./formpromo clean` removes `dist` (with `--all`, `node_modules` too). Both folders are now in the root `.gitignore`.
+- CI's hygiene job runs the text rules over `src`, which include no sparkle glyph in `ui/icons.ts`; it passed with no change needed.
+- The desktop shell checks the `formpromo-updates` feed after the window opens. Nothing in the window takes part: the offer is a native dialog from the shell, and it stays off until the signing key is set.
+
 ## v2.5.0 · family parity, phase 6: Preferences
 
 - Preferences (`ui/preferences.ts`, `styles/preferences.css`, both new) replace the one-box Settings dialog (`ui/settings.ts` and `styles/settings.css` are removed; their three callers in `ui/shell.ts` now call `Shell.openPreferences`). It is formvfx's `Preferences` (the formvis settings map) with FormPromo's sections and `fp-prefs-` classes: a floating rail of section tabs at the dialog's left with a fold button (remembered under `formpromo.prefsRailCollapsed`), the SVG wire and port from the active tab to the dialog head, stacked foldable section cards, a scroll spy that marks the section in view (muted for 700 ms after a tab click, last section at the end of the scroll), and one Done button. The dialog is built once on first open; every later open only runs each row's `set`, which writes only on change. Opened from the title bar gear, Home's Preferences, Edit > Preferences in the window's menus or the app menu on macOS, and Ctrl or Cmd comma. The native menu now leaves Preferences and About to the app menu and adds a separator only before a real item, so Edit no longer ends in a stray line.
