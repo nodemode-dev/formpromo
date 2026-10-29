@@ -5,7 +5,7 @@ from pathlib import Path
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 
-from . import __version__
+from . import __version__, sysmem
 from .agent import agent_config as cfg
 from .agent import session
 from .agent.agents_router import require_window
@@ -49,7 +49,7 @@ async def _save_upload(upload: UploadFile, folder: Path, limit: int) -> Path:
 
 @router.get("/health")
 def health() -> dict:
-    return {"status": "ok", "app": cfg.APP_ID, "version": __version__}
+    return {"status": "ok", "app": cfg.APP_ID, "version": __version__, "memory": sysmem.memory()}
 
 
 @router.get("/kits")
