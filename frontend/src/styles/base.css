@@ -10,11 +10,8 @@ a:hover { color: var(--accent-hover); }
 :focus { outline: none; }
 :focus-visible { box-shadow: var(--focus); border-radius: var(--r); }
 
-* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: var(--r-pill); border: 2px solid transparent; background-clip: content-box; }
-::-webkit-scrollbar-thumb:hover { background: var(--text-3); background-clip: content-box; border: 2px solid transparent; }
+*, *::before, *::after { scrollbar-width: none !important; -ms-overflow-style: none !important; }
+*::-webkit-scrollbar, *::-webkit-scrollbar-button, *::-webkit-scrollbar-track, *::-webkit-scrollbar-thumb, *::-webkit-scrollbar-corner { display: none !important; width: 0 !important; height: 0 !important; background: transparent !important; }
 
 .icon { display: block; flex: none; }
 .icon-spin { animation: fp-spin 0.9s linear infinite; transform-origin: 50% 50%; }
