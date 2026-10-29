@@ -62,7 +62,7 @@ export class HomeFiles {
   private all: HomeItem[] = [];
   private prefs = readPrefs();
 
-  constructor(private readonly d: HomeFilesDeps, private readonly o: { tab: Tab; limit?: number; compact?: boolean; onCount?: (n: number) => void }) {
+  constructor(private readonly d: HomeFilesDeps, private readonly o: { tab: Tab; limit?: number; compact?: boolean; extra?: string; onCount?: (n: number) => void }) {
     this.root = el(`<div class="cv-hf${o.compact ? ' is-compact' : ''}" data-tab="${o.tab}">
       <div class="cv-hf-bar">
         <label class="cv-hf-filter">${icon('search', 14)}<input class="cv-hf-input" type="text" placeholder="Filter" aria-label="Filter" spellcheck="false"></label>
@@ -73,6 +73,7 @@ export class HomeFiles {
       <div class="cv-hf-empty" hidden></div>
     </div>`);
     this.items = q(this.root, '.cv-hf-items');
+    if (o.extra) this.items.appendChild(el(o.extra));
     this.empty = q(this.root, '.cv-hf-empty');
     this.filter = q<HTMLInputElement>(this.root, '.cv-hf-input');
     this.sort = q<HTMLSelectElement>(this.root, '.cv-hf-sort');
@@ -125,7 +126,7 @@ export class HomeFiles {
       create: (i) => el(`<div class="cv-hf-item"><button class="cv-hf-open" type="button"><span class="cv-hf-thumb"><span class="cv-hf-glyph">${icon(i.glyph, 22)}</span><img class="cv-hf-img" alt="" decoding="async" hidden></span><span class="cv-hf-name"></span><span class="cv-hf-kind"></span><span class="cv-hf-meta"></span><span class="cv-hf-when"></span></button></div>`),
       update: (n, i) => this.update(n, i),
     });
-    const text = this.all.length === 0 ? EMPTY[this.o.tab] : shown.length === 0 ? 'Nothing matches the filter.' : '';
+    const text = this.o.extra ? '' : this.all.length === 0 ? EMPTY[this.o.tab] : shown.length === 0 ? 'Nothing matches the filter.' : '';
     setText(this.empty, text);
     setHidden(this.empty, text === '');
   }
