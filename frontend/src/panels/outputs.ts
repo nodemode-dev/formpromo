@@ -149,8 +149,8 @@ ${sheet}
 <span class="out-last-text mono"></span><span class="out-last-when muted"></span>
 <button type="button" class="btn btn-sm" data-act="view" hidden>View</button>
 <a class="btn btn-sm" data-act="download" hidden>${icon('download', 14)}<span>Download</span></a>
-<button type="button" class="icon-btn" data-act="copy" title="Copy the path" aria-label="Copy the path">${icon('copy', 14)}</button>
-<button type="button" class="icon-btn" data-act="reveal" title="Show in the folder" aria-label="Show in the folder" hidden>${icon('folderOpen', 14)}</button>
+<button type="button" class="icon-btn" data-act="copy" title="Copy the path" aria-label="Copy the path">${icon('copy', 16)}</button>
+<button type="button" class="icon-btn" data-act="reveal" title="Show in the folder" aria-label="Show in the folder" hidden>${icon('folderOpen', 16)}</button>
 </div>
 </div>
 <div class="out-progress"></div>
@@ -677,7 +677,7 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
     patchList(filesBox, files, {
       key: (f) => f.path,
       create: () => {
-        const d = el(`<div class="out-file"><span class="chip"></span><span class="out-file-name mono"></span><span class="out-file-path muted mono"></span><button type="button" class="icon-btn" title="Copy the path" aria-label="Copy the path">${icon('copy', 14)}</button></div>`);
+        const d = el(`<div class="out-file"><span class="chip"></span><span class="out-file-name mono"></span><span class="out-file-path muted mono"></span><button type="button" class="icon-btn" title="Copy the path" aria-label="Copy the path">${icon('copy', 16)}</button></div>`);
         q(d, 'button').addEventListener('click', () => copyText(ctx, d.dataset.key ?? ''));
         return d;
       },

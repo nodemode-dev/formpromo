@@ -1,6 +1,6 @@
 import '../styles/p-style.css';
 import type { Asset, Kit, Style } from '../engine/types';
-import { el, patchList, q, setHidden, setStyleVar, setText, setTitle, setValue } from '../ui/dom';
+import { el, patchList, q, setAttr, setClass, setHidden, setStyleVar, setText, setTitle, setValue } from '../ui/dom';
 import type { PanelDescriptor } from '../ui/panel';
 import { HEX, colorField, segmented, slider, type ColorField } from '../ui/widgets';
 
@@ -8,6 +8,7 @@ const REQUIRED = ['void', 'text', 'accent'];
 const KEY = /^[a-z][a-z0-9-]{0,31}$/;
 const STOCK_FONTS = ['Inter', 'JetBrains Mono', 'system-ui'];
 const FONT_FILE = /\.(woff2?|ttf|otf)$/i;
+const FONT_WAIT_MS = 3000;
 const CHARACTERS = ['calm', 'steady', 'punchy'] as const;
 
 const long = (hex: string): string => (/^#[0-9a-fA-F]{3}$/.test(hex) ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}` : hex).toLowerCase();
@@ -121,7 +122,7 @@ const descriptor: PanelDescriptor = {
     }
 
     function createPaletteRow(key: string): HTMLElement {
-      const row = el(`<div class="st-prow"><div class="st-pfield"></div><span class="st-pkey mono"></span><span class="st-preq"></span><button type="button" class="icon-btn" aria-label="Remove colour">${ic('trash', 14)}</button></div>`);
+      const row = el(`<div class="st-prow"><div class="st-pfield"></div><span class="st-pkey mono"></span><span class="st-preq"></span><button type="button" class="icon-btn" aria-label="Remove colour">${ic('trash', 16)}</button></div>`);
       const cf = colorField((hex) => setColour(key, hex));
       q(row, '.st-pfield').appendChild(cf.el);
       fields.set(row, cf);
@@ -157,7 +158,7 @@ const descriptor: PanelDescriptor = {
           setText(q(n, '.st-pkey'), k);
           const required = REQUIRED.includes(k);
           setText(q(n, '.st-preq'), required ? (hex ? 'required' : 'needed') : '');
-          q(n, 'button').hidden = required;
+          setHidden(q(n, 'button'), required);
         },
       });
     }
@@ -231,7 +232,11 @@ const descriptor: PanelDescriptor = {
     q(root, '.st-sy').appendChild(safeY.el);
 
     const registered = new Set<string>();
+    const pendingFaces = new Map<string, number>();
+    let fontKit = '';
+    const paintPending = (): void => setClass(card, 'is-fonts-pending', (pendingFaces.get(fontKit) ?? 0) > 0);
     function registerFonts(kit: Kit): void {
+      fontKit = kit.id;
       for (const a of kit.assets as Asset[]) {
         if (a.kind !== 'font' || !FONT_FILE.test(a.path) || a.missing) continue;
         const tag = `${kit.id}:${a.id}:${a.sha256 ?? ''}`;
@@ -240,14 +245,24 @@ const descriptor: PanelDescriptor = {
         const url = `/api/kits/${encodeURIComponent(kit.id)}/asset/${encodeURIComponent(a.id)}/file?v=${(a.sha256 ?? '').slice(0, 12)}`;
         for (const family of new Set([a.id, baseName(a.path)])) {
           const face = new FontFace(family, `url(${url})`);
-          void face.load().then((f) => { document.fonts.add(f); }, () => undefined);
+          pendingFaces.set(kit.id, (pendingFaces.get(kit.id) ?? 0) + 1);
+          let settled = false;
+          const settle = (): void => {
+            if (settled) return;
+            settled = true;
+            pendingFaces.set(kit.id, (pendingFaces.get(kit.id) ?? 1) - 1);
+            paintPending();
+          };
+          window.setTimeout(settle, FONT_WAIT_MS);
+          void face.load().then((f) => { document.fonts.add(f); }, () => undefined).finally(settle);
         }
       }
+      paintPending();
     }
 
     function renderFonts(kit: Kit): void {
       const names = [...new Set([...kit.assets.filter((a) => a.kind === 'font').flatMap((a) => [baseName(a.path), a.id]), ...STOCK_FONTS])];
-      patchList(fontsDl, names, { key: (v) => v, create: () => document.createElement('option'), update: (n, v) => ((n as HTMLOptionElement).value = v) });
+      patchList(fontsDl, names, { key: (v) => v, create: () => document.createElement('option'), update: (n, v) => setAttr(n, 'value', v) });
     }
 
     function renderCard(kit: Kit, s: Style): void {

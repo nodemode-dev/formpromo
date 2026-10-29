@@ -2,7 +2,7 @@ import '../styles/p-preview.css';
 import type { State } from '../engine/store';
 import type { Aspect, PreviewResult } from '../engine/types';
 import { ASPECTS } from '../engine/types';
-import { el, patchList, q, setClass, setDisabled, setHidden, setStyleVar, setText, setTitle } from '../ui/dom';
+import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setStyleVar, setText, setTitle } from '../ui/dom';
 import type { PanelCtx, PanelDescriptor, PanelHandle } from '../ui/panel';
 import { createPlayer } from '../ui/player';
 import { segmented } from '../ui/widgets';
@@ -155,7 +155,7 @@ function mountPreview(host: HTMLElement, ctx: PanelCtx): PanelHandle {
       const st = n.querySelector<HTMLElement>('.chip');
       if (st) {
         setText(st, c.status ?? 'verified');
-        st.dataset.tone = c.status === 'check' ? 'warn' : 'ok';
+        setAttr(st, 'data-tone', c.status === 'check' ? 'warn' : 'ok');
       }
       setText(n.querySelector('.pv-claim-text'), c.text);
       setText(n.querySelector('.pv-claim-src'), sourceText(c.source));
@@ -171,7 +171,13 @@ function mountPreview(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     empty(q(root, '.pv-checks'), 'None', r !== null && checks.length === 0);
     setClass(q(root, '.pv-check'), 'has-items', checks.length > 0);
     const notes = r?.notes ?? [];
-    rows(q(root, '.pv-notes'), notes, (n) => n, (n, t) => setText(n, t), '<div class="pv-note"></div>');
+    const seen = new Map<string, number>();
+    const keyed = notes.map((t) => {
+      const k = (seen.get(t) ?? 0) + 1;
+      seen.set(t, k);
+      return { t, key: `${k}:${t}` };
+    });
+    rows(q(root, '.pv-notes'), keyed, (n) => n.key, (n, i) => setText(n, i.t), '<div class="pv-note"></div>');
     empty(q(root, '.pv-notes'), 'No notes', r !== null && notes.length === 0);
     const credits = r?.assets ?? [];
     rows(q(root, '.pv-credits'), credits, (a) => a.id, (n, a) => {
@@ -183,9 +189,9 @@ function mountPreview(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     empty(q(root, '.pv-credits'), 'No assets', r !== null && credits.length === 0);
     rows(strip, shots, (s) => `${s.id}@${s.start}`, (n, s) => {
       setStyleVar(n, 'flex-grow', String(s.frames));
-      n.dataset.c = String(hue(s.type));
-      n.dataset.start = String(s.start);
-      n.dataset.end = String(s.start + s.frames);
+      setAttr(n, 'data-c', String(hue(s.type)));
+      setAttr(n, 'data-start', String(s.start));
+      setAttr(n, 'data-end', String(s.start + s.frames));
       setText(n.firstElementChild, s.id);
       setTitle(n, `${s.id}, ${s.type}`);
       n.onclick = () => player.seek(s.start);

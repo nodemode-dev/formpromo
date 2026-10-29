@@ -2,7 +2,7 @@ import '../styles/p-templates.css';
 import type { State } from '../engine/store';
 import type { Aspect, Kit, TemplateRow } from '../engine/types';
 import { ASPECTS } from '../engine/types';
-import { el, escapeHtml, patchList, q, setClass, setDisabled, setHidden, setStyleVar, setText, setTitle } from '../ui/dom';
+import { el, escapeHtml, patchList, q, setAttr, setClass, setDisabled, setHidden, setStyleVar, setText, setTitle } from '../ui/dom';
 import type { PanelCtx, PanelDescriptor, PanelHandle } from '../ui/panel';
 import { openTemplateView } from '../ui/tview';
 import { segmented, switchControl } from '../ui/widgets';
@@ -213,6 +213,7 @@ function mountGallery(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     img.addEventListener('load', () => card.classList.add('has-poster'));
     img.addEventListener('error', () => {
       card.classList.remove('has-poster');
+      img.dataset.bad = img.getAttribute('src') ?? '';
       img.removeAttribute('src');
     });
     const id = (): string => card.dataset.key ?? '';
@@ -243,7 +244,7 @@ function mountGallery(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     setTitle(q(card, '.tg-name'), row.description ? `${row.name}\n${row.description}` : row.name);
     const chipEl = q(card, '.tg-wavechip');
     setText(chipEl, waveLabel(row));
-    chipEl.dataset.tone = row.origin === 'user' ? 'info' : '';
+    setAttr(chipEl, 'data-tone', row.origin === 'user' ? 'info' : null);
     setText(q(card, '.tg-cuts'), `${row.cuts.join(', ')}`);
     const first = row.aspects[0] ?? '16:9';
     setStyleVar(q(card, '.tg-frame'), '--ar', String(ratio(first)));
@@ -254,7 +255,7 @@ function mountGallery(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     });
     const img = q<HTMLImageElement>(card, '.tg-img');
     const want = row.poster ? `/api/templates/${encodeURIComponent(row.id)}/poster?v=${encodeURIComponent(row.version)}` : '';
-    if (want && img.getAttribute('src') !== want) img.src = want;
+    if (want && want !== img.dataset.bad && img.getAttribute('src') !== want) img.src = want;
     if (!want && img.hasAttribute('src')) {
       img.removeAttribute('src');
       card.classList.remove('has-poster');
@@ -400,6 +401,7 @@ function mountGallery(host: HTMLElement, ctx: PanelCtx): PanelHandle {
         off();
         posterJob = null;
         if (job.state === 'error') ctx.toast(job.error || 'The posters did not render', 'error');
+        root.querySelectorAll<HTMLImageElement>('img[data-bad]').forEach((img) => img.removeAttribute('data-bad'));
         void store.refreshTemplates().then(render);
       });
     } catch (e) {

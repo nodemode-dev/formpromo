@@ -1,6 +1,6 @@
 import '../styles/p-terminal.css';
 import type { TermInfo } from '../engine/types';
-import { el, patchList, q, setAttr, setClass, setHidden, setText, setTitle } from '../ui/dom';
+import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, setTitle } from '../ui/dom';
 import { icon } from '../ui/icons';
 import type { PanelDescriptor } from '../ui/panel';
 import { TerminalView } from '../ui/terminal-view';
@@ -76,7 +76,7 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
     patchList<Info>(tabs, list, {
       key: (s) => s.id,
       create: (s) => {
-        const tab = el(`<div class="tm-tab" role="tab" tabindex="0"><span class="tm-tab-icon"></span><span class="tm-tab-title"></span><button type="button" class="tm-tab-x" aria-label="Close this terminal">${icon('close', 12)}</button></div>`);
+        const tab = el(`<div class="tm-tab" role="tab" tabindex="0"><span class="tm-tab-icon"></span><span class="tm-tab-title"></span><button type="button" class="tm-tab-x" aria-label="Close this terminal">${icon('close', 16)}</button></div>`);
         tab.addEventListener('click', (e) => {
           if ((e.target as HTMLElement).closest('.tm-tab-x')) void closeTab(s.id);
           else view.activate(s.id);
@@ -107,8 +107,8 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
     setHidden(empty, list.length > 0);
     setText(emptyText, on ? 'Start a shell, or Claude Code, Codex or Cursor, in the agent folder where FormPromo is already loaded.' : 'The terminal is turned off on this engine (FORMPROMO_TERMINAL=0).');
     setHidden(q(root, '.tm-empty-title'), false);
-    shellBtn.disabled = !on || busy;
-    restartBtn.disabled = !view.activeId() || !on;
+    setDisabled(shellBtn, !on || busy);
+    setDisabled(restartBtn, !view.activeId() || !on);
     for (const k of KINDS) {
       const b = agentBtns.get(k)!;
       const why = offReason(k);

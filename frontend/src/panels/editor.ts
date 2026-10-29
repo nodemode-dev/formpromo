@@ -740,16 +740,20 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
   }, 'Aspect');
   q(root, '.ed-aspects').appendChild(aspectSeg.el);
 
-  const previewHost = q(root, '.ed-preview');
+  const playerHost = q(root, '.ed-player');
   const roPlayer = new ResizeObserver(() => {
-    const h = previewHost.clientHeight - 36 - 24 - 28 - 12;
-    setStyleVar(q(root, '.ed-player'), '--pl-maxh', `${Math.max(120, h)}px`);
+    const hs = getComputedStyle(playerHost);
+    const pl = playerHost.querySelector<HTMLElement>('.pl');
+    const bar = playerHost.querySelector<HTMLElement>('.pl-bar');
+    const gap = pl ? parseFloat(getComputedStyle(pl).rowGap) || 0 : 0;
+    const h = playerHost.clientHeight - (parseFloat(hs.paddingTop) || 0) - (parseFloat(hs.paddingBottom) || 0) - (bar?.offsetHeight ?? 0) - gap;
+    setStyleVar(playerHost, '--pl-maxh', `${Math.max(120, Math.floor(h))}px`);
   });
-  roPlayer.observe(previewHost);
+  roPlayer.observe(playerHost);
 
   const scenesEl = q(root, '.ed-scenes');
   const sceneRow = (): HTMLElement => {
-    const row = el(`<div class="ed-scene"><i class="ed-act"></i><div class="ed-scene-main"><span class="ed-scene-id mono"></span><span class="ed-scene-type"></span></div><span class="ed-scene-ops"><button type="button" class="icon-btn ed-sc-up" aria-label="Move up" title="Move up">${icon('arrowUp', 14)}</button><button type="button" class="icon-btn ed-sc-down" aria-label="Move down" title="Move down">${icon('arrowDown', 14)}</button><button type="button" class="icon-btn ed-sc-dup" aria-label="Duplicate scene" title="Duplicate scene">${icon('duplicate', 14)}</button><button type="button" class="icon-btn ed-sc-del" aria-label="Delete scene" title="Delete scene">${icon('trash', 14)}</button></span></div>`);
+    const row = el(`<div class="ed-scene"><i class="ed-act"></i><div class="ed-scene-main"><span class="ed-scene-id mono"></span><span class="ed-scene-type"></span></div><span class="ed-scene-ops"><button type="button" class="icon-btn ed-sc-up" aria-label="Move up" title="Move up">${icon('arrowUp', 16)}</button><button type="button" class="icon-btn ed-sc-down" aria-label="Move down" title="Move down">${icon('arrowDown', 16)}</button><button type="button" class="icon-btn ed-sc-dup" aria-label="Duplicate scene" title="Duplicate scene">${icon('duplicate', 16)}</button><button type="button" class="icon-btn ed-sc-del" aria-label="Delete scene" title="Delete scene">${icon('trash', 16)}</button></span></div>`);
     const id = (): string => row.dataset.key ?? '';
     row.addEventListener('click', (e) => {
       if ((e.target as HTMLElement).closest('.ed-scene-ops')) return;
@@ -964,7 +968,7 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
       update: (b, s) => {
         setStyleVar(b, '--l', px(s.start, total));
         setStyleVar(b, '--w', px(s.frames, total));
-        b.dataset.act = String(act);
+        setAttr(b, 'data-act', String(act));
         setText(b.firstElementChild, s.id);
         setTitle(b, `${s.id}  ${s.frames} frames`);
       },
@@ -1039,13 +1043,18 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     const r = q(root, '.ed-tl-rtrack').getBoundingClientRect();
     const seek = (ev: PointerEvent): void => player.seek(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * totalFrames());
     seek(e);
+    ruler.setPointerCapture(e.pointerId);
     const move = (m: PointerEvent): void => seek(m);
     const up = (): void => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
+      ruler.removeEventListener('pointermove', move);
+      ruler.removeEventListener('pointerup', up);
+      ruler.removeEventListener('pointercancel', up);
+      ruler.removeEventListener('lostpointercapture', up);
     };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
+    ruler.addEventListener('pointermove', move);
+    ruler.addEventListener('pointerup', up);
+    ruler.addEventListener('pointercancel', up);
+    ruler.addEventListener('lostpointercapture', up);
   });
   const roBody = new ResizeObserver(() => drawTimeline());
   roBody.observe(bodyEl);
@@ -1141,7 +1150,7 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     setText(q(root, '.ed-name'), d.name);
     const origin = q(root, '.ed-origin');
     setText(origin, d.origin === 'builtin' ? 'Built-in' : 'User');
-    origin.dataset.tone = d.origin === 'builtin' ? '' : 'info';
+    setAttr(origin, 'data-tone', d.origin === 'builtin' ? '' : 'info');
     setHidden(q(root, '.ed-dirty'), !st.dirty);
     setClass(root, 'is-readonly', ro);
     const errs = st.validation;
@@ -1159,7 +1168,7 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     const href = `/api/templates/${encodeURIComponent(d.id)}/export`;
     if (exp.getAttribute('href') !== href) exp.setAttribute('href', href);
     setText(q(root, '.ed-problems-count'), String(errs.length));
-    root.querySelector('.ed-problems-count')?.setAttribute('data-tone', errs.length ? 'error' : 'ok');
+    setAttr(root.querySelector('.ed-problems-count'), 'data-tone', errs.length ? 'error' : 'ok');
     patchList(problemsEl, errs, {
       key: (e) => e,
       create: (e) => {
@@ -1278,7 +1287,6 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     });
     if (r) await run(() => store.createTemplate(String(r.id), String(r.name)));
   });
-  q(root, '.ed-tl-body').addEventListener('keydown', () => undefined);
 
   const onChange = (): void => {
     render();

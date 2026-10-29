@@ -266,7 +266,7 @@ const descriptor: PanelDescriptor = {
     <div class="cl-src"><select class="select" aria-label="Source kind"></select><input class="input" placeholder="Where it comes from (required)" aria-label="Source" spellcheck="false" autocomplete="off"><input class="input" placeholder="Note" aria-label="Source note" spellcheck="false" autocomplete="off"></div>
     <div class="cl-msg field-error"></div>
   </div>
-  <div class="cl-side"><div class="cl-seg"></div><span class="chip cl-state"></span><button type="button" class="icon-btn" aria-label="Remove claim">${ic('trash', 14)}</button></div>
+  <div class="cl-side"><div class="cl-seg"></div><span class="chip cl-state"></span><button type="button" class="icon-btn" aria-label="Remove claim">${ic('trash', 16)}</button></div>
 </div>`);
       syncOptions(q<HTMLSelectElement>(n, '.cl-src select'), SOURCE_KINDS.map((k) => ({ value: k, label: k })), 'doc');
       const seg = segmented<ClaimStatus>(STATUSES.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) })), (s) => {
@@ -392,7 +392,7 @@ const descriptor: PanelDescriptor = {
     const listOf = (text: string): string[] => text.split('\n').map((l) => l.trim()).filter(Boolean);
 
     function createCopyRow(key: string): HTMLElement {
-      const n = el(`<div class="in-copy-row"><span class="cp-key mono"></span><div class="cp-seg"></div><div class="cp-val"><input class="input" spellcheck="false" autocomplete="off" aria-label="Line text"><textarea class="textarea mono" rows="2" spellcheck="false" aria-label="Line items, one per line" placeholder="One item per line"></textarea></div><button type="button" class="icon-btn" aria-label="Remove line">${ic('trash', 14)}</button></div>`);
+      const n = el(`<div class="in-copy-row"><span class="cp-key mono"></span><div class="cp-seg"></div><div class="cp-val"><input class="input" spellcheck="false" autocomplete="off" aria-label="Line text"><textarea class="textarea mono" rows="2" spellcheck="false" aria-label="Line items, one per line" placeholder="One item per line"></textarea></div><button type="button" class="icon-btn" aria-label="Remove line">${ic('trash', 16)}</button></div>`);
       const input = q<HTMLInputElement>(n, 'input');
       const area = q<HTMLTextAreaElement>(n, 'textarea');
       const seg = segmented<'text' | 'list'>([{ value: 'text', label: 'Text' }, { value: 'list', label: 'List' }], (m) => {
@@ -459,7 +459,7 @@ const descriptor: PanelDescriptor = {
 
     function createFeatureCard(id: string): HTMLElement {
       const n = el(`<article class="in-feat">
-  <div class="ft-head"><span class="ft-id mono"></span><span class="ft-sp"></span><button type="button" class="icon-btn" data-act="up" aria-label="Move up">${ic('arrowUp', 14)}</button><button type="button" class="icon-btn" data-act="down" aria-label="Move down">${ic('arrowDown', 14)}</button><button type="button" class="icon-btn" data-act="remove" aria-label="Remove feature">${ic('trash', 14)}</button></div>
+  <div class="ft-head"><span class="ft-id mono"></span><span class="ft-sp"></span><button type="button" class="icon-btn" data-act="up" aria-label="Move up">${ic('arrowUp', 16)}</button><button type="button" class="icon-btn" data-act="down" aria-label="Move down">${ic('arrowDown', 16)}</button><button type="button" class="icon-btn" data-act="remove" aria-label="Remove feature">${ic('trash', 16)}</button></div>
   <div class="ft-row ft-r2"><div class="field"><label>Title</label><input class="input" name="title" spellcheck="false" autocomplete="off"></div><div class="field"><label>Sub</label><input class="input" name="sub" spellcheck="false" autocomplete="off"></div></div>
   <div class="ft-row ft-r3">
     <div class="field"><label>Claim</label><select class="select" name="claim"></select></div>
@@ -529,7 +529,7 @@ const descriptor: PanelDescriptor = {
     }
 
     function createCutRow(featId: string, cut: string): HTMLElement {
-      const n = el(`<div class="ft-cut"><span class="mono fc-id"></span>${FEATURE_NUMBERS.map((f) => `<input class="input" inputmode="numeric" data-k="${f.key}" aria-label="${f.label}" autocomplete="off">`).join('')}<button type="button" class="icon-btn" aria-label="Remove cut">${ic('minus', 14)}</button></div>`);
+      const n = el(`<div class="ft-cut"><span class="mono fc-id"></span>${FEATURE_NUMBERS.map((f) => `<input class="input" inputmode="numeric" data-k="${f.key}" aria-label="${f.label}" autocomplete="off">`).join('')}<button type="button" class="icon-btn" aria-label="Remove cut">${ic('minus', 16)}</button></div>`);
       for (const spec of FEATURE_NUMBERS) {
         const input = q<HTMLInputElement>(n, `input[data-k=${spec.key}]`);
         input.addEventListener('input', () => void editFeature(featId, (f) => {
@@ -573,10 +573,12 @@ const descriptor: PanelDescriptor = {
       setDisabled(q<HTMLButtonElement>(n, '[data-act=down]'), index === count - 1);
       const asset = k.assets.find((a) => a.id === f.take);
       const img = q<HTMLImageElement>(n, '.ft-thumb img');
-      const want = settled && asset && THUMB_KINDS.has(asset.kind) && !missing.has(asset.id) ? `/api/kits/${encodeURIComponent(k.id)}/thumb/${encodeURIComponent(asset.id)}?v=${(asset.sha256 ?? '').slice(0, 12)}` : '';
-      if (want && img.dataset.want !== want) {
+      const want = asset && THUMB_KINDS.has(asset.kind) && !missing.has(asset.id) ? `/api/kits/${encodeURIComponent(k.id)}/thumb/${encodeURIComponent(asset.id)}?v=${(asset.sha256 ?? '').slice(0, 12)}` : '';
+      if (settled && (img.dataset.want ?? '') !== want) {
         img.dataset.want = want;
-        img.src = want;
+        img.classList.remove('is-loaded');
+        if (want) img.src = want;
+        else img.removeAttribute('src');
       }
       patchList(q(n, '.ft-cuts-body'), Object.entries(f.cuts), {
         key: ([cut]) => cut,
@@ -602,7 +604,7 @@ const descriptor: PanelDescriptor = {
       for (const t of k.targets) ids.add(t.cut);
       for (const m of k.music) for (const cut of Object.keys(m.beds ?? {})) ids.add(cut);
       for (const f of list) for (const cut of Object.keys(f.cuts)) ids.add(cut);
-      patchList(cutsDl, [...ids], { key: (v) => v, create: () => document.createElement('option'), update: (o, v) => ((o as HTMLOptionElement).value = v) });
+      patchList(cutsDl, [...ids], { key: (v) => v, create: () => document.createElement('option'), update: (o, v) => setAttr(o, 'value', v) });
       const addBtn = q<HTMLButtonElement>(root, '[data-act=add-feature]');
       const hasTake = k.assets.some((a) => a.kind === 'take' || a.kind === 'still-set');
       setDisabled(addBtn, !hasTake);

@@ -2,7 +2,7 @@
 .tg { --tg-w: 280px; --tg-ph: 158px; display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; gap: var(--space-3); }
 .tg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: 48px; padding-bottom: var(--space-2); }
 .tg-search { position: relative; width: 240px; }
-.tg-search .input { padding-left: 30px; }
+.tg-search .input { padding-left: calc(var(--space-2) * 2 + 14px); }
 .tg-search-icon { position: absolute; left: var(--space-2); top: 50%; display: grid; color: var(--text-muted); transform: translateY(-50%); pointer-events: none; }
 .tg-aspect, .tg-host { width: 132px; }
 .tg-fit { display: inline-flex; align-items: center; gap: var(--space-2); width: 190px; color: var(--text-secondary); font-size: var(--fs-12); }
@@ -28,9 +28,9 @@
 .tg-card.is-unfit .tg-poster { opacity: 0.55; }
 .tg-poster { position: relative; display: grid; place-items: center; flex: none; height: var(--tg-ph); background: var(--film-void); cursor: pointer; }
 .tg-frame { position: relative; width: min(100%, calc(var(--tg-ph) * var(--ar, 1.7778))); aspect-ratio: var(--ar, 1.7778); overflow: hidden; background: var(--bg-secondary); }
-.tg-sb { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 6px; }
+.tg-sb { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: calc(var(--space-1) / 2); padding: calc(var(--space-1) * 1.5); }
 .tg-block { position: relative; display: flex; align-items: flex-end; min-width: 0; overflow: hidden; border-radius: var(--radius-xs); background: color-mix(in srgb, var(--tg-c) 24%, var(--bg-node)); border-top: 2px solid var(--tg-c); font-style: normal; }
-.tg-block b { display: block; width: 100%; padding: 2px 3px; overflow: hidden; color: var(--text-secondary); font-size: var(--fs-10); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.tg-block b { display: block; width: 100%; padding: calc(var(--space-1) / 2) calc(var(--space-1) * 0.75); overflow: hidden; color: var(--text-secondary); font-size: var(--fs-10); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .tg-block[data-c="0"] { --tg-c: var(--accent-color); }
 .tg-block[data-c="1"] { --tg-c: var(--violet); }
 .tg-block[data-c="2"] { --tg-c: var(--gold); }

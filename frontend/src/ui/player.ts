@@ -2,7 +2,7 @@ import '../styles/player.css';
 import { Emitter } from '../engine/events';
 import { timecode } from '../engine/timing';
 import type { PreviewResult } from '../engine/types';
-import { delayedIndicator, el, mountOnce, patchList, q, setClass, setDisabled, setHidden, setStyleVar, setText } from './dom';
+import { delayedIndicator, el, mountOnce, patchList, q, setAttr, setClass, setDisabled, setHidden, setHtml, setStyleVar, setText } from './dom';
 import { icon } from './icons';
 
 interface FilmWindow extends Window {
@@ -52,6 +52,7 @@ interface Tick {
 }
 
 const LOAD_TIMEOUT = 60000;
+const NO_FILM_TIMEOUT = 5000;
 
 function frameReady(frame: HTMLIFrameElement, src: string): Promise<FilmWindow> {
   return new Promise((resolve, reject) => {
@@ -65,15 +66,25 @@ function frameReady(frame: HTMLIFrameElement, src: string): Promise<FilmWindow> 
       }
       const started = performance.now();
       const wait = (): void => {
-        if (win.filmReady && win.seekToFrame) {
-          void Promise.resolve(win.filmReady).then(() => {
+        let ready: Promise<unknown> | undefined;
+        let seekable = false;
+        try {
+          ready = win.filmReady;
+          seekable = !!win.seekToFrame;
+        } catch {
+          ready = undefined;
+        }
+        const waited = performance.now() - started;
+        if (ready && seekable) {
+          void Promise.resolve(ready).then(() => {
             window.clearTimeout(timer);
             resolve(win);
           }, (e) => {
             window.clearTimeout(timer);
             reject(e instanceof Error ? e : new Error('The preview failed to prepare'));
           });
-        } else if (performance.now() - started > LOAD_TIMEOUT) {
+        } else if (waited > (ready === undefined ? NO_FILM_TIMEOUT : LOAD_TIMEOUT)) {
+          window.clearTimeout(timer);
           reject(new Error('The preview page has no film in it'));
         } else requestAnimationFrame(wait);
       };
@@ -99,12 +110,12 @@ export function createPlayer(host: HTMLElement, opts: PlayerOptions = {}): Playe
 <div class="pl-error" hidden></div>
 </div>
 <div class="pl-bar">
-<button type="button" class="icon-btn pl-play" aria-label="Play" disabled>${icon('play', 18)}</button>
+<button type="button" class="icon-btn pl-play" aria-label="Play" data-html-key="play" disabled>${icon('play', 16)}</button>
 <button type="button" class="icon-btn pl-back" aria-label="Back to start" disabled>${icon('skipBack', 16)}</button>
 <span class="pl-time tabular mono">00:00:00 / 00:00:00</span>
 <div class="pl-scrub"><div class="pl-ticks"></div><input class="range pl-range" type="range" min="0" max="0" step="1" value="0" aria-label="Position" disabled></div>
 <button type="button" class="icon-btn pl-loop" aria-label="Loop" aria-pressed="false" disabled>${icon('loop', 16)}</button>
-<button type="button" class="icon-btn pl-mute" aria-label="Mute" aria-pressed="false" disabled>${icon('volume', 16)}</button>
+<button type="button" class="icon-btn pl-mute" aria-label="Mute" aria-pressed="false" data-html-key="volume" disabled>${icon('volume', 16)}</button>
 </div>
 <audio class="pl-audio" preload="auto"></audio>
 </div>`,
@@ -235,8 +246,8 @@ export function createPlayer(host: HTMLElement, opts: PlayerOptions = {}): Playe
         void pump();
       }
     }
-    playBtn.innerHTML = icon('play', 18);
-    playBtn.setAttribute('aria-label', 'Play');
+    setHtml(playBtn, icon('play', 16), 'play');
+    setAttr(playBtn, 'aria-label', 'Play');
     if (state === 'playing') setState('paused');
   }
 
@@ -249,8 +260,8 @@ export function createPlayer(host: HTMLElement, opts: PlayerOptions = {}): Playe
       audio.currentTime = Math.max(0, want) / fps;
       void audio.play().catch(() => undefined);
     }
-    playBtn.innerHTML = icon('pause', 18);
-    playBtn.setAttribute('aria-label', 'Pause');
+    setHtml(playBtn, icon('pause', 16), 'pause');
+    setAttr(playBtn, 'aria-label', 'Pause');
     setState('playing');
     raf = requestAnimationFrame(tick);
   }
@@ -266,8 +277,8 @@ export function createPlayer(host: HTMLElement, opts: PlayerOptions = {}): Playe
       create: () => el('<i class="pl-tick"></i>'),
       update: (n, t) => {
         setStyleVar(n, '--p', `${(t.p * 100).toFixed(3)}%`);
-        n.dataset.kind = t.kind;
-        n.title = t.label;
+        setAttr(n, 'data-kind', t.kind);
+        setAttr(n, 'title', t.label);
       },
     });
   };
@@ -324,14 +335,14 @@ export function createPlayer(host: HTMLElement, opts: PlayerOptions = {}): Playe
         front = 1 - front;
         fit();
         readout(want);
-        errorEl.hidden = true;
+        setHidden(errorEl, true);
         setState('paused');
         events.emit('loaded', next);
         events.emit('frame', { frame: want, total, fps });
         if (wasPlaying) play();
       } catch (e) {
         if (seq !== loadSeq) return;
-        errorEl.hidden = false;
+        setHidden(errorEl, false);
         setText(errorEl, e instanceof Error ? e.message : String(e));
         setState(result ? 'paused' : 'error', e instanceof Error ? e.message : String(e));
       }
@@ -352,7 +363,7 @@ export function createPlayer(host: HTMLElement, opts: PlayerOptions = {}): Playe
       range.value = '0';
       patchList(ticksEl, [], { key: () => '', create: () => el('<i></i>'), update: () => undefined });
       setText(timeEl, '00:00:00 / 00:00:00');
-      errorEl.hidden = true;
+      setHidden(errorEl, true);
       setState('empty');
     },
     play,
@@ -375,19 +386,19 @@ export function createPlayer(host: HTMLElement, opts: PlayerOptions = {}): Playe
     result: () => result,
     playing: () => playing,
     setError(message) {
-      errorEl.hidden = message === null;
+      setHidden(errorEl, message === null);
       if (message !== null) setText(errorEl, message);
       setHidden(emptyEl, message !== null || state !== 'empty');
     },
     setLoop(on) {
       loop = on;
-      loopBtn.setAttribute('aria-pressed', String(on));
+      setAttr(loopBtn, 'aria-pressed', String(on));
       setClass(loopBtn, 'is-active', on);
     },
     setMuted(on) {
       audio.muted = on;
-      muteBtn.setAttribute('aria-pressed', String(on));
-      muteBtn.innerHTML = icon(on ? 'mute' : 'volume', 16);
+      setAttr(muteBtn, 'aria-pressed', String(on));
+      setHtml(muteBtn, icon(on ? 'mute' : 'volume', 16), on ? 'mute' : 'volume');
       setClass(muteBtn, 'is-active', on);
     },
     dispose() {

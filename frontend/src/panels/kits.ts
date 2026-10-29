@@ -5,6 +5,8 @@ import type { State } from '../engine/store';
 import { ASPECTS, type Asset, type AssetKind, type ChartData, type Claim, type Evidence, type Kit, type KitCheck, type MotionProfile, type SafePreset, type Target, type Track } from '../engine/types';
 import { el, escapeHtml, patchList, q, qa, setAttr, setClass, setDisabled, setHidden, setHtml, setText, setTitle, setValue, swapMedia, syncOptions } from '../ui/dom';
 import { attachDropzone, filePicker, type DroppedFile } from '../ui/dropzone';
+import { pickFiles } from '../ui/file-dialog';
+import { copyPath } from '../ui/tauri';
 import type { PanelDescriptor } from '../ui/panel';
 import { meter, type Meter } from '../ui/widgets';
 
@@ -159,6 +161,7 @@ const descriptor: PanelDescriptor = {
             <div class="field"><label>Role</label><input class="input" name="role" list="kt-roles" placeholder="backdrop" spellcheck="false" autocomplete="off"></div>
             <div class="field"><label>Credit</label><input class="input" name="credit" placeholder="Photographer or source" spellcheck="false" autocomplete="off"></div>
           </div>
+          <ul class="kt-incoming" hidden></ul>
         </div>
         <section class="kt-lib">
           <div class="kt-lib-bar">
@@ -224,7 +227,6 @@ const descriptor: PanelDescriptor = {
         </section>
       </div>
     </div>
-    <ul class="kt-incoming" hidden></ul>
   </div>
   <aside class="kt-drawer" aria-label="Asset detail">
     <div class="kt-drawer-in">
@@ -410,9 +412,10 @@ const descriptor: PanelDescriptor = {
 </tr>`);
       const cur = (): Asset | undefined => st().kit?.assets.find((x) => x.id === id);
       const img = q<HTMLImageElement>(tr, 'img');
-      img.addEventListener('load', () => img.classList.add('is-loaded'));
+      img.addEventListener('load', () => {
+        if (img.dataset.want && img.getAttribute('src') === img.dataset.want) img.classList.add('is-loaded');
+      });
       img.addEventListener('error', () => img.classList.remove('is-loaded'));
-      q(tr, '.kt-thumb-icon').innerHTML = ic(KIND_ICON[a.kind], 20);
       const role = q<HTMLInputElement>(tr, '.c-role input');
       const lic = q<HTMLInputElement>(tr, '.c-lic input');
       const credit = q<HTMLInputElement>(tr, '.c-credit input');
@@ -454,7 +457,9 @@ const descriptor: PanelDescriptor = {
         if (!c) return;
         ctx.popup.below(more, [
           { label: 'Copy path', run: () => copyText(c.path, 'Path copied') },
-          ...(ctx.tauri ? [{ label: 'Reveal path', run: () => ctx.tauri?.reveal(`${st().boot?.roots.kits ?? ''}/${st().kitId}/${c.path}`) }] : []),
+          ctx.tauri
+            ? { label: 'Show in folder', run: () => ctx.tauri?.reveal(`${st().boot?.roots.kits ?? ''}/${st().kitId}/${c.path}`) }
+            : { label: 'Copy full path', run: () => copyPath(`${st().boot?.roots.kits ?? ''}/${st().kitId}/${c.path}`) },
           '-' as const,
           { label: 'Remove from kit', run: () => void removeAsset(id, false) },
           { label: 'Remove and delete file', run: () => void ctx.dialogs.confirm({ title: 'Delete the file', text: `Remove ${id} and delete its file from the kit's folder?`, ok: 'Delete', danger: true }).then((ok) => (ok ? removeAsset(id, true) : undefined)) },
@@ -495,10 +500,19 @@ const descriptor: PanelDescriptor = {
       const chip = q(node, '.c-status .chip');
       setText(chip, s === 'ok' ? 'ok' : s === 'missing' ? 'missing file' : 'not ingested');
       setAttr(chip, 'data-tone', s === 'ok' ? 'ok' : s === 'missing' ? 'error' : 'warn');
+      setHtml(q(node, '.kt-thumb-icon'), ic(KIND_ICON[a.kind], 20), a.kind);
+      if (!settled) return;
       const img = q<HTMLImageElement>(node, 'img');
-      const want = settled && THUMB_KINDS.has(a.kind) && s !== 'missing' && visible ? thumbUrl(kitId, a) : '';
-      if (want && img.dataset.want !== want) {
+      const want = THUMB_KINDS.has(a.kind) && s !== 'missing' ? thumbUrl(kitId, a) : '';
+      if (!want) {
+        if (img.dataset.want || img.hasAttribute('src')) {
+          delete img.dataset.want;
+          setClass(img, 'is-loaded', false);
+          img.removeAttribute('src');
+        }
+      } else if (visible && img.dataset.want !== want) {
         img.dataset.want = want;
+        setClass(img, 'is-loaded', false);
         img.src = want;
       }
     }
@@ -608,7 +622,7 @@ const descriptor: PanelDescriptor = {
       patchList(targetBody, kit.targets, {
         key: (t) => t.id,
         create: (t) => {
-          const tr = el(`<tr><td class="mono tg-id"></td><td class="mono tg-cut"></td><td class="tg-aspect"></td><td class="mono tg-track"></td><td class="tg-size tabular"></td><td><button type="button" class="icon-btn" aria-label="Remove target">${ic('trash', 14)}</button></td></tr>`);
+          const tr = el(`<tr><td class="mono tg-id"></td><td class="mono tg-cut"></td><td class="tg-aspect"></td><td class="mono tg-track"></td><td class="tg-size tabular"></td><td><button type="button" class="icon-btn" aria-label="Remove target">${ic('trash', 16)}</button></td></tr>`);
           q(tr, 'button').addEventListener('click', () => {
             const k = st().kit;
             if (k) ctx.store.patchSection('targets', k.targets.filter((x) => x.id !== t.id));
@@ -825,16 +839,22 @@ const descriptor: PanelDescriptor = {
         setHidden(kdAudio, !isAudio);
         setHidden(kdImg, !isImage);
         setHidden(kdIcon, isVideo || isAudio || isImage);
-        kdIcon.innerHTML = ic(KIND_ICON[a.kind], 28);
+        setHtml(kdIcon, ic(KIND_ICON[a.kind], 28), a.kind);
         if (isVideo) {
           kdVideo.poster = thumb;
           kdVideo.src = file;
         } else {
-          kdVideo.removeAttribute('src');
           kdVideo.removeAttribute('poster');
+          if (kdVideo.hasAttribute('src')) {
+            kdVideo.removeAttribute('src');
+            kdVideo.load();
+          }
         }
         if (isAudio) kdAudio.src = file;
-        else kdAudio.removeAttribute('src');
+        else if (kdAudio.hasAttribute('src')) {
+          kdAudio.removeAttribute('src');
+          kdAudio.load();
+        }
         const imgSrc = isImage ? (a.kind === 'image' || a.kind === 'logo' ? file || thumb : thumb) : '';
         if (isImage && kdImg.getAttribute('src') !== imgSrc) {
           const token = ++kdImgGen;
@@ -907,7 +927,7 @@ const descriptor: PanelDescriptor = {
       patchList(incomingList, incoming, {
         key: (i) => i.uid,
         create: (i) => {
-          const li = el(`<li class="kt-inc"><span class="ki-name"></span><span class="ki-state"></span><div class="ki-bar"></div><button type="button" class="icon-btn" aria-label="Dismiss">${ic('close', 14)}</button></li>`);
+          const li = el(`<li class="kt-inc"><span class="ki-name"></span><span class="ki-state"></span><div class="ki-bar"></div><button type="button" class="icon-btn" aria-label="Dismiss">${ic('close', 16)}</button></li>`);
           const m = meter();
           q(li, '.ki-bar').appendChild(m.el);
           meters.set(li, m);
@@ -1020,33 +1040,31 @@ const descriptor: PanelDescriptor = {
     const picker = filePicker((files) => enqueue(files.map((file) => ({ file, relpath: file.name }))));
     dz.appendChild(picker.input);
     q(dz, '[data-act=choose]').addEventListener('click', () => picker.open());
-    if (ctx.tauri) {
-      setHidden(diskBtn, false);
-      diskBtn.addEventListener('click', async () => {
-        const kit = st().kitId;
-        const licence = licIn.value.trim();
-        if (!kit) return;
-        if (!licence) {
-          licIn.classList.add('is-invalid');
-          setHint('Every file needs a licence: fill Licence first');
-          licIn.focus();
-          return;
-        }
-        const paths = await ctx.tauri?.pick();
-        if (!paths?.length) return;
-        const row: Incoming = { uid: `u${++seq}`, name: `${paths.length} ${paths.length === 1 ? 'path' : 'paths'} from disk`, state: 'hashing', sent: 1, message: '', kit, file: null, licence, role: roleIn.value.trim(), credit: creditIn.value.trim() };
-        incoming.push(row);
-        renderIncoming();
-        try {
-          await ctx.store.addPaths(paths, { licence, role: row.role || undefined, credit: row.credit || undefined });
-          incoming.splice(incoming.indexOf(row), 1);
-        } catch (e) {
-          row.state = 'error';
-          row.message = errText(e);
-        }
-        renderIncoming();
-      });
-    }
+    setHidden(diskBtn, false);
+    diskBtn.addEventListener('click', async () => {
+      const kit = st().kitId;
+      const licence = licIn.value.trim();
+      if (!kit) return;
+      if (!licence) {
+        licIn.classList.add('is-invalid');
+        setHint('Every file needs a licence: fill Licence first');
+        licIn.focus();
+        return;
+      }
+      const paths = await pickFiles({ title: 'Add files from disk', mode: 'open', multiple: true });
+      if (!paths?.length) return;
+      const row: Incoming = { uid: `u${++seq}`, name: `${paths.length} ${paths.length === 1 ? 'path' : 'paths'} from disk`, state: 'hashing', sent: 1, message: '', kit, file: null, licence, role: roleIn.value.trim(), credit: creditIn.value.trim() };
+      incoming.push(row);
+      renderIncoming();
+      try {
+        await ctx.store.addPaths(paths, { licence, role: row.role || undefined, credit: row.credit || undefined });
+        incoming.splice(incoming.indexOf(row), 1);
+      } catch (e) {
+        row.state = 'error';
+        row.message = errText(e);
+      }
+      renderIncoming();
+    });
     const offDrop = attachDropzone(dz, { onDrop: enqueue });
     const onWindowDrop = (e: Event): void => enqueue((e as CustomEvent<DroppedFile[]>).detail);
     document.addEventListener('formpromo:drop-files', onWindowDrop);

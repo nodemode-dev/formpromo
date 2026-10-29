@@ -3,15 +3,15 @@
 .tm-tabs { display: flex; align-items: center; gap: var(--space-1); min-width: 0; flex: 0 1 auto; overflow-x: auto; scrollbar-width: none; }
 .tm-tabs::-webkit-scrollbar { display: none; }
 .tm-spacer { flex: 1; }
-.tm-tab { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; max-width: 200px; height: 26px; padding: 0 var(--space-1) 0 var(--space-2); border-radius: var(--radius); color: var(--text-muted); font-size: var(--fs-12); cursor: pointer; }
+.tm-tab { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; max-width: 200px; height: var(--ctl-md); padding: 0 var(--space-1) 0 var(--space-2); border-radius: var(--radius); color: var(--text-muted); font-size: var(--fs-12); cursor: pointer; }
 .tm-tab:hover { background: var(--bg-hover); color: var(--text-primary); }
 .tm-tab.is-on { background: var(--bg-tertiary); color: var(--text-primary); }
 .tm-tab.is-dead .tm-tab-title { text-decoration: line-through; text-decoration-color: var(--text-disabled); }
 .tm-tab-icon { display: grid; place-items: center; width: 14px; height: 14px; }
 .tm-tab-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tm-tab-x { display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); }
+.tm-tab-x { display: grid; place-items: center; width: var(--ctl-sm); height: var(--ctl-sm); padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); }
 .tm-tab-x:hover { background: var(--bg-elevated); color: var(--text-primary); }
-.tm-agent { display: inline-flex; align-items: center; gap: var(--space-1); flex: none; height: 26px; padding: 0 var(--space-2); border: 1px solid var(--border-light); border-radius: var(--radius); background: var(--bg-node); color: var(--text-secondary); font-size: var(--fs-11); font-weight: 500; white-space: nowrap; }
+.tm-agent { display: inline-flex; align-items: center; gap: var(--space-1); flex: none; height: var(--ctl-md); padding: 0 var(--space-2); border: 1px solid var(--border-light); border-radius: var(--radius); background: var(--bg-node); color: var(--text-secondary); font-size: var(--fs-11); font-weight: 500; white-space: nowrap; }
 .tm-agent:hover { background: var(--bg-tertiary); color: var(--text-primary); }
 .tm-agent.is-off { border-color: var(--border-color); background: transparent; color: var(--text-disabled); cursor: default; }
 .tm-agent.is-off:hover { background: transparent; color: var(--text-disabled); }

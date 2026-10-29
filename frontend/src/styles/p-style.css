@@ -23,6 +23,7 @@
 .stc-body { margin-top: 3cqw; font-family: var(--f-body); font-size: 3.4cqw; line-height: 1.35; color: var(--c-dim); max-height: 9cqw; overflow: hidden; }
 .stc-mono { position: absolute; left: 8%; bottom: 20%; font-family: var(--f-mono); font-size: 2.8cqw; color: var(--c-accent); }
 .stc-rule { position: absolute; left: 8%; bottom: 29%; width: 18cqw; height: 0.7cqw; border-radius: var(--radius-pill); background: var(--c-accent); }
+.st-card.is-fonts-pending .stc-title, .st-card.is-fonts-pending .stc-body, .st-card.is-fonts-pending .stc-mono { visibility: hidden; }
 .stc-strip { position: absolute; left: 0; right: 0; bottom: 0; display: flex; height: 12%; }
 .stc-sw { flex: 1; background: var(--sw); }
 .st-caption { color: var(--text-muted); font-size: var(--fs-11); line-height: 1.5; }
