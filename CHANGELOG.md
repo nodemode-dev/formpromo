@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.1.0 · 2026-10-29
+
+- The window uses the Form family's colours and type: Studio Dark surfaces by default, the family's status colours and system font stacks, with FormPromo's pink accent kept
+- 28 themes, light ones included, chosen in Settings with the accent and its strength; the chosen theme is on screen from the first frame, with no flash
+- The open terminals follow the theme
+- Menus have the family's glass surface
+- The kit list starts right under its header; the New kit form opens over the list instead of leaving a gap above it
+
 ## v2.0.9 · 2026-10-29
 
 - No scrollbar is drawn anywhere in the window, as in the other Form apps; everything still scrolls
