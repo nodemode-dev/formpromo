@@ -13,6 +13,27 @@ SIGN=()
 if [ "$MODE" = "--onedir" ] && [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
   SIGN=(--codesign-identity "$APPLE_SIGNING_IDENTITY" --osx-entitlements-file "$ROOT/src-tauri/entitlements.plist")
 fi
+sign_folder() {
+  local list f info tab
+  tab="$(printf '\t')"
+  list="$(mktemp)"
+  find "$1" -type f -print | while IFS= read -r f; do
+    case "$(file -b "$f")" in
+      *Mach-O*object*|*dSYM*) ;;
+      *Mach-O*) printf '%s\t%s\n' "$(printf '%s' "$f" | tr -cd '/' | wc -c | tr -d ' ')" "$f" ;;
+    esac
+  done | sort -t "$tab" -k1,1nr > "$list"
+  while IFS="$tab" read -r _ f; do
+    info="$(codesign -dvv "$f" 2>&1 || true)"
+    case "$info" in
+      *"Signature=adhoc"*) ;;
+      *"(runtime)"*) case "$info" in *Timestamp=*) continue ;; esac ;;
+    esac
+    codesign --force --options runtime --timestamp --entitlements "$ROOT/src-tauri/entitlements.plist" -s "$APPLE_SIGNING_IDENTITY" "$f" || { rm -f "$list"; die "could not sign $f"; }
+  done < "$list"
+  rm -f "$list"
+  codesign --verify --strict "$1/formpromo-engine" || die "the engine's signature does not verify"
+}
 [ -f "$ROOT/backend/venv/bin/activate" ] || die "engine venv missing, run ./formpromo_oc_install"
 # shellcheck disable=SC1091
 source "$ROOT/backend/venv/bin/activate"
@@ -61,6 +82,7 @@ if [ "$MODE" = "--onedir" ]; then
   folder="$ROOT/src-tauri/engine"
   rm -rf "$folder"
   if command -v ditto >/dev/null 2>&1; then ditto dist-engine/formpromo-engine "$folder"; else cp -RP dist-engine/formpromo-engine "$folder"; fi
+  if [ ${#SIGN[@]} -gt 0 ]; then sign_folder "$folder"; say "every Mach-O in $folder signed with hardened runtime and a timestamp"; fi
   "$folder/formpromo-engine" --selfcheck
   say "one-folder engine ready: $folder (shipped as Resources/engine by tauri.macos.conf.json)"
   exit 0
