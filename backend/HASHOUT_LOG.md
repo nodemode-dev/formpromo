@@ -2,6 +2,12 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v2.9.1 · builds that fail when a step fails, the macOS engine signed for notarization
+
+- Why: the family build audit of 2026-10-30 found that `formpromo.bat` reported every failed install as success. In `( call X & exit /b %ERRORLEVEL% )` cmd expands `%ERRORLEVEL%` when it reads the whole parenthesised line, before `call` runs, so the exit code was the one from before the call (0). formcompiler's Windows script checks `if errorlevel 1` after `call formpromo.bat install` and `install-desktop`, so a broken venv or `npm ci` went on to the build.
+- `formpromo.bat`: every verb in the first block (`install`, `install-desktop`, `boot`, `backend`, `frontend`, `build-window`, `freeze`, `lint-text`, `counts`, `clean`) now ends `& exit /b` with no number, which keeps the errorlevel the call left. The `desktop` dispatch already did; the launcher line runs outside parentheses and was right.
+- `formpromo_oc_install.bat` runs each `oc_install.bat` with `|| exit /b 1` and ends `exit /b 0`; before, a failed backend step skipped the `popd`, and the frontend check then looked for `backend\frontend`. `backend\oc_install.bat` stops on a failed `venv`, pip upgrade or `pip install` (not on `activate.bat`, whose exit code is not meant to be read), and `frontend\oc_install.bat` on a failed `npm ci` or `npm install`. `setup\install_desktop.bat` stops when its `npm ci` fails.
+
 ## v2.9.0 · the sample kit refresh, generated beds, scene params
 
 - Why: the owner saw Apache-2.0 on the sample kit's assets in v2.8.0. The shipped `examples/formpromo-sample` had said GPL-3.0-only since the licence change, but the engine copied it into the kits root once, on first use, and never again, so a machine that had used the sample before kept the old copy and the posters drawn from it. A licence sweep of the tree finds Apache only in third-party dependencies and sister apps; OCR of all 125 images (posters, stills, takes) finds none.

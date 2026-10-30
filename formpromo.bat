@@ -4,18 +4,18 @@ set "ROOT=%~dp0"
 set "PY=python"
 if exist "%ROOT%backend\venv\Scripts\python.exe" set "PY=%ROOT%backend\venv\Scripts\python.exe"
 set "PYTHONPATH=%ROOT%backend;%PYTHONPATH%"
-if /i "%~1"=="install" ( call "%ROOT%formpromo_oc_install.bat" & exit /b %ERRORLEVEL% )
-if /i "%~1"=="install-desktop" ( call "%ROOT%setup\install_desktop.bat" & exit /b %ERRORLEVEL% )
+if /i "%~1"=="install" ( call "%ROOT%formpromo_oc_install.bat" & exit /b )
+if /i "%~1"=="install-desktop" ( call "%ROOT%setup\install_desktop.bat" & exit /b )
 if /i "%~1"=="help" goto usage
 if /i "%~1"=="--help" goto usage
-if /i "%~1"=="boot" ( call "%ROOT%setup\boot_all.bat" & exit /b %ERRORLEVEL% )
-if /i "%~1"=="backend" ( call "%ROOT%backend\boot_backend.bat" & exit /b %ERRORLEVEL% )
-if /i "%~1"=="frontend" ( call "%ROOT%frontend\boot_frontend.bat" & exit /b %ERRORLEVEL% )
-if /i "%~1"=="build-window" ( call "%ROOT%setup\build_frontend.bat" & exit /b %ERRORLEVEL% )
-if /i "%~1"=="freeze" ( call "%ROOT%setup\freeze_backend.bat" & exit /b %ERRORLEVEL% )
-if /i "%~1"=="lint-text" ( "%PY%" "%ROOT%setup\lint_text.py" & exit /b %ERRORLEVEL% )
-if /i "%~1"=="counts" ( "%PY%" "%ROOT%setup\line_counts.py" %2 & exit /b %ERRORLEVEL% )
-if /i "%~1"=="clean" ( call "%ROOT%setup\clean.bat" %2 & exit /b %ERRORLEVEL% )
+if /i "%~1"=="boot" ( call "%ROOT%setup\boot_all.bat" & exit /b )
+if /i "%~1"=="backend" ( call "%ROOT%backend\boot_backend.bat" & exit /b )
+if /i "%~1"=="frontend" ( call "%ROOT%frontend\boot_frontend.bat" & exit /b )
+if /i "%~1"=="build-window" ( call "%ROOT%setup\build_frontend.bat" & exit /b )
+if /i "%~1"=="freeze" ( call "%ROOT%setup\freeze_backend.bat" & exit /b )
+if /i "%~1"=="lint-text" ( "%PY%" "%ROOT%setup\lint_text.py" & exit /b )
+if /i "%~1"=="counts" ( "%PY%" "%ROOT%setup\line_counts.py" %2 & exit /b )
+if /i "%~1"=="clean" ( call "%ROOT%setup\clean.bat" %2 & exit /b )
 if /i "%~1"=="desktop" goto desktop
 "%PY%" -m app.launch %*
 exit /b %ERRORLEVEL%
