@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.9.1 · 2026-10-30
+
+- On Windows a failed install step (the engine's venv, pip, `npm ci`) now fails `formpromo install` and `formpromo install-desktop` instead of being reported as success
+- On macOS every binary in the engine folder inside the app is signed with the Developer ID, hardened runtime and a secure timestamp, so the app can be notarized
+- Line endings are fixed in the repository: LF for everything, CRLF for Windows scripts on checkout
+
 ## v2.9.0 · 2026-10-29
 
 - The sample kit is replaced when this build ships a newer revision of it: a copy made by an earlier build (which still said Apache-2.0) is moved aside to `formpromo-sample.old-<stamp>`, never deleted, and the posters drawn from it are retired; everything in the sample now reads GPL-3.0-only
