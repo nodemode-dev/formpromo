@@ -1,4 +1,5 @@
 import asyncio
+import mimetypes
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -13,6 +14,10 @@ from .routers import agents, api, claude, files, install, mcp, preview, window
 from .routers import jobs as jobs_routes
 from .routers import terminal as terminal_routes
 from .window_static import mount_window
+
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/javascript", ".mjs")
+mimetypes.add_type("text/css", ".css")
 
 ROUTERS = (api.router, window.router, preview.router, jobs_routes.router, files.router, agents.router, install.router, claude.router,
            terminal_routes.router, mcp.router)

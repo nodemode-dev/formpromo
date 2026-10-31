@@ -2,6 +2,13 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v2.9.2 · the window's scripts keep their types on Windows
+
+- `app/main.py` pins `.js` and `.mjs` to `text/javascript` and `.css` to `text/css` with three `mimetypes.add_type` calls after the last import. Python's `mimetypes` takes file types from the Windows registry (`HKEY_CLASSES_ROOT\.js`, value `Content Type`) over its own table, and some installers and editors set `.js` to `text/plain`. On those PCs `WindowFiles` (a `StaticFiles`) served the built window's scripts as `text/plain`, WebView2 refused every module script under strict MIME checking, and the desktop window stayed blank; macOS, Linux, dev mode (Vite serves the page) and Windows PCs with the default value never showed it.
+- The calls sit after the last import, not above the imports: a module that re-reads the registry while importing cannot undo them, and no import follows a statement (E402). They look redundant off Windows; keep them.
+- Repro on a Windows PC: `reg add "HKCU\Software\Classes\.js" /v "Content Type" /d "text/plain" /f`, then launch the rebuilt app; restore with `/d "text/javascript"`.
+- Checked here: with the table poisoned to `text/plain` for js, mjs and css through `mimetypes.init(files=...)`, the three calls return `text/javascript`, `text/javascript` and `text/css`; `py_compile` passes. Not yet run on a Windows PC.
+
 ## v2.9.1 · builds that fail when a step fails, the macOS engine signed for notarization
 
 - Why: the family build audit of 2026-10-30 found that `formpromo.bat` reported every failed install as success. In `( call X & exit /b %ERRORLEVEL% )` cmd expands `%ERRORLEVEL%` when it reads the whole parenthesised line, before `call` runs, so the exit code was the one from before the call (0). formcompiler's Windows script checks `if errorlevel 1` after `call formpromo.bat install` and `install-desktop`, so a broken venv or `npm ci` went on to the build.
