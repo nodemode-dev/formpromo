@@ -77,7 +77,7 @@ Licences are as each crate declares them; the full set with versions is in `src-
 | pyloudnorm 0.2.0 | MIT | loudness of beds |
 | matplotlib 3.11.2 | Matplotlib licence (PSF-based, BSD-compatible) | the analysis plots |
 | Markdown 3.11 | BSD-3-Clause | `plan/doc2html.py`, the plan's HTML copies |
-| FFmpeg, ffprobe | LGPL or GPL depending on the build | probing and encoding; always run as a separate program found on the computer, never bundled |
+| FFmpeg 7.1.5, ffprobe | LGPL-2.1-or-later for the downloaded build; an installed one keeps its own licence | probing and encoding; always run as a separate program, never bundled: an installed one is used as before, and when none is found the engine downloads the LGPL build from the nodemode-dev/formcut-binaries release on first run and checks every file's SHA-256 against `backend/app/ffmpeg_record.py` |
 
 ## Data in the tree
 
