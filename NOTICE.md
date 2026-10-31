@@ -13,7 +13,7 @@ formpromo is licensed under the GNU General Public License v3.0 (`LICENSE`). It 
 | jsonschema, jsonschema-specifications, referencing, rpds-py, attrs | validating kits, templates and promo documents against `contracts/` | MIT |
 | Pillow | image sizes, thumbnails, frame redaction and review sheets | MIT-CMU |
 | NumPy | the film renderer's frames and sound, bed fitting and smoothness checks | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
-| Playwright (Python package and its Node driver) | the film renderer, timeline rendering and stepped capture; Chromium is never bundled | Apache-2.0 |
+| Playwright (Python package and its Node driver) | the film renderer, timeline rendering and stepped capture; Chromium is never bundled: the desktop engine downloads Playwright's Chromium build (BSD-style licence) into the per-person ms-playwright cache the first time the Film output finds none | Apache-2.0 |
 | pywinpty (Windows builds only) | terminals on Windows | MIT |
 | Tauri, tauri-build, tauri-plugin-shell, tauri-plugin-dialog, @tauri-apps/api, @tauri-apps/plugin-dialog | the desktop shell, the engine sidecar and native file dialogs in `src-tauri` and `frontend` | Apache-2.0 OR MIT |
 | regex, serde_json, rand | the shell's announce-line parsing, health reply and launch token | MIT OR Apache-2.0 |

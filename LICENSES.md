@@ -70,7 +70,7 @@ Licences are as each crate declares them; the full set with versions is in `src-
 
 | Tool | Licence | Used for |
 | --- | --- | --- |
-| Playwright with Chromium | Apache-2.0 (Playwright), BSD-style (Chromium) | recording takes, rendering the preview frames, and the film output's frames |
+| Playwright with Chromium | Apache-2.0 (Playwright), BSD-style (Chromium) | recording takes, rendering the preview frames, and the film output's frames; the desktop engine downloads Chromium through Playwright's bundled driver the first time the Film output finds none, never bundled |
 | numpy | BSD-3-Clause | the film output's motion blur, synthesised sound design and the audiogram's spectrum |
 | librosa 1.0.0 | ISC | music analysis (`pipeline/audio/analyze.py`, `./formpromo music analyze`) |
 | soundfile 0.14.0 | BSD-3-Clause | reading and writing beds for analysis |

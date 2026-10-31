@@ -51,6 +51,36 @@ def chromium_found() -> bool:
     return any(p.is_dir() and any(p.glob("chromium-*")) for p in places)
 
 
+_chromium: dict = {"installing": False, "error": "", "at": 0.0}
+
+
+def _install_chromium() -> None:
+    try:
+        from playwright._impl._driver import compute_driver_executable, get_driver_env
+
+        node, cli = compute_driver_executable()
+        proc = subprocess.run([node, cli, "install", "chromium"], env=get_driver_env(), capture_output=True, text=True,
+                              timeout=1800, stdin=subprocess.DEVNULL)
+        if proc.returncode != 0:
+            lines = [ln.strip() for ln in f"{proc.stderr or ''}\n{proc.stdout or ''}".splitlines() if ln.strip()]
+            _chromium.update(error=(lines[-1] if lines else "unknown error")[:300], at=time.time())
+    except Exception as exc:
+        _chromium.update(error=f"{type(exc).__name__}: {str(exc)[:300]}", at=time.time())
+    finally:
+        _chromium["installing"] = False
+
+
+def _chromium_problem() -> tuple[str, str]:
+    if not frozen():
+        return "Chromium for Playwright is not installed", FIX_CHROMIUM
+    if not _chromium["installing"] and (not _chromium["error"] or time.time() - _chromium["at"] > 60):
+        _chromium.update(installing=True, error="")
+        threading.Thread(target=_install_chromium, name="chromium-install", daemon=True).start()
+    if _chromium["installing"]:
+        return "Chromium for the film renderer is downloading (about 150 MB, once)", "wait for the download to finish"
+    return f"Chromium did not download ({_chromium['error']})", "check the network; FormPromo tries again within a minute"
+
+
 def _dependencies() -> tuple[bool, str]:
     if frozen():
         return True, ""
@@ -247,7 +277,7 @@ class Film(Output):
         if shutil.which("ffmpeg") is None:
             problems.append(("ffmpeg is not on the PATH", FIX_FFMPEG))
         if not chromium_found():
-            problems.append(("Chromium for Playwright is not installed", FIX_CHROMIUM))
+            problems.append(_chromium_problem())
         if not ok:
             problems.append((f"the render step's Python lacks numpy, Pillow or Playwright ({why})", FIX_PYTHON))
         if problems:
