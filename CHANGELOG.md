@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.9.2 · 2026-10-31
+
+- The Windows desktop app no longer opens to a blank window on PCs where an installer set the `.js` file type to `text/plain` in the registry
+- Film and Loop export no longer need ffmpeg or Chromium installed: the desktop app downloads its own LGPL ffmpeg on first run and Chromium the first time Film needs it, and checks what it downloads
+- On Linux the packages pull in GStreamer's plugins, so the film preview plays on a fresh install
+
 ## v2.9.1 · 2026-10-30
 
 - On Windows a failed install step (the engine's venv, pip, `npm ci`) now fails `formpromo install` and `formpromo install-desktop` instead of being reported as success
