@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.9.3 · 2026-11-03
+
+- The app icon is the unified family icon on the desktop, in the browser tab and in the README
+- The compiled app, its windows and its page titles are named FormPromo
+- The repository lists its code owners
+
 ## v2.9.2 · 2026-10-31
 
 - The Windows desktop app no longer opens to a blank window on PCs where an installer set the `.js` file type to `text/plain` in the registry
