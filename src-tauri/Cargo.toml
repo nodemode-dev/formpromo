@@ -1,6 +1,6 @@
 [package]
 name = "formpromo"
-version = "2.9.3"
+version = "2.9.4"
 description = "formpromo desktop shell"
 authors = ["nodemode-ai"]
 license = "GPL-3.0-only"

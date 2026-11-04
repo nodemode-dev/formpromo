@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.9.4 · 2026-11-03
+
+- The README is rewritten to the Form family layout, with screenshots of the app
+
 ## v2.9.3 · 2026-11-03
 
 - The app icon is the unified family icon on the desktop, in the browser tab and in the README
