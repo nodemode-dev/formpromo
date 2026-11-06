@@ -1,7 +1,7 @@
 {
   "name": "formpromo",
   "private": true,
-  "version": "2.9.2",
+  "version": "2.9.4",
   "description": "formpromo · the promo app in the form family",
   "license": "GPL-3.0-only",
   "type": "module",
