@@ -2,6 +2,12 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## 2026-11-25 · the interface test harness
+
+- vitest 5.0.5 and happy-dom 21.0.4 are exact devDependencies (both MIT), run by `npm test` (`vitest run`). `vitest.config.ts` is formmorpheus's: happy-dom, `tests/unit/**/*.test.ts`, the `@src` alias for `src`, `restoreMocks`, a 20 s timeout. `npm ci` from the lock file alone installs them.
+- `tests/unit/version.test.ts` reads every version site and holds them equal to `src/version.ts`: `VERSION` (with its `v`), `package.json` and both lock file entries, `backend/app/__init__.py`, `src-tauri/tauri.conf.json`, `Cargo.toml` and the formpromo entry in `Cargo.lock`, the first `CHANGELOG.md` heading and the README badge. The version is never written in a test.
+- `tsc` still checks `src` only; test files are run, not type checked. `./formpromo test interface` runs them; `docs/TESTING.md` is the guide.
+
 ## v2.9.0 · every page fits the window, real scene controls in the editor
 
 The owner's review of v2.8.0 on a Mac: empty space at full screen, pages that scrolled with half the page empty, a stranded Import button, the settings gear drawn as a second sun, a bare Home, a Style preview that could not be edited, and an editor that was fields to type into with few controls. Ten agents worked on separate pages at once against one page-frame contract; each was measured at 1280x800, 1440x900, 1728x1080 and 2000x1250.

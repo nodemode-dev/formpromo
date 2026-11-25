@@ -29,7 +29,7 @@ FormPromo, the Form family's promo app: a Promo Kit (images, video, audio, logos
 - No fixed workspace paths in scripts: a new root goes into `formpromo.config.json` and `pipeline/config.py`, and scripts read it through the `fpconfig.py` beside them.
 - Footage, music, stock photos and rendered output never enter the tree; they live in the workspace.
 - Planning documents (DEV_PLAN, BUILD_NOTES, the root HASHOUT_LOG, TEST_PLAN) ship in the planning sidecar zip, not in this tree.
-- Tests are only those `FAMILY_TEST_PLAN.md` names for this app, in `tests/` folders run in CI; anything beyond them is written up in `TEST_PLAN.md`, not as test code.
+- Tests exist and are run by `./formpromo test` (interface tests in `frontend/tests/unit`, engine tests in `backend/tests`, the window smoke in `frontend/tests/window`), and in CI; `docs/TESTING.md` says how they are laid out and what a test must do.
 
 ## Commits
 

@@ -29,5 +29,6 @@ formpromo is licensed under the GNU General Public License v3.0 (`LICENSE`). It 
 | librosa, soundfile, pyloudnorm, matplotlib, Markdown (pipeline tools, not part of a distributed build) | track analysis, plots and the plan's HTML copies | ISC, BSD-3-Clause, MIT, Matplotlib licence, BSD-3-Clause |
 | PyInstaller, pyinstaller-hooks-contrib, altgraph (development only) | freezing the engine into the desktop sidecar | GPL-2.0-or-later with the bootloader exception; Apache-2.0 and GPL-2.0 per file; MIT |
 | TypeScript, Vite, @tauri-apps/cli (development only) | type checking, bundling and building the desktop app | Apache-2.0, MIT, Apache-2.0 OR MIT |
+| vitest, happy-dom (development only) | the interface tests and the document they run in | MIT, MIT |
 
 Versions, and whether each one ships in a desktop build, are in `LICENSES.md`. Footage, music, stock photos and recordings in a kit belong to their owners; each asset records its own licence and credit in the kit.
