@@ -4,7 +4,7 @@ FormPromo, the Form family's promo app: kits of media, style and sourced claims,
 
 ## Making a promo
 
-Use the `formpromo` MCP server's tools guided by the `formpromo-harness` skill in `.agents/skills/formpromo-harness` (its `references/tools.md` lists every tool, `references/templates.md` every built-in template). Start with `status`. The MCP server is configured here in `.codex/config.toml` (Codex) and `.cursor/mcp.json` (Cursor); both run `./formpromo mcp`, which starts the engine when it is not running. From any other folder, `./formpromo agents install` sets Claude Code, Codex and Cursor up for the user account. Without MCP, `./formpromo kit|template|build|render` is the same engine on the command line.
+Use the `formpromo` MCP server's tools guided by the `formpromo-harness` skill in `.agents/skills/formpromo-harness` (its `references/tools.md` lists every tool, `references/templates.md` every built-in template). Start with `status`. The MCP server is configured here in `.codex/config.toml` (Codex) and `.cursor/mcp.json` (Cursor); both run `./formpromo mcp`, which starts the engine when it is not running. The engine also answers MCP over HTTP at http://127.0.0.1:8350/mcp. Antigravity reads `~/.gemini/config/mcp_config.json`. From any other folder, `./formpromo agents install` sets Claude Code, Codex, Cursor and Antigravity up for the user account, including that file. Without MCP, `./formpromo kit|template|build|render` is the same engine on the command line.
 
 ## Intros, stings and the window's look
 
