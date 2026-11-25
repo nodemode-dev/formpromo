@@ -49,6 +49,17 @@ function parsePoints(text: string): ChartData['points'] | string {
   return out;
 }
 
+function sameValue(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((v, i) => sameValue(v, b[i]));
+  const x = a as Record<string, unknown>;
+  const y = b as Record<string, unknown>;
+  const keys = (o: Record<string, unknown>): string[] => Object.keys(o).filter((k) => o[k] !== undefined);
+  const kx = keys(x);
+  return kx.length === keys(y).length && kx.every((k) => sameValue(x[k], y[k]));
+}
+
 type Status = 'ok' | 'missing' | 'pending';
 
 const kitPath = (kit: string, tail: string): string => `/api/kits/${encodeURIComponent(kit)}/${tail}`;
@@ -765,7 +776,7 @@ const descriptor: PanelDescriptor = {
       } else delete next.data;
       evInvalid = false;
       setText(evMsg, '');
-      if (JSON.stringify(next) === JSON.stringify(c)) return;
+      if (sameValue(next, c)) return;
       ctx.store.patchSection('info', { claims: kit.info.claims.map((x) => (x.id === c.id ? next : x)) });
     }
 

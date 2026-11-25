@@ -106,6 +106,16 @@ def install_cursor(home: Path, dry: bool, said: list) -> None:
     _copy_skill(home / ".agents" / "skills" / SKILL, dry, said)
 
 
+def install_antigravity(home: Path, dry: bool, said: list) -> None:
+    said.append("Antigravity:")
+    folder = home / ".gemini"
+    older = folder / "antigravity-cli" / "mcp_config.json"
+    if older.exists() and not (folder / "config" / "mcp_config.json").exists():
+        said.append(f"  {older} is an older Antigravity file; it was seen and left alone")
+    _json_config(folder / "config" / "mcp_config.json", dry, said)
+    _copy_skill(home / ".agents" / "skills" / SKILL, dry, said)
+
+
 def _desktop_config(home: Path) -> Path:
     if sys.platform == "darwin":
         return home / "Library" / "Application Support" / "Claude" / "claude_desktop_config.json"
@@ -119,13 +129,13 @@ def install_claude_desktop(home: Path, dry: bool, said: list) -> None:
     _json_config(_desktop_config(home), dry, said)
 
 
-CLIENTS = {"claude": install_claude, "codex": install_codex, "cursor": install_cursor, "claude-desktop": install_claude_desktop}
+CLIENTS = {"claude": install_claude, "codex": install_codex, "cursor": install_cursor, "antigravity": install_antigravity, "claude-desktop": install_claude_desktop}
 
 
 def install(which: list[str] | None = None, dry: bool = False) -> list[str]:
     home = Path(os.environ.get("HOME", str(Path.home())))
     said: list[str] = []
-    for w in which or ["claude", "codex", "cursor"]:
+    for w in which or ["claude", "codex", "cursor", "antigravity"]:
         if w in CLIENTS:
             CLIENTS[w](home, dry, said)
         else:
@@ -134,4 +144,4 @@ def install(which: list[str] | None = None, dry: bool = False) -> list[str]:
 
 
 def clients() -> dict:
-    return {name: shutil.which(binary) is not None for name, binary in (("claude", "claude"), ("codex", "codex"), ("cursor", "cursor-agent"))}
+    return {name: shutil.which(binary) is not None for name, binary in (("claude", "claude"), ("codex", "codex"), ("cursor", "cursor-agent"), ("antigravity", "agy"))}

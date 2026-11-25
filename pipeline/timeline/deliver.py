@@ -106,7 +106,7 @@ def gate(film: Path, total: int | None, fps: int, bed: str | None, max_mb: float
     rep = {"film": str(film), "width": video["width"], "height": video["height"], "frames": frames, "expected": total,
            "size_mb": round(film.stat().st_size / 1e6, 2), "max_mb": max_mb}
     fails = [] if frames == total else [f"{frames} frames, {total} expected"]
-    if rep["size_mb"] >= max_mb:
+    if film.stat().st_size >= max_mb * 1e6:
         fails.append(f"{rep['size_mb']} MB is over {max_mb:g} MB")
     if bed:
         rep["audio_s"] = round(float(audio["duration"]), 3) if audio else None

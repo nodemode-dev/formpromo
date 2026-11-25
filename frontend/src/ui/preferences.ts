@@ -238,21 +238,9 @@ export class Preferences {
     const open = switchControl((on) => {
       if (on !== this.ctx.prefs.value.dock.open) this.ctx.go('terminal');
     }, 'Terminal open');
-    const height = el<HTMLInputElement>('<input class="input fp-prefs-num" type="text" inputmode="numeric">');
-    height.addEventListener('change', () => {
-      const h = Math.round(Number(height.value));
-      if (!Number.isFinite(h)) return;
-      this.ctx.prefs.set({ dock: { ...this.ctx.prefs.value.dock, h: Math.max(140, Math.min(4000, h)) } });
-      setValue(height, String(this.ctx.prefs.value.dock.h));
-    });
-    const unit = el('<span class="fp-prefs-ctlpair"></span>');
-    unit.append(height, el('<span class="fp-prefs-unit">px</span>'));
-    this.syncs.push(() => {
-      open.set(this.ctx.prefs.value.dock.open);
-      setValue(height, String(this.ctx.prefs.value.dock.h));
-    });
+    this.syncs.push(() => open.set(this.ctx.prefs.value.dock.open));
     this.ctx.prefs.events.on('change', (p) => open.set(p.dock.open));
-    this.group('Workspace', 'Terminal', this.row('Terminal open', open.el, 'dockOpen'), this.row('Terminal height', unit, 'dockHeight'), this.note('The terminal stays as you leave it, open or closed, at the next start. Ctrl or Cmd J opens and closes it; drag its top edge to resize.'));
+    this.group('Workspace', 'Terminal', this.row('Terminal open', open.el, 'dockOpen'), this.note('The terminal stays as you leave it, open or closed, at the next start. Ctrl or Cmd J opens and closes it; drag its top edge to resize.'));
     const forget = this.button('Forget the remembered kit and template', 'forgetSelection', () => {
       this.ctx.prefs.set({ kitId: null, templateId: null, recentKits: [], selection: { cut: null, aspect: null, track: null } });
       this.ctx.toast('The remembered kit, template and recent kits are cleared', 'info');

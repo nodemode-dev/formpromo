@@ -6,7 +6,7 @@ from fastapi import FastAPI
 
 from . import __version__, ffmpeg_fetch, panel
 from .agent import agent_config as cfg
-from .agent import discovery, terminal
+from .agent import agent_programs, discovery, terminal
 from .agent.bus import bus
 from .agent.local_guard import LocalGuard
 from .engine import jobs
@@ -21,12 +21,13 @@ mimetypes.add_type("text/css", ".css")
 ffmpeg_fetch.start()
 
 ROUTERS = (api.router, window.router, preview.router, jobs_routes.router, files.router, agents.router, install.router, claude.router,
-           terminal_routes.router, mcp.router)
+           terminal_routes.router, terminal_routes.agents, mcp.router)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     terminal.bind(asyncio.get_running_loop())
+    agent_programs.sweep()
     jobs.bind(asyncio.get_running_loop(), bus.broadcast)
     try:
         discovery.publish(cfg.engine_port(), __version__)

@@ -8,6 +8,7 @@ from . import agent_config as cfg
 LAUNCH_TOKEN = os.environ.get(f"{cfg.ENV_PREFIX}_LAUNCH_TOKEN") or secrets.token_urlsafe(32)
 INAPP_TOKEN = os.environ.get(f"{cfg.ENV_PREFIX}_INAPP_TOKEN") or secrets.token_urlsafe(32)
 _SECRET = secrets.token_bytes(32)
+TAB_TOKENS: dict[str, str] = {}
 
 
 def _session_value() -> str:
@@ -35,5 +36,5 @@ def is_window(headers) -> bool:
 
 
 def is_inapp(headers) -> bool:
-    value = headers.get(cfg.HEADER_INAPP, "")
-    return bool(value) and secrets.compare_digest(value, INAPP_TOKEN)
+    value = headers.get(cfg.HEADER_INAPP, "").encode("utf-8", "replace")
+    return bool(value) and any(secrets.compare_digest(value, t.encode("utf-8")) for t in [INAPP_TOKEN, *TAB_TOKENS])

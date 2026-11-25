@@ -110,7 +110,7 @@ export class Popup {
 
   private key(e: KeyboardEvent): void {
     const enabled = this.rows.filter((r) => !r.disabled);
-    if (!enabled.length) return;
+    if (!enabled.length && e.key !== 'Escape') return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       const at = enabled.indexOf(document.activeElement as HTMLButtonElement);

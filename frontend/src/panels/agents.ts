@@ -11,11 +11,12 @@ const POLICY_TEXT: Record<AgentPolicy, string> = {
   blocked: 'No agent outside this window may use FormPromo. Agents started from the Terminal panel are not affected.',
 };
 
-type Client = 'claude' | 'codex' | 'cursor';
+type Client = 'claude' | 'codex' | 'cursor' | 'antigravity';
 const CLIENTS: Array<{ id: Client; name: string }> = [
   { id: 'claude', name: 'Claude Code' },
   { id: 'codex', name: 'Codex' },
   { id: 'cursor', name: 'Cursor' },
+  { id: 'antigravity', name: 'Antigravity' },
 ];
 
 function copyText(toast: (t: string, k?: 'info' | 'error' | 'ok') => void, text: string): void {

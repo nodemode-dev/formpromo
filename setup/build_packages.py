@@ -53,10 +53,10 @@ def manifest_of(folder: Path, version: str) -> dict:
         raise PackageError(f"{folder.name}: formpkg.json lacks {', '.join(missing)}")
     if not isinstance(manifest["id"], str) or not ID.match(manifest["id"]):
         raise PackageError(f"{folder.name}: id must match {ID.pattern}")
-    if manifest["kind"] not in KINDS:
+    if not isinstance(manifest["kind"], str) or manifest["kind"] not in KINDS:
         raise PackageError(f"{folder.name}: kind {manifest['kind']!r} is not one of the eleven kinds")
     perms = manifest["permissions"]
-    if not isinstance(perms, list) or len(set(perms)) != len(perms) or not set(perms) <= PERMISSIONS:
+    if not isinstance(perms, list) or not all(isinstance(p, str) for p in perms) or len(set(perms)) != len(perms) or not set(perms) <= PERMISSIONS:
         raise PackageError(f"{folder.name}: permissions must be unique and drawn from {', '.join(sorted(PERMISSIONS))}")
     if not isinstance(manifest["native"], bool) or (not manifest["native"] and "native-code" in perms):
         raise PackageError(f"{folder.name}: native-code needs native true, and native is a boolean")

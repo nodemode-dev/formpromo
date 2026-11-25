@@ -982,8 +982,9 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
       ctx.toast('A cut needs at least one step', 'error');
       return;
     }
-    edit((_t, cut) => void (cut && cut.sequence.splice(stepIndex, 1)));
-    stepIndex = Math.max(0, stepIndex - 1);
+    const at = stepIndex;
+    edit((_t, cut) => void (cut && cut.sequence.splice(at, 1)));
+    stepIndex = Math.max(0, at - 1);
     render();
   });
   refreshers.push(() => {
@@ -1172,7 +1173,7 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
       ], 160);
     });
     row.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement).closest('.ed-scene-ops')) return;
+      if ((e.target as HTMLElement).closest('.ed-scene-ops, .ed-sc-up, .ed-sc-down, .ed-sc-dup, .ed-sc-del')) return;
       sceneId = id();
       tab = 'scene';
       render();

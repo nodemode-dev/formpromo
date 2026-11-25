@@ -158,7 +158,10 @@ export class Store {
     this.commit('boot', boot);
     this.commit('kits', boot.kits ?? []);
     this.commit('templates', boot.templates ?? []);
-    if (boot.policy && boot.policy !== this.state.agents.policy) this.commit('agents', { ...this.state.agents, policy: boot.policy, windows: boot.windows ?? 0 });
+    const a = this.state.agents;
+    const policy = boot.policy ?? a.policy;
+    const windows = boot.windows ?? a.windows;
+    if (policy !== a.policy || windows !== a.windows) this.commit('agents', { ...a, policy, windows });
   }
 
   async resync(): Promise<void> {
