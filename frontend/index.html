@@ -91,7 +91,7 @@
   root.style.setProperty('--bg-node', p[10] || p[1]);
   root.style.setProperty('--shadow-lg', LIGHT[theme] ? '0 4px 14px rgba(96, 90, 70, 0.16)' : '0 8px 32px rgba(0, 0, 0, 0.5)');
   root.style.setProperty('--accent-color', accent);
-  root.style.setProperty('--accent-color-dim', accent + '33');
+  root.style.setProperty('--accent-color-dim', (/^#[0-9a-f]{3}$/i.test(accent) ? accent.replace(/[0-9a-f]/gi, '$&$&') : accent) + '33');
   root.style.setProperty('--accent-color-hover', 'color-mix(in srgb, ' + accent + ' 82%, #ffffff)');
   root.style.setProperty('--accent-intensity', String(intensity));
   root.style.background = p[0];
