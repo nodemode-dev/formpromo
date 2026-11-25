@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="version v2.9.4" src="https://img.shields.io/badge/version-v2.9.4-eef0f4?style=flat-square">
+  <img alt="version v2.10.1" src="https://img.shields.io/badge/version-v2.10.1-eef0f4?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-3776ab?style=flat-square&logo=python&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
@@ -82,8 +82,8 @@ The window, the command line and the MCP server all call the same engine, and th
 
 ```sh
 ./formpromo serve                      # the engine on http://127.0.0.1:8350, this computer only
-./formpromo mcp                        # MCP server on stdio for Claude Code, Codex and Cursor
-./formpromo agents install             # add the server and the harness skill to your agent clients
+./formpromo mcp                        # MCP server on stdio for Claude Code, Codex, Cursor and Antigravity
+./formpromo agents install             # add the server and the harness skill to Claude Code, Codex, Cursor and Antigravity (~/.gemini/config/mcp_config.json)
 ./formpromo template list              # built-in and your own templates
 ./formpromo export film --kit my-app --template feature-spotlight --cut s30 --out ~/Promos/spotlight.mp4
 ```
@@ -124,7 +124,7 @@ cd formpromo
 
 `./formpromo dev` runs the engine (port 8350, `FORMPROMO_PORT`) and Vite (port 5350) together, and `./formpromo desktop dev` opens the desktop shell. On Windows use `formpromo_oc_install.bat` and `formpromo.bat`. Footage, music, kits and renders live in the workspace (`FORMPROMO_WORKSPACE`, default `workspace/`, ignored by git).
 
-**Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to formcompiler. Branches go to `main`. See [`.docs/BRANCHING.md`](.docs/BRANCHING.md) and [`AGENTS.md`](AGENTS.md).
+**Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to formcompiler. Branches go to `main`. See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`.docs/BRANCHING.md`](.docs/BRANCHING.md) and [`AGENTS.md`](AGENTS.md). Report security issues privately as [`SECURITY.md`](SECURITY.md) describes.
 
 ## Repository
 
@@ -138,23 +138,23 @@ cd formpromo
 
 Docs: [`.docs/wiki`](.docs/wiki) · Agents: [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) · Contributing: [`.docs/BRANCHING.md`](.docs/BRANCHING.md)
 
-<br>
-
 ## Code size
 
 Lines that are not blank, in files git tracks, by area (`./formpromo counts` prints this table and `--check` fails in CI when it is out of date):
 
 | Area | Files | Lines |
 | --- | ---: | ---: |
-| Engine service (Python) | 69 | 8,463 |
-| Interface (TypeScript) | 51 | 13,205 |
-| Interface styles (CSS) | 22 | 1,882 |
+| Engine service (Python) | 71 | 9,032 |
+| Interface (TypeScript) | 63 | 14,956 |
+| Interface styles (CSS) | 23 | 1,929 |
 | Desktop shell (Rust, Tauri) | 5 | 427 |
 | FormVFX panel | 10 | 1,124 |
-| Setup and CLI | 26 | 1,316 |
-| Film pipeline (v1, Python and HTML) | 71 | 10,020 |
+| Setup and CLI | 28 | 1,427 |
+| Film pipeline (v1, Python and HTML) | 71 | 10,021 |
 | Contracts (JSON Schema) | 4 | 15,604 |
-| Total | 258 | 52,041 |
+| Total | 275 | 54,520 |
+
+<br>
 
 ---
 
@@ -171,4 +171,4 @@ Code owners are set in [`.github/CODEOWNERS`](.github/CODEOWNERS).
 
 FormPromo is licensed under the GNU General Public License v3.0 ([`LICENSE`](LICENSE), SPDX `GPL-3.0-only`). Copyright 2026 NodeAgentc, Inc. Third-party notices: [`NOTICE.md`](NOTICE.md), [`LICENSES.md`](LICENSES.md). Footage, music and stock photos belong to their owners and are not in this repo.
 
-<sub>Claude Code, Codex, Cursor, Chromium and FFmpeg are trademarks of their respective owners. FormPromo is an independent project and is not affiliated with or endorsed by them.</sub>
+<sub>Claude Code, Codex, Cursor, Antigravity, Chromium and FFmpeg are trademarks of their respective owners. FormPromo is an independent project and is not affiliated with or endorsed by them.</sub>

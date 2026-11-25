@@ -1,12 +1,14 @@
 import '../styles/home.css';
 import type { PageId } from '../engine/prefs';
 import type { Aspect, Job } from '../engine/types';
+import { VERSION } from '../version';
 import { anyDialogOpen } from './dialogs';
 import { isMac, q, setAttr, setClass, setHidden, setStyleVar, setText, setTitle } from './dom';
 import { HomeFiles, type HomeItem, type Tab, whenText } from './home-files';
 import { icon } from './icons';
 import { jobName } from './jobs-list';
 import type { PanelCtx } from './panel';
+import { toast } from './toast';
 
 export interface HomeDeps {
   ctx: PanelCtx;
@@ -98,16 +100,23 @@ export class HomeScreen {
     this.root.setAttribute('aria-label', 'Home');
     this.root.hidden = true;
     this.root.innerHTML = `<nav class="cv-home-nav" aria-label="Home">
-      <div class="cv-home-brand">formpromo <span>by nodemode.ai</span></div>
+      <div class="cv-home-brand"><img class="cv-home-brand-mark" src="/formpromo-logo.png" width="26" height="26" alt="" draggable="false">formpromo <span translate="no">by nodemode.ai</span></div>
       ${nav}
+      <div class="cv-home-open" data-back-group hidden><div class="cv-home-nav-sep"></div><div class="cv-home-nav-title">Open kit</div><button class="cv-home-nav-item" type="button" data-back title="Back to the kit">${icon('kits', 16)}<span class="cv-home-open-name" data-no-i18n></span></button></div>
       <div class="cv-home-nav-sep"></div>
       <div class="cv-home-nav-title">Go to</div>
       ${GO.map(goItem).join('')}
       <div class="cv-home-nav-sep"></div>
       <div class="cv-home-nav-title">Create</div>
-      ${cmdItem('new-kit', 'newFile', 'New kit')}${cmdItem('from-template', 'templates', 'New from a template')}${cmdItem('import-template', 'import', 'Import a template')}${cmdItem('agent', 'agents', 'Build with an agent')}
-      <div class="cv-home-nav-foot"><button class="cv-home-nav-item cv-home-back" type="button" data-back hidden>${icon('chevronLeft', 16)}<span>Back to the kit</span></button>${cmdItem('settings', 'settings', 'Preferences')}${cmdItem('help', 'infoCircle', 'Help')}</div>
+      ${cmdItem('new-kit', 'newFile', 'New kit')}${cmdItem('from-template', 'templates', 'New from a template')}${cmdItem('import-template', 'import', 'Import a template')}
+      <div class="cv-home-nav-sep"></div>
+      <div class="cv-home-nav-title">Agents</div>
+      <button class="cv-home-nav-item" type="button" data-cmd="agent" title="Build with an agent">${icon('agents', 16)}<span>Claude Code, Codex, Cursor, Antigravity</span></button>
+      <div class="cv-home-nav-foot"><button class="cv-home-nav-item" type="button" data-cmd="local" title="Your kits, templates and films stay on this computer">${icon('lock', 16)}<span>Local only</span></button>${cmdItem('settings', 'settings', 'Preferences')}${cmdItem('help', 'infoCircle', 'Help')}<div class="cv-home-version" translate="no">formpromo v${VERSION}</div></div>
     </nav>
+    <div class="cv-home-resizer" role="separator" aria-orientation="vertical" aria-label="Resize the side panel"></div>
+    <button class="cv-home-nav-hide" type="button" title="Hide the side panel" aria-label="Hide the side panel">${icon('chevronLeft', 14)}</button>
+    <button class="cv-home-nav-show" type="button" title="Show the side panel" aria-label="Show the side panel">${icon('chevronRight', 14)}</button>
     <div class="cv-home-main">
       <div class="cv-home-narrow">${nav}</div>
       <div class="cv-home-page cv-home-start" data-page="start">
@@ -149,7 +158,7 @@ export class HomeScreen {
       <div class="cv-home-page" data-page="templates" hidden><div class="cv-home-head"><div><h1 class="cv-home-title">Templates</h1><p class="cv-home-sub">Built in and your own films.</p></div><div class="cv-home-head-actions"><button class="btn" type="button" data-cmd="import-template">${icon('import', 14)}<span>Import a template...</span></button></div></div><div class="cv-home-slot" data-slot="templates"></div></div>
       <div class="cv-home-page" data-page="outputs" hidden><div class="cv-home-head"><div><h1 class="cv-home-title">Outputs</h1><p class="cv-home-sub">Films and projects made since the engine started, newest first.</p></div></div><div class="cv-home-slot" data-slot="outputs"></div></div>
     </div>`;
-    this.back = q(this.root, '[data-back]');
+    this.back = q(this.root, '[data-back-group]');
     this.kitCard = q(this.root, '[data-card="kit"]');
     this.tplCard = q(this.root, '[data-card="template"]');
     const files = { list: (tab: Tab) => this.list(tab), open: (tab: Tab, item: HomeItem) => this.open(tab, item) };
@@ -160,15 +169,17 @@ export class HomeScreen {
       q(this.root, `[data-slot="${slot}"]`).appendChild(list.root);
       this.lists.set(slot, list);
     };
-    mount('start-kits', new HomeFiles(files, { tab: 'kits', limit: 12, compact: true, extra: `<button class="cv-hf-extra" type="button" data-cmd="new-kit"><span class="cv-hf-extra-icon">${icon('plus', 20)}</span><span class="cv-hf-name">New kit</span><span class="cv-hf-meta">Media, style and claims</span></button>` }));
-    mount('start-templates', new HomeFiles(files, { tab: 'templates', limit: 12, compact: true }));
-    mount('kits', new HomeFiles(files, { tab: 'kits', onCount: count('kits') }));
-    mount('templates', new HomeFiles(files, { tab: 'templates', onCount: count('templates') }));
-    mount('outputs', new HomeFiles(files, { tab: 'outputs', onCount: count('outputs') }));
+    const ready = (): boolean => d.ctx.store.state.boot !== null;
+    mount('start-kits', new HomeFiles(files, { tab: 'kits', limit: 12, compact: true, ready, extra: `<button class="cv-hf-extra" type="button" data-cmd="new-kit"><span class="cv-hf-extra-icon">${icon('plus', 20)}</span><span class="cv-hf-name">New kit</span><span class="cv-hf-meta">Media, style and claims</span></button>` }));
+    mount('start-templates', new HomeFiles(files, { tab: 'templates', limit: 12, compact: true, ready }));
+    mount('kits', new HomeFiles(files, { tab: 'kits', ready, onCount: count('kits') }));
+    mount('templates', new HomeFiles(files, { tab: 'templates', ready, onCount: count('templates') }));
+    mount('outputs', new HomeFiles(files, { tab: 'outputs', ready, onCount: count('outputs') }));
     this.root.addEventListener('click', (e) => this.click(e));
     host.appendChild(this.root);
+    this.sidePanel();
     const st = d.ctx.store;
-    for (const ev of ['kits', 'templates', 'kit', 'kitCheck', 'template', 'draft', 'selection', 'jobs'] as const) st.events.on(ev, () => this.changed());
+    for (const ev of ['boot', 'kits', 'templates', 'kit', 'kitCheck', 'template', 'draft', 'selection', 'jobs'] as const) st.events.on(ev, () => this.changed());
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.isShown && this.weight() > 0 && !e.defaultPrevented && !anyDialogOpen()) {
         e.preventDefault();
@@ -195,6 +206,53 @@ export class HomeScreen {
   dismiss(): void {
     this.forced = false;
     setHidden(this.root, true);
+  }
+
+  private sidePanel(): void {
+    const root = this.root;
+    const bar = q(root, '.cv-home-resizer');
+    const save = (): void => {
+      try {
+        localStorage.setItem('formpromo.homeNav', root.style.getPropertyValue('--cv-home-nav-w'));
+        localStorage.setItem('formpromo.homeNavHidden', root.classList.contains('is-nav-hidden') ? '1' : '0');
+      } catch {
+        return;
+      }
+    };
+    const hide = (on: boolean): void => {
+      setClass(root, 'is-nav-hidden', on);
+      save();
+      q(root, on ? '.cv-home-nav-show' : '.cv-home-nav-hide').focus();
+    };
+    try {
+      const w = localStorage.getItem('formpromo.homeNav');
+      if (w) setStyleVar(root, '--cv-home-nav-w', w.trim());
+      if (localStorage.getItem('formpromo.homeNavHidden') === '1') root.classList.add('is-nav-hidden');
+    } catch {
+      void 0;
+    }
+    q(root, '.cv-home-nav-hide').addEventListener('click', () => hide(true));
+    q(root, '.cv-home-nav-show').addEventListener('click', () => hide(false));
+    bar.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const x0 = e.clientX;
+      const start = q(root, '.cv-home-nav').getBoundingClientRect().width || 232;
+      bar.classList.add('is-dragging');
+      const mv = (ev: PointerEvent): void => {
+        const raw = start + ev.clientX - x0;
+        const collapse = raw < 120;
+        setClass(root, 'is-nav-hidden', collapse);
+        if (!collapse) setStyleVar(root, '--cv-home-nav-w', `${Math.round(Math.max(180, Math.min(420, raw)))}px`);
+      };
+      const up = (): void => {
+        bar.classList.remove('is-dragging');
+        window.removeEventListener('pointermove', mv);
+        window.removeEventListener('pointerup', up);
+        save();
+      };
+      window.addEventListener('pointermove', mv);
+      window.addEventListener('pointerup', up);
+    });
   }
 
   private click(e: MouseEvent): void {
@@ -230,6 +288,7 @@ export class HomeScreen {
       document.dispatchEvent(new CustomEvent('formpromo:template-aspect', { detail: '' }));
     } else if (cmd === 'import-template') this.d.importTemplate();
     else if (cmd === 'agent') this.leave('agents');
+    else if (cmd === 'local') toast('Your kits, templates and films stay in your formpromo workspace on this computer.');
     else if (cmd === 'settings') this.d.settings();
     else if (cmd === 'help') this.d.help();
   }
@@ -411,5 +470,8 @@ export class HomeScreen {
     }
     setHidden(this.root, !on);
     setHidden(this.back, n === 0);
+    const st = this.d.ctx.store.state;
+    const kit = st.kits.find((k) => k.id === st.kitId);
+    setText(q(this.back, '.cv-home-open-name'), kit ? kit.name || kit.id : (st.kitId ?? ''));
   }
 }

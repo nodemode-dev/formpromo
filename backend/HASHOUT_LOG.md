@@ -2,6 +2,13 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## 2026-11-25 · the engine test harness
+
+- `pytest.ini` is formmorpheus's: `testpaths = tests`, `pythonpath = .`, `-p no:cacheprovider`, deprecation warnings ignored. `requirements-test.txt` pins pytest 9.2.0, httpx 0.28.1 and their dependencies as formmorpheus does, on top of `requirements.txt`.
+- `tests/conftest.py` keeps the family layers' constants and the `engine` subprocess fixture, and adds `data_dir`, `window_headers`, `client` and `anon_client`. `data_dir` points `FORMPROMO_DATA_DIR`, `FORMPROMO_WORKSPACE` and `FORMPROMO_AGENT_DIR` at a fresh folder; because `engine/paths.py` reads `pipeline/config.py` once at import, it also swaps every entry of `paths.ROOTS` and the `WORKSPACE` held by `paths`, `routers/window` and `agent/tools` for the test's. `window_headers` is the window's `formpromo_session` cookie (from `session.open_session(LAUNCH_TOKEN)`) and `x-formpromo-local: 1`, which `local_guard` wants on every changing `/api/` request. `client` was session scoped with the engine's startup; it is now per test, without the startup, like formmorpheus's. The whole run sets `FORMPROMO_WORKSPACE` and `FORMPROMO_AGENT_DIR` into its sandbox, so no test writes the repository's `workspace` or the real agent folder, and keeps `PLAYWRIGHT_BROWSERS_PATH` on the real cache before it moves `HOME`.
+- The README badge lost its `v` in the README overhaul, so `VERSION_SITES` read none there and the version layer failed; its pattern takes the badge with or without the `v`.
+- One pytest run from `backend` collects `tests`, `../frontend/tests/window` and `../pipeline/capture/tests` with no module clash; test file names stay unique because no test folder is a package. `./formpromo test` runs the layers; `docs/TESTING.md` is the guide.
+
 ## v2.9.4 · the macOS engine ships flat, the README carries what the checks read
 
 - `setup/freeze_backend` `flatten_engine`, run on the one-folder engine before `sign_folder`: Tauri copies resources one file at a time, so a linked file arrives as a plain copy and a linked folder is left out. PyInstaller links `_internal/Python` and `Python.framework/Python` to the framework's library, and a copy of a framework library keeps a signature bound to that framework, so Apple's notary rejects both copies ("The signature of the binary is invalid"; seen on FormCraft's first formcompiler build, 2026-11-23). The function copies the library to `_internal/Python`, removes the framework, replaces every link with a copy, and refuses an engine that still holds a link, a `.framework` or a Mach-O linking `Python.framework`. It is FormVis's `flatten_engine` with this script's `die`.

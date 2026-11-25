@@ -51,7 +51,7 @@ function loadOpts(): Opts {
       film: { ...DEFAULT_OPTS.film, ...(j.film ?? {}) },
       formcut: { ...DEFAULT_OPTS.formcut, ...(j.formcut ?? {}) },
       formvfx: { ...DEFAULT_OPTS.formvfx, ...(j.formvfx ?? {}) },
-      formencoder: { ...DEFAULT_OPTS.formencoder, ...(j.formencoder ?? {}) },
+      formencoder: { ...DEFAULT_OPTS.formencoder, ...(j.formencoder ?? {}), presets: { ...(j.formencoder?.presets ?? {}) } },
     };
   } catch {
     return structuredClone(DEFAULT_OPTS);
@@ -753,10 +753,11 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
   window.addEventListener('focus', onFocus);
 
   const events = ['outputs', 'jobs', 'selection', 'kit', 'template', 'builds', 'conn'] as const;
-  const offs = events.map((ev) => store.events.on(ev, render));
-  offs.push(store.events.on('jobs', () => rows.forEach((r) => {
-    if (r.job && isActive(r.job)) r.error = '';
-  })));
+  const offs = [store.events.on('jobs', () => rows.forEach((r) => {
+    const job = jobFor(store.state, r.spec.name);
+    if (job && isActive(job)) r.error = '';
+  }))];
+  offs.push(...events.map((ev) => store.events.on(ev, render)));
   render();
 
   return {

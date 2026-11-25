@@ -4,10 +4,11 @@ import json
 
 from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 
-from ..agent import session, terminal
+from ..agent import agent_programs, session, terminal
 from .agents import require_window
 
 router = APIRouter(prefix="/api/terminal", tags=["terminal"])
+agents = APIRouter(prefix="/api/agent", tags=["terminal"])
 
 
 def _session(sid: str) -> terminal.Session:
@@ -31,7 +32,15 @@ async def _body(request: Request) -> dict:
 
 
 def failed(e: terminal.TerminalError) -> HTTPException:
-    return HTTPException(424 if isinstance(e, terminal.NotInstalled) else 409, str(e))
+    return HTTPException(409 if isinstance(e, terminal.NotInstalled) else 400, str(e))
+
+
+def could_not_start(e: OSError) -> HTTPException:
+    return HTTPException(500, f"The program could not start: {e.strerror or e}")
+
+
+def record(s: terminal.Session) -> dict:
+    return {**s.describe(), "kind": s.kind if s.owner == "window" else "agent"}
 
 
 @router.get("/status")
@@ -42,7 +51,7 @@ def status() -> dict:
 @router.get("")
 def listing(request: Request) -> dict:
     require_window(request)
-    return {"sessions": terminal.listing()}
+    return {"sessions": terminal.listing(), "terminals": [record(s) for s in list(terminal.SESSIONS.values())]}
 
 
 @router.post("")
@@ -57,11 +66,13 @@ async def open_terminal(request: Request) -> dict:
         if kind == "shell":
             s = await asyncio.to_thread(terminal.open_shell, "window", cols, rows, body.get("title"))
         elif kind == "claude":
-            s = await asyncio.to_thread(terminal.open_claude, cols, rows, body.get("prompt"))
+            s = await asyncio.to_thread(terminal.open_claude, cols, rows, body.get("prompt"), body.get("resume"))
         else:
             s = await asyncio.to_thread(terminal.open_agent, kind, cols, rows)
     except terminal.TerminalError as e:
         raise failed(e) from None
+    except OSError as e:
+        raise could_not_start(e) from None
     return s.describe()
 
 
@@ -109,9 +120,29 @@ def read(sid: str, request: Request, limit: int = 16384) -> dict:
 @router.delete("/{sid}")
 def close(sid: str, request: Request) -> dict:
     require_window(request)
-    if not terminal.close(sid):
-        raise HTTPException(404, "no such terminal")
-    return {"closed": sid}
+    terminal.close(sid)
+    return {"closed": sid, "ok": True}
+
+
+@agents.get("/status")
+async def agent_status(request: Request, fresh: bool = False) -> dict:
+    require_window(request)
+    return await asyncio.to_thread(agent_programs.status, fresh)
+
+
+@agents.post("/{kind}/open")
+async def agent_open(kind: str, request: Request) -> dict:
+    require_window(request)
+    if kind not in agent_programs.PROGRAMS:
+        raise HTTPException(404, "There is no such agent program.")
+    body = await _body(request)
+    try:
+        s = await asyncio.to_thread(terminal.open_agent, kind, body.get("cols", 100), body.get("rows", 30))
+    except terminal.TerminalError as e:
+        raise failed(e) from None
+    except OSError as e:
+        raise could_not_start(e) from None
+    return {**s.describe(), "mcpConfig": agent_programs.mcp_config(s)}
 
 
 def _frame(msg: dict, s: terminal.Session) -> None:

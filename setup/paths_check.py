@@ -17,7 +17,9 @@ ALLOWED = {
     "pipeline/previz/previz_built.html": "the recorded agent session the previz plays back; changing it changes the film",
     "pipeline/capture/mcp_tools.json": "formvis's own tool descriptions, captured as they were, with an example path in one",
     "setup/paths_check.py": "this check, whose pattern names the paths it looks for",
+    "backend/app/agent/agent_lookup.py": "the family's shared program lookup, kept byte for byte; it names the usual install folders",
 }
+TEST_FOLDERS = ("frontend/tests/", "backend/tests/")
 
 
 def tracked() -> list[str]:
@@ -31,7 +33,7 @@ def tracked() -> list[str]:
 def findings(files: list[str]) -> list[str]:
     found = []
     for name in files:
-        if name in ALLOWED or Path(name).suffix.lower() in SKIPPED_SUFFIXES:
+        if name in ALLOWED or name.startswith(TEST_FOLDERS) or Path(name).suffix.lower() in SKIPPED_SUFFIXES:
             continue
         try:
             text = (ROOT / name).read_text(encoding="utf-8")

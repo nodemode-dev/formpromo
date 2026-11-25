@@ -1,0 +1,8 @@
+:root[data-ft-dock="open"]:not([data-ft-dock-side="right"]) { --ft-dock-h: min(var(--ft-dock-size), 70vh); --dock-h: var(--ft-dock-h); }
+:root[data-ft-dock="open"][data-ft-dock-side="right"] { --ft-dock-w: min(var(--ft-dock-wsize), 60vw); }
+#app > .ft-dock { grid-area: dock; z-index: var(--z-dock); }
+#app > .ft-dock .ft-dock-menu { max-height: calc(100% - var(--dock-head-h) - 2 * var(--dock-space-1)); overflow-y: auto; overscroll-behavior: contain; }
+:root:not([data-ft-dock="open"]) #app > .ft-dock { display: none; }
+:root[data-ft-dock="open"][data-ft-dock-side="right"] #app { grid-template-columns: var(--cv-rail-w) minmax(0, 1fr) var(--ft-dock-w); grid-template-areas: "title title title" "rail top top" "rail pages dock" "rail pages dock" "status status status"; }
+:root[data-ft-dock="open"][data-ft-dock-side="right"] .cv-home { right: var(--ft-dock-w); }
+:root[data-ft-dock="open"][data-ft-dock-side="right"] .cv-drop { right: calc(var(--ft-dock-w) + var(--space-2)); }

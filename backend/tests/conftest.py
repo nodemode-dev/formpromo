@@ -21,6 +21,8 @@ APP_MODULE = "app.main:app"
 ENV_PREFIX = "FORMPROMO"
 DATA_ENV = "FORMPROMO_DATA_DIR"
 PORT_ENV = "FORMPROMO_PORT"
+WORKSPACE_ENV = "FORMPROMO_WORKSPACE"
+AGENT_DIR_ENV = "FORMPROMO_AGENT_DIR"
 ENGINE_PORT = 8350
 HEALTH_PATH = "/api/health"
 VERSION_PATH = "/api/health"
@@ -34,7 +36,7 @@ CHANGING_TOOL = ("kit_set_style", {"kit": "family-test-no-such-kit", "style": {}
 INAPP_HEADER = "x-formpromo-inapp"
 VERSION_SITES = [
     ("VERSION", r"^v(\S+)$"),
-    ("README.md", r"badge/version-v([0-9.]+)-"),
+    ("README.md", r"badge/version-v?([0-9.]+)-"),
     ("backend/app/__init__.py", r'^__version__ = "([^"]+)"'),
 ]
 STRIP_EXEMPT = []
@@ -62,10 +64,15 @@ for _name in ("data", "home"):
     (_SANDBOX / _name).mkdir()
 os.environ[DATA_ENV] = str(_SANDBOX / "data")
 os.environ[PORT_ENV] = str(ENGINE_PORT)
+if sys.platform != "win32" and not os.environ.get("PLAYWRIGHT_BROWSERS_PATH"):
+    _cache = Path.home() / "Library" / "Caches" if sys.platform == "darwin" else Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+    os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(_cache / "ms-playwright")
 os.environ["HOME"] = str(_SANDBOX / "home")
 os.environ["USERPROFILE"] = str(_SANDBOX / "home")
 for _key in [k for k in os.environ if k.startswith(f"{ENV_PREFIX}_") and k not in (DATA_ENV, PORT_ENV)]:
     os.environ.pop(_key)
+os.environ[WORKSPACE_ENV] = str(_SANDBOX / "workspace")
+os.environ[AGENT_DIR_ENV] = str(_SANDBOX / "agent")
 sys.path.insert(0, str(BACKEND))
 
 
@@ -83,12 +90,41 @@ def app():
     return getattr(importlib.import_module(module), attr)
 
 
-@pytest.fixture(scope="session")
-def client(app):
+@pytest.fixture
+def data_dir(tmp_path, monkeypatch) -> Path:
+    path = tmp_path / "data"
+    path.mkdir()
+    monkeypatch.setenv(DATA_ENV, str(path))
+    monkeypatch.setenv(WORKSPACE_ENV, str(tmp_path / "workspace"))
+    monkeypatch.setenv(AGENT_DIR_ENV, str(tmp_path / "agent"))
+    paths = importlib.import_module("app.engine.paths")
+    workspace, roots = paths._config._load()
+    for name, value in roots.items():
+        monkeypatch.setitem(paths.ROOTS, name, value)
+    for module in ("app.engine.paths", "app.routers.window", "app.agent.tools"):
+        monkeypatch.setattr(importlib.import_module(module), "WORKSPACE", Path(workspace))
+    return path
+
+
+@pytest.fixture
+def window_headers() -> dict:
+    cfg = importlib.import_module("app.agent.agent_config")
+    session = importlib.import_module("app.agent.session")
+    return {"cookie": f"{cfg.SESSION_COOKIE}={session.open_session(session.LAUNCH_TOKEN)}", cfg.HEADER_LOCAL: "1"}
+
+
+@pytest.fixture
+def client(app, data_dir, window_headers):
     from fastapi.testclient import TestClient
 
-    with TestClient(app, base_url=own_origin()) as c:
-        yield c
+    return TestClient(app, base_url=own_origin(), headers=window_headers)
+
+
+@pytest.fixture
+def anon_client(app, data_dir):
+    from fastapi.testclient import TestClient
+
+    return TestClient(app, base_url=own_origin())
 
 
 @pytest.fixture(scope="session")

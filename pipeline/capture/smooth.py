@@ -31,7 +31,8 @@ def diffs(files):
 def report(d, start):
     if not len(d):
         return {"steps": 0, "repeated": [], "jumps": [], "ok": True}
-    local = np.convolve(d, np.ones(9) / 9, mode="same")
+    w = min(9, len(d))
+    local = np.convolve(d, np.ones(w) / w, mode="same")
     ratio = d / np.maximum(local, 1e-6)
     repeated = [int(i) + start + 1 for i in np.nonzero(d < REPEAT)[0]]
     jumps = [int(i) + start + 1 for i in np.nonzero(ratio > JUMP)[0]]

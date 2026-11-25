@@ -14,7 +14,7 @@ export function timecode(frames: number, fps: number): string {
 }
 
 export function clock(seconds: number): string {
-  const s = Math.max(0, seconds);
+  const s = Math.round(Math.max(0, seconds) * 10) / 10;
   const m = Math.floor(s / 60);
   return `${m}:${(s - m * 60).toFixed(1).padStart(4, '0')}`;
 }
@@ -40,6 +40,7 @@ export function rulerTicks(totalFrames: number, fps: number, pxPerSecond: number
   const step = steps.find((s) => s * pxPerSecond >= minGapPx) ?? steps[steps.length - 1];
   const out: Tick[] = [];
   const total = totalFrames / fps;
+  if (!(fps > 0) || !Number.isFinite(total)) return out;
   for (let t = 0; t <= total + 1e-6; t += step) {
     out.push({ frame: Math.round(t * fps), major: Number.isInteger(t) && t % (step * 2) === 0, label: clock(t) });
   }

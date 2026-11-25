@@ -1,0 +1,162 @@
+{
+  "format": "form-agent-manifest",
+  "version": 1,
+  "app": "formpromo",
+  "mcp": {
+    "tools": [
+      "status",
+      "kit_list",
+      "kit_get",
+      "kit_create",
+      "kit_add_assets",
+      "kit_set_info",
+      "kit_set_style",
+      "kit_check",
+      "music_beds",
+      "template_list",
+      "template_describe",
+      "template_check",
+      "scene_params",
+      "template_create",
+      "template_duplicate",
+      "template_update",
+      "template_export",
+      "template_import",
+      "build",
+      "approval_status",
+      "outputs",
+      "export_film",
+      "export_formcut",
+      "preview_frame",
+      "export_formvfx",
+      "contact_sheet",
+      "lint",
+      "beat_grid",
+      "check_film",
+      "export_loop",
+      "encode",
+      "build_status",
+      "terminal_open",
+      "terminal_send",
+      "terminal_read"
+    ],
+    "read_only": [
+      "status",
+      "kit_list",
+      "kit_get",
+      "kit_check",
+      "music_beds",
+      "template_list",
+      "template_describe",
+      "template_check",
+      "scene_params",
+      "approval_status",
+      "outputs",
+      "lint",
+      "beat_grid",
+      "check_film",
+      "build_status",
+      "terminal_read"
+    ],
+    "approval_gated": [
+      "template_update",
+      "template_import",
+      "terminal_open"
+    ],
+    "transports": [
+      "stdio",
+      "http"
+    ]
+  },
+  "skills": [
+    {
+      "name": "formpromo-harness",
+      "sub_skills": [
+        "brand-intake",
+        "building",
+        "capture",
+        "film-director",
+        "harness-director",
+        "intro-swap",
+        "kits-and-claims",
+        "music-sync",
+        "render-deliver",
+        "session-and-connection",
+        "templates",
+        "timeline",
+        "verification"
+      ]
+    },
+    {
+      "name": "formpromo-skillset",
+      "sub_skills": [
+        "agent-stack",
+        "engine-and-contracts",
+        "pipeline-and-timeline",
+        "release-discipline"
+      ]
+    },
+    {
+      "name": "intro-ai-skillset",
+      "sub_skills": [
+        "concept-lab",
+        "delivery-shell",
+        "frame-morph-engine",
+        "intro-director",
+        "motion-physics",
+        "render-qa"
+      ]
+    },
+    {
+      "name": "ui-ux-icons-skills",
+      "sub_skills": [
+        "uiux-app-runner-mcp",
+        "uiux-director",
+        "uiux-icon-librarian",
+        "uiux-interactive-background",
+        "uiux-theme-kit-authoring",
+        "uiux-theme-kit-consumer",
+        "uiux-verification"
+      ]
+    },
+    {
+      "name": "form-motiongraphic",
+      "sub_skills": [
+        "animated-chart",
+        "apple-launch-film",
+        "barty-motion-graphics",
+        "brand-intake",
+        "charlie-motion-graphics",
+        "explainer-default",
+        "explainer-engaging",
+        "explainer-high-energy",
+        "howseen-motion-design",
+        "launch-video",
+        "loop-cover",
+        "lottie-motion-design",
+        "milestone-reveal",
+        "model-showdown",
+        "motion-brief-writer",
+        "motion-broll",
+        "motion-director",
+        "motion-effects",
+        "motion-prompt-writer",
+        "newsletter-promo",
+        "object-separation",
+        "reel-export",
+        "reference-to-motion",
+        "remotion-motion-graphics",
+        "sound-effects",
+        "title-sequence-3d",
+        "vox-explainer"
+      ]
+    }
+  ],
+  "clients": [
+    "claude",
+    "codex",
+    "cursor",
+    "antigravity",
+    "claude-desktop"
+  ]
+}

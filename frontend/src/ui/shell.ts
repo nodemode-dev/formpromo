@@ -1,10 +1,12 @@
+import { Dock } from '../dock/dock';
+import { formpromoDock, reserveDock, type OwnKind } from '../dock-adapter';
 import { PAGES, type PageId } from '../engine/prefs';
 import type { State } from '../engine/store';
 import type { Aspect } from '../engine/types';
 import { importFlow } from '../panels/templates';
 import { VERSION } from '../version';
 import { anyDialogOpen } from './dialogs';
-import { isMac, q, qa, setAttr, setClass, setHidden, setStyleVar, setText, setTitle, syncOptions, el } from './dom';
+import { isMac, q, qa, setAttr, setClass, setHidden, setText, setTitle, syncOptions, el } from './dom';
 import { collectDropped, filePicker } from './dropzone';
 import { Commands } from './commands';
 import { HomeScreen } from './home';
@@ -19,8 +21,6 @@ import { THEMES, readChoice, setTheme } from './themes';
 const APP = 'formpromo';
 
 const modules = import.meta.glob<{ default: PanelDescriptor }>('../panels/*.ts', { eager: true });
-
-const DOCK_MIN = 140;
 
 interface Mounted {
   desc: PanelDescriptor;
@@ -49,7 +49,12 @@ export class Shell {
   private refreshMenus: () => void = () => undefined;
   private windowTitle = '';
   private page: PageId;
-  private dockOpen = false;
+  private dock: Dock<OwnKind> | null = null;
+  private terminalOn: boolean | null = null;
+
+  private get dockOpen(): boolean {
+    return this.dock?.isOpen() === true;
+  }
 
   constructor(private readonly ctx: PanelCtx) {
     this.kitLabel = q(document, '#kit-switch .ks-label');
@@ -68,7 +73,6 @@ export class Shell {
     this.bindRail();
     this.bindTitle();
     this.bindTopbar();
-    this.bindDock();
     this.bindKeys();
     this.mountPanels();
     this.mountHome();
@@ -78,7 +82,6 @@ export class Shell {
     for (const ev of ['boot', 'conn', 'kits', 'templates', 'kit', 'kitCheck', 'template', 'selection', 'jobs', 'outputs', 'agents', 'asks', 'draft'] as const) s.events.on(ev, render);
     this.render(s.state);
     this.activate(this.page, true, false);
-    if (this.ctx.prefs.value.dock.open) this.setDock(true, true);
   }
 
   go(page: PageId | PanelId): void {
@@ -244,31 +247,50 @@ export class Shell {
     this.checkPill.addEventListener('click', () => this.activate('kits', false));
   }
 
-  private bindDock(): void {
-    const handle = q(document, '#dock-resizer');
-    handle.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      e.preventDefault();
-      const startY = e.clientY;
-      const from = q(document, '#dock').getBoundingClientRect().height;
-      handle.setPointerCapture(e.pointerId);
-      setClass(handle, 'is-dragging', true);
-      const move = (ev: PointerEvent): void => {
-        const h = Math.round(Math.max(DOCK_MIN, Math.min(window.innerHeight * 0.7, from - (ev.clientY - startY))));
-        setStyleVar(this.root, '--dock-h', `${h}px`);
-      };
-      const up = (): void => {
-        handle.removeEventListener('pointermove', move);
-        handle.removeEventListener('pointerup', up);
-        handle.removeEventListener('pointercancel', up);
-        setClass(handle, 'is-dragging', false);
-        const h = Math.round(q(document, '#dock').getBoundingClientRect().height);
-        this.ctx.prefs.set({ dock: { open: true, h } });
-      };
-      handle.addEventListener('pointermove', move);
-      handle.addEventListener('pointerup', up);
-      handle.addEventListener('pointercancel', up);
+  mountDock(): void {
+    if (this.dock) return;
+    reserveDock(false);
+    const s = this.ctx.store;
+    const dock = new Dock(formpromoDock({
+      context: () => {
+        const st = s.state;
+        const page = this.root.dataset.page;
+        return st.kitId && st.templateId && (page === 'preview' || page === 'editor') ? `I am looking at kit ${st.kitId}, template ${st.templateId}.` : '';
+      },
+      folder: () => s.state.workspace?.folder || String(s.state.terminal.status?.folder ?? ''),
+      terminalOn: () => s.state.terminal.status?.enabled !== false,
+      openSettings: () => {
+        this.home?.dismiss();
+        this.activate('agents', false);
+      },
+      layerOpen: () => anyDialogOpen(),
+      firstRun: () => !this.home?.isShown && !anyDialogOpen(),
+    }));
+    this.dock = dock;
+    dock.onChange = () => this.syncDock();
+    dock.mount(q(document, '#app'), q(document, '.cv-status'));
+    this.syncDock();
+    s.events.on('terminal', () => {
+      const on = s.state.terminal.status?.enabled !== false;
+      if (on === this.terminalOn) return;
+      this.terminalOn = on;
+      dock.refresh();
     });
+    s.events.on('activity', () => {
+      const last = s.state.agents.activity[s.state.agents.activity.length - 1];
+      if (last?.tool === 'terminal_open') void dock.sync();
+    });
+    void s.refreshTerminal();
+  }
+
+  private syncDock(): void {
+    const open = this.dockOpen;
+    setClass(this.ttTerminal, 'is-on', open);
+    setAttr(this.ttTerminal, 'aria-pressed', open ? 'true' : 'false');
+    this.refreshMenus();
+    const was = this.ctx.prefs.value.dock;
+    const h = Number(this.root.getAttribute('data-ft-dock-h')) || was.h;
+    if (was.open !== open || was.h !== h) this.ctx.prefs.set({ dock: { open, h } });
   }
 
   private bindKeys(): void {
@@ -312,6 +334,8 @@ export class Shell {
         },
       })),
       { id: 'terminal', label: 'Terminal', keys: ['Mod+J'], inFields: true, checked: () => this.dockOpen, run: () => this.setDock(!this.dockOpen) },
+      { id: 'new-terminal', label: 'New Terminal', run: () => void this.dock?.newTerminal() },
+      { id: 'claude-code', label: 'Claude Code', run: () => void this.dock?.show('claude') },
       { id: 'light-theme', label: 'Light Theme', checked: () => !!THEMES[readChoice().theme]?.light, run: () => setTheme(THEMES[readChoice().theme]?.light ? 'studio' : 'light') },
       {
         id: 'menus-in-window',
@@ -331,7 +355,7 @@ export class Shell {
     const menus: MenuDef[] = [
       { label: 'File', items: ['new-kit', 'open-kit', 'import-template', '-', 'home'] },
       { label: 'Edit', items: ['undo', 'redo', '-', 'cut', 'copy', 'paste', 'select-all', '-', 'settings'] },
-      { label: 'View', items: [...pages.map(([p]) => `go-${p}`), '-', 'terminal', 'light-theme', '-', 'menus-in-window'] },
+      { label: 'View', items: [...pages.map(([p]) => `go-${p}`), '-', 'terminal', 'new-terminal', 'claude-code', 'light-theme', '-', 'menus-in-window'] },
       { label: 'Window', items: ['window-minimize', 'window-zoom', '-', 'window-fullscreen'], nativeOnly: true },
       { label: 'Help', items: ['help', 'about'] },
     ];
@@ -377,24 +401,8 @@ export class Shell {
     this.refreshMenus();
   }
 
-  setDock(open: boolean, silent = false): void {
-    this.dockOpen = open;
-    const prefsDock = this.ctx.prefs.value.dock;
-    if (open) {
-      const h = Math.max(DOCK_MIN, Math.min(prefsDock.h || 280, Math.round(window.innerHeight * 0.7)));
-      setStyleVar(this.root, '--dock-h', `${h}px`);
-      this.root.setAttribute('data-dock', 'open');
-    } else {
-      this.root.style.removeProperty('--dock-h');
-      this.root.removeAttribute('data-dock');
-    }
-    setClass(this.ttTerminal, 'is-on', open);
-    this.refreshMenus();
-    setAttr(this.ttTerminal, 'aria-pressed', open ? 'true' : 'false');
-    const m = this.mounted.get('terminal');
-    if (open) m?.handle.shown?.();
-    else m?.handle.hidden?.();
-    if (!silent) this.ctx.prefs.set({ dock: { open, h: prefsDock.h } });
+  setDock(open: boolean): void {
+    this.dock?.toggle(open);
   }
 
   private render(st: State): void {

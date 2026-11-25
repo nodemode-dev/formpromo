@@ -12,7 +12,7 @@ const KINDS: Record<string, string> = {
   preview: 'Preview',
 };
 
-export const jobName = (j: Job): string => KINDS[j.kind] ?? j.kind;
+export const jobName = (j: Job): string => (Object.hasOwn(KINDS, j.kind) ? KINDS[j.kind] : j.kind);
 
 export class JobsList {
   private readonly box: HTMLElement;

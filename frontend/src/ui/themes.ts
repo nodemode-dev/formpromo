@@ -75,7 +75,7 @@ export function applyTheme(choice: ThemeChoice = readChoice()): void {
     ? '0 4px 14px rgba(96, 90, 70, 0.16)'
     : '0 8px 32px rgba(0, 0, 0, 0.5)');
   root.style.setProperty('--accent-color', choice.accentColor);
-  root.style.setProperty('--accent-color-dim', choice.accentColor + '33');
+  root.style.setProperty('--accent-color-dim', (/^#[0-9a-f]{3}$/i.test(choice.accentColor) ? choice.accentColor.replace(/[0-9a-f]/gi, '$&$&') : choice.accentColor) + '33');
   root.style.setProperty('--accent-color-hover', `color-mix(in srgb, ${choice.accentColor} 82%, #ffffff)`);
   root.style.setProperty('--accent-intensity', String(clampIntensity(choice.intensity)));
   root.style.setProperty('--accent-tint', hexToRgba(choice.accentColor, 0.06));

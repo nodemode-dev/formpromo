@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""./formpromo agents: Claude Code, Codex and Cursor driving FormPromo.
+"""./formpromo agents: Claude Code, Codex, Cursor and Antigravity driving FormPromo.
 
-  sync [--check]       regenerate the formpromo-harness skill's generated references (tools.md, templates.md) from the engine
-                       and mirror .claude/skills to .agents/skills; --check exits 1 when anything drifted
-  install [--dry-run] [claude|codex|cursor|claude-desktop ...]
-                       set the clients up for this user account: the MCP server and the skill (claude, codex and cursor by default)
+  sync [--check]       regenerate the formpromo-harness skill's generated references (tools.md, templates.md) from the engine,
+                       mirror .claude/skills to .agents/skills and write agents/manifest.json; --check exits 1 when anything drifted
+  install [--dry-run] [claude|codex|cursor|antigravity|claude-desktop ...]
+                       set the clients up for this user account: the MCP server and the skill (claude, codex, cursor and antigravity
+                       by default; Antigravity's file is ~/.gemini/config/mcp_config.json)
   status               which clients are on this computer, the consent policy, and whether the skills are in step
   policy ask|allowed|blocked
                        how outside agents are treated (ask is the default; the window can change it too)
 """
 
 import filecmp
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -24,6 +26,7 @@ from app.engine import templates  # noqa: E402
 
 SKILLS = ROOT / ".claude" / "skills"
 MIRROR = ROOT / ".agents" / "skills"
+MANIFEST = ROOT / "agents" / "manifest.json"
 HARNESS = SKILLS / "formpromo-harness" / "references"
 HEAD = f"Generated from the {cfg.APP_NAME} engine by `./{cfg.APP_ID} agents sync`; do not edit by hand."
 
@@ -81,7 +84,25 @@ def catalogue_md() -> str:
     return "\n".join(out)
 
 
-GENERATED = {"tools.md": tools_md, "templates.md": templates_md, ROOT / "templates" / "README.md": catalogue_md}
+def manifest_json() -> str:
+    names = [t["name"] for t in tools.TOOLS]
+    data = {
+        "format": "form-agent-manifest",
+        "version": 1,
+        "app": cfg.APP_ID,
+        "mcp": {
+            "tools": names,
+            "read_only": [t["name"] for t in tools.TOOLS if t["annotations"]["readOnlyHint"]],
+            "approval_gated": [n for n in names if cfg.gated_action(n, {"replace": True})],
+            "transports": ["stdio", "http"],
+        },
+        "skills": [{"name": s, "sub_skills": sorted(p.name for p in (SKILLS / s / "sub-skills").iterdir() if p.is_dir()) if (SKILLS / s / "sub-skills").is_dir() else []} for s in cfg.SKILLS],
+        "clients": list(connect.CLIENTS),
+    }
+    return json.dumps(data, indent=2)
+
+
+GENERATED = {"tools.md": tools_md, "templates.md": templates_md, ROOT / "templates" / "README.md": catalogue_md, MANIFEST: manifest_json}
 
 
 def _same_tree(a: Path, b: Path) -> bool:

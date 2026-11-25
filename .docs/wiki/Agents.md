@@ -5,12 +5,14 @@ FormPromo is built to be driven by agents as well as by hand.
 ## Connect one
 
 ```bash
-./formpromo agents install      # the MCP server and the harness skill into Claude Code, Codex and Cursor
+./formpromo agents install      # the MCP server and the harness skill into Claude Code, Codex, Cursor and Antigravity
 ./formpromo agents status       # clients found, the consent policy, skills in step
 ./formpromo claude              # Claude Code in the agent folder with this server and the skill
 ```
 
-In this repository `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` already run `./formpromo mcp`, which starts the engine headless when nothing answers.
+In this repository `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` already run `./formpromo mcp`, which starts the engine headless when nothing answers. Antigravity has no file in the repository: `agents install` adds formpromo to its `~/.gemini/config/mcp_config.json`, keeping the servers already there, and leaves an older `~/.gemini/antigravity-cli/mcp_config.json` alone. The engine also answers MCP over HTTP at `http://127.0.0.1:8350/mcp`.
+
+`./formpromo agents install --dry-run` lists what would be written without writing it; name clients to limit it (`claude`, `codex`, `cursor`, `antigravity`, `claude-desktop`).
 
 ## Consent
 

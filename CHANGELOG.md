@@ -1,5 +1,25 @@
 # Changelog
 
+## v2.10.1 · 2026-11-25
+
+- The dock's agent menu no longer overflows the dock when an agent program is missing: a missing program shows the dock's own short note, and the menu scrolls inside the dock
+- A 3-digit accent colour no longer gives an invalid dim accent before first paint
+- `paths-check` passes again: example paths inside the test folders are not findings, and the family's shared program lookup is allowed by name
+- The dock and Home were run in Chrome against the live engine, also with the CPU and network throttled: no layout shift on opening the dock or on first terminal output
+
+## v2.10.0 · 2026-11-25
+
+- The terminal dock is the Form family dock (2.2.1): terminals, Claude Code, Codex, Cursor and Antigravity tabs, with space reserved before first paint. Tabs an agent opens are read-only, as the family contract defines them
+- Antigravity is supported everywhere the other agents are: `./formpromo agents`, the Agents panel, the docs
+- Home follows the family layout: brand, the open kit, an Agents group, Local only, a side panel you can resize and hide, placeholder cards while lists load
+- A test suite: 1,864 interface tests (vitest) and 852 engine, pipeline and script tests (pytest), run by `./formpromo test` and in CI
+- Community files: a code of conduct, a contributing guide and a security policy
+- Fixed, in the engine: Claude Code's token is no longer on its command line; shell tabs no longer receive the in-app token; closing a tab twice is not an error; a missing agent program answers 409
+- Fixed, in the pipeline and scripts: capture reports for takes of 2 to 8 steps; the size gate compares bytes; a malformed package manifest is reported, not a traceback
+- Fixed, in the interface: the agents window count at start; encoder presets leaking between panels; a stale job error; a saved claim shown twice; scene duplicate, move and delete in the template editor; the clock at 59.96 seconds; Escape in a menu with every entry disabled; an empty slider value; 3-digit accent colours
+- Removed: the Terminal height preference, which the family dock replaces
+- The README has its Code size table again
+
 ## v2.9.4 · 2026-11-03
 
 - The README is rewritten to the Form family layout, with screenshots of the app

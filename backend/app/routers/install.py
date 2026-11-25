@@ -35,7 +35,7 @@ async def agent_install(request: Request) -> dict:
         body = await request.json() if await request.body() else {}
     except ValueError:
         raise HTTPException(400, "the request body is not JSON") from None
-    which = body.get("clients") or ["claude", "codex", "cursor"]
+    which = body.get("clients") or ["claude", "codex", "cursor", "antigravity"]
     if not isinstance(which, list) or any(c not in connect.CLIENTS for c in which):
         raise HTTPException(400, f"clients is a list of {', '.join(connect.CLIENTS)}")
     dry = bool(body.get("dry"))

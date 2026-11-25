@@ -1,3 +1,4 @@
+import { reserveDock } from '../dock-adapter';
 import { Catalog } from '../engine/catalog';
 import { Client, RpcFailure, onDenied } from '../engine/client';
 import { Prefs } from '../engine/prefs';
@@ -79,6 +80,7 @@ async function start(): Promise<void> {
 
   if (boot && !boot.window) {
     shell.init();
+    reserveDock(true);
     shell.showNoSession();
     await fontsReady();
     revealApp();
@@ -106,6 +108,7 @@ async function start(): Promise<void> {
   });
 
   shell.init();
+  shell.mountDock();
   mountConsent(store);
 
   if (import.meta.env.DEV) (window as unknown as { __formpromo: unknown }).__formpromo = { store, client, prefs, shell, catalog };

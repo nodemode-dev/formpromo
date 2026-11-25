@@ -16,6 +16,7 @@ if /i "%~1"=="freeze" ( call "%ROOT%setup\freeze_backend.bat" & exit /b )
 if /i "%~1"=="lint-text" ( "%PY%" "%ROOT%setup\lint_text.py" & exit /b )
 if /i "%~1"=="counts" ( "%PY%" "%ROOT%setup\line_counts.py" %2 & exit /b )
 if /i "%~1"=="clean" ( call "%ROOT%setup\clean.bat" %2 & exit /b )
+if /i "%~1"=="test" ( call "%ROOT%setup\test.bat" %2 & exit /b )
 if /i "%~1"=="desktop" goto desktop
 "%PY%" -m app.launch %*
 exit /b %ERRORLEVEL%
@@ -45,8 +46,11 @@ echo   formpromo build-window         build the window into frontend\dist
 echo   formpromo freeze               freeze the engine for the desktop app
 echo   formpromo install-desktop      desktop build tools
 echo   formpromo desktop build^|dev    build or run the desktop app
+echo   formpromo mcp                  the MCP server over stdio, for agents
+echo   formpromo agents install^|sync  set up Claude Code, Codex, Cursor and Antigravity for making promos in plain language (install), or refresh the skills (sync)
 echo   formpromo lint-text            the text rules
 echo   formpromo counts [--check]     lines of code, as the README's Code size table
+echo   formpromo test [layer]         run the tests: interface (vitest), engine (pytest), window (Playwright), or interface and engine
 echo   formpromo clean [--all]        remove build output
 echo   formpromo kit^|template^|build^|render^|lint^|film^|music ...   promo commands
 exit /b 0

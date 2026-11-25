@@ -48,7 +48,7 @@ export function slider(opts: { min: number; max: number; step: number; decimals?
     onChange(Number(range.value));
   });
   num.addEventListener('change', () => {
-    const v = Math.min(opts.max, Math.max(opts.min, Number(num.value)));
+    const v = Math.min(opts.max, Math.max(opts.min, num.value.trim() ? Number(num.value) : NaN));
     if (!Number.isFinite(v)) {
       num.value = fmt(Number(range.value));
       return;

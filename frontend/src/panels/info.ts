@@ -466,11 +466,15 @@ const descriptor: PanelDescriptor = {
       delete n.dataset.invalid;
       setText(msg, '');
       const own = n.dataset.saved === '1';
+      const at = own ? -1 : drafts.findIndex((d) => d.uid === n.dataset.key);
+      const draft = at >= 0 ? drafts.splice(at, 1)[0] : null;
+      if (!own) adopted.set(claim.id, n.dataset.key as string);
       const ok = apply((i) => ({ ...i, claims: own ? i.claims.map((c) => (c.id === claim.id ? { ...c, ...claim } : c)) : [...i.claims, claim] }), msg);
+      if (!ok && !own) {
+        adopted.delete(claim.id);
+        if (draft) drafts.splice(at, 0, draft);
+      }
       if (ok && !own) {
-        adopted.set(claim.id, n.dataset.key as string);
-        const at = drafts.findIndex((d) => d.uid === n.dataset.key);
-        if (at >= 0) drafts.splice(at, 1);
         n.dataset.saved = '1';
         if (n.dataset.open === 'pin') n.dataset.open = 'focus';
       }

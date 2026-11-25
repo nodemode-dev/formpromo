@@ -50,6 +50,8 @@ The licences above are read from each installed package's own metadata (`pip sho
 | @xterm/addon-fit | 0.11.0 | MIT | fitting the terminal to its box | yes |
 | typescript | 7.0.2 | Apache-2.0 | type checking | no, development only |
 | vite | 8.3.5 | MIT | dev server and bundler | no, development only |
+| vitest | 5.0.5 | MIT | the interface tests (`frontend/tests/unit`) | no, development only |
+| happy-dom | 21.0.4 | MIT | the document the interface tests run in | no, development only |
 | @tauri-apps/cli | 2.12.1 | Apache-2.0 OR MIT | building the desktop app | no, development only |
 
 The licences above are read from each installed package's own `package.json` (`npm install` in `frontend/`, 2026-10-27).

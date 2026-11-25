@@ -62,7 +62,7 @@ export class HomeFiles {
   private all: HomeItem[] = [];
   private prefs = readPrefs();
 
-  constructor(private readonly d: HomeFilesDeps, private readonly o: { tab: Tab; limit?: number; compact?: boolean; extra?: string; onCount?: (n: number) => void }) {
+  constructor(private readonly d: HomeFilesDeps, private readonly o: { tab: Tab; limit?: number; compact?: boolean; extra?: string; ready?: () => boolean; onCount?: (n: number) => void }) {
     this.root = el(`<div class="cv-hf${o.compact ? ' is-compact' : ''}" data-tab="${o.tab}">
       <div class="cv-hf-bar">
         <label class="cv-hf-filter">${icon('search', 14)}<input class="cv-hf-input" type="text" placeholder="Filter" aria-label="Filter" spellcheck="false"></label>
@@ -116,6 +116,15 @@ export class HomeFiles {
   private render(): void {
     setClass(this.root, 'is-list', !this.o.compact && this.prefs.view === 'list');
     for (const b of Array.from(this.root.querySelectorAll<HTMLElement>('.cv-hf-view'))) setClass(b, 'is-active', b.dataset.view === this.prefs.view);
+    if (this.o.ready && !this.o.ready()) {
+      patchList(this.items, Array.from({ length: this.o.compact ? 4 : 8 }, (_, i) => i), {
+        key: (i) => `__skeleton${i}`,
+        create: () => el('<div class="cv-hf-item is-skeleton" aria-hidden="true"><span class="cv-hf-open"><span class="cv-hf-thumb"></span><span class="cv-hf-name">&nbsp;</span><span class="cv-hf-meta">&nbsp;</span></span></div>'),
+        update: () => undefined,
+      });
+      setHidden(this.empty, true);
+      return;
+    }
     const needle = this.filter.value.trim().toLowerCase();
     let shown = this.all.filter((i) => !needle || `${i.name} ${i.kind}`.toLowerCase().includes(needle));
     if (this.prefs.sort === 'name' && !this.o.compact) shown = [...shown].sort((a, b) => a.name.localeCompare(b.name));

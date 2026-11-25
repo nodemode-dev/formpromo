@@ -14,7 +14,7 @@ import time
 from collections import deque
 
 from . import agent_config as cfg
-from . import claude_code, session, workspace
+from . import workspace
 
 POSIX = os.name == "posix"
 SCROLLBACK = 256 * 1024
@@ -23,7 +23,8 @@ MAX_SOCKETS = 24
 MAX_INPUT = 64 * 1024
 COLS = (10, 1000)
 ROWS = (4, 500)
-AGENTS = {"codex": ("codex", "Codex"), "cursor": ("cursor-agent", "Cursor")}
+AGENTS = {"codex": ("codex", "Codex"), "cursor": ("cursor-agent", "Cursor"), "antigravity": ("agy", "Antigravity")}
+DOCK = "2.2.1"
 PASS = ("PORT", "DATA_DIR", "CONFIG", "WORKSPACE")
 
 
@@ -58,18 +59,23 @@ def base_url() -> str:
     return f"http://127.0.0.1:{cfg.engine_port()}"
 
 
-def environment(owner: str) -> dict:
+def clean_env() -> dict:
     from ..engine.paths import ROOTS
     prefix = f"{cfg.ENV_PREFIX}_"
     keep = {prefix + k for k in PASS} | {prefix + k.upper() for k in ROOTS}
-    env = {k: v for k, v in os.environ.items() if not k.startswith(prefix) or k in keep}
+    return {k: v for k, v in os.environ.items() if not k.startswith(prefix) or k in keep}
+
+
+def environment(token: str | None = None) -> dict:
+    prefix = f"{cfg.ENV_PREFIX}_"
+    env = clean_env()
     base = workspace.ensure()
     env[prefix + "PORT"] = str(cfg.engine_port())
     env[prefix + "DATA_DIR"] = str(cfg.data_dir())
     env[prefix + "URL"] = base_url()
     env[prefix + "AGENT_DIR"] = str(base)
-    if owner == "window":
-        env[prefix + "INAPP_TOKEN"] = session.INAPP_TOKEN
+    if token:
+        env[prefix + "INAPP_TOKEN"] = token
     env["PATH"] = str(base / "bin") + os.pathsep + env.get("PATH", "")
     env.setdefault("TERM", "xterm-256color")
     env["COLORTERM"] = "truecolor"
@@ -92,10 +98,11 @@ class Session:
         self.fd: int | None = None
         self.winpty = None
         self.pump: threading.Thread | None = None
+        self.on_close: list = []
 
     def describe(self) -> dict:
         return {"id": self.id, "title": self.title, "kind": self.kind, "owner": self.owner, "alive": self.alive, "code": self.code,
-                "cols": self.cols, "rows": self.rows}
+                "cols": self.cols, "rows": self.rows, "cwd": self.cwd, "tip": self.cwd}
 
     def keep(self, text: str) -> int:
         with self.lock:
@@ -275,28 +282,25 @@ def _title(kind: str, title: str | None) -> str:
     return {"claude": "Claude Code", **{k: v[1] for k, v in AGENTS.items()}}.get(kind, kind)
 
 
-def _open(kind: str, owner: str, argv: list[str], env: dict, cols, rows, title: str | None = None) -> Session:
+def _open(kind: str, owner: str, argv: list[str], env: dict, cols, rows, title: str | None = None, cwd: str | None = None) -> Session:
     if not enabled():
         raise TerminalError(f"The terminal is turned off ({cfg.ENV_PREFIX}_TERMINAL=0).")
     with _guard:
         if len(SESSIONS) >= MAX_SESSIONS:
             raise TerminalError(f"{MAX_SESSIONS} terminals are open; close one first.")
-    s = Session(secrets.token_hex(8), _title(kind, title), kind, owner, str(workspace.ensure()), argv, env, *clamp(cols, rows))
+    s = Session(secrets.token_hex(8), _title(kind, title), kind, owner, cwd or str(workspace.ensure()), argv, env, *clamp(cols, rows))
     _spawn(s)
     SESSIONS[s.id] = s
     return s
 
 
 def open_shell(owner: str, cols=100, rows=30, title: str | None = None) -> Session:
-    return _open("shell", owner, login_shell(), environment(owner), cols, rows, title)
+    return _open("shell", owner, login_shell(), environment(), cols, rows, title)
 
 
-def open_claude(cols=100, rows=30, prompt: str | None = None) -> Session:
-    try:
-        argv = claude_code.argv(base_url(), (prompt or "").strip() or None)
-    except claude_code.NotInstalled as e:
-        raise NotInstalled(str(e)) from None
-    return _open("claude", "window", argv, claude_code.child_env(environment("window")), cols, rows)
+def open_claude(cols=100, rows=30, prompt: str | None = None, resume: str | None = None) -> Session:
+    from . import agent_programs
+    return agent_programs.open_claude(cols, rows, (prompt if isinstance(prompt, str) else "").strip() or None, resume)
 
 
 def find_agent(binary: str) -> str | None:
@@ -315,12 +319,8 @@ def find_agent(binary: str) -> str | None:
 def open_agent(kind: str, cols=100, rows=30) -> Session:
     if kind not in AGENTS:
         raise TerminalError(f"No agent called {kind}; one of claude, {', '.join(AGENTS)}")
-    binary, name = AGENTS[kind]
-    path = find_agent(binary)
-    if not path:
-        raise NotInstalled(f"{name} is not installed on this computer. Install it, sign in once in a terminal, then try again.")
-    argv = login_shell() + ["-c", "exec " + shlex.join([path])] if POSIX else [path]
-    return _open(kind, "window", argv, environment("window"), cols, rows)
+    from . import agent_programs
+    return agent_programs.open_agent(kind, cols, rows)
 
 
 def get(sid: str) -> Session:
@@ -368,6 +368,9 @@ def close(sid: str) -> bool:
         s.alive = False
     _stop(s)
     _notify(s, ("exit", s.seq, None))
+    for done in s.on_close:
+        with contextlib.suppress(Exception):
+            done()
     return True
 
 
@@ -383,7 +386,7 @@ def listing(owner: str | None = None) -> list[dict]:
 def status() -> dict:
     return {"enabled": enabled(), "posix": POSIX, "sessions": len(SESSIONS), "sockets": SOCKETS["n"],
             "limits": {"sessions": MAX_SESSIONS, "sockets": MAX_SOCKETS, "scrollback": SCROLLBACK, "input": MAX_INPUT, "cols": COLS, "rows": ROWS},
-            "folder": str(workspace.root())}
+            "folder": str(workspace.root()), "dock": DOCK, "kinds": ["shell", "claude", *AGENTS] if enabled() else []}
 
 
 atexit.register(close_all)
