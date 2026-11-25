@@ -189,7 +189,7 @@ export function formpromoDock(host: DockHost): DockAdapter<OwnKind> {
       channel: (id) => socketChannel(id),
     },
     agentStatus: async () => {
-      let said: Partial<Record<DockProgram | OwnKind, { installed?: unknown; version?: unknown; install?: unknown; signedIn?: unknown; said?: unknown }>>;
+      let said: Partial<Record<DockProgram | OwnKind, { installed?: unknown; version?: unknown; install?: unknown; signedIn?: unknown; said?: unknown; finding?: unknown }>>;
       try {
         said = await api('/api/agent/status');
       } catch (err) {
@@ -199,7 +199,7 @@ export function formpromoDock(host: DockHost): DockAdapter<OwnKind> {
       const out: DockAgentStatus<OwnKind> = {};
       for (const kind of PROGRAMS) {
         const s = said[kind];
-        if (s) out[kind] = { installed: s.installed === true, version: text(s.version) || null, install: text(s.install), signedIn: typeof s.signedIn === 'boolean' ? s.signedIn : null, ...(s.installed !== true && text(s.said) ? { note: text(s.said) } : {}) };
+        if (s) out[kind] = { installed: s.installed === true, version: text(s.version) || null, install: text(s.install), signedIn: typeof s.signedIn === 'boolean' ? s.signedIn : null, ...(s.installed !== true && s.finding !== 'missing' && text(s.said) ? { note: text(s.said) } : {}) };
       }
       return out;
     },

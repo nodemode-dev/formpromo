@@ -396,6 +396,16 @@ describe('formpromoDock agent status', () => {
     expect((await formpromoDock(host()).agentStatus())?.claude).not.toHaveProperty('note');
   });
 
+  it('leaves a missing program to the dock sentence and keeps the note for one that does not start', async () => {
+    queue(json({
+      codex: { installed: false, finding: 'missing', install: 'npm i -g x', said: 'Codex was not found. Looked in: PATH (/usr/bin); ~/.local/bin. Install it with: npm i -g x.' },
+      cursor: { installed: false, finding: 'broken', install: 'curl y', said: 'Cursor was found at /opt/c but does not start: denied.' },
+    }));
+    const out = await formpromoDock(host()).agentStatus();
+    expect(out?.codex).toEqual({ installed: false, version: null, install: 'npm i -g x', signedIn: null });
+    expect(out?.cursor?.note).toBe('Cursor was found at /opt/c but does not start: denied.');
+  });
+
   it('asks the older claude only endpoint when the general one is missing', async () => {
     queue(json({ detail: 'x' }, 404), json({ installed: true, version: '1', install: '', signedIn: false }));
     const out = await formpromoDock(host()).agentStatus();
