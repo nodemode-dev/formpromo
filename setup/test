@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -e
+source "$(dirname "$0")/lib.sh"
+layer="${1:-all}"
+[ $# -gt 0 ] && shift
+run_interface() {
+  fp_say "interface tests (vitest)"
+  (cd "$FORMPROMO_ROOT/frontend" && npx vitest run "$@")
+}
+run_engine() {
+  fp_venv
+  python -c 'import pytest, httpx' 2>/dev/null || python -m pip install -q -r "$FORMPROMO_ROOT/backend/requirements-test.txt"
+  fp_say "engine tests (pytest)"
+  (cd "$FORMPROMO_ROOT/backend" && python -m pytest "$@")
+}
+run_window() {
+  fp_venv
+  python -c 'import pytest, httpx' 2>/dev/null || python -m pip install -q -r "$FORMPROMO_ROOT/backend/requirements-test.txt"
+  python -c 'import playwright' 2>/dev/null || fp_die "the window tests need Playwright and Chromium: python -m pip install playwright && python -m playwright install chromium"
+  [ -f "$FORMPROMO_ROOT/frontend/dist/index.html" ] || fp_die "build the window first: ./formpromo build-window"
+  fp_say "window smoke and capture redaction (pytest, Playwright)"
+  (cd "$FORMPROMO_ROOT/backend" && python -m pytest ../frontend/tests/window ../pipeline/capture/tests "$@")
+}
+case "$layer" in
+  interface) run_interface "$@" ;;
+  engine) run_engine "$@" ;;
+  window) run_window "$@" ;;
+  all) run_interface; run_engine ;;
+  *) fp_die "unknown layer: $layer (interface, engine, window, or nothing for interface and engine)" ;;
+esac

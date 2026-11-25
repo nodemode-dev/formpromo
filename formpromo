@@ -17,12 +17,14 @@ formpromo, promo films from your own media, style and sourced claims
   ./formpromo desktop build|dev    build or run the desktop app (./build_app does the whole build)
   ./formpromo doctor               check what is installed
   ./formpromo mcp                  the MCP server over stdio, for agents
+  ./formpromo agents install       set up Claude Code, Codex, Cursor and Antigravity for making promos in plain language
   ./formpromo agents sync [--check]  regenerate and mirror the agent skills
   ./formpromo claude               Claude Code with FormPromo's tools
   ./formpromo packages [--check]   build the FormVFX panel package
   ./formpromo paths-check          no fixed home or scratch paths
   ./formpromo lint-text            the text rules (no emoji, no em dash in Markdown)
   ./formpromo counts [--check]     lines of code, as the README's Code size table
+  ./formpromo test [layer]         run the tests: interface (vitest), engine (pytest), window (Playwright), or interface and engine
   ./formpromo clean [--all]        remove build output (--all: venv and node_modules too)
   ./formpromo kit|template|build|render|lint|film|music ...   promo commands (./formpromo help-cli lists them)
 EOF
@@ -38,6 +40,7 @@ case "${1:-}" in
   lint-text) shift; exec python3 "$ROOT/setup/lint_text.py" "$@" ;;
   counts) shift; exec python3 "$ROOT/setup/line_counts.py" "$@" ;;
   clean) shift; exec "$ROOT/setup/clean" "$@" ;;
+  test) shift; exec "$ROOT/setup/test" "$@" ;;
 esac
 case "${1:-}" in
   ""|dev|--workspace|--workspace=*|--config|--config=*) exec "$PY" -m app.launch "$@" ;;

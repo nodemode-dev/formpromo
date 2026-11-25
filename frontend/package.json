@@ -1,7 +1,7 @@
 {
   "name": "formpromo",
   "private": true,
-  "version": "2.9.4",
+  "version": "2.10.0",
   "description": "formpromo · the promo app in the form family",
   "license": "GPL-3.0-only",
   "type": "module",
@@ -13,6 +13,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "tauri": "tauri"
   },
   "dependencies": {
@@ -25,7 +26,9 @@
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.12.1",
+    "happy-dom": "21.0.4",
     "typescript": "7.0.2",
-    "vite": "8.3.5"
+    "vite": "8.3.5",
+    "vitest": "5.0.5"
   }
 }
