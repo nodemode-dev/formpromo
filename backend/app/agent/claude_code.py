@@ -96,12 +96,14 @@ def _wrap(cmd: list[str]) -> list[str]:
     return [shell, "-l", "-c", "exec " + shlex.join(cmd)]
 
 
-def argv(base_url: str, prompt: str | None = None) -> list[str]:
-    path = cli()
+def argv(base_url: str, prompt: str | None = None, mcp_file: str | None = None, path: str | None = None, resume: str | None = None) -> list[str]:
+    path = path or cli()
     if not path:
         raise NotInstalled(INSTALL)
-    cmd = [path, "--mcp-config", mcp_config(base_url), "--strict-mcp-config", "--allowedTools", f"mcp__{cfg.APP_ID}", "ToolSearch",
+    cmd = [path, "--mcp-config", mcp_file or mcp_config(base_url), "--strict-mcp-config", "--allowedTools", f"mcp__{cfg.APP_ID}", "ToolSearch",
            "--append-system-prompt", NOTE]
+    if resume:
+        cmd += ["--resume", resume]
     if prompt:
         cmd.append(prompt)
     return _wrap(cmd)

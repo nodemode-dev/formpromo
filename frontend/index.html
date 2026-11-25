@@ -25,12 +25,23 @@
         var s = JSON.parse(localStorage.getItem('formpromo.prefs') || localStorage.getItem('formpromo.ui') || '{}');
         if (s.reduceMotion === true) root.classList.add('reduce-motion');
         if (s.startOnTemplates === false) root.setAttribute('data-page', s.page && pages.indexOf(s.page) >= 0 ? s.page : 'kits');
-        var d = s.dock;
-        if (d && d.open) {
-          var h = Math.max(140, Math.min(Number(d.h) || 280, Math.round(window.innerHeight * 0.7)));
-          root.style.setProperty('--dock-h', h + 'px');
-          root.setAttribute('data-dock', 'open');
+      } catch (e) {}
+      try {
+        var dk = null, dv = localStorage.getItem('formpromo.dock');
+        if (dv) dk = JSON.parse(dv);
+        if (!dk || typeof dk !== 'object') {
+          var od = (JSON.parse(localStorage.getItem('formpromo.prefs') || localStorage.getItem('formpromo.ui') || '{}') || {}).dock || {};
+          dk = { open: od.open === true, side: 'bottom', h: typeof od.h === 'number' ? od.h : null, w: null };
         }
+        var iw = window.innerWidth, ih = window.innerHeight, maxW = Math.min(iw * 0.6, iw - 440);
+        var dh = Math.round(Math.max(140, Math.min(ih * 0.7, typeof dk.h === 'number' ? dk.h : 280)));
+        var dw = Math.round(Math.max(460, Math.min(maxW, typeof dk.w === 'number' ? dk.w : 460)));
+        root.setAttribute('data-ft-dock', dk.open === true ? 'open' : 'closed');
+        root.setAttribute('data-ft-dock-side', dk.side === 'right' && iw >= 900 && maxW >= 460 ? 'right' : 'bottom');
+        root.setAttribute('data-ft-dock-h', String(dh));
+        root.setAttribute('data-ft-dock-w', String(dw));
+        root.style.setProperty('--ft-dock-size', dh + 'px');
+        root.style.setProperty('--ft-dock-wsize', dw + 'px');
       } catch (e) {}
     })();
   </script>
@@ -100,6 +111,9 @@
   <link rel="stylesheet" href="/src/styles/scrollbars.css">
   <link rel="stylesheet" href="/src/styles/dialogs.css">
   <link rel="stylesheet" href="/src/styles/shell.css">
+  <link rel="stylesheet" href="/src/styles/dock-tokens.css">
+  <link rel="stylesheet" href="/src/dock/dock.css">
+  <link rel="stylesheet" href="/src/styles/terminal.css">
 </head>
 <body>
   <div id="app">
@@ -157,8 +171,6 @@
       <section id="page-outputs" class="page" data-page="outputs"><header class="page-head"><h1 class="page-title">Outputs</h1><p class="page-lead">Export to FormCut, FormVFX or FormEncoder, or render the film.</p></header><div class="page-body" data-slot="body"></div></section>
       <section id="page-agents" class="page" data-page="agents"><header class="page-head"><h1 class="page-title">Agents</h1><p class="page-lead">Which agents may use FormPromo, and what they did.</p></header><div class="page-body" data-slot="body"></div></section>
     </main>
-
-    <section id="dock" aria-label="Terminal"><div id="dock-resizer" role="separator" aria-orientation="horizontal"></div><div id="dock-terminal" class="dock-host"></div></section>
 
     <footer class="cv-status">
       <span class="cv-st-engine" data-state="down"><span class="cv-st-dot"></span><span class="cv-st-engine-text">Engine offline</span></span>
