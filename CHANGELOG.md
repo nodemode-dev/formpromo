@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.10.1 · 2026-11-25
+
+- The dock's agent menu no longer overflows the dock when an agent program is missing: a missing program shows the dock's own short note, and the menu scrolls inside the dock
+- A 3-digit accent colour no longer gives an invalid dim accent before first paint
+- `paths-check` passes again: example paths inside the test folders are not findings, and the family's shared program lookup is allowed by name
+- The dock and Home were run in Chrome against the live engine, also with the CPU and network throttled: no layout shift on opening the dock or on first terminal output
+
 ## v2.10.0 · 2026-11-25
 
 - The terminal dock is the Form family dock (2.2.1): terminals, Claude Code, Codex, Cursor and Antigravity tabs, with space reserved before first paint. Tabs an agent opens are read-only, as the family contract defines them
