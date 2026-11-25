@@ -2,6 +2,11 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v2.9.4 · the macOS engine ships flat, the README carries what the checks read
+
+- `setup/freeze_backend` `flatten_engine`, run on the one-folder engine before `sign_folder`: Tauri copies resources one file at a time, so a linked file arrives as a plain copy and a linked folder is left out. PyInstaller links `_internal/Python` and `Python.framework/Python` to the framework's library, and a copy of a framework library keeps a signature bound to that framework, so Apple's notary rejects both copies ("The signature of the binary is invalid"; seen on FormCraft's first formcompiler build, 2026-11-23). The function copies the library to `_internal/Python`, removes the framework, replaces every link with a copy, and refuses an engine that still holds a link, a `.framework` or a Mach-O linking `Python.framework`. It is FormVis's `flatten_engine` with this script's `die`.
+- README: the version badge is `version-v2.9.4` again, the form `backend/tests/conftest.py` reads (the 2026-11-06 README overhaul dropped the `v`, so `test_f4_versions.py` failed on main), and the `## Code size` table is back, which `setup/line_counts.py --check` reads (hygiene failed on main without it).
+
 ## v2.9.2 · the window's scripts keep their types on Windows, the Linux packages pull in the media plugins, ffmpeg and Film's Chromium arrive on first use
 
 - `app/ffmpeg_fetch.py` and `app/ffmpeg_record.py` are new and identical in formvis, formvfx, formwav, formlit, formpromo and formDAM. ffmpeg stays external, as formcut's does: nothing is bundled. When no ffmpeg is on PATH, the frozen engine downloads, in a background thread, the LGPL build pinned in `ffmpeg_record.py` (release 7.1.5-2, the record formcut carries) from `nodemode-dev/formcut-binaries`, checks every file for the host triple against its SHA-256 before placing any, and installs it in the shared per-person folder `formcut-binaries/ffmpeg-7.1.5-2`, so the family downloads it once. The programs get their plain names and the folder goes first on PATH, so ingest, beds, music, the film and loop outputs and QA find ffmpeg and ffprobe by name with no change.
