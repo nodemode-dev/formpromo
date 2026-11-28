@@ -1,6 +1,6 @@
 # Credits and third-party notices · intro-ai-skillset
 
-The skill's text, scripts, templates in `assets/`, the finished builds in `reference/own-work/` (the five wordmark boot splashes, the icon open and close sequences, and the eleven source cels) and the two catalog pages, `reference/catalog/index.html` and `reference/catalog/own-work.html` with their poster frames of those builds, are the owner's work, GPL-3.0-only (the `license` field of `SKILL.md`). The material below is not.
+The skill's text, scripts, templates in `assets/`, the five wordmark boot splashes in `reference/own-work/` and the two catalog pages, `reference/catalog/index.html` and `reference/catalog/own-work.html` with their poster frames, are the owner's work, GPL-3.0-only (the `license` field of `SKILL.md`). The icon open and close sequences, the eleven source cels and `icon-source-frames-white.svg` in `reference/own-work/` are not: they are proprietary to NodeAgentc, Inc., all rights reserved, as `reference/own-work/PROPRIETARY.md` says. The material below is not GPL-3.0-only either.
 
 ## Bundled software
 
@@ -22,8 +22,8 @@ No font, audio or video file is bundled, and no third-party sample animation: th
 
 ## Trademarks
 
-The wordmarks in `reference/own-work/boot_*.html` and the mark in the icon sequences are the names and marks of the owner's products, included as worked examples. They are not licensed for use as anyone else's brand by GPL-3.0-only.
+The wordmarks in `reference/own-work/boot_*.html` are the names and marks of the owner's products, included as worked examples. They are not licensed for use as anyone else's brand by GPL-3.0-only. The mark in the icon sequences is covered by `reference/own-work/PROPRIETARY.md`.
 
 ## Left for the owner
 
-- `reference/own-work/icon-source-frames/` and `icon-source-frames-white.svg`: `references/reference-corpus.md` says "a designer supplied" these cels. Confirm the owner holds the rights to redistribute them under GPL-3.0-only.
+- `reference/own-work/icon-source-frames/` and `icon-source-frames-white.svg`: the owner has decided these are proprietary to NodeAgentc, Inc., all rights reserved, and not under GPL-3.0-only or any open licence. See `reference/own-work/PROPRIETARY.md`; they are being removed from the repository.

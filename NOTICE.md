@@ -36,4 +36,6 @@ FormPromo's own code is licensed under the GNU General Public License v3.0 only,
 | TypeScript, Vite, @tauri-apps/cli (development only) | type checking, bundling and building the desktop app | Apache-2.0, MIT, Apache-2.0 OR MIT |
 | vitest, happy-dom (development only) | the interface tests and the document they run in | MIT, MIT |
 
+Exception: the icon frames and the two icon sequences in `intro-ai-skillset/reference/own-work/` (`icon-source-frames/`, `icon-source-frames-white.svg`, `icon-open_final.html`, `icon-close_final.html`) are proprietary to NodeAgentc, Inc., all rights reserved, and not under GPL-3.0-only; see `reference/own-work/PROPRIETARY.md` in that pack.
+
 Versions, and whether each one ships in a desktop build, are in `LICENSES.md`. Footage, music, stock photos and recordings in a kit belong to their owners; each asset records its own licence and credit in the kit.
