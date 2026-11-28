@@ -1,13 +1,18 @@
 import json
 import sys
+import threading
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 from . import agent_config as cfg
 from . import client, discovery
 
 TIMEOUT = 900
+WORKERS = 8
 _name = {"value": ""}
+_finding = threading.Lock()
+_writing = threading.Lock()
 
 
 def _url() -> str | None:
@@ -39,7 +44,8 @@ def forward(line: str) -> str | None:
     explicit = cfg.env("MCP_URL").strip()
     if explicit and not discovery.loopback_url(explicit):
         return None if rid is None else _reply(rid, error={"code": -32000, "message": f"{cfg.ENV_PREFIX}_MCP_URL must be on this computer (127.0.0.1, localhost or [::1])"})
-    url = _url()
+    with _finding:
+        url = _url()
     if not url:
         if rid is None:
             return None
@@ -67,14 +73,19 @@ def forward(line: str) -> str | None:
     return body.strip() or None
 
 
-def main() -> None:
-    for line in sys.stdin:
-        if not line.strip():
-            continue
-        out = forward(line)
-        if out:
+def _answer(line: str) -> None:
+    out = forward(line)
+    if out:
+        with _writing:
             sys.stdout.write(out + "\n")
             sys.stdout.flush()
+
+
+def main() -> None:
+    with ThreadPoolExecutor(max_workers=WORKERS, thread_name_prefix=f"{cfg.APP_ID}-mcp") as pool:
+        for line in sys.stdin:
+            if line.strip():
+                pool.submit(_answer, line)
 
 
 if __name__ == "__main__":

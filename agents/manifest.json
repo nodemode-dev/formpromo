@@ -38,12 +38,13 @@
       "build_status",
       "terminal_open",
       "terminal_send",
+      "job_status",
+      "job_cancel",
       "terminal_read"
     ],
     "read_only": [
       "status",
       "kit_list",
-      "kit_get",
       "kit_check",
       "music_beds",
       "template_list",
@@ -56,12 +57,14 @@
       "beat_grid",
       "check_film",
       "build_status",
+      "job_status",
       "terminal_read"
     ],
     "approval_gated": [
       "template_update",
       "template_import",
-      "terminal_open"
+      "terminal_open",
+      "terminal_send"
     ],
     "transports": [
       "stdio",

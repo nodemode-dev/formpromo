@@ -1,8 +1,9 @@
 import json
+import os
 from pathlib import Path
 
 from .. import __version__
-from ..engine import EngineError, beatgrid, kits, lint, music, outputs, qa, resolve, schema, sheets, stage, templates
+from ..engine import EngineError, beatgrid, ingest, jobs, kits, lint, music, outputs, qa, resolve, schema, sheets, stage, templates
 from ..engine.paths import REPO, ROOTS, WORKSPACE
 from . import agent_config as cfg
 from . import consent, terminal
@@ -30,6 +31,7 @@ WORKFLOW = """How to make a promo with FormPromo's tools.
 PROMPTS = [{"name": "workflow", "title": "How to make a promo in FormPromo", "description": "Kits, claims, templates and builds, step by step.", "arguments": []}]
 
 _STR = {"type": "string"}
+_WAIT = {"type": "boolean", "description": "false starts it as a job in the render queue and returns the job id at once; follow it with job_status"}
 
 
 def _tool(name: str, description: str, props: dict, required: list[str] | None = None, read_only: bool = False, destructive: bool = False, open_world: bool = False) -> dict:
@@ -44,9 +46,9 @@ def _tool(name: str, description: str, props: dict, required: list[str] | None =
 TOOLS = [
     _tool("status", "FormPromo's version, its roots, the kits and the templates on this computer.", {}, read_only=True),
     _tool("kit_list", "Every kit in the kits root, with its product and how many assets and claims it has.", {}, read_only=True),
-    _tool("kit_get", "A kit's whole document (info, claims, style, assets, music, targets).", {"kit": _STR}, ["kit"], read_only=True),
+    _tool("kit_get", "A kit's whole document (info, claims, style, assets, music, targets). The shipped sample kit is copied into the kits root first, or refreshed there when a newer one ships.", {"kit": _STR}, ["kit"]),
     _tool("kit_create", "Create an empty kit in the kits root.", {"id": _STR, "name": _STR, "product": _STR}, ["id"]),
-    _tool("kit_add_assets", "Ingest files or take folders into a kit: copied in, hashed, probed and thumbnailed. A file already in the kit is reported, not added twice.",
+    _tool("kit_add_assets", "Ingest files or take folders into a kit: copied in, hashed, probed and thumbnailed. A file already in the kit is reported, not added twice. Only media is read: dot-files and dot-folders, FormPromo's own settings folder, system folders, files that are not pictures, video, sound, fonts, logos or transcripts, and folders holding any other kind of file are refused.",
           {"kit": _STR, "paths": {"type": "array", "items": _STR, "minItems": 1}, "licence": _STR, "role": _STR, "credit": _STR,
            "licence_class": {"enum": list(kits.LICENCE_CLASSES), "description": "own, public-domain, attribution, limited, restricted or unknown; leave out when it is not known"},
            "not_for": {"type": "array", "items": {"enum": list(kits.CHANNELS)}, "description": "Channels the licence terms exclude"},
@@ -77,16 +79,16 @@ TOOLS = [
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR,
            "blur": {"type": "integer", "minimum": 1, "maximum": 8}, "sfx": {"type": "boolean"}, "check": {"type": "boolean", "description": "run check_film on the result"},
            "safe_overlay": {"type": "boolean", "description": "with frames: draw the style's safe zone over the stills so text and logos can be checked against it"},
-           "frames": {"type": "array", "items": {"type": "integer", "minimum": 0}}}, ["kit", "template", "cut"], destructive=True),
+           "frames": {"type": "array", "items": {"type": "integer", "minimum": 0}}, "wait": _WAIT}, ["kit", "template", "cut"], destructive=True),
     _tool("export_formcut", "Build a kit and a template for one cut, then have FormCut write it as a real .fc project: media imported, one track per layer, the music bed under it. FormCut is started headless when it is closed. out names the file or folder (default: the kit's builds folder).",
-          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR}, ["kit", "template", "cut"], destructive=True),
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR, "wait": _WAIT}, ["kit", "template", "cut"], destructive=True),
     _tool("preview_frame", "Build, stage the document for FormPromo's own timeline, and render the listed frames (default frame 0) as PNG files when the film root has its render stage. Returns the file paths to look at. With names (start, end, mid, shot:ID, cut:ID, before:ID, marker:NAME, 12.4s or a frame number) or a mode (beats: one frame per shot at its settled moment; markers; strip: consecutive frames around at; overview), the film renderer draws those frames instead and each comes back labelled.",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "frames": {"type": "array", "items": {"type": "integer", "minimum": 0}},
            "names": {"type": "array", "items": _STR}, "mode": {"type": "string", "enum": ["beats", "markers", "strip", "overview", "named"]},
            "at": {"type": "string", "description": "strip: a time in seconds, or seam:ID, cut:ID, marker:NAME"}, "count": {"type": "integer", "minimum": 2, "maximum": 24},
            "step": {"type": "integer", "minimum": 1, "maximum": 30}}, ["kit", "template", "cut"]),
     _tool("export_formvfx", "Build, then have FormVFX write it as a real .fvxproj: one composition with the media, the texts and the bed, its text slots as Template Controls so the person can retune the words in FormVFX. FormVFX is started headless when closed; it refuses when FormVFX has unsaved work open.",
-          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR}, ["kit", "template", "cut"], destructive=True),
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR, "wait": _WAIT}, ["kit", "template", "cut"], destructive=True),
     _tool("contact_sheet", "Export to formcut or formvfx, then have that app render frames of the project (six, evenly spaced, unless times in seconds are given) into one PNG sheet. Look at it before saying a promo is right. With a mode the film renderer draws the sheet instead, no host app needed: even (six), beats (one frame per shot at its settled moment), markers (each marker and 6 frames after), strip (count consecutive frames around at, to judge a fast move or a seam), overview (two frames a second, small), phone (six frames at phone width, to judge legibility), named (names: start, end, mid, shot:ID, cut:ID, before:ID, marker:NAME, 12.4s, a frame number).",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "output": {"type": "string", "enum": ["formcut", "formvfx"]},
            "times": {"type": "array", "items": {"type": "number", "minimum": 0}}, "width": {"type": "integer", "minimum": 160, "maximum": 1920},
@@ -106,12 +108,16 @@ TOOLS = [
            "source": _STR, "poster_at": {"type": "number", "minimum": 0}}, ["kit", "template", "cut"], destructive=True),
     _tool("encode", "Deliver files: for each aspect (default: the kit's targets for this cut), FormCut writes the project, FormEncoder renders and encodes it with a preset for that aspect (16:9 YouTube 1080p, 9:16 Instagram Reels, 1:1 Instagram feed, or presets {aspect: preset id}), waits and verifies every file. Can take minutes.",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspects": {"type": "array", "items": _STR}, "presets": {"type": "object"}, "out": _STR,
-           "timeout": {"type": "number", "minimum": 30, "maximum": 86400}}, ["kit", "template", "cut"], destructive=True),
+           "timeout": {"type": "number", "minimum": 30, "maximum": 86400}, "wait": _WAIT}, ["kit", "template", "cut"], destructive=True),
     _tool("build_status", "What a kit's builds folder holds: promo documents, FormCut and FormVFX projects, contact sheets and delivered files.", {"kit": _STR}, ["kit"], read_only=True),
     _tool("terminal_open", "Open a shell in FormPromo's agent folder that this agent owns, for the command line and the pipeline scripts. Asks the person every time.",
           {"title": _STR, "cols": {"type": "integer"}, "rows": {"type": "integer"}}, destructive=True, open_world=True),
     _tool("terminal_send", "Type text into a terminal this agent opened; enter adds a carriage return after it.",
           {"id": _STR, "text": _STR, "enter": {"type": "boolean"}}, ["id", "text"], destructive=True, open_world=True),
+    _tool("job_status", "Where a job in the render queue stands (one that wait: false started, or one the person started in the window): state (queued, running, done, error, cancelled), progress from 0 to 1 when the engine knows it, a message, file (the output path) and result when done, error when it failed.",
+          {"id": _STR}, ["id"], read_only=True),
+    _tool("job_cancel", "Cancel a job this agent started. A film render stops at once; a FormCut, FormVFX or encode job that has started runs to its end and its result is dropped.",
+          {"id": _STR}, ["id"]),
     _tool("terminal_read", "The recent output of a terminal this agent opened (up to limit characters, default 4000), whether it is still running, and its exit code.",
           {"id": _STR, "limit": {"type": "integer"}}, ["id"], read_only=True),
 ]
@@ -209,9 +215,58 @@ def _confined(out) -> str:
     return str(target)
 
 
+_SYSTEM = ("/etc", "/proc", "/sys", "/dev", "/boot", "/bin", "/sbin", "/usr", "/lib", "/lib64", "/root", "/System", "/private/etc",
+           *(os.environ.get(k) for k in ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData")))
+
+
+def _media_source(name: str) -> None:
+    src = Path(str(name)).expanduser().resolve()
+    refused = f"{name!r} is not read: {cfg.APP_NAME} only reads media for a kit, and this is "
+    if any(p.startswith(".") for p in src.parts):
+        raise EngineError(refused + "a dot-file or inside a dot-folder (links are followed)")
+    if src == cfg.data_dir().resolve() or src.is_relative_to(cfg.data_dir().resolve()):
+        raise EngineError(refused + f"inside {cfg.APP_NAME}'s own settings folder")
+    if any(src.is_relative_to(Path(s).resolve()) for s in _SYSTEM if s):
+        raise EngineError(refused + "inside a system folder")
+    if not src.is_dir():
+        if src.exists() and ingest.kind_of(src) is None:
+            raise EngineError(refused + f"not a kind of file a kit holds ({src.suffix or 'no extension'})")
+        return
+    take = (src / "shot.json").is_file()
+    for f in src.rglob("*"):
+        if any(p.startswith(".") for p in f.relative_to(src).parts):
+            raise EngineError(refused + f"a folder holding a dot-file or dot-folder ({f.relative_to(src)})")
+        if f.is_file() and ingest.kind_of(f) is None and not (take and f.suffix.lower() == ".json"):
+            raise EngineError(refused + f"a folder holding a file that is not media ({f.relative_to(src)})")
+
+
+JOB_KINDS = {"export_film": "film", "export_formcut": "formcut", "export_formvfx": "formvfx", "encode": "encode"}
+_owned: dict[str, str] = {}
+
+
+def _job(name: str, args: dict, owner: str) -> dict:
+    job = jobs.submit(JOB_KINDS[name], {k: v for k, v in args.items() if k != "wait"})
+    _owned[job.id] = owner
+    return {"job": job.id, "kind": job.kind, "state": job.state, "next": f"job_status {{\"id\": \"{job.id}\"}} until state is done, error or cancelled"}
+
+
+def _job_status(job_id: str) -> dict:
+    job = jobs.get(str(job_id))
+    return {**job.describe(), "file": jobs.file_of(job)}
+
+
 def _run(name: str, args: dict, consent_state, owner: str) -> object:
     if args.get("out"):
         args = {**args, "out": _confined(args["out"])}
+    if name in JOB_KINDS and args.get("wait") is False:
+        return _job(name, args, owner)
+    if name == "job_status":
+        return _job_status(args["id"])
+    if name == "job_cancel":
+        if _owned.get(str(args["id"])) != owner:
+            raise EngineError(f"no job {args['id']} that this agent started; job_status shows any job, job_cancel stops only this agent's own")
+        jobs.cancel(str(args["id"]))
+        return _job_status(args["id"])
     if name == "status":
         return _status()
     if name == "kit_list":
@@ -221,6 +276,8 @@ def _run(name: str, args: dict, consent_state, owner: str) -> object:
     if name == "kit_create":
         return {"created": str(kits.new(args["id"], args.get("name") or args["id"], args.get("product")))}
     if name == "kit_add_assets":
+        for p in args["paths"]:
+            _media_source(p)
         return {"added": kits.add(args["kit"], args["paths"], args["licence"], args.get("role"), args.get("credit"), bool(args.get("in_place")), args.get("licence_class"), args.get("not_for"))}
     if name == "kit_set_info":
         return {"info": kits.update(args["kit"], "info", args["info"])["info"]}

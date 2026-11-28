@@ -60,4 +60,6 @@ def gated_action(tool: str, args: dict) -> str | None:
         return "overwrite one of your templates"
     if tool == "terminal_open":
         return "open a terminal on this computer, in the agent folder, that the agent can type into"
+    if tool == "terminal_send":
+        return f"type into terminal {args.get('id', '')}: {str(args.get('text', ''))[:200]}" + (" and press Return" if args.get("enter") else "")
     return None

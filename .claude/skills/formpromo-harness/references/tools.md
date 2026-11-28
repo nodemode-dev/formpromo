@@ -2,11 +2,11 @@
 
 Generated from the FormPromo engine by `./formpromo agents sync`; do not edit by hand.
 
-35 tools on the `formpromo` server. Read-only tools never ask the person; every other tool asks once per agent per session in the FormPromo window while the policy is ask, and the ones marked always asks ask every time.
+37 tools on the `formpromo` server. Read-only tools never ask the person; every other tool asks once per agent per session in the FormPromo window while the policy is ask, and the ones marked always asks ask every time.
 
 ## Contents
 
-`status` `kit_list` `kit_get` `kit_create` `kit_add_assets` `kit_set_info` `kit_set_style` `kit_check` `music_beds` `template_list` `template_describe` `template_check` `scene_params` `template_create` `template_duplicate` `template_update` `template_export` `template_import` `build` `approval_status` `outputs` `export_film` `export_formcut` `preview_frame` `export_formvfx` `contact_sheet` `lint` `beat_grid` `check_film` `export_loop` `encode` `build_status` `terminal_open` `terminal_send` `terminal_read` · Prompts
+`status` `kit_list` `kit_get` `kit_create` `kit_add_assets` `kit_set_info` `kit_set_style` `kit_check` `music_beds` `template_list` `template_describe` `template_check` `scene_params` `template_create` `template_duplicate` `template_update` `template_export` `template_import` `build` `approval_status` `outputs` `export_film` `export_formcut` `preview_frame` `export_formvfx` `contact_sheet` `lint` `beat_grid` `check_film` `export_loop` `encode` `build_status` `terminal_open` `terminal_send` `job_status` `job_cancel` `terminal_read` · Prompts
 
 ## status
 
@@ -22,9 +22,9 @@ Kind: read-only.
 
 ## kit_get
 
-A kit's whole document (info, claims, style, assets, music, targets).
+A kit's whole document (info, claims, style, assets, music, targets). The shipped sample kit is copied into the kits root first, or refreshed there when a newer one ships.
 
-Kind: read-only.
+Kind: changes things.
 
 Arguments: `kit` (string).
 
@@ -38,7 +38,7 @@ Arguments: `id` (string); `name?` (string); `product?` (string).
 
 ## kit_add_assets
 
-Ingest files or take folders into a kit: copied in, hashed, probed and thumbnailed. A file already in the kit is reported, not added twice.
+Ingest files or take folders into a kit: copied in, hashed, probed and thumbnailed. A file already in the kit is reported, not added twice. Only media is read: dot-files and dot-folders, FormPromo's own settings folder, system folders, files that are not pictures, video, sound, fonts, logos or transcripts, and folders holding any other kind of file are refused.
 
 Kind: changes things.
 
@@ -172,7 +172,7 @@ Build, then render the finished MP4 with FormPromo's own film renderer: the take
 
 Kind: changes things.
 
-Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `out?` (string); `blur?` (integer); `sfx?` (boolean); `check?` (boolean): run check_film on the result; `safe_overlay?` (boolean): with frames: draw the style's safe zone over the stills so text and logos can be checked against it; `frames?` (array of integer).
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `out?` (string); `blur?` (integer); `sfx?` (boolean); `check?` (boolean): run check_film on the result; `safe_overlay?` (boolean): with frames: draw the style's safe zone over the stills so text and logos can be checked against it; `frames?` (array of integer); `wait?` (boolean): false starts it as a job in the render queue and returns the job id at once; follow it with job_status.
 
 ## export_formcut
 
@@ -180,7 +180,7 @@ Build a kit and a template for one cut, then have FormCut write it as a real .fc
 
 Kind: changes things.
 
-Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `out?` (string).
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `out?` (string); `wait?` (boolean): false starts it as a job in the render queue and returns the job id at once; follow it with job_status.
 
 ## preview_frame
 
@@ -196,7 +196,7 @@ Build, then have FormVFX write it as a real .fvxproj: one composition with the m
 
 Kind: changes things.
 
-Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `out?` (string).
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `out?` (string); `wait?` (boolean): false starts it as a job in the render queue and returns the job id at once; follow it with job_status.
 
 ## contact_sheet
 
@@ -244,7 +244,7 @@ Deliver files: for each aspect (default: the kit's targets for this cut), FormCu
 
 Kind: changes things.
 
-Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspects?` (array of string); `presets?` (object); `out?` (string); `timeout?` (number).
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspects?` (array of string); `presets?` (object); `out?` (string); `timeout?` (number); `wait?` (boolean): false starts it as a job in the render queue and returns the job id at once; follow it with job_status.
 
 ## build_status
 
@@ -266,9 +266,25 @@ Arguments: `title?` (string); `cols?` (integer); `rows?` (integer).
 
 Type text into a terminal this agent opened; enter adds a carriage return after it.
 
-Kind: changes things.
+Kind: changes things, always asks.
 
 Arguments: `id` (string); `text` (string); `enter?` (boolean).
+
+## job_status
+
+Where a job in the render queue stands (one that wait: false started, or one the person started in the window): state (queued, running, done, error, cancelled), progress from 0 to 1 when the engine knows it, a message, file (the output path) and result when done, error when it failed.
+
+Kind: read-only.
+
+Arguments: `id` (string).
+
+## job_cancel
+
+Cancel a job this agent started. A film render stops at once; a FormCut, FormVFX or encode job that has started runs to its end and its result is dropped.
+
+Kind: changes things.
+
+Arguments: `id` (string).
 
 ## terminal_read
 
