@@ -144,9 +144,27 @@ def add(ref: str, files: list[str], licence: str, role: str | None = None, credi
     return added
 
 
+SOURCE_ERROR = re.compile(r"^info/claims/\d+(/source/ref: |/source: 'ref' is a required property|: 'source' is a required property)")
+
+
+def unsourced(kit) -> list[str]:
+    info = kit.get("info") if isinstance(kit, dict) else None
+    claims = info.get("claims") if isinstance(info, dict) else None
+    found = []
+    for i, c in enumerate(claims if isinstance(claims, list) else []):
+        if not isinstance(c, dict):
+            continue
+        src = c.get("source")
+        ref = src.get("ref") if isinstance(src, dict) else None
+        if not isinstance(ref, str) or not ref.strip():
+            found.append(f"claim {c.get('id') or f'number {i + 1}'} has no source: give it a document, code, a measurement or a note from you")
+    return found
+
+
 def check(ref: str, deep: bool = False) -> tuple[list[str], list[str]]:
     kit, folder = load(ref)
-    errors = schema.errors("kit", kit)
+    missing = unsourced(kit)
+    errors = missing + [e for e in schema.errors("kit", kit) if not (missing and SOURCE_ERROR.match(e))]
     if errors:
         return errors, []
     warnings = []

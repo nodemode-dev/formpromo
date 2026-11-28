@@ -89,6 +89,9 @@ def template_posters(args) -> int:
 
 def _build(args) -> tuple[dict, Path]:
     kit, folder = kits.load(args.kit)
+    missing = kits.unsourced(kit)
+    if missing:
+        raise EngineError("; ".join(missing))
     errors = schema.errors("kit", kit)
     if errors:
         raise EngineError("the kit is not valid; `formpromo kit check` lists why")

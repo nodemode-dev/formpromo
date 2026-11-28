@@ -260,6 +260,9 @@ class _Slots:
 
 
 def resolve(kit: dict, template: dict, cut: str, track: str | None = None, aspect: str | None = None, fps: int = 30, folder: Path | None = None) -> dict:
+    unsourced = kits.unsourced(kit)
+    if unsourced:
+        raise EngineError("\n".join(unsourced))
     aspect = aspect or template["aspects"][0]
     if aspect not in template["aspects"]:
         raise EngineError(f"template {template['id']} has no {aspect} layout (it has {', '.join(template['aspects'])})")
