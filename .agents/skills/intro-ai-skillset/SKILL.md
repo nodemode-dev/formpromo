@@ -130,14 +130,18 @@ gates need Pillow and numpy.
 | `scripts/qa_motion.py` | The gates. Pop detection, velocity profile, loop closure, duration check, source fidelity, and contact sheets. |
 | `scripts/extract_reference.py` | Unpacks the poster frames embedded in `reference/catalog/own-work.html` back to real files. |
 
-Typical sequence for a supplied frame set:
+Typical sequence for a frame set the user supplied (the pack bundles none; what
+to ask for is in `reference/INDEX.md`):
 
 ```bash
 python3 scripts/inventory_assets.py ./incoming
-python3 scripts/vector_morph.py ./incoming/frames --out ./work/icon.json
-python3 scripts/render_frames.py ./work/icon.json --out ./work/pv
-python3 scripts/qa_motion.py ./work/pv --expect-frames 234
+python3 scripts/vector_morph.py ./incoming/frames --out ./work/morph.json
+python3 scripts/render_frames.py ./work/morph.json --out ./work/pv
+python3 scripts/qa_motion.py ./work/pv --expect-frames 168
 ```
+
+The frame count to expect is the one `vector_morph.py` prints; 168 is its
+default of 2.4 seconds of motion plus a 0.4 second hold at 60 fps.
 
 ## Shared references
 
@@ -147,16 +151,16 @@ python3 scripts/qa_motion.py ./work/pv --expect-frames 234
 - `references/motion-defaults.md` the measured numbers: durations by archetype,
   frame rates, stagger, easing curves, the three-beat split, and motion energy by
   brand register. Read when a craft parameter needs a defensible starting value.
-- `references/reference-corpus.md` what the two bundled demo builds actually are,
-  which of their decisions are principles worth reusing, and which are specific
-  to their brief and must not be carried forward.
+- `references/reference-corpus.md` what the pack's two demo patterns actually
+  are, which of their decisions are principles worth reusing, and which are
+  specific to their brief and must not be carried forward.
 - `references/failure-modes.md` the catalogue of defects this pack has already
   paid for, each with symptom, cause and fix. Read before debugging anything,
   because the answer is often already there.
-- `reference/INDEX.md` the seven finished builds at full fidelity with their
-  source artwork, browsable from `reference/catalog/own-work.html`. Open them
-  for a complete worked example of the icon morph or the liquid fill boot, not
-  as a style to repeat.
+- `reference/INDEX.md` the five finished liquid fill boot splashes at full
+  fidelity, browsable from `reference/catalog/own-work.html`, and what to ask a
+  user for when their own frames are to become a continuous vector morph. Open
+  the boots for a complete worked example, not as a style to repeat.
 
 ## Assets
 

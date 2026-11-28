@@ -18,6 +18,13 @@ set is not an instruction to morph. Sometimes the right answer is to use frame
 one and frame nine as endpoints and invent the middle entirely, and that decision
 belongs to `concept-lab`, not here.
 
+The frames are the user's own. The pack ships no sample frame set, so with none
+supplied, ask for them: one SVG per pose, numbered in the file name, exported
+from one shared artboard, each shape a separate single-subpath path element with its
+stroke width and paint in an inline `style` attribute. The full list, and the
+`scripts/vector_morph.py` parameters that matter, are in `reference/INDEX.md`
+at the pack root. Do not draw frames for a mark and present them as the user's.
+
 ## The premise
 
 A numbered frame set is a designer sketching a motion path. Each frame is a pose
@@ -115,11 +122,10 @@ intervals that contain a structural event such as a split, a merge, a birth or a
 phase change. Apply one global ease across the whole retimed span so the result
 is a single smooth velocity curve rather than a sequence of accelerations.
 
-Evidence this matters: on a real eleven-cel set, even allocation gave the two
-intervals where the mark split into coils about one percent of the runtime each.
-The most interesting structural moment in the piece was invisible. Distance
-allocation with event dwell brought them to a visible share and the piece stopped
-reading as an ordinary expansion.
+Why it matters: a split or merge usually happens across a short geometric
+distance, so even allocation can give it around one percent of the runtime, a
+couple of frames, and the most interesting structural moment becomes invisible.
+Distance allocation with event dwell brings it to a share the viewer can see.
 
 ### 7. Emit
 

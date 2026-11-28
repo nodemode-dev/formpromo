@@ -51,37 +51,24 @@ Paths on the left are upstream paths relative to the source root. Paths on the r
 | `assets/themed-shell.html` | `.claude/skills/intro-ai-skillset/assets/themed-shell.html` | routed to the standalone skill, not copied |
 | `evals.json` | `.claude/skills/intro-ai-skillset/evals.json` | routed to the standalone skill, not copied |
 | `reference/INDEX.md` | `.claude/skills/intro-ai-skillset/reference/INDEX.md` | routed to the standalone skill, not copied |
-| `reference/catalog/assembly.html` | `.claude/skills/intro-ai-skillset/reference/catalog/assembly.html` | routed to the standalone skill, not copied |
+| `reference/catalog/assembly.html` | not shipped | removed in v2.10.3: its samples had no recorded licence |
 | `reference/catalog/index.html` | `.claude/skills/intro-ai-skillset/reference/catalog/index.html` | routed to the standalone skill, not copied |
-| `reference/catalog/material.html` | `.claude/skills/intro-ai-skillset/reference/catalog/material.html` | routed to the standalone skill, not copied |
-| `reference/catalog/not-intros.html` | `.claude/skills/intro-ai-skillset/reference/catalog/not-intros.html` | routed to the standalone skill, not copied |
+| `reference/catalog/material.html` | not shipped | removed in v2.10.3: its samples had no recorded licence |
+| `reference/catalog/not-intros.html` | not shipped | removed in v2.10.3: its samples had no recorded licence |
 | `reference/catalog/own-work.html` | `.claude/skills/intro-ai-skillset/reference/catalog/own-work.html` | routed to the standalone skill, not copied |
-| `reference/catalog/reveal.html` | `.claude/skills/intro-ai-skillset/reference/catalog/reveal.html` | routed to the standalone skill, not copied |
-| `reference/catalog/type-character.html` | `.claude/skills/intro-ai-skillset/reference/catalog/type-character.html` | routed to the standalone skill, not copied |
+| `reference/catalog/reveal.html` | not shipped | removed in v2.10.3: its samples had no recorded licence |
+| `reference/catalog/type-character.html` | not shipped | removed in v2.10.3: its samples had no recorded licence |
 | `reference/own-work/boot_formdamn-wordmark.html` | `.claude/skills/intro-ai-skillset/reference/own-work/boot_formdamn-wordmark.html` | routed to the standalone skill, not copied |
 | `reference/own-work/boot_formhub-wordmark.html` | `.claude/skills/intro-ai-skillset/reference/own-work/boot_formhub-wordmark.html` | routed to the standalone skill, not copied |
 | `reference/own-work/boot_formimdb-wordmark.html` | `.claude/skills/intro-ai-skillset/reference/own-work/boot_formimdb-wordmark.html` | routed to the standalone skill, not copied |
 | `reference/own-work/boot_formnodal-wordmark-skip-button.html` | `.claude/skills/intro-ai-skillset/reference/own-work/boot_formnodal-wordmark-skip-button.html` | routed to the standalone skill, not copied |
 | `reference/own-work/boot_sonny-wordmark.html` | `.claude/skills/intro-ai-skillset/reference/own-work/boot_sonny-wordmark.html` | routed to the standalone skill, not copied |
-| `reference/own-work/icon-close_final.html` | `.claude/skills/intro-ai-skillset/reference/own-work/icon-close_final.html` | routed to the standalone skill, not copied |
-| `reference/own-work/icon-open_final.html` | `.claude/skills/intro-ai-skillset/reference/own-work/icon-open_final.html` | routed to the standalone skill, not copied |
-| `reference/own-work/icon-source-frames-white.svg` | `.claude/skills/intro-ai-skillset/reference/own-work/icon-source-frames-white.svg` | routed to the standalone skill, not copied |
-| `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-001.svg` | `.claude/skills/intro-ai-skillset/reference/own-work/icon-source-frames/simplicity_icon-ani_frame-001.svg` | routed to the standalone skill, not copied |
-| `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-002.svg` | `.claude/skills/intro-ai-skillset/reference/own-work/icon-source-frames/simplicity_icon-ani_frame-002.svg` | routed to the standalone skill, not copied |
-| `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-003.svg` | `.claude/skills/intro-ai-skillset/reference/own-work/icon-source-frames/simplicity_icon-ani_frame-003.svg` | routed to the standalone skill, not copied |
-| `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-004.svg` | `.claude/skills/intro-ai-skillset/reference/own-work/icon-source-frames/simplicity_icon-ani_frame-004.svg` | routed to the standalone skill, not copied |
-| `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-005.svg` | `.claude/skills/intro-ai-skillset/reference/own-work/icon-source-frames/simplicity_icon-ani_frame-005.svg` | routed to the standalone skill, not copied |
-| `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-006.svg` | `.claude/skills/intro-ai-skillset/reference/own-work/icon-source-frames/simplicity_icon-ani_frame-006.svg` | routed to the standalone skill, not copied |
-| `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-007.svg` | `.claude/skills/intro-ai-skillset/reference/own-work/icon-source-frames/simplicity_icon-ani_frame-007.svg` | routed to the standalone skill, not copied |
-| `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-008.svg` | `.claude/skills/intro-ai-skillset/reference/own-work/icon-source-frames/simplicity_icon-ani_frame-008.svg` | routed to the standalone skill, not copied |
-| `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-009.svg` | `.claude/skills/intro-ai-skillset/reference/own-work/icon-source-frames/simplicity_icon-ani_frame-009.svg` | routed to the standalone skill, not copied |
-| `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-010.svg` | `.claude/skills/intro-ai-skillset/reference/own-work/icon-source-frames/simplicity_icon-ani_frame-010.svg` | routed to the standalone skill, not copied |
-| `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-011.svg` | `.claude/skills/intro-ai-skillset/reference/own-work/icon-source-frames/simplicity_icon-ani_frame-011.svg` | routed to the standalone skill, not copied |
+| the icon animation frames and the two icon sequences (`reference/own-work/icon-*`) | removed from the standalone skill on 2026-11-28 | the owner's proprietary work, all rights reserved, never licensed under this repository's licence; see that pack's `reference/own-work/PROPRIETARY.md` |
 | `references/failure-modes.md` | `.claude/skills/intro-ai-skillset/references/failure-modes.md` | routed to the standalone skill, not copied |
 | `references/motion-defaults.md` | `.claude/skills/intro-ai-skillset/references/motion-defaults.md` | routed to the standalone skill, not copied |
 | `references/reference-corpus.md` | `.claude/skills/intro-ai-skillset/references/reference-corpus.md` | routed to the standalone skill, not copied |
 | `references/technique-catalog.md` | `.claude/skills/intro-ai-skillset/references/technique-catalog.md` | routed to the standalone skill, not copied |
-| `scripts/build_catalog.py` | `.claude/skills/intro-ai-skillset/scripts/build_catalog.py` | routed to the standalone skill, not copied |
+| `scripts/build_catalog.py` | not shipped | removed in v2.10.3: it rebuilt the five removed sample pages |
 | `scripts/extract_reference.py` | `.claude/skills/intro-ai-skillset/scripts/extract_reference.py` | routed to the standalone skill, not copied |
 | `scripts/inventory_assets.py` | `.claude/skills/intro-ai-skillset/scripts/inventory_assets.py` | routed to the standalone skill, not copied |
 | `scripts/qa_motion.py` | `.claude/skills/intro-ai-skillset/scripts/qa_motion.py` | routed to the standalone skill, not copied |
@@ -136,7 +123,7 @@ Paths on the left are upstream paths relative to the source root. Paths on the r
 | `assets/repos/icolab/public/data/set-lucide.json.gz` | `.claude/skills/ui-ux-icons-skills/assets/repos/icolab/public/data/set-lucide.json.gz` | routed to the standalone skill, not copied |
 | `assets/repos/icolab/public/data/set-mynaui.json.gz` | `.claude/skills/ui-ux-icons-skills/assets/repos/icolab/public/data/set-mynaui.json.gz` | routed to the standalone skill, not copied |
 | `assets/repos/icolab/public/data/set-ph.json.gz` | `.claude/skills/ui-ux-icons-skills/assets/repos/icolab/public/data/set-ph.json.gz` | routed to the standalone skill, not copied |
-| `assets/repos/icolab/public/data/set-ri.json.gz` | `.claude/skills/ui-ux-icons-skills/assets/repos/icolab/public/data/set-ri.json.gz` | routed to the standalone skill, not copied |
+| `assets/repos/icolab/public/data/set-ri.json.gz` | not shipped | removed in v2.10.3: the copy held icons under the Remix Icon License v1.0, not Apache-2.0 |
 | `assets/repos/icolab/public/data/set-solar.json.gz` | `.claude/skills/ui-ux-icons-skills/assets/repos/icolab/public/data/set-solar.json.gz` | routed to the standalone skill, not copied |
 | `assets/repos/icolab/public/data/set-tabler.json.gz` | `.claude/skills/ui-ux-icons-skills/assets/repos/icolab/public/data/set-tabler.json.gz` | routed to the standalone skill, not copied |
 | `assets/repos/icolab/src/engine/events.ts` | `.claude/skills/ui-ux-icons-skills/assets/repos/icolab/src/engine/events.ts` | routed to the standalone skill, not copied |
@@ -630,14 +617,14 @@ The lines below are the upstream pack's record of the icon sets, kept for the ro
 
   - `assets/repos/icolab/public/data/set-bi.json.gz`: Bootstrap, MIT
   - `assets/repos/icolab/public/data/set-bx.json.gz`: Boxicons, MIT
-  - `assets/repos/icolab/public/data/set-customized.json.gz`: Customized, Your project
+  - `assets/repos/icolab/public/data/set-customized.json.gz`: Customized, Your project (since v2.10.3 Brand marks (from LobeHub and Lucide), MIT (LobeHub), ISC (Lucide), 139 icons)
   - `assets/repos/icolab/public/data/set-heroicons.json.gz`: Heroicons, MIT
   - `assets/repos/icolab/public/data/set-iconoir.json.gz`: Iconoir, MIT
   - `assets/repos/icolab/public/data/set-lobehub.json.gz`: LobeHub AI, MIT
   - `assets/repos/icolab/public/data/set-lucide.json.gz`: Lucide, ISC
   - `assets/repos/icolab/public/data/set-mynaui.json.gz`: Myna UI, MIT
   - `assets/repos/icolab/public/data/set-ph.json.gz`: Phosphor, MIT
-  - `assets/repos/icolab/public/data/set-ri.json.gz`: Remix Icon, Apache-2.0
+  - `assets/repos/icolab/public/data/set-ri.json.gz`: Remix Icon, Apache-2.0 (removed in v2.10.3: the copy held icons under the Remix Icon License v1.0)
   - `assets/repos/icolab/public/data/set-solar.json.gz`: Solar, CC-BY-4.0
   - `assets/repos/icolab/public/data/set-tabler.json.gz`: Tabler, MIT
   - `assets/repos/icolab/public/data/manifest.json`: the dataset manifest (categories and counts). The full per-set licence notes are `LICENSES.md` inside `assets/repos/icolab.bundle.txt`.

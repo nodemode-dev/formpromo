@@ -1,29 +1,13 @@
 # Credits and third-party notices · intro-ai-skillset
 
-The skill's text, scripts, templates in `assets/`, the finished builds in `reference/own-work/` (the five wordmark boot splashes, the icon open and close sequences, and the eleven source cels) and the two catalog pages, `reference/catalog/index.html` and `reference/catalog/own-work.html` with their poster frames of those builds, are the owner's work, GPL-3.0-only (the `license` field of `SKILL.md`). The material below is not.
+The skill's text, scripts, templates in `assets/`, the five wordmark boot splashes in `reference/own-work/` and the two catalog pages, `reference/catalog/index.html` and `reference/catalog/own-work.html` with their poster frames, are the owner's work, GPL-3.0-only (the `license` field of `SKILL.md`). The pack's GPL-3.0-only licence never covered the icon open and close sequences (`icon-open_final.html`, `icon-close_final.html`), the eleven source frames in `icon-source-frames/` or `icon-source-frames-white.svg`, which were in `reference/own-work/`: they were the owner's proprietary work, Copyright 2026 NodeAgentc, Inc., all rights reserved, never licensed under this repository's licence, and were removed on 2026-11-28. No right is granted in copies obtained earlier; `reference/own-work/PROPRIETARY.md` keeps the record.
 
 ## Bundled software
 
-| Item | Where | Creator and copyright | Source | Licence |
-| --- | --- | --- | --- | --- |
-| lottie-web 5.12.2 (the Lottie player, minified build) | inlined in `reference/own-work/icon-open_final.html` and `reference/own-work/icon-close_final.html` | Copyright (c) 2015 Bodymovin | https://github.com/airbnb/lottie-web | MIT |
+None. The lottie-web player was inlined only in the two removed icon sequences and left with them. `scripts/render_frames.py` loads lottie-web at run time to step a Lottie file (a local `lottie.min.js` or `bodymovin.min.js` if present, otherwise the cdnjs copy); the pack does not bundle it.
 
-The player is inlined as a whole into each page; the inlined copy carries no notice of its own, so the notice is kept here:
-
-> Copyright (c) 2015 Bodymovin
->
-> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
->
-> The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
->
-> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-No font, audio or video file is bundled, and no third-party sample animation: the reference samples the pack once embedded were removed, and what they taught is written into `references/technique-catalog.md` and `references/motion-defaults.md` in the skill's own words. The only embedded images are the WebP poster frames of the owner's builds in `reference/catalog/own-work.html`.
+No font, audio or video file is bundled, and no third-party sample animation: the reference samples the pack once embedded were removed, and what they taught is written into `references/technique-catalog.md` and `references/motion-defaults.md` in the skill's own words. The only embedded images are the WebP poster frames of the five boot splashes in `reference/catalog/own-work.html`.
 
 ## Trademarks
 
-The wordmarks in `reference/own-work/boot_*.html` and the mark in the icon sequences are the names and marks of the owner's products, included as worked examples. They are not licensed for use as anyone else's brand by GPL-3.0-only.
-
-## Left for the owner
-
-- `reference/own-work/icon-source-frames/` and `icon-source-frames-white.svg`: `references/reference-corpus.md` says "a designer supplied" these cels. Confirm the owner holds the rights to redistribute them under GPL-3.0-only.
+The wordmarks in `reference/own-work/boot_*.html` are the names and marks of the owner's products, included as worked examples. They are not licensed for use as anyone else's brand by GPL-3.0-only. The mark that was in the removed icon sequences was never licensed at all; see `reference/own-work/PROPRIETARY.md`.

@@ -1,12 +1,12 @@
 # Reference Corpus
 
-What the bundled demonstrations actually are, which of their decisions are
+What the pack's two demo patterns actually are, which of their decisions are
 principles, and which are specific to their brief and must not be carried into
 the next one.
 
 ## Contents
 
-- Demo one, the icon morph pair
+- Demo one, the continuous vector morph
 - Demo two, the wordmark liquid fill
 - What the two demos have in common, and why that is a warning
 - The wider corpus, and why it is not bundled
@@ -15,29 +15,38 @@ the next one.
 Read this during ideation so you can recognise a candidate concept that is
 quietly one of these wearing a different colour.
 
-## Demo one: the icon morph pair
+## Demo one: the continuous vector morph
 
-**The brief.** A designer supplied eleven numbered vector cels showing a compact
-mark turning and expanding into a larger mark. They wanted one continuous motion
-graphic, not a flipbook, delivered as vector animation data, and eventually as
-two separate one-shot files: an opening that expands into the large mark, and a
-closing that collapses back to the compact one.
+No build of this pattern is bundled; it is taught by `frame-morph-engine`, the
+morph scripts and the delivery template `assets/themed-shell.html`, and it always
+runs on frames the user supplies.
 
-**What it does.** The mark falls and turns, loops peel away from the ribbon with
-gooey necking, coils separate and rejoin, and the whole thing expands into the
-final lockup with a spring on the arrival. The closing runs the journey the other
-way with its own anticipation and landing. Each sequence holds its final pose,
-then dissolves to nothing, at a duration specified to the frame.
+**The brief it answers.** Someone hands over a numbered set of vector frames, or
+several states of one mark, and wants one continuous motion graphic rather than a
+flipbook, delivered as vector animation data. It may be one file, or an entrance
+and an exit as two separate one-shot files.
 
-**What was hard.** Element counts change between cels, so shapes are born and
-absorbed. Paint order changes between cels, which vector animation data cannot
-express directly. The supplied cels included a designed overshoot. Two cels were
-identical, marking a loop. None of these were visible from looking at the frames;
-all of them were found by measuring.
+**What it does.** Every supplied frame becomes a key pose. Elements are tracked
+from key to key, outlines are resampled to a shared point count, rotation and
+scale are interpolated as themselves rather than as moving points, and the
+runtime is spent where the geometry changes most, with dwell on splits and
+merges. The sequence holds its final pose, then ends on a defined state, at a
+duration specified to the frame.
+
+**What is usually hard.** Element counts change between frames, so shapes are
+born and absorbed. Paint order can change between frames, which vector animation
+data cannot express directly. A set may include a designed overshoot, or two
+identical frames marking a loop. None of these are reliably visible from looking
+at the frames; they are found by measuring, which is stage zero of the morph
+pipeline.
+
+**What to ask for.** The user's own frames, one SVG per pose on one shared
+artboard; `reference/INDEX.md` lists the export settings the parser needs and
+the `vector_morph.py` parameters that matter.
 
 **Principles worth reusing.**
 
-- Supplied cels are keys in a continuous system, never a slideshow.
+- Supplied frames are keys in a continuous system, never a slideshow.
 - Time is allocated by geometric change, with dwell on structural events.
 - Rotation is decomposed from shape or it collapses.
 - Splits and merges are events that deserve goo and time.
@@ -46,12 +55,13 @@ all of them were found by measuring.
 
 **Do not carry forward.**
 
-- The specific gesture: fall, unfurl, expand, settle. It belonged to that mark.
-- Two files named opening and closing as an inevitable structure. It was that
-  brief.
-- The particular runtime and hold. Those were requested numbers.
-- Gooey peeling as a signature. It was right because that mark changed topology.
-  On a mark that does not, it is decoration.
+- Any gesture the frames happen to draw. It belongs to the mark that was supplied.
+- Two files named opening and closing as an inevitable structure. That is one
+  brief's choice.
+- The script's default runtime and hold. They are starting values, not numbers
+  the brief asked for.
+- Gooey peeling as a signature. It is right only when the supplied mark changes
+  topology. On a mark that does not, it is decoration.
 
 ## Demo two: the wordmark liquid fill
 
@@ -89,8 +99,8 @@ ordinary result.
 
 ## What the two demos have in common, and why that is a warning
 
-Both are brand marks that transform over a few seconds against a dark field, both
-resolve into the finished logo, and both end on a defined state. That is a
+Both turn a brand mark over a few seconds against a dark field, both resolve
+into the finished logo, and both end on a defined state. That is a
 narrow slice of what an intro can be, and it is narrow because it is two briefs,
 not because it is the shape of the category.
 
@@ -107,8 +117,9 @@ words: the archetypes, their beats and build notes in the technique catalog, and
 every measured number in the motion defaults reference that sits beside this
 file. Those two files are what the numbers in this pack rest on.
 
-The only animations bundled are the two demos above, as the owner's finished
-builds in `reference/own-work/`, listed in `reference/INDEX.md`.
+The only animations bundled are the five builds of demo two, the owner's liquid
+fill boot splashes in `reference/own-work/`, listed in `reference/INDEX.md`, and
+the two templates in `assets/`. Demo one has no bundled build.
 
 ## How to look at reference without copying it
 

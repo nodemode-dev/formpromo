@@ -18,7 +18,7 @@ winner, because a good pick from a narrow slate is still a narrow pick.
 - [ ] For each candidate, answer honestly: could this have been guessed by
       someone who had seen only the two bundled demos? If more than two
       candidates are yes, the slate has not escaped and is regenerated.
-- [ ] No candidate is the bundled icon morph with a different mark.
+- [ ] No candidate is the pack's continuous vector morph demo with a different mark.
 - [ ] No candidate is the bundled liquid wordmark fill with a different liquid.
 - [ ] The slate does not consist entirely of the three default treatments: it
       scales up, it draws itself, it assembles from pieces.

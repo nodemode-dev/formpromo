@@ -19,7 +19,8 @@ build it, and the one detail that decides whether it works.
 
 For a complete worked example, open the owner's finished builds listed in
 `reference/INDEX.md`: the liquid fill boots show a clip-path fill under a goo
-filter, and the icon open and close sequences show a continuous vector morph.
+filter. The continuous vector morph has no bundled build; `reference/INDEX.md`
+and `frame-morph-engine` describe it and what to ask the user for.
 Study the decision, then build something that is not them: a copied reference
 carries the timing of a different mark and reads as borrowed.
 
@@ -203,8 +204,9 @@ rearranges into the second mark.
   The dot decomposition is the most reusable single technique in the corpus,
   because it works between any two marks regardless of their geometry.
 - For a continuous vector morph between related marks rather than a dot
-  decomposition, use `frame-morph-engine`. The owner's icon open and close
-  sequences in `reference/own-work/` are a worked example of that route.
+  decomposition, use `frame-morph-engine`. It needs two or more drawn poses of
+  the mark from the user, exported on one shared artboard; it suits related
+  states of one mark, where the dot route suits marks that share nothing.
 
 ## 11. ENERGY_BURST, emission and impact
 
