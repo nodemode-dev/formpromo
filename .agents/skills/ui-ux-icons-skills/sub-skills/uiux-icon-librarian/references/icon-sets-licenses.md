@@ -18,7 +18,7 @@ style, category, tags] }`, every body normalized to currentColor.
 | `bx` | Boxicons | MIT | 2,423 | bold, default, fill, outline | Broad general-purpose |
 | `mynaui` | Myna UI | MIT | 2,888 | bold, broken, default, fill, line | Modern line set |
 | `lobehub` | LobeHub AI | MIT (collection) | 903 | brand, color, default, text | AI/LLM brand logos; **marks are trademarks** |
-| `customized` | Customized | MIT (138 LobeHub icons), ISC (`link`, Lucide) | 139 | default | The user's own uploaded icons, kept only where the path data matches a LobeHub or Lucide icon; provider marks are trademarks |
+| `customized` | Brand marks (from LobeHub and Lucide) | MIT (138 LobeHub icons), ISC (`link`, Lucide) | 139 | default | Brand marks from the user's uploaded icons, kept only where the path data matches a LobeHub or Lucide icon; provider marks are trademarks |
 
 Remix Icon is not bundled: the copy the pack had carried icons released
 under the Remix Icon License v1.0, which forbids use in a competing icon

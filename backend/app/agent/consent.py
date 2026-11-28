@@ -85,7 +85,7 @@ async def gate(source: str, inapp: bool, tool: str, args: dict, read_only: bool)
     if _declined.get(key, 0) > time.monotonic():
         return "The person declined this agent a moment ago. Ask them in chat before trying again."
     if not bus.windows:
-        return f"Open {cfg.APP_NAME} to approve: no {cfg.APP_NAME} window is open to ask the person, and the policy is ask."
+        return f"Open {cfg.APP_NAME} to approve: no {cfg.APP_NAME} window is open to ask the person, and {'this tool always asks' if gated else 'the policy is ask'}."
     async with _lock:
         if not gated and (key in _session or key in _remembered()):
             return None

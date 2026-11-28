@@ -1,14 +1,15 @@
 # Reference Index
 
-Seven finished builds, the owner's own work, and their source artwork. Open them
-for a complete worked example, then build something that is not any of them.
+Five finished builds, the owner's own liquid fill boot splashes. Open them for a
+complete worked example, then build something that is not any of them.
 
 ## Contents
 
 - How the pages are packaged, and why
 - The catalog pages
 - The archetypes, by how the mark arrives
-- Own work, the finished builds and their source artwork
+- Own work, the finished builds
+- The continuous vector morph, with no bundled build
 - Pulling an asset back out
 - What reference is not
 
@@ -26,7 +27,7 @@ free for the user's own artwork and for the outputs of the work.
 | Page | Holds | Open it when |
 | --- | --- | --- |
 | `reference/catalog/index.html` | Overview and a link to the builds | Starting from the browser |
-| `reference/catalog/own-work.html` | The seven finished builds, with posters and links | Looking for a complete worked example |
+| `reference/catalog/own-work.html` | The five finished builds, with posters and links | Looking for a complete worked example |
 
 ## The archetypes, by how the mark arrives
 
@@ -37,7 +38,7 @@ read during ideation.
 
 | The mark arrives by | Archetypes to read | Worked example in own work |
 | --- | --- | --- |
-| Being drawn, painted or transformed | Stroke draw, brush ink, logo morph | The icon open and close sequences (continuous vector morph) |
+| Being drawn, painted or transformed | Stroke draw, brush ink, logo morph | none bundled; the continuous vector morph is described below and in `frame-morph-engine` |
 | Parts converging | Particle assembly, geometric assembly, isometric 3D | none |
 | A substance or a force | Liquid morph, energy burst, glitch datamosh, shard transition | The five liquid fill boots (metaball fill through a clip path) |
 | Letters or a figure as the subject | Kinetic typography, character cel | none |
@@ -57,41 +58,59 @@ nothing about them is a sample: they shipped.
 
 | File | What it is |
 | --- | --- |
-| `reference/own-work/icon-open_final.html` | Finished opening sequence. Continuous vector morph, themed through one inherited colour, with a frame-locked status readout and progress bar. Read the stylesheet for the theming contract and the runtime block for the frame locking. |
-| `reference/own-work/icon-close_final.html` | The closing sequence, same shell, reversed journey. Compare the word lists and the sub-line to see what changes between an entrance and an exit. |
 | `reference/own-work/boot_formnodal-wordmark-skip-button.html` | Liquid fill boot with a skip control. The most complete of the boot set. |
 | `reference/own-work/boot_formhub-wordmark.html` | Same technique, different wordmark and palette. |
 | `reference/own-work/boot_formdamn-wordmark.html` | Same technique, denser blob count, so the fill reads smoother. |
 | `reference/own-work/boot_formimdb-wordmark.html` | Same technique, wider lockup, so the fill travels further. |
 | `reference/own-work/boot_sonny-wordmark.html` | Shortest wordmark, so the fill completes fastest and the goo joins are clearest. |
-| `reference/own-work/icon-source-frames/` | The eleven numbered cels the morph was built from. Real input for `scripts/vector_morph.py`. |
-| `reference/own-work/icon-source-frames-white.svg` | A flat white variant, kept outside the frame folder on purpose. A stray file inside a frame folder is not a key, and the loader now says so rather than corrupting the chains. |
+| `reference/own-work/PROPRIETARY.md` | The record of files that were removed from this folder. |
 
 Reading the five boot files together is the useful exercise: one technique across
 five brands separates the parameters that carry the brand, which are blob count,
 fill direction and glow warm-up, from the ones that carry the technique, which are
 the goo filter and the clip path and never change.
 
-### The source cels
+## The continuous vector morph, with no bundled build
 
-Eleven numbered cels in the shared canvas the morph was built in.
+The pack ships no finished morph and no sample frame set. The technique is
+written out in `sub-skills/frame-morph-engine/SUB-SKILL.md`, and the frames are
+always the user's own.
 
-- `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-001.svg`
-- `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-002.svg`
-- `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-003.svg`
-- `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-004.svg`
-- `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-005.svg`
-- `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-006.svg`
-- `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-007.svg`
-- `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-008.svg`
-- `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-009.svg`
-- `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-010.svg`
-- `reference/own-work/icon-source-frames/simplicity_icon-ani_frame-011.svg`
+**What it is.** Two or more drawn poses of one mark become a single continuous
+motion. Each supplied frame is a key; the motion between keys is computed by
+tracking each element across frames, resampling outlines to a shared point
+count, interpolating rotation and scale apart from shape change, and spending
+time where the geometry changes most.
 
-Frames one and eleven are identical, which marks the set as a loop. Frame ten
-sits past the final pose and returns to it, which makes it a designed overshoot
-rather than an independent key. Neither fact is visible by looking; both were
-found by measuring, which is the argument for stage zero of the morph pipeline.
+**When to use it.** The user hands over numbered vector frames, or several states
+of one logo, and wants motion rather than a flipbook, delivered as Lottie or
+vector data. For two marks that share no structure, a dot decomposition (logo
+morph in the technique catalog) is the better route. For a single static logo
+there is nothing to morph between: pick another archetype.
+
+**What to ask the user for.** One SVG per pose, numbered in the file name
+(`frame-001.svg`, `frame-002.svg`), all exported from the same artboard so every
+`viewBox` matches. Each shape a separate path element with one subpath, with compound
+paths released and text and effects outlined. Stroke width and stroke paint in
+each path's inline `style` attribute (in an SVG export dialog, choose inline style
+rather than internal CSS), and linear gradients left as drawn. Keep variants and
+flat colour versions out of the frame folder. Confirm that they own the artwork
+or may animate it. Run `scripts/inventory_assets.py` on the upload before
+anything else: it reports the frame count and shared canvas, and stage zero of
+the morph pipeline then checks for duplicate frames, which mark a loop, and
+overshoot frames, which are part of a settle rather than keys.
+
+**The parameters that matter** (`scripts/vector_morph.py`): `--duration`, the
+motion seconds, default 2.4; `--hold`, the held final pose, default 0.4;
+`--fps`, default 60; `--substep`, a baked key every n frames, default 2;
+`--corner`, the angle in degrees that counts as a sharp corner, default 30;
+`--classes-by stroke-width`, which keeps heavy and light strokes apart; and
+`--drop-overshoot`, for a set with a designed overshoot frame. The script prints
+the total frame count to pass to `scripts/qa_motion.py --expect-frames`.
+
+For the delivery side of a morph, a theming hook through one inherited colour and
+a progress bar locked to the animation frame, start from
+`assets/themed-shell.html`.
 
 ## Pulling an asset back out
 

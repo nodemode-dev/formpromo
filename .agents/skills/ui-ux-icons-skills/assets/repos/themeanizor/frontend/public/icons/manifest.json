@@ -37,8 +37,8 @@
   "sets": [
     {
       "prefix": "customized",
-      "name": "Customized",
-      "license": "Your project",
+      "name": "Brand marks (from LobeHub and Lucide)",
+      "license": "MIT (LobeHub), ISC (Lucide)",
       "family": "custom",
       "accent": "#f97316",
       "count": 139,
@@ -46,7 +46,7 @@
         "default"
       ],
       "categories": 3,
-      "bytes": 218504,
+      "bytes": 218546,
       "file": "set-customized.json"
     },
     {

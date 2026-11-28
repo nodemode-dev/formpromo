@@ -74,8 +74,8 @@ Selected for permissive/open license, breadth, active maintenance, and
 8. Solar (CC BY 4.0, 7410) - 7 styles incl. duotone/broken. Attribution required.
 9. Boxicons (MIT, 2423) - broad general-purpose.
 10. Myna UI (MIT, 2888) - modern line set.
-Plus: LobeHub AI (MIT collection, 903) - AI/LLM brand logos; Customized (139)  - 
-your uploaded custom icons, folded in as a first-class set; only those whose path data matches LobeHub or Lucide are kept.
+Plus: LobeHub AI (MIT collection, 903) - AI/LLM brand logos; Brand marks (from LobeHub and Lucide) (`customized`, 139)  - 
+your uploaded custom icons, folded in as a first-class set; only those whose path data matches LobeHub or Lucide are kept (`tools/custom-keep.json`).
 
 ## Dependency-licensing determination (per project policy)
 - Distributed static frontend → strict side of policy.

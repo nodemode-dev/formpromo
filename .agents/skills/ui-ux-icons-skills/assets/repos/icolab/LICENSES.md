@@ -26,7 +26,7 @@ recorded here.
 | Boxicons | `@iconify-json/bx` (atisawd/boxicons) | MIT | No (preserve notice) |
 | Myna UI | `@iconify-json/mynaui` (praveenjuge/mynaui-icons) | MIT | No (preserve notice) |
 | LobeHub AI | `@lobehub/icons-static-svg` (lobehub/lobe-icons) | MIT (see trademark note) | See trademark note |
-| Customized | Your project (uploaded `index.ts`); only the 139 icons whose path data matches LobeHub (138) or Lucide (1, `link`) are kept | MIT (LobeHub icons), ISC (`link`) | As LobeHub and Lucide above |
+| Brand marks (from LobeHub and Lucide), prefix `customized` | The owner's uploaded `index.ts`; only the 139 icons whose path data matches LobeHub (138) or Lucide (1, `link`) are kept | MIT (LobeHub icons), ISC (`link`) | As LobeHub and Lucide above |
 
 ## Important obligations
 

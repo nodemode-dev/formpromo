@@ -32,7 +32,7 @@ copied in) - drop it behind nginx, an S3/static host, or your own backend.
 **Icon sets (all open-source):** Lucide (ISC), Tabler, Phosphor, Bootstrap
 Icons, Heroicons, Iconoir, Myna UI, Boxicons (MIT),
 Solar (CC BY 4.0 - attribution required), LobeHub AI brand logos (MIT
-collection), and your own **Customized** set (139 icons, kept where they
+collection), and the **Brand marks (from LobeHub and Lucide)** set (prefix `customized`, 139 icons, kept where they
 match a LobeHub or Lucide drawing). See `LICENSES.md`
 for per-set terms and the two attribution/trademark obligations.
 

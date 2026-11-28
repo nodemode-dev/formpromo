@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.10.4 · 2026-11-28
+
+- Style: a font file you add to a kit and choose in Style is used in the film and the preview, with no flash of another font and nothing fetched from the network. `kit check` notes a Style font that is neither in the kit nor one FormPromo bundles. Text fitting in the templates still assumes Inter's widths, so a much wider or narrower font may fit differently
+- Opening a `.fptemplate` file: the window can load only the file the system opened FormPromo with. Any other path is refused
+- Agents: `kit_check`, `music_beds`, `lint`, `beat_grid` and `build_status` can copy the sample kit into your workspace, so they are no longer marked as read only and ask first under the Ask policy. A tool that always asks says so when it is blocked
+- Intro skill pack: the icon animation frames and the two icon sequences are removed. They were the owner's proprietary work, never under this repository's licence, and were marked as such before removal. The pack describes the technique in its own words and names five finished builds
+- Icon skill pack: rebuilding the icon data keeps only the 139 credited brand icons, and that set is named "Brand marks (from LobeHub and Lucide)"
+- Checked: 860 engine tests, 1871 interface tests, the type check, the production build, the text, counts, packages and paths checks pass on Linux; all 76 templates and both example kits validate; a kit font was staged and seen in the film page in a headless browser. Not run: the desktop build and the window in a browser
+
 ## v2.10.3 · 2026-11-28
 
 - Kits: audio you add with the role `music`, or with no role when the kit has no music yet, becomes the kit's music track, with its tempo and markers measured. The Kits page offers `music` as a role and shows which audio is the bed. A build still needs a bed cut for each template cut ("Cut a bed"); without one it stops and says which cut has none

@@ -70,7 +70,9 @@ async def boot(request: Request) -> dict:
 async def open_file(request: Request, path: str = "") -> FileResponse:
     require_window(request)
     target = Path(path)
-    if not target.is_absolute() or target.suffix.lower() != ".fptemplate" or not target.is_file():
+    opened = cfg.env("OPEN").strip()
+    if not opened or not target.is_absolute() or target.suffix.lower() != ".fptemplate" or not target.is_file() \
+            or target.resolve() != Path(opened).resolve():
         raise HTTPException(404, f"there is no template file at {path}")
     return FileResponse(target, media_type="application/zip", filename=target.name)
 

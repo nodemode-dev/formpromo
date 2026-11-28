@@ -45,18 +45,13 @@
     "read_only": [
       "status",
       "kit_list",
-      "kit_check",
-      "music_beds",
       "template_list",
       "template_describe",
       "template_check",
       "scene_params",
       "approval_status",
       "outputs",
-      "lint",
-      "beat_grid",
       "check_film",
-      "build_status",
       "job_status",
       "terminal_read"
     ],

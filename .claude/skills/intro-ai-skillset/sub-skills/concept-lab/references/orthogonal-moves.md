@@ -108,8 +108,8 @@ versus fortieth, the season, whether the last session ended in a crash. An intro
 that is subtly different on Monday is talked about.
 
 **19. Make it a two-part thing.** Design the intro and the outro as one gesture
-split in half, so the session is bracketed. The bundled icon demo is this: the
-same journey, forward and reversed, as two separate files.
+split in half, so the session is bracketed: the same journey, forward and
+reversed, as two separate files.
 
 **20. Give it one deliberate imperfection.** A frame that overshoots, a stutter,
 a single element that arrives late, a flicker before the settle. Perfect motion

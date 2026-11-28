@@ -19,7 +19,7 @@ assets. Concepts that ignore the brief are not lateral thinking, they are noise.
 
 ## Why this sub-skill is adversarial toward its own pack
 
-This pack bundles two working demos. A model that has just read them will
+This pack teaches two demo patterns. A model that has just read them will
 generate concepts that resemble them, and will experience that resemblance as
 taste. It is not taste, it is proximity. Two rules follow.
 
@@ -117,11 +117,10 @@ Then apply the rule that comes from experience rather than theory:
 
 **The idea beat gets the time.** Whichever beat contains the thing that makes
 this concept itself, and not one of the other seven, gets roughly twice the
-length of its neighbours. The reason is concrete: on the first build of the
-reference demo the structural moment where the mark split and recombined was
-allocated about one percent of the runtime, so it was invisible, and the result
-read as an ordinary expansion. Giving that one moment room is what made it read
-as an idea at all.
+length of its neighbours. The reason is concrete: a structural moment, such as a
+mark splitting and recombining, that is allocated about one percent of the
+runtime is invisible, and the result reads as an ordinary expansion. Giving that
+one moment room is what makes it read as an idea at all.
 
 ## Recovering from a boring result
 
