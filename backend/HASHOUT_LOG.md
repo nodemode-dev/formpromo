@@ -2,6 +2,15 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## 2026-11-28 · v2.10.3 music beds, agent jobs, opening a template file, fonts
+
+- Music: `kits.py` records audio with the role `music` (or with no role when the kit has no music) as the kit's track and analyses it with `bedfit.analyse` and `find_drop`, which need no librosa and work in the frozen engine. A build still needs a bed per cut; `resolve.py` raises "track ... has no bed for cut ...". Open: cutting missing beds at build time.
+- Agent jobs: the engine's job module is `engine/jobs.py`, unchanged. `wait: false` hands the export to the render queue. Up to 8 stdio calls run at once and engine start-up is serialised. Cancel stops a film render at once; other jobs finish and drop their result. Job ownership lives in engine memory. Open: `export_loop` has no job runner; `kit_check`, `music_beds`, `lint`, `beat_grid`, `build_status` and `build` also copy the sample kit in through `kits.locate` and are still marked read only; `consent.gate` says "the policy is ask" for always-ask tools even when the policy is allow.
+- Opening a file: the browser window cannot read a file by path, so `GET /api/open-file` (window only, absolute paths ending in `.fptemplate`) hands over the bytes, which then go through `/api/templates/import`, still the only validation. Open: narrowing that route to paths the operating system handed over. The `main.rs` change for the macOS opened-files event was written and left out, because `cargo check` cannot run in the sandbox (GTK is missing) and an uncompiled change there would stop every platform's build.
+- Fonts: `film.html` gets its data from `data.js`, written by `outputs/film.py` `stage_film`, not from `documents.js`. `resolve.py` lists the kit font files Style names so their licences reach the credits. Open: `stage_film` must add font files (.ttf, .otf, .woff, .woff2) to the assets table as `{"url": ..., "font": [id, stem]}`, and `kits.check` should note a Style font that is neither in the kit nor bundled. About 20 text-fit measurements assume Inter.
+- Skill packs: `set-customized.json.gz` was rebuilt with a script kept outside the repository; re-running `tools/build-data.mjs` with `custom-index.ts` would bring back all 428 icons. `form-motiongraphic/provenance/source-map.md` still names the removed Remix archive and the removed sample pages.
+- Removed code: `.claude/skills/intro-ai-skillset/scripts/build_catalog.py`, which rebuilt the five removed sample pages from the samples' own data.
+
 ## 2026-11-28 · v2.10.2 claims, agent paths and the stdio launcher
 
 - `kits.unsourced(kit)` names each claim whose `source.ref` is missing or blank. `kits.check`, `cli._build` and `agent/tools._resolved` call it before the schema check, so the person reads the claim's name and not a generic "kit is not valid". The schema also requires `source.ref` to hold a non-space character.
