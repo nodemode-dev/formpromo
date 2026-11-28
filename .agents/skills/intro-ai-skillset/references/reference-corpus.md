@@ -9,7 +9,8 @@ the next one.
 - Demo one, the icon morph pair
 - Demo two, the wordmark liquid fill
 - What the two demos have in common, and why that is a warning
-- The wider sample corpus, and why it is not bundled
+- The wider corpus, and why it is not bundled
+- How to look at reference without copying it
 
 Read this during ideation so you can recognise a candidate concept that is
 quietly one of these wearing a different colour.
@@ -97,33 +98,21 @@ The technique catalog lists fifteen families. These two demos occupy parts of
 three of them. When a concept slate comes back looking like either demo, the
 slate has not searched; it has recalled.
 
-## The wider sample corpus
+## The wider corpus
 
-A hundred and two further reference animations, spanning all fourteen archetypes:
-character work, physical collapse, typography, glitch, particles, interface,
-texture, light. They are bundled as browsable catalogs, indexed in
-`reference/INDEX.md`, and they are there to be looked at.
+When the pack was written, a wider set of reference animations spanning all
+fourteen archetypes was measured frame by frame. That set is not bundled, because
+it has no recorded source or licence. What it taught is kept in the pack's own
+words: the archetypes, their beats and build notes in the technique catalog, and
+every measured number in the motion defaults reference that sits beside this
+file. Those two files are what the numbers in this pack rest on.
 
-Each archetype appears in two forms because the two answer different questions.
-Animated grids show feel: weight, stagger, snap, the quality of an arrival, none
-of which survive being sampled. Filmstrips show structure: seven frames across a
-sample's duration reveal where the resolution beat lands and whether there is a
-hold, which no animation can show at a glance. Per-sample measurements sit beside
-both.
-
-Everything is embedded in the catalog pages rather than sitting beside them as
-files, which takes the pack's media count to zero and leaves every conversation
-upload slot free for the user's own artwork and for the outputs of the work.
-
-The corpus was reduced from roughly a hundred and seventy megabytes of source to
-fit the pack's ceilings, so frames are sampled and grids are compressed. These
-are for study rather than measurement. Everything measurable was already
-extracted into the motion defaults reference that sits beside this file, and that
-extraction is what the numbers in this pack rest on.
+The only animations bundled are the two demos above, as the owner's finished
+builds in `reference/own-work/`, listed in `reference/INDEX.md`.
 
 ## How to look at reference without copying it
 
-The corpus is a looking library, not a parts bin.
+Reference is for looking, not a parts bin.
 
 The reason to keep it that way is practical rather than cautious. A copied
 reference always reads as a copied reference: it carries the timing of a
@@ -132,8 +121,8 @@ the work around it. The thing worth taking from a reference is never the motion
 itself. It is the decision underneath: why that draw order, why that stagger
 value, why the flash lands where it does.
 
-The useful exercise, and the one this library is arranged for: find the sample
-closest to the brief, work out what decision makes it good, then apply that
-decision to a mark it was never made for. That is what the archetype grouping is
-for, and it is why the sheets are grouped like against like rather than by
-prettiness.
+The useful exercise: find the archetype in the technique catalog closest to the
+brief, read the detail its entry says decides it (the draw order, the impact
+flash, the mask edge, the clean resolve), then apply that decision to a mark it
+was never made for. The same goes for the two demos: take the principle listed
+under each, never the gesture.

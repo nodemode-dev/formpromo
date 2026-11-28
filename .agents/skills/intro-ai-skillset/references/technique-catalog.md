@@ -10,16 +10,17 @@ is built, and what it costs. Read during ideation to widen a slate.
 - Which three are not intros: loader loop, interface flow, and why that matters
 - Cross-archetype combinations worth trying
 
-The taxonomy is empirical. One hundred and two reference animations were
-catalogued frame by frame, and the counts, durations and motion-energy figures
-below come from that measurement rather than from intuition.
+The taxonomy is empirical. A corpus of reference animations was catalogued frame
+by frame when this pack was written, and the durations and motion-energy figures
+below come from that measurement rather than from intuition. The corpus itself
+is not bundled: what it taught is written into each entry, so the entry is the
+reference. Each one says what the archetype suits, where its beats fall, how to
+build it, and the one detail that decides whether it works.
 
-Those animations are bundled as browsable catalogs and indexed in
-`reference/INDEX.md`, grouped by the same archetypes used below, with an animated
-form for reading feel and a filmstrip for reading structure. The sample numbers
-listed under each archetype are the labels on those sheets, so any archetype here
-can be opened and looked at directly.
-Look at them, then build something that is not any of them: a copied reference
+For a complete worked example, open the owner's finished builds listed in
+`reference/INDEX.md`: the liquid fill boots show a clip-path fill under a goo
+filter, and the icon open and close sequences show a continuous vector morph.
+Study the decision, then build something that is not them: a copied reference
 carries the timing of a different mark and reads as borrowed.
 
 The numeric defaults that go with these archetypes, durations, easing curves and
@@ -44,8 +45,8 @@ vocabulary transfers and because mistaking one for an intro is a real error.
 
 ## 1. STROKE_DRAW, the self-drawing line
 
-Ten reference files. A path draws itself on as though hand-drawn, then fills or
-holds as the finished mark.
+A path draws itself on as though hand-drawn, then fills or holds as the finished
+mark.
 
 The most transferable archetype in the set, because it works on any logo
 expressible as an outline, which is most of them. That ubiquity is also its
@@ -60,7 +61,7 @@ idea to not read as a default.
   and twenty milliseconds. Never ease linearly.
 - Draw order is the design decision. Drawing in the order a hand would beats
   drawing in document order, and the difference is large.
-- Variants in the corpus: a neon version duplicating the path, blurring the copy
+- Variants: a neon version duplicating the path, blurring the copy
   and animating both, and a minimal version where a very thin stroke on black is
   the entire mark with no fill at all.
 - To escape the default: give the drawing head weight so the line trails behind
@@ -68,7 +69,7 @@ idea to not read as a default.
 
 ## 2. PARTICLE_ASSEMBLY, points converging into the mark
 
-Seven files. Scattered points, dust or energy converge and resolve into the logo.
+Scattered points, dust or energy converge and resolve into the logo.
 Reads as premium technology. Highest median motion energy in the corpus after
 glitch.
 
@@ -86,8 +87,7 @@ glitch.
 
 ## 3. GEOMETRIC_ASSEMBLY, parts locking into place
 
-Seven files. The mark's constituent shapes fly, rotate or slide in and lock
-together.
+The mark's constituent shapes fly, rotate or slide in and lock together.
 
 - Suits: marks built from discrete primitives, which covers most modern logos.
 - Beats: staggered entry for fifty percent, lock and settle for twenty-five, hold
@@ -102,8 +102,9 @@ together.
 
 ## 4. LIQUID_MORPH, organic transformation
 
-Nine files. Fluid shapes flow and morph, either into the mark or as ambient
-motion behind it.
+Fluid shapes flow and morph, either into the mark or as ambient motion behind
+it. The owner's liquid fill boots in `reference/own-work/` are a worked example
+of the metaball route used as a fill rather than as a loop.
 
 - Suits: rounded or organic marks, and as a background layer under any mark.
 - Beats: continuous. This archetype loops naturally and often has no resolution
@@ -120,7 +121,7 @@ motion behind it.
 
 ## 5. KINETIC_TYPO, type as the subject
 
-Seven files. Letters flip, drip, stretch, count or rearrange.
+Letters flip, drip, stretch, count or rearrange.
 
 - Suits: wordmark-only brands, channel intros, title cards.
 - Beats: per-character stagger of fifty to ninety milliseconds, with the whole
@@ -135,8 +136,8 @@ Seven files. Letters flip, drip, stretch, count or rearrange.
 
 ## 6. GLITCH_DATAMOSH, corruption as language
 
-Three primary files, two more as a secondary layer. Channel separation, scanline
-tearing, block displacement. By far the highest motion energy in the corpus, at
+Channel separation, scanline tearing, block displacement, either as the piece or
+as a secondary layer on another archetype. By far the highest motion energy in the corpus, at
 roughly six times the median.
 
 - Suits: gaming, music, streetwear, tech with an edge. Wrong for finance,
@@ -152,7 +153,7 @@ roughly six times the median.
 
 ## 7. BRUSH_INK, painted reveal
 
-Three primary files. A brush stroke or ink spread reveals the mark.
+A brush stroke or ink spread reveals the mark.
 
 - Suits: heritage brands, food, craft, editorial.
 - Beats: stroke sweep for about fifty-five percent, mark emerging for
@@ -165,8 +166,7 @@ Three primary files. A brush stroke or ink spread reveals the mark.
 
 ## 8. ISOMETRIC_3D, dimensional rotation
 
-Four files. The mark exists as a three-dimensional object that rotates, flips or
-extrudes. Notably the shortest median duration in the corpus at around one
+The mark exists as a three-dimensional object that rotates, flips or extrudes. Notably the shortest median duration in the corpus at around one
 second, because a rotation reads instantly.
 
 - Suits: marks with a strong geometric primitive, or letterforms that extrude
@@ -180,7 +180,7 @@ second, because a rotation reads instantly.
 
 ## 9. SHARD_TRANSITION, angular wipe
 
-Four files. Angular shards sweep across frame, revealing or concealing. Very
+Angular shards sweep across frame, revealing or concealing. Very
 fast, three hundred to six hundred milliseconds total.
 
 - Suits: transitions between sections rather than logo reveals themselves.
@@ -191,8 +191,8 @@ fast, three hundred to six hundred milliseconds total.
 
 ## 10. LOGO_MORPH, one mark becomes another
 
-Five files. The standout in the corpus dissolves a wordmark into coloured dots
-that rearrange into a different wordmark.
+The first mark dissolves into a common primitive, such as coloured dots, that
+rearranges into the second mark.
 
 - Suits: rebrand reveals, parent brand to sub-brand, before and after, and any
   product whose story is a transformation.
@@ -203,12 +203,13 @@ that rearrange into a different wordmark.
   The dot decomposition is the most reusable single technique in the corpus,
   because it works between any two marks regardless of their geometry.
 - For a continuous vector morph between related marks rather than a dot
-  decomposition, use `frame-morph-engine`.
+  decomposition, use `frame-morph-engine`. The owner's icon open and close
+  sequences in `reference/own-work/` are a worked example of that route.
 
 ## 11. ENERGY_BURST, emission and impact
 
-Two primary files and four more as a secondary layer, which is the correct way to
-use it. Lightning, shockwaves, radial energy.
+Lightning, shockwaves, radial energy. Most often seen as a secondary layer, which
+is the correct way to use it.
 
 - Suits: impact moments. Pair with another archetype rather than using alone.
 - Beats: a burst of one hundred to three hundred milliseconds, decaying over four
@@ -220,8 +221,7 @@ use it. Lightning, shockwaves, radial energy.
 
 ## 12. LOADER_LOOP, the waiting state
 
-Nineteen files, the largest group in the corpus. Dots, bars, spinners, progress
-rings.
+The largest group in the corpus. Dots, bars, spinners, progress rings.
 
 **These are not intros.** They loop indefinitely and have no resolution beat. Do
 not propose one when someone asks for a logo intro.
@@ -236,7 +236,7 @@ runs forever cannot hide sloppy timing.
 
 ## 13. UI_SCREEN_FLOW, interface walkthrough
 
-Sixteen files. Product screens sliding, forms transitioning, app demos.
+Product screens sliding, forms transitioning, app demos.
 
 Also not intros. These are product marketing, and building one when an intro was
 requested is a category error. Retained because their transition timing and
@@ -244,7 +244,7 @@ stagger transfer, and because an intro often front-ends one.
 
 ## 14. CHARACTER_CEL, illustrated figure animation
 
-Six files. Hand-drawn or cel-style character motion.
+Hand-drawn or cel-style character motion.
 
 The highest-craft archetype and the least procedurally generable. A poorly
 animated character is worse than no character. Two honest routes: a tightly

@@ -1,59 +1,54 @@
 # Reference Index
 
-The looking library: a hundred and two catalogued reference animations and seven
-finished builds. Open it during ideation the way an illustrator opens a reference
-folder, then build something that is not any of it.
+Seven finished builds, the owner's own work, and their source artwork. Open them
+for a complete worked example, then build something that is not any of them.
 
 ## Contents
 
-- How the library is packaged, and why
+- How the pages are packaged, and why
 - The catalog pages
+- The archetypes, by how the mark arrives
 - Own work, the finished builds and their source artwork
 - Pulling an asset back out
-- What the corpus is not
+- What reference is not
 
-## How the library is packaged, and why
+## How the pages are packaged, and why
 
-Every image is embedded in an HTML page as a data URI rather than sitting
-beside it as a file. That is a budget decision with a real consequence: media
-inside a skill counts against a sixty-seven file ceiling and consumes the
+The poster frames on the catalog page are embedded as data URIs rather than
+sitting beside it as files. That is a budget decision with a real consequence:
+media inside a skill counts against a sixty-seven file ceiling and consumes the
 conversation's upload slots, while HTML counts only against the two hundred file
-limit. Embedding takes the media count to zero, so all sixty-seven slots stay
+limit. Embedding keeps the media count at zero, so all sixty-seven slots stay
 free for the user's own artwork and for the outputs of the work.
-
-Each archetype appears in two forms, because they answer different questions.
-
-**Motion grids** show up to nine samples animating together at ten frames per
-second. Read these for feel: weight, stagger, snap, the quality of an arrival.
-None of that survives being sampled into stills.
-
-**Filmstrips** give each sample a row of seven frames sampled evenly across its
-duration, labelled with runtime, frame rate and whether it loops. Read these for
-structure: where the resolution beat lands, whether there is a hold, what changes
-between the first frame and the last. One glance shows a whole timeline, which an
-animation cannot.
-
-Every page carries a toggle between the two, plus a table of per-sample
-measurements: duration, frame rate, canvas, background, cycle and motion energy.
 
 ## The catalog pages
 
-Start at `reference/catalog/index.html`.
-
 | Page | Holds | Open it when |
 | --- | --- | --- |
-| `reference/catalog/index.html` | Overview, corpus figures, links to everything | Starting ideation, or checking an empirical default |
-| `reference/catalog/reveal.html` | Stroke draw, brush ink, logo morph | The mark should arrive by being drawn, painted or transformed |
-| `reference/catalog/assembly.html` | Particle assembly, geometric assembly, isometric 3D | The mark should arrive by parts converging |
-| `reference/catalog/material.html` | Liquid morph, energy burst, glitch datamosh, shard transition | The mark should arrive through a substance or a force |
-| `reference/catalog/type-character.html` | Kinetic typography, character cel | Letters or a figure are the subject rather than the mark |
-| `reference/catalog/not-intros.html` | Loader loop, interface flow | The brief is a wait rather than an entrance, or you need the cleanest easing vocabulary in the corpus |
-| `reference/catalog/own-work.html` | The seven finished builds, with posters and links | Looking for a complete worked example rather than a sample |
+| `reference/catalog/index.html` | Overview and a link to the builds | Starting from the browser |
+| `reference/catalog/own-work.html` | The seven finished builds, with posters and links | Looking for a complete worked example |
 
-The two archetypes on the last page are deliberately labelled not intros. They
-are the two largest groups in the corpus, which is exactly why the label matters:
-proposing a loader when someone asked for an entrance is a category error, and
-the sheer volume of loader material makes it an easy one.
+## The archetypes, by how the mark arrives
+
+The pack bundles no third-party samples. Each archetype is described in
+`references/technique-catalog.md`: what it suits, where its beats fall, how it is
+built, and the detail that decides it. Use this grouping to pick which entries to
+read during ideation.
+
+| The mark arrives by | Archetypes to read | Worked example in own work |
+| --- | --- | --- |
+| Being drawn, painted or transformed | Stroke draw, brush ink, logo morph | The icon open and close sequences (continuous vector morph) |
+| Parts converging | Particle assembly, geometric assembly, isometric 3D | none |
+| A substance or a force | Liquid morph, energy burst, glitch datamosh, shard transition | The five liquid fill boots (metaball fill through a clip path) |
+| Letters or a figure as the subject | Kinetic typography, character cel | none |
+| Not arriving: a wait or a walkthrough | Loader loop, interface flow | none |
+
+The last row is deliberately labelled not intros. Loaders and interface flows
+were the two largest groups in the corpus the pack was measured from, which is
+exactly why the label matters: proposing a loader when someone asked for an
+entrance is a category error, and the sheer volume of loader material makes it
+an easy one. Their easing and stagger are still the cleanest vocabulary to
+borrow, because a loop that runs forever cannot hide sloppy timing.
 
 ## Own work
 
@@ -100,21 +95,21 @@ found by measuring, which is the argument for stage zero of the morph pipeline.
 
 ## Pulling an asset back out
 
-An embedded image cannot be opened directly, and some work needs a sheet at full
-size in its own window. `scripts/extract_reference.py` unpacks any of them.
+An embedded poster cannot be opened directly. `scripts/extract_reference.py`
+unpacks any of them to a real file.
 
 ```bash
 python3 scripts/extract_reference.py --list
-python3 scripts/extract_reference.py --match stroke-draw --out ./ref-out
-python3 scripts/extract_reference.py --page material --out ./ref-out
+python3 scripts/extract_reference.py --match "liquid boot" --out ./ref-out
+python3 scripts/extract_reference.py --page own-work --out ./ref-out
 ```
 
-Motion grids are animated, so a still image viewer shows only their first frame.
-Open those in a browser when the timing is the thing being studied.
+Posters are single frames. Open the build itself in a browser when the timing is
+the thing being studied.
 
-## What the corpus is not
+## What reference is not
 
-A looking library, not a parts bin.
+For looking, not a parts bin.
 
 The reason is practical rather than cautious. A copied reference always reads as
 a copied reference: it carries the timing of a different mark, built for a
@@ -122,7 +117,4 @@ different brief, and it will look borrowed next to the work around it. The thing
 worth taking is never the motion. It is the decision underneath: why that draw
 order, why that stagger value, why the flash lands where it does.
 
-The corpus was reduced from roughly a hundred and seventy megabytes of source to
-fit the pack's ceilings, so frames are sampled and grids are compressed. These
-are for study rather than measurement. Everything measurable was already
-extracted into the motion defaults reference that sits beside this file.
+The measured numbers the pack rests on are in `references/motion-defaults.md`.

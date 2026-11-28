@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""Pull assets embedded in the reference catalogs back out to real image files.
+"""Pull the poster frames embedded in the reference catalog pages back out to real image files.
 
-The catalogs inline every image as a data URI so the library costs zero media
+The catalog pages inline every image as a data URI so they cost zero media
 files. That is the right trade for a skill budget, but an embedded image cannot
-be opened directly, and some work needs a sheet at full size in its own window.
-This unpacks them.
+be opened directly. This unpacks them.
 
 Standard library only.
 
     python3 scripts/extract_reference.py --list
     python3 scripts/extract_reference.py --out ./ref-out
-    python3 scripts/extract_reference.py --match stroke-draw --out ./ref-out
-    python3 scripts/extract_reference.py --page reveal --out ./ref-out
+    python3 scripts/extract_reference.py --match "liquid boot" --out ./ref-out
+    python3 scripts/extract_reference.py --page own-work --out ./ref-out
 """
 import argparse
 import base64
@@ -91,8 +90,7 @@ def main():
         print("  {0:56s} {1:6d} KB".format(name, os.path.getsize(path) // 1024))
         written += 1
     print("\nextracted {0} assets to {1}".format(written, args.out))
-    print("Motion sheets are animated: an image viewer shows only the first frame,")
-    print("so open them in a browser when the timing is what matters.")
+    print("Posters are single frames: open the build in reference/own-work/ to see the motion.")
     return 0
 
 

@@ -1,6 +1,6 @@
 # Credits and third-party notices · intro-ai-skillset
 
-The skill's text, scripts, templates in `assets/`, the finished builds in `reference/own-work/` (the five wordmark boot splashes, the icon open and close sequences, and the eleven source cels) and the catalog pages' layout are the owner's work, GPL-3.0-only (the `license` field of `SKILL.md`). The material below is not.
+The skill's text, scripts, templates in `assets/`, the finished builds in `reference/own-work/` (the five wordmark boot splashes, the icon open and close sequences, and the eleven source cels) and the two catalog pages, `reference/catalog/index.html` and `reference/catalog/own-work.html` with their poster frames of those builds, are the owner's work, GPL-3.0-only (the `license` field of `SKILL.md`). The material below is not.
 
 ## Bundled software
 
@@ -18,7 +18,7 @@ The player is inlined as a whole into each page; the inlined copy carries no not
 >
 > THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-No font, audio or video file is bundled. The pages embed images only as WebP data inside the catalog pages (below).
+No font, audio or video file is bundled, and no third-party sample animation: the reference samples the pack once embedded were removed, and what they taught is written into `references/technique-catalog.md` and `references/motion-defaults.md` in the skill's own words. The only embedded images are the WebP poster frames of the owner's builds in `reference/catalog/own-work.html`.
 
 ## Trademarks
 
@@ -26,5 +26,4 @@ The wordmarks in `reference/own-work/boot_*.html` and the mark in the icon seque
 
 ## Left for the owner
 
-- `reference/catalog/assembly.html`, `material.html`, `not-intros.html`, `reveal.html` and `type-character.html` embed the "hundred and two catalogued reference animations" as WebP motion grids and filmstrips (36 embedded images, reduced from about 170 MB of source). The pack names no creator, source or licence for any sample, so whether they may be redistributed cannot be determined from the repository. Record the source and licence of each sample, or remove those embedded sheets.
 - `reference/own-work/icon-source-frames/` and `icon-source-frames-white.svg`: `references/reference-corpus.md` says "a designer supplied" these cels. Confirm the owner holds the rights to redistribute them under GPL-3.0-only.

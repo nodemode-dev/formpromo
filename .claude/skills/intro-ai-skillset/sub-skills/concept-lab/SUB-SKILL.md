@@ -64,10 +64,10 @@ Constraints that make the slate real:
   at the pack root for the fourteen archetypes, and
   `references/archetype-selection.md` here for the routing matrix and how to
   diverge from it. Two candidates in the same archetype count once toward this.
-  The bundled library holds all fourteen as browsable catalogs, indexed in
-  `reference/INDEX.md` and starting at `reference/catalog/index.html`. Looking
-  widens a slate more reliably than thinking does, and the archetypes furthest
-  from the obvious fit are the ones worth opening.
+  Read the catalog entry for every archetype on the slate, its beats, build and
+  deciding detail, rather than working from the archetype's name. Reading the
+  entries widens a slate more reliably than thinking does, and the archetypes
+  furthest from the obvious fit are the ones worth reading.
 - **At least three candidates produced by an orthogonal move**, from
   `references/orthogonal-moves.md`. Name the move used next to the candidate, so
   the slate shows its own working.

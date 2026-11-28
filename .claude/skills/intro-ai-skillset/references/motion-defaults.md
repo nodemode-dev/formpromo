@@ -1,6 +1,7 @@
 # Motion Defaults
 
-Measured parameters from a hundred and two catalogued reference animations. These
+Measured parameters from the corpus of reference animations catalogued when this
+pack was written (not bundled; the figures below are what was kept). These
 are the numbers to fall back to when nothing in the brief decides, and the
 numbers to deviate from on purpose when something does.
 
