@@ -1,5 +1,20 @@
 # Changelog
 
+## v2.10.2 · 2026-11-28
+
+- FormPromo is released. The README has a released badge, the current description, and ends with a note that it is still being developed and tested
+- Claims: a claim with no source stops `kit check` and every build, and the message names the claim. Before, a blank source passed
+- Claims: a claim still under check shows a "Not yet verified" tag on every scene that uses it, in the preview and in the film. Before, it showed with no mark
+- Agents: an agent can write output files only inside the project folder, the workspace and its output folders, Downloads or Documents. Any other path, a path with `..`, or a link that leads out is refused, and the message names the allowed folders
+- Agents: `terminal_send` and `terminal_open` are marked as tools that act outside the app, and the tools that change a kit or write a film or an export are marked as tools that can replace your work
+- Agents: in a copy of the repository with nothing installed, `formpromo mcp` says at once to run `./formpromo install`. Before, it waited about a minute and gave the wrong advice
+- Editor: the "Pick a template to edit" screen fully covers the playhead and the timeline lines
+- From source, film export uses the engine's own Python. When Playwright is missing it names `./formpromo install-desktop`
+- The template list in `templates/README.md` links to each template again
+- Credits: the icon sets and the Lottie player in the two bundled skill packs are credited in the packs, NOTICE.md and LICENSES.md, with Solar under CC BY 4.0; brand logos are stated to be trademarks of their owners
+- The updater address names the `nodemode-dev` organisation
+- Checked: 860 engine tests, 1871 interface tests, the type check, the production build, the text, counts, packages and paths checks pass on Linux; all 76 templates and both example kits validate. Not run: the desktop build, a full film export after these changes, and the editor in a browser
+
 ## v2.10.1 · 2026-11-25
 
 - The dock's agent menu no longer overflows the dock when an agent program is missing: a missing program shows the dock's own short note, and the menu scrolls inside the dock
