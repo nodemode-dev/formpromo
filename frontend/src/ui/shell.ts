@@ -1,5 +1,6 @@
 import { Dock } from '../dock/dock';
 import { formpromoDock, reserveDock, type OwnKind } from '../dock-adapter';
+import { LOCAL_HEADERS } from '../engine/client';
 import { PAGES, type PageId } from '../engine/prefs';
 import type { State } from '../engine/store';
 import type { Aspect } from '../engine/types';
@@ -131,6 +132,17 @@ export class Shell {
     this.home?.dismiss();
     this.activate('templates', false);
     void this.ctx.store.selectTemplate(id);
+  }
+
+  async openTemplateFile(path: string): Promise<void> {
+    const name = path.split(/[\\/]/).pop() || path;
+    try {
+      const res = await fetch(`/api/open-file?path=${encodeURIComponent(path)}`, { headers: LOCAL_HEADERS, credentials: 'same-origin' });
+      if (!res.ok) throw new Error(((await res.json().catch(() => null)) as { detail?: string } | null)?.detail ?? `request failed (${res.status})`);
+      await this.importTemplates([new File([await res.blob()], name)]);
+    } catch (e) {
+      this.ctx.toast(`Could not open ${name}: ${e instanceof Error ? e.message : String(e)}`, 'error');
+    }
   }
 
   private async help(): Promise<void> {
