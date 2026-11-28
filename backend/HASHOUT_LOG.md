@@ -2,6 +2,15 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## 2026-11-28 · v2.10.4 font staging, the open-file route, read-only labels, proprietary files
+
+- Fonts: `outputs/film.py` `stage_film` adds kit font files (.ttf, .otf, .woff, .woff2) to the assets table as `{"url": ..., "font": [id, stem]}`, staged with the same `where` as stills, so the preview gets them through media.json and `/m/{id}` with no route change. `kits.check` warns on a Style font that is neither in the kit nor bundled. The unconfirmed-licence note already covered font assets. Open: about 20 text-fit measurements in `film.html` assume Inter.
+- `GET /api/open-file` serves the boot path only, compared after resolving both paths. A file opened later from the macOS Finder is not handled; that needs the Rust change left out in v2.10.3.
+- Read-only labels: `kits.locate` always runs `sample.ensure`, and `kits` has no lookup that skips the copy, so `kit_check`, `music_beds`, `lint`, `beat_grid` and `build_status` lost the read-only hint instead. `export_loop` still has no `wait: false`: `jobs.RUNNERS` has no loop runner.
+- Proprietary files: the icon animation frames and the two icon sequences in `.claude/skills/intro-ai-skillset/reference/own-work/` were the owner's proprietary work. One commit marked them (all rights reserved, never under GPL-3.0-only) and the next removed them; `PROPRIETARY.md` stays as the record. History before those commits still holds the files. `assets/themed-shell.html` in that pack has no drawing in it; its shell code came from the icon builds and is kept under the pack's licence, for the owner to confirm.
+- Icon pack: `tools/custom-keep.json` is the allow-list the data build reads. `custom-categories.json` still lists the 428 original names as labels only.
+- Removed code: none in the app.
+
 ## 2026-11-28 · v2.10.3 music beds, agent jobs, opening a template file, fonts
 
 - Music: `kits.py` records audio with the role `music` (or with no role when the kit has no music) as the kit's track and analyses it with `bedfit.analyse` and `find_drop`, which need no librosa and work in the frozen engine. A build still needs a bed per cut; `resolve.py` raises "track ... has no bed for cut ...". Open: cutting missing beds at build time.

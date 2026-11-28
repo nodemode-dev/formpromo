@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="version v2.10.3" src="https://img.shields.io/badge/version-v2.10.3-eef0f4?style=flat-square">
+  <img alt="version v2.10.4" src="https://img.shields.io/badge/version-v2.10.4-eef0f4?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-3776ab?style=flat-square&logo=python&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
@@ -145,7 +145,7 @@ Lines that are not blank, in files git tracks, by area (`./formpromo counts` pri
 
 | Area | Files | Lines |
 | --- | ---: | ---: |
-| Engine service (Python) | 71 | 9,192 |
+| Engine service (Python) | 71 | 9,204 |
 | Interface (TypeScript) | 63 | 14,987 |
 | Interface styles (CSS) | 23 | 1,929 |
 | Desktop shell (Rust, Tauri) | 5 | 427 |
@@ -153,7 +153,7 @@ Lines that are not blank, in files git tracks, by area (`./formpromo counts` pri
 | Setup and CLI | 28 | 1,427 |
 | Film pipeline (v1, Python and HTML) | 71 | 10,045 |
 | Contracts (JSON Schema) | 4 | 15,604 |
-| Total | 275 | 54,735 |
+| Total | 275 | 54,747 |
 
 <br>
 
