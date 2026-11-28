@@ -6,6 +6,7 @@ from . import EngineError, captions, kits, templates
 
 ILLUSTRATIVE = re.compile(r"lorem ipsum|placeholder|\bTBD\b|\bTODO\b|\bXXX+\b|\byour [a-z ]{1,24} here\b|\b(?:example|sample|dummy) (?:text|copy|data|name)\b|\billustrative\b", re.I)
 KIT_ONLY_STYLE = ("references", "palette_origin")
+FONT_FILES = (".ttf", ".otf", ".woff", ".woff2")
 LISTS = {"info.features": "features", "info.claims": "claims", "info.platforms": "platforms"}
 SILENT_BAR = 2.0
 
@@ -310,6 +311,9 @@ def resolve(kit: dict, template: dict, cut: str, track: str | None = None, aspec
     bed_asset = bed.get("asset")
     if bed_asset:
         slots.used_assets.add(bed_asset)
+    faces = {v.strip() for v in (kit["style"].get("type") or {}).values() if isinstance(v, str) and v.strip()}
+    slots.used_assets.update(a["id"] for a in kit["assets"] if a["kind"] == "font" and Path(a["path"]).suffix.lower() in FONT_FILES
+                             and faces & {a["id"], Path(a["path"]).stem})
     assets = {a["id"]: a for a in kit["assets"]}
     track_id = music["id"] if music else None
     target = next((g for g in kit.get("targets", []) if g["cut"] == cut and g.get("track") in (None, track_id) and g["aspect"] == aspect), {})

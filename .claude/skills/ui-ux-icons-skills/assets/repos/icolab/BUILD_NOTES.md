@@ -2,7 +2,7 @@
 
 ## What this is
 A standalone TypeScript + Vite frontend that browses, searches, themes, and
-organizes 40,302 icons across 12 sets, plus a companion MCP server so an agent
+organizes 36,769 icons across 11 sets, plus a companion MCP server so an agent
 (Claude) can query the same library. Modeled on the lucide.dev gallery crossed
 with a dense, categorized viewer, built as a real component app.
 
@@ -70,12 +70,12 @@ Selected for permissive/open license, breadth, active maintenance, and
 4. Bootstrap Icons (MIT, 2090) - ubiquitous.
 5. Heroicons (MIT, 1297) - Tailwind team; outline/solid/mini.
 6. Iconoir (MIT, 2020) - premium line aesthetic.
-7. Remix Icon (Apache-2.0, 3244) - neutral system symbols.
+7. Remix Icon (3244) - removed: the bundled copy carried icons released under the Remix Icon License v1.0, not Apache-2.0.
 8. Solar (CC BY 4.0, 7410) - 7 styles incl. duotone/broken. Attribution required.
 9. Boxicons (MIT, 2423) - broad general-purpose.
 10. Myna UI (MIT, 2888) - modern line set.
-Plus: LobeHub AI (MIT collection, 903) - AI/LLM brand logos; Customized (428)  - 
-your uploaded custom icons, folded in as a first-class set.
+Plus: LobeHub AI (MIT collection, 903) - AI/LLM brand logos; Customized (139)  - 
+your uploaded custom icons, folded in as a first-class set; only those whose path data matches LobeHub or Lucide are kept.
 
 ## Dependency-licensing determination (per project policy)
 - Distributed static frontend → strict side of policy.

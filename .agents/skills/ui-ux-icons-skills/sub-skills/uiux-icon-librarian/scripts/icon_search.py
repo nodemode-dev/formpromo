@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""icon_search.py · search and extract from the bundled 40,302-icon IcoLab
-dataset (12 open-source sets) without running the app or its MCP server.
+"""icon_search.py · search and extract from the bundled 36,769-icon IcoLab
+dataset (11 open-source sets) without running the app or its MCP server.
 
 Reads the icon dataset from the icolab repo bundled with this skill at
 assets/repos/icolab/, or from any directory / repo zip you point it at.
@@ -12,7 +12,7 @@ Data resolution order:
   3. the bundled repo      ../../../assets/repos/icolab/public/data (skill layout)
 
 Commands
-  sets                                   list the 12 sets with license + count
+  sets                                   list the 11 sets with license + count
   categories [--set PREFIX]              list category facets
   search QUERY [--set --style --category --limit N --svg]
                                          ranked search over name/tags/category

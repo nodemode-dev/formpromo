@@ -14,6 +14,7 @@ const THUMB_KINDS = new Set<AssetKind>(['image', 'video', 'logo', 'take', 'still
 const KIND_ORDER: AssetKind[] = ['image', 'video', 'take', 'still-set', 'logo', 'audio', 'font', 'session-log', 'transcript'];
 const KIND_ICON: Record<AssetKind, string> = { image: 'image', video: 'video', audio: 'audio', logo: 'logo', font: 'font', take: 'take', 'still-set': 'stillSet', 'session-log': 'sessionLog', transcript: 'sessionLog' };
 const ROLE = /^[a-z][a-z0-9-]{0,31}$/;
+const MUSIC_ROLE = 'music';
 const REF = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 const KIT_ID = /^[a-z][a-z0-9-]{0,31}$/;
 const PROFILE_HINT: Record<string, string> = {
@@ -202,7 +203,7 @@ const descriptor: PanelDescriptor = {
         <section class="kt-pane kt-sec" data-pane="music" role="tabpanel">
           <div class="kt-box kt-music-box"><div class="kt-box-scroll"><table class="table kt-mini kt-music">
             <colgroup><col class="m-track"><col class="m-bpm"><col class="m-cut"><col class="m-sec"><col class="m-bars"><col><col class="m-act"></colgroup>
-            <thead><tr><th>Track</th><th>BPM</th><th>Cut</th><th>Seconds</th><th>Bars</th><th>Markers</th><th></th></tr></thead><tbody></tbody></table></div><div class="kt-box-empty">No tracks in this kit</div></div>
+            <thead><tr><th>Track</th><th>BPM</th><th>Cut</th><th>Seconds</th><th>Bars</th><th>Markers</th><th></th></tr></thead><tbody></tbody></table></div><div class="kt-box-empty">No tracks in this kit. Give an audio asset the role music to use it as the bed</div></div>
         </section>
         <section class="kt-pane kt-films" data-pane="targets" role="tabpanel">
           <div class="kt-films-main">
@@ -546,6 +547,7 @@ const descriptor: PanelDescriptor = {
       const kindChip = q(node, '.c-kind .chip');
       setText(kindChip, a.kind);
       setValue(q(node, '.c-role input'), a.role ?? '');
+      setAttr(q(node, '.c-role input'), 'placeholder', st().kit?.music.some((t) => t.asset === a.id) ? 'music bed' : 'no role');
       setValue(q(node, '.c-lic input'), a.licence);
       setValue(q(node, '.c-credit input'), a.credit ?? '');
       setText(q(node, '.cm-a'), bytesText(a.bytes));
@@ -1216,7 +1218,7 @@ const descriptor: PanelDescriptor = {
       renderDrawer(kit);
     }
 
-    const roleOptions = (): void => patchList(roleDl, ctx.catalog.roles(), { key: (v) => v, create: () => document.createElement('option'), update: (n, v) => ((n as HTMLOptionElement).value = v) });
+    const roleOptions = (): void => patchList(roleDl, [...new Set([...ctx.catalog.roles(), MUSIC_ROLE])], { key: (v) => v, create: () => document.createElement('option'), update: (n, v) => ((n as HTMLOptionElement).value = v) });
     roleOptions();
     void ctx.catalog.load();
 

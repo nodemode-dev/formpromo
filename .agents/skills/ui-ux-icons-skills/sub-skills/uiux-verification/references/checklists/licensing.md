@@ -10,10 +10,10 @@ Run whenever icons or kit assets ship in a build.
 - [ ] If LobeHub AI (`lobehub`) shipped: each mark is used only to identify
       the brand it depicts (nominative use); no mark brands the product or
       implies endorsement.
-- [ ] MIT / ISC / Apache-2.0 sets: a LICENSES section or file names the
+- [ ] MIT / ISC sets: a LICENSES section or file names the
       sets and preserves license identity.
-- [ ] The `customized` set is the user's own project property; confirm it
-      may ship in this particular product.
+- [ ] The `customized` set holds LobeHub drawings (MIT, trademarks as for
+      `lobehub`) and Lucide's `link` (ISC); credit them as those sets.
 - [ ] Kit typography: font families referenced by tokens.css (e.g. Inter,
       JetBrains Mono) are self-hosted or linked under their own licenses;
       fallback stacks acceptable otherwise.

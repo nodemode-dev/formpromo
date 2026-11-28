@@ -12,13 +12,13 @@ typechecks clean, builds clean, runtime-verified in headless Chromium.
 ## 1. What IcoLab is (one paragraph)
 
 A standalone **TypeScript + Vite** frontend that browses, searches, themes, and
-organizes **40,302 open-source SVG icons across 12 sets**, plus a companion
+organizes **36,769 open-source SVG icons across 11 sets**, plus a companion
 **Python MCP server** so an agent (Claude) can query the same library and pull
 exact SVGs for builds. It's modeled on the lucide.dev gallery crossed with a
 dense, categorized icon viewer. All icon bodies use `currentColor` so they
 inherit theme/color. Dark-mode-first with a light theme, live accent, custom
 groups, multi-select, category + style faceting, and lazy per-set loading (34–40
-KB initial JS; the ~23 MB icon corpus is fetched one set at a time).
+KB initial JS; the ~22 MB icon corpus is fetched one set at a time).
 
 ---
 
@@ -108,12 +108,15 @@ All cross-validated. These are the sets that shipped, plus 2 extras:
 | 4 | Bootstrap Icons | `bi` | MIT | 2,090 | ubiquitous |
 | 5 | Heroicons | `heroicons` | MIT | 1,297 | Tailwind team |
 | 6 | Iconoir | `iconoir` | MIT | 2,020 | premium line |
-| 7 | Remix Icon | `ri` | Apache-2.0 | 3,244 | line+fill |
 | 8 | Solar | `solar` | **CC BY 4.0** | 7,410 | **ATTRIBUTION REQUIRED** - credit "Solar Icons by 480 Design" |
 | 9 | Boxicons | `bx` | MIT | 2,423 | general-purpose |
 | 10 | Myna UI | `mynaui` | MIT | 2,888 | modern line |
 | + | LobeHub AI | `lobehub` | MIT collection | 903 | AI/LLM brand logos - **marks are TRADEMARKS**, nominative use only |
-| + | Customized | `customized` | Your project | 428 | the user's own uploaded icons |
+| + | Customized | `customized` | MIT (LobeHub) / ISC (`link`) | 139 | the user's own uploaded icons, kept where the path data matches LobeHub (138) or Lucide (1) |
+
+Remix Icon (`ri`, 3,244) was removed: the bundled copy carried icons
+released under the Remix Icon License v1.0, not Apache-2.0 (see the skill
+pack's `CREDITS.md`).
 
 **Two licensing obligations that carry through the whole product (incl. MCP):**
 - **Solar = CC BY 4.0** → must visibly credit "Solar Icons by 480 Design" if
@@ -122,7 +125,7 @@ All cross-validated. These are the sets that shipped, plus 2 extras:
   Use only to identify the provider depicted. `get_icon_svg` returns each icon's
   license so this surfaces to agents.
 
-**Total: 40,302 icons across 12 sets.**
+**Total: 36,769 icons across 11 sets.**
 
 ---
 
@@ -146,9 +149,9 @@ icolab/
 ├── icolab / icolab.bat                     # boot scripts → npm run dev
 ├── icolab_oc_install / .bat                # install scripts → npm install
 │
-├── public/data/                # THE ICON CORPUS (generated; ~23 MB uncompressed)
+├── public/data/                # THE ICON CORPUS (generated; ~22 MB uncompressed)
 │   ├── manifest.json           #   { generated, total, categoryOrder[], sets[] }
-│   └── set-<prefix>.json        #   one per set (12 files). See tuple format below.
+│   └── set-<prefix>.json        #   one per set (11 files). See tuple format below.
 │
 ├── src/
 │   ├── main.ts                 # entry: create Engine → init() → activate extensions → mount App.
@@ -186,11 +189,11 @@ icolab/
 │   │   │   │                   #   DEFAULT_ICON_COLOR='#F3710D'. syncGradientAccent() drives the
 │   │   │   │                   #   toolbar gradient tint from the picked color. Theme toggle also
 │   │   │   │                   #   resets BG to 'app'. Right-click theme btn = set accent.
-│   │   │   ├── sidebar.ts      #   Sets nav (All + 12 sets) + Groups CRUD + export/import.
+│   │   │   ├── sidebar.ts      #   Sets nav (All + 11 sets) + Groups CRUD + export/import.
 │   │   │   │                   #   Category drill-down was REMOVED (per user). groups export as
 │   │   │   │                   #   icolab-groups.json.
 │   │   │   ├── search.ts       #   Gallery search bar (top-right of gallery). Icon padding + X
-│   │   │   │                   #   alignment fixed. Placeholder "Search 40,000+ icons by name,
+│   │   │   │                   #   alignment fixed. Placeholder "Search 36,000+ icons by name,
 │   │   │   │                   #   tag, or category…".
 │   │   │   ├── grid.ts         #   Incremental grid (BATCH=240) via IntersectionObserver. Cells
 │   │   │   │                   #   have MULTI-SELECT checkbox; ctrl/cmd/shift-click also selects;
@@ -250,7 +253,7 @@ license, family, accent, count, styles[], categories(number), bytes, file,
 note?}] }`
 
 **Icon id convention everywhere:** `` `${prefix}:${name}` `` (e.g.
-`lucide:arrow-up`, `customized:custom-n-mark`). Globally unique; used by groups,
+`lucide:arrow-up`, `customized:anthropic`). Globally unique; used by groups,
 multi-select, and the MCP `get_icon_svg`.
 
 ---
@@ -331,7 +334,7 @@ Verified end-to-end: all tools work, tag search resolves (e.g. Lucide tag
 6. **Search icon padding** + X (clear) button alignment fixed.
 7. Header **condensed to a single row**; search **moved into gallery top-right**.
 8. **Rich categories + tags** added for all sets (classify.mjs ~28 categories;
-   Lucide real tags; Customized keeps its original 28 labels). Searchable by
+   Lucide real tags; Customized keeps its original labels, 3 of them after the licence pruning). Searchable by
    name/tag/category. Category drill-down in sidebar + facet bars over grid.
 9. **Multi-select** icons → add many to a group at once (grid checkboxes +
    ctrl/shift-click + docked selection bar).

@@ -14,7 +14,7 @@ export class SearchBar {
     sIco.innerHTML = uiIcon('search', 16);
     this.input = el('input', {
       class: 'search', type: 'text', value: initial,
-      placeholder: 'Search 40,000+ icons by name, tag, or category…',
+      placeholder: 'Search 36,000+ icons by name, tag, or category…',
       autocomplete: 'off', spellcheck: false,
     }) as HTMLInputElement;
     const clearBtn = el('button', { class: 'search-clear', ariaLabel: 'Clear search' });

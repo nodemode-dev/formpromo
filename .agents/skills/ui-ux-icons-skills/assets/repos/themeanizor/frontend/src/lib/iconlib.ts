@@ -1,4 +1,4 @@
-// The icon library: 40,000+ inline currentColor SVG icons across 12 sets
+// The icon library: 36,000+ inline currentColor SVG icons across 11 sets
 // (bundled from the icolab build under public/icons/). Sets are lazy-loaded
 // JSON; each icon is [name, innerSvg, w, h, style, category, keywords].
 

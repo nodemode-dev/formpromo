@@ -13,15 +13,15 @@ register({
     if (loadStr(SEED_FLAG) === '1') return;
     if (engine.groups.length > 0) { saveStr(SEED_FLAG, '1'); return; }
 
-    // Seed two illustrative groups drawn from the Customized set so there's
+    // Seed two illustrative groups drawn from the Lucide set so there's
     // something to see immediately. Users can rename/delete freely.
     const toolbar = engine.createGroup('Toolbar', '#f97316');
-    for (const name of ['run', 'stop', 'save', 'load', 'settings', 'download', 'upload', 'delete']) {
-      engine.toggleInGroup(toolbar.id, `customized:${name}`);
+    for (const name of ['play', 'square', 'save', 'folder-open', 'settings', 'download', 'upload', 'trash-2']) {
+      engine.toggleInGroup(toolbar.id, `lucide:${name}`);
     }
     const nav = engine.createGroup('Navigation', '#22d3ee');
-    for (const name of ['chevronDown', 'chevronUp', 'chevronLeft', 'chevronRight', 'zoomIn', 'zoomOut', 'fitView']) {
-      engine.toggleInGroup(nav.id, `customized:${name}`);
+    for (const name of ['chevron-down', 'chevron-up', 'chevron-left', 'chevron-right', 'zoom-in', 'zoom-out', 'maximize']) {
+      engine.toggleInGroup(nav.id, `lucide:${name}`);
     }
     saveStr(SEED_FLAG, '1');
   },

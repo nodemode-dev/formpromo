@@ -36,7 +36,7 @@ intro-ai-skillset/
   references/                 shared rulebooks, loaded per the routing table
   scripts/                    the pipeline and the gates
   assets/                     copy-ready templates and brief forms
-  reference/                  the looking library, as browsable embedded catalogs
+  reference/                  the owner's finished builds and their catalog page
   sub-skills/                 6 specialists, each with its own SUB-SKILL.md
     intro-director/           entrypoint, brief, deliverable choice, ledgers
     concept-lab/              divergent ideation and the escape from the corpus
@@ -128,8 +128,7 @@ gates need Pillow and numpy.
 | `scripts/vector_morph.py` | Frame-set to Lottie morph builder: element tracking, correspondence, rigid decomposition, distance-based retiming, keyframe emission. |
 | `scripts/render_frames.py` | Deterministic stepper. Walks an HTML page or a Lottie frame by frame in headless Chromium and writes a numbered image sequence. |
 | `scripts/qa_motion.py` | The gates. Pop detection, velocity profile, loop closure, duration check, source fidelity, and contact sheets. |
-| `scripts/extract_reference.py` | Unpacks any image embedded in the reference catalogs back to a real file, for when a sheet needs looking at full size. |
-| `scripts/build_catalog.py` | Rebuilds the reference catalogs from sheet folders. Only needed when the library itself changes. |
+| `scripts/extract_reference.py` | Unpacks the poster frames embedded in `reference/catalog/own-work.html` back to real files. |
 
 Typical sequence for a supplied frame set:
 
@@ -143,8 +142,8 @@ python3 scripts/qa_motion.py ./work/pv --expect-frames 234
 ## Shared references
 
 - `references/technique-catalog.md` the fourteen archetypes an intro can belong
-  to, derived from frame-level analysis of a hundred and two reference
-  animations. Read during ideation, not during implementation.
+  to, each with what it suits, its beats, how it is built and what it costs.
+  Read during ideation, not during implementation.
 - `references/motion-defaults.md` the measured numbers: durations by archetype,
   frame rates, stagger, easing curves, the three-beat split, and motion energy by
   brand register. Read when a craft parameter needs a defensible starting value.
@@ -154,13 +153,10 @@ python3 scripts/qa_motion.py ./work/pv --expect-frames 234
 - `references/failure-modes.md` the catalogue of defects this pack has already
   paid for, each with symptom, cause and fix. Read before debugging anything,
   because the answer is often already there.
-- `reference/INDEX.md` the looking library. Seven finished builds at full fidelity
-  with their source artwork, plus a hundred and two catalogued reference
-  animations as browsable HTML catalogs starting at
-  `reference/catalog/index.html`. Each archetype appears twice, as an animated
-  grid for feel and a filmstrip for structure, with per-sample measurements
-  beside them. Open these during ideation, the way an illustrator opens a
-  reference folder.
+- `reference/INDEX.md` the seven finished builds at full fidelity with their
+  source artwork, browsable from `reference/catalog/own-work.html`. Open them
+  for a complete worked example of the icon morph or the liquid fill boot, not
+  as a style to repeat.
 
 ## Assets
 

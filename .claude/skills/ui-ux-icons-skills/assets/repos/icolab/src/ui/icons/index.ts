@@ -1,5 +1,5 @@
 // App chrome icons — hand-authored inline SVG using currentColor so they inherit
-// the active theme color. These are the viewer's own UI, distinct from the 40k
+// the active theme color. These are the viewer's own UI, distinct from the 36k
 // icons being browsed. No icon-library dependency is used for the chrome.
 
 export const ui = {

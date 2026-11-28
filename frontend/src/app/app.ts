@@ -13,6 +13,16 @@ import { toast } from '../ui/toast';
 import { createCtx } from './ctx';
 
 const FONT_CAP_MS = 2500;
+const OPENED_KEY = 'formpromo.opened';
+
+const openQueue: string[] = [];
+let openTemplate: ((path: string) => void) | null = null;
+window.addEventListener('formpromo:open-file', (e) => {
+  const path = (e as CustomEvent<unknown>).detail;
+  if (typeof path !== 'string' || !path.toLowerCase().endsWith('.fptemplate')) return;
+  if (openTemplate) openTemplate(path);
+  else openQueue.push(path);
+});
 
 function readToken(): string | null {
   const m = /[#&]k=([^&]+)/.exec(location.hash);
@@ -115,6 +125,16 @@ async function start(): Promise<void> {
 
   await fontsReady();
   revealApp();
+
+  const opener = shell;
+  let chain = Promise.resolve();
+  openTemplate = (path) => {
+    chain = chain.then(() => opener.openTemplateFile(path));
+  };
+  const first = boot?.open && boot.open.toLowerCase().endsWith('.fptemplate') && sessionStorage.getItem(OPENED_KEY) !== boot.open ? [boot.open] : [];
+  if (first.length) sessionStorage.setItem(OPENED_KEY, first[0]);
+  const pending = [...new Set([...first, ...openQueue.splice(0)])];
+  if (pending.length) requestAnimationFrame(() => requestAnimationFrame(() => pending.forEach((p) => openTemplate?.(p))));
 }
 
 function failStart(err: unknown): void {

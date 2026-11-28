@@ -1,13 +1,13 @@
 ---
 name: ui-ux-icons-skills
-description: "Design, apply, and verify complete UI/UX theme systems: liquid-glass dark themes, design tokens, pointer-reactive interactive backgrounds, and inline currentColor SVG icons from a bundled 40,302-icon library. Built from two bundled working repos, themeanizor (theme-kit designer + exporter + MCP server) and IcoLab (12-set icon browser + MCP server), plus a real exported kit. Use whenever the user mentions theme kits, themeanizor, IcoLab, tokens.css, glass.css, background.js, icons.js, theme.json, liquid glass, glassmorphism, design tokens, dark-mode theming, interactive backgrounds, icon search or packs, currentColor SVG, custom glyphs, or wants to style or retheme an app, pick icons for a build, generate a kit from a spec, or wire a kit into a project. Also for 'make my UI look like the kit', 'find me a settings icon', 'export my theme', or running/registering either app or MCP server. Route through the uiux-director sub-skill by default."
+description: "Design, apply, and verify complete UI/UX theme systems: liquid-glass dark themes, design tokens, pointer-reactive interactive backgrounds, and inline currentColor SVG icons from a bundled 36,769-icon library. Built from two bundled working repos, themeanizor (theme-kit designer + exporter + MCP server) and IcoLab (11-set icon browser + MCP server), plus a real exported kit. Use whenever the user mentions theme kits, themeanizor, IcoLab, tokens.css, glass.css, background.js, icons.js, theme.json, liquid glass, glassmorphism, design tokens, dark-mode theming, interactive backgrounds, icon search or packs, currentColor SVG, custom glyphs, or wants to style or retheme an app, pick icons for a build, generate a kit from a spec, or wire a kit into a project. Also for 'make my UI look like the kit', 'find me a settings icon', 'export my theme', or running/registering either app or MCP server. Route through the uiux-director sub-skill by default."
 ---
 
 # UI + UX + Icons Skills (Consolidated)
 
 One pack for the full theme-system lifecycle: design a theme, export it as a
 seven-file **theme kit**, wire that kit into any build as a hard visual spec,
-source icons from a 40,302-icon open-source library, and verify the result.
+source icons from a 36,769-icon open-source library, and verify the result.
 It is built from two working repos the user develops (bundled here in full)
 and the real kit format they export:
 
@@ -15,8 +15,8 @@ and the real kit format they export:
   (vanilla TS + Vite, port 5180, zero runtime deps). Designs liquid-glass
   dark themes on an infinite canvas and exports theme kits. Includes a kit
   library folder served over HTTP in dev, and a Node MCP server.
-- **IcoLab v0.2.0** · a browser for 40,302 inline currentColor SVG icons
-  across 12 open-source sets, with search, categories, groups, and a Python
+- **IcoLab v0.2.0** · a browser for 36,769 inline currentColor SVG icons
+  across 11 open-source sets, with search, categories, groups, and a Python
   MCP server exposing the same library to agents.
 - **orange-hollow-interactive-theme** · a real exported kit, bundled as the
   worked example of the kit contract.
@@ -40,7 +40,7 @@ ui-ux-icons-skills/
     ├── uiux-director/              (entrypoint, routing, phase flow, doctrine)
     ├── uiux-theme-kit-consumer/    (wire a kit into a build; bundles the example kit)
     ├── uiux-theme-kit-authoring/   (author/edit kits; build_kit.mjs generator)
-    ├── uiux-icon-librarian/        (40k icon search/extract; icon_search.py)
+    ├── uiux-icon-librarian/        (36k icon search/extract; icon_search.py)
     ├── uiux-interactive-background/(background.js physics and configuration)
     ├── uiux-app-runner-mcp/        (boot both apps, register both MCP servers)
     └── uiux-verification/          (checklists + audit_tokens.py gate)
@@ -76,7 +76,7 @@ These run without extracting the repos and were verified against them:
 # Generate a complete 7-file theme kit from a theme.json (partial specs fine):
 node sub-skills/uiux-theme-kit-authoring/scripts/build_kit.mjs spec.json outdir/
 
-# Search 40,302 icons and pull SVGs (reads the bundled icolab dataset directly):
+# Search 36,769 icons and pull SVGs (reads the bundled icolab dataset directly):
 python3 sub-skills/uiux-icon-librarian/scripts/icon_search.py search "settings" --set lucide
 python3 sub-skills/uiux-icon-librarian/scripts/icon_search.py get lucide:settings --out settings.svg
 

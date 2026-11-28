@@ -3,7 +3,7 @@
 Lets an agent (Claude Code, Claude Desktop, Cursor, or any MCP client) search
 your local IcoLab icon library and pull exact SVGs for a build. It reads the
 **same `public/data/*.json`** the web app serves, so what the agent finds is
-exactly what the app shows - 40,000+ icons across 12 sets, every body using
+exactly what the app shows - 36,000+ icons across 11 sets, every body using
 `currentColor`.
 
 No account, no network, no bridge - it's a local stdio server over a folder of

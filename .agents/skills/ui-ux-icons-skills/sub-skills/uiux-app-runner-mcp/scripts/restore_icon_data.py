@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""restore_icon_data.py · repopulate the 40,302-icon dataset in a writable
+"""restore_icon_data.py · repopulate the 36,769-icon dataset in a writable
 working copy of either bundled repo.
 
 The skill stores one canonical gzipped dataset at

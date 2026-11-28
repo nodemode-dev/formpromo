@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.10.3 · 2026-11-28
+
+- Kits: audio you add with the role `music`, or with no role when the kit has no music yet, becomes the kit's music track, with its tempo and markers measured. The Kits page offers `music` as a role and shows which audio is the bed. A build still needs a bed cut for each template cut ("Cut a bed"); without one it stops and says which cut has none
+- Opening a `.fptemplate` file from the file manager opens FormPromo's Import template dialog for that file, and the imported template is selected on the Templates page. Before, nothing happened. Opening one from the macOS Finder while FormPromo is already running is not in this version
+- Agents: `export_film`, `export_formcut`, `export_formvfx` and `encode` take `wait: false`, which starts a job in the render queue and returns its id at once. `job_status` reports state, progress and the output file, and `job_cancel` stops a job the agent started. The server answers other calls while a render runs. The server has 37 tools
+- Agents: `terminal_send` asks you every time and shows the text. `kit_add_assets` refuses files that are not media, dot-files, FormPromo's own settings and system folders. `kit_get` asks once per session, because it copies the sample kit in
+- Film: the film page reads the Display, Body and Mono fonts chosen in Style and waits for fonts before it draws text. Kit font files do not reach the film yet, so a font that is not one FormPromo bundles still draws in Inter
+- Icon skill pack: Remix Icon is removed. The bundled copy held 41 icons first released under Remix's newer licence, which forbids use in another icon library. 289 of the 428 "Customized" icons are removed because no licence could be traced; the 139 kept are credited to LobeHub and Lucide. The pack has 36,769 icons in 11 sets
+- Intro skill pack: the 102 reference samples with no recorded source or licence are removed, with the script that rebuilt their pages. The technique catalogue describes each technique in the pack's own words
+- Every package carries the LGPL 2.1 text as `licenses/LGPL-2.1.txt`, for the WebKitGTK, GTK, libsoup and GStreamer libraries the AppImage includes
+- Checked: engine tests, interface tests, the type check, the production build, the text, counts, packages and paths checks pass on Linux; all 76 templates and both example kits validate; the job tools were run over the live server. Not run: the desktop build and the window in a browser
+
 ## v2.10.2 · 2026-11-28
 
 - FormPromo is released. The README has a released badge, the current description, and ends with a note that it is still being developed and tested

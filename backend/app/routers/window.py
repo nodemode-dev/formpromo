@@ -66,6 +66,15 @@ async def boot(request: Request) -> dict:
             "open": cfg.env("OPEN").strip() or None}
 
 
+@router.get("/open-file")
+async def open_file(request: Request, path: str = "") -> FileResponse:
+    require_window(request)
+    target = Path(path)
+    if not target.is_absolute() or target.suffix.lower() != ".fptemplate" or not target.is_file():
+        raise HTTPException(404, f"there is no template file at {path}")
+    return FileResponse(target, media_type="application/zip", filename=target.name)
+
+
 @router.get("/contracts/scene-types")
 async def scene_types() -> dict:
     return await _run(catalog.scene_types)

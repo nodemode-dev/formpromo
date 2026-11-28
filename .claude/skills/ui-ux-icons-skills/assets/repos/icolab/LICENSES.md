@@ -22,16 +22,15 @@ recorded here.
 | Bootstrap Icons | `@iconify-json/bi` (twbs/icons) | MIT | No (preserve notice) |
 | Heroicons | `@iconify-json/heroicons` (tailwindlabs/heroicons) | MIT | No (preserve notice) |
 | Iconoir | `@iconify-json/iconoir` (iconoir-icons/iconoir) | MIT | No (preserve notice) |
-| Remix Icon | `@iconify-json/ri` (Remix-Design/RemixIcon) | Apache-2.0 | No, but note changes if modified & redistributed |
 | Solar | `@iconify-json/solar` (480-Design/Solar-Icon-Set) | **CC BY 4.0** | **Yes - visible credit to "Solar Icons by 480 Design" required** |
 | Boxicons | `@iconify-json/bx` (atisawd/boxicons) | MIT | No (preserve notice) |
 | Myna UI | `@iconify-json/mynaui` (praveenjuge/mynaui-icons) | MIT | No (preserve notice) |
 | LobeHub AI | `@lobehub/icons-static-svg` (lobehub/lobe-icons) | MIT (see trademark note) | See trademark note |
-| Customized | Your project (uploaded `index.ts`) | Your project | - |
+| Customized | Your project (uploaded `index.ts`); only the 139 icons whose path data matches LobeHub (138) or Lucide (1, `link`) are kept | MIT (LobeHub icons), ISC (`link`) | As LobeHub and Lucide above |
 
 ## Important obligations
 
-**Solar (CC BY 4.0) - attribution is mandatory.** Unlike the MIT/ISC/Apache
+**Solar (CC BY 4.0) - attribution is mandatory.** Unlike the MIT/ISC
 sets, Creative Commons Attribution 4.0 requires you to visibly credit the
 creator wherever the icons appear in a shipped product. Include, e.g.:
 "Solar icons by 480 Design (CC BY 4.0)." If you cannot provide that credit in
@@ -46,10 +45,11 @@ purposes (labeling an integration with a provider), never in a way that implies
 endorsement or affiliation. This is a trademark matter, separate from the MIT
 copyright license.
 
-**Apache-2.0 (Remix Icon).** Permissive and commercial-friendly. If you modify
-the Remix icons and redistribute the modified versions, Apache-2.0 asks you to
-state that changes were made. Unmodified redistribution needs only the preserved
-notice.
+**Remix Icon removed.** The bundled `@iconify-json/ri` 1.2.10 data carried 41
+icons first released in Remix Icon 4.9.0 and 4.9.1, which ship under the Remix
+Icon License v1.0 (January 2026) rather than Apache-2.0; that licence forbids
+use in a competing icon library, so the set is not bundled. See the pack's
+`CREDITS.md`.
 
 ## Verified sourcing
 

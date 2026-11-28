@@ -4,11 +4,12 @@ import re
 import shutil
 from pathlib import Path
 
-from . import EngineError, ingest, jsonfile, sample, schema
+from . import EngineError, ingest, jsonfile, music, sample, schema
 from .paths import REPO, root
 
 SHIPPED = sample.SHIPPED
 BED_ROOT = "audio"
+MUSIC_ROLE = "music"
 KIT_FILE = "kit.json"
 MEDIA = "media"
 THUMBS = ".thumbs"
@@ -135,6 +136,11 @@ def add(ref: str, files: list[str], licence: str, role: str | None = None, credi
             asset["not_for"] = list(not_for)
         if credit:
             asset["credit"] = credit
+        if role == MUSIC_ROLE or (not role and kind == "audio" and not kit.setdefault("music", [])):
+            track = _as_music(src, asset, kit, required=role == MUSIC_ROLE)
+            if track:
+                asset["role"] = MUSIC_ROLE
+                kit.setdefault("music", []).append(track)
         ingest.thumbnail(src, folder / THUMBS / f"{asset['id']}.webp", kind)
         kit["assets"].append(asset)
         taken.add(asset["id"])
@@ -142,6 +148,17 @@ def add(ref: str, files: list[str], licence: str, role: str | None = None, credi
         added.append({"id": asset["id"], "kind": kind, "path": asset["path"]})
     save(kit, folder)
     return added
+
+
+def _as_music(src: Path, asset: dict, kit: dict, required: bool = True) -> dict | None:
+    if asset["kind"] != "audio":
+        raise EngineError(f"asset {asset['id']}: role {MUSIC_ROLE} is for an audio file, not {asset['kind']}")
+    try:
+        return music.track_for(src, asset["id"], Path(asset["path"]).stem, {t["id"] for t in kit.get("music", [])})
+    except EngineError as e:
+        if required:
+            raise EngineError(f"asset {asset['id']} cannot be the music bed: {e}")
+        return None
 
 
 SOURCE_ERROR = re.compile(r"^info/claims/\d+(/source/ref: |/source: 'ref' is a required property|: 'source' is a required property)")
@@ -443,12 +460,25 @@ def _asset(kit: dict, asset_id: str) -> dict:
     return found
 
 
+def _set_music(kit: dict, folder: Path, asset: dict, was: str | None) -> None:
+    now, tracks = asset.get("role"), kit.setdefault("music", [])
+    if now == MUSIC_ROLE and not any(t["asset"] == asset["id"] for t in tracks):
+        tracks.append(_as_music(folder / asset["path"], asset, kit))
+    elif was == MUSIC_ROLE and now != MUSIC_ROLE:
+        gone = {t["id"] for t in tracks if t["asset"] == asset["id"]}
+        held = [g["id"] for g in kit.get("targets", []) if g.get("track") in gone]
+        if held:
+            raise EngineError(f"asset {asset['id']} is the music of target {', '.join(held)}; change those first")
+        kit["music"] = [t for t in tracks if t["id"] not in gone]
+
+
 def edit_asset(ref: str, asset_id: str, changes: dict) -> dict:
     kit, folder = load(ref)
     asset = _asset(kit, asset_id)
     unknown = sorted(set(changes) - set(EDITABLE) - {"id"})
     if unknown:
         raise EngineError(f"an asset's {', '.join(unknown)} is not changed this way; the fields are {', '.join(EDITABLE)} and id")
+    was = asset.get("role")
     for name in EDITABLE:
         if name not in changes:
             continue
@@ -461,6 +491,8 @@ def edit_asset(ref: str, asset_id: str, changes: dict) -> dict:
             asset.pop(name, None)
         else:
             asset[name] = value
+    if "role" in changes:
+        _set_music(kit, folder, asset, was)
     new = changes.get("id")
     if new is not None and new != asset_id:
         if not isinstance(new, str) or not REF.match(new):

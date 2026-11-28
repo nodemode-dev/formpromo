@@ -21,6 +21,23 @@ def beds(kit: dict) -> list[dict]:
     return rows
 
 
+def track_for(path: Path, asset_id: str, title: str, taken: set[str]) -> dict:
+    import numpy as np
+    from . import bedfit
+    with np.errstate(all="ignore"):
+        a = bedfit.analyse(Path(path))
+    bars = a["bars"]
+    drop = bedfit.find_drop(a)
+    steps = sorted(b - c for b, c in zip(bars[1:], bars))
+    bar = steps[len(steps) // 2] if steps else 240 / a["bpm"]
+    track_id, n = asset_id, 2
+    while track_id in taken:
+        track_id, n = f"{asset_id}-{n}", n + 1
+    master = {"asset": asset_id, "seconds": a["seconds"], "bar_seconds": round(bar, 4),
+              "markers": {"drop1": round(bars[drop], 3), "hit": round(bars[max(drop, len(bars) - 2)], 3)}}
+    return {"id": track_id, "asset": asset_id, "title": title, "bpm": a["bpm"], "beds": {"master": master}}
+
+
 def cut_bed(ref: str, track_id: str, cut: str, seconds: float, replace: bool = False) -> dict:
     from . import kits
     kit, folder = kits.load(ref)
@@ -72,7 +89,7 @@ def cut_bed(ref: str, track_id: str, cut: str, seconds: float, replace: bool = F
         if not shared:
             kit["assets"] = [a for a in kit["assets"] if a["id"] != old]
         kits.save(kit, folder)
-    added = kits.add(ref, [str(out)], src.get("licence") or "Owner's music", in_place=True)
+    added = kits.add(ref, [str(out)], src.get("licence") or "Owner's music", credit=src.get("credit"), in_place=True)
     kit, folder = kits.load(ref)
     track = next(t for t in kit["music"] if t["id"] == track_id)
     track.setdefault("beds", {})[cut] = {"asset": added[0]["id"], "seconds": float(seconds), "bar_seconds": bar, "markers": markers}
@@ -110,7 +127,7 @@ def end_on_hit(ref: str, track_id: str, cut: str) -> dict:
                         "-filter_complex", graph, "-map", "[o]", "-c:a", "pcm_s24le", str(out)], capture_output=True, text=True)
     if r.returncode:
         raise EngineError(f"ffmpeg could not rebuild the ending: {r.stderr.strip()[-300:]}")
-    added = kits.add(ref, [str(out)], current.get("licence") or "Owner's music", in_place=True)
+    added = kits.add(ref, [str(out)], current.get("licence") or "Owner's music", credit=current.get("credit"), in_place=True)
     kit, folder = kits.load(ref)
     track = next(t for t in kit["music"] if t["id"] == track_id)
     track["beds"][cut] = {**track["beds"][cut], "asset": added[0]["id"]}

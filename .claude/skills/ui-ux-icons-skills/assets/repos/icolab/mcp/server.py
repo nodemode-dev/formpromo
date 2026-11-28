@@ -4,8 +4,8 @@ corpus and pull exact SVGs for a build.
 
 Archetype: API/data wrapper (no in-app bridge). It reads the very same
 ``public/data/*.json`` files the IcoLab web app serves, so the icons an agent
-finds here are exactly what the app shows — one source of truth, 40k+ icons
-across 12 sets, every body using ``currentColor`` so it inherits your CSS color.
+finds here are exactly what the app shows — one source of truth, 36k+ icons
+across 11 sets, every body using ``currentColor`` so it inherits your CSS color.
 
 Transport: stdio (local, trusted). Per MCP guidance for stdio servers we NEVER
 print to stdout — stdout is the protocol stream. Any diagnostics go to stderr.
@@ -263,7 +263,7 @@ def search_icons(
 @mcp.tool()
 def get_icon_svg(id: str, size: int | None = None, stroke_color: str | None = None) -> dict[str, Any]:
     """Return the complete SVG markup for one icon, by its exact `id`
-    (e.g. 'lucide:arrow-up' or 'customized:custom-n-mark').
+    (e.g. 'lucide:arrow-up' or 'customized:anthropic').
 
     This is the artifact you paste into a build. The body uses `currentColor`,
     so by default the icon inherits the surrounding text color. Options:

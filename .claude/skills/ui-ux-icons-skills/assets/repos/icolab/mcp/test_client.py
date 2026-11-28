@@ -77,9 +77,9 @@ async def main():
             print("  svg:", data["svg"][:90], "…")
 
             # 7. get_icon_svg with fixed color + size
-            r = await session.call_tool("get_icon_svg", {"id": "customized:custom-n-mark", "size": 32, "stroke_color": "#f97316"})
+            r = await session.call_tool("get_icon_svg", {"id": "customized:anthropic", "size": 32, "stroke_color": "#f97316"})
             data = json.loads(_content_text(r))
-            print(f"\nget custom-n-mark (size 32, #f97316):")
+            print(f"\nget customized:anthropic (size 32, #f97316):")
             print("  svg:", data["svg"][:110], "…")
 
             # 8. error path: bad id

@@ -1,6 +1,6 @@
 # IcoLab
 
-Browse, search, theme, and organize **40,302 open-source SVG icons** across 12
+Browse, search, theme, and organize **36,769 open-source SVG icons** across 11
 sets - a blend of the lucide.dev gallery and a dense, categorized viewer, built
 as a real TypeScript + Vite app (not a single HTML file).
 
@@ -30,9 +30,10 @@ copied in) - drop it behind nginx, an S3/static host, or your own backend.
 ## What's inside
 
 **Icon sets (all open-source):** Lucide (ISC), Tabler, Phosphor, Bootstrap
-Icons, Heroicons, Iconoir, Myna UI, Boxicons (MIT), Remix Icon (Apache-2.0),
+Icons, Heroicons, Iconoir, Myna UI, Boxicons (MIT),
 Solar (CC BY 4.0 - attribution required), LobeHub AI brand logos (MIT
-collection), and your own **Customized** set (428 icons). See `LICENSES.md`
+collection), and your own **Customized** set (139 icons, kept where they
+match a LobeHub or Lucide drawing). See `LICENSES.md`
 for per-set terms and the two attribution/trademark obligations.
 
 **Features**
@@ -42,7 +43,7 @@ for per-set terms and the two attribution/trademark obligations.
 - **Category drill-down** in the sidebar under the active set, plus category and
   style **facet bars** above the grid - filter by either with one click.
 - Style facets per set (Solar: bold / duotone / broken / line; Phosphor's six
-  weights; Remix line/fill, etc.).
+  weights; Boxicons fill/outline, etc.).
 - Four preview sizes (S / M / L / XL), six preview backgrounds incl. a
   checkerboard, a live icon color picker, and an outline/filled toggle.
 - **Multi-select**: check several icons (or Ctrl/Cmd/Shift-click) and add them
@@ -95,7 +96,7 @@ mcp/               local MCP server exposing the library to agents.
 
 The engine is usable without the UI, so the UI stays swappable and the engine
 stays the stable center. Chrome icons (toolbar/buttons) are hand-authored inline
-`currentColor` SVG; the 40k browsed icons are the data.
+`currentColor` SVG; the 36k browsed icons are the data.
 
 ## Regenerating the icon data
 
