@@ -64,7 +64,7 @@ Arguments: `kit` (string); `style` (object).
 
 Validate a kit: errors stop a build, notes are warnings (files not in place, claims under check or drafted, unconfirmed music licences, a credit a licence asks for, and licences that clash with a target's channels).
 
-Kind: read-only.
+Kind: changes things.
 
 Arguments: `kit` (string); `deep?` (boolean).
 
@@ -72,7 +72,7 @@ Arguments: `kit` (string); `deep?` (boolean).
 
 A kit's music beds per cut, with their bars and markers in seconds.
 
-Kind: read-only.
+Kind: changes things.
 
 Arguments: `kit` (string).
 
@@ -208,17 +208,17 @@ Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string
 
 ## lint
 
-Motion lint over a built promo document, read-only: critical, high and medium findings (read time, holds with nothing new, shot lengths, stagger budget, cuts off the beat grid, loop fades, safe area, emoji), each with the shot, the frame and a fix. Never asks. Fix every critical finding before rendering.
+Motion lint over a built promo document: critical, high and medium findings (read time, holds with nothing new, shot lengths, stagger budget, cuts off the beat grid, loop fades, safe area, emoji), each with the shot, the frame and a fix. Fix every critical finding before rendering.
 
-Kind: read-only.
+Kind: changes things.
 
 Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `waive?` (array of string).
 
 ## beat_grid
 
-Where each cut and marker of a built document sits against the bed's beat grid, in frames and milliseconds, flagged beyond one frame; also measures the bed's kick drums against the grid. Read-only.
+Where each cut and marker of a built document sits against the bed's beat grid, in frames and milliseconds, flagged beyond one frame; also measures the bed's kick drums against the grid.
 
-Kind: read-only.
+Kind: changes things.
 
 Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `kicks?` (boolean).
 
@@ -250,7 +250,7 @@ Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string
 
 What a kit's builds folder holds: promo documents, FormCut and FormVFX projects, contact sheets and delivered files.
 
-Kind: read-only.
+Kind: changes things.
 
 Arguments: `kit` (string).
 
