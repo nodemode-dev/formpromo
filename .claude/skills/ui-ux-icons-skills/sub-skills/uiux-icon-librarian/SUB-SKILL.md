@@ -1,6 +1,6 @@
 ---
 name: uiux-icon-librarian
-description: "Find, extract, pack, and license icons from the bundled 40,302-icon IcoLab dataset (12 open-source sets), and manage custom glyphs. Use for any 'find me an icon', icon pack, SVG extraction, glyph reskinning, or icon licensing question."
+description: "Find, extract, pack, and license icons from the bundled 36,769-icon IcoLab dataset (11 open-source sets), and manage custom glyphs. Use for any 'find me an icon', icon pack, SVG extraction, glyph reskinning, or icon licensing question."
 ---
 
 # Icon Librarian
@@ -8,7 +8,7 @@ description: "Find, extract, pack, and license icons from the bundled 40,302-ico
 ## Purpose
 
 Source every icon from the bundled dataset instead of inventing SVGs or
-adding icon-library dependencies. 40,302 icons across 12 sets, each stored
+adding icon-library dependencies. 36,769 icons across 11 sets, each stored
 as a normalized currentColor body with style, category, and tags, readable
 directly out of the bundled repo at `assets/repos/icolab/` (set files
 stored gzipped there; the script reads them transparently).
@@ -19,7 +19,7 @@ stored gzipped there; the script reads them transparently).
 dataset, or pass `--data <dir | repo-root | repo.zip>` / set `ICOLAB_DATA`):
 
 ```bash
-python3 scripts/icon_search.py sets                       # 12 sets, licenses, counts, styles
+python3 scripts/icon_search.py sets                       # 11 sets, licenses, counts, styles
 python3 scripts/icon_search.py categories --set lucide    # facet counts
 python3 scripts/icon_search.py search "arrow up" --set lucide --limit 10
 python3 scripts/icon_search.py search "cloud" --style bold --category Weather

@@ -25,7 +25,7 @@ python3 <skill>/sub-skills/uiux-app-runner-mcp/scripts/restore_icon_data.py work
 ```
 
 The restore step exists because the skill stores one canonical gzipped
-copy of the 40,302-icon dataset (see the note below); run it before any
+copy of the 36,769-icon dataset (see the note below); run it before any
 dev server or build so the apps have their plain `set-*.json` files.
 
 **themeanizor** (vanilla TS + Vite, zero runtime deps, port **5180**):
@@ -49,11 +49,11 @@ cd work/icolab
 ./icolab                        # npm run dev
 ```
 
-`npm run build` produces a fully static `dist/` (the ~23MB icon corpus in
+`npm run build` produces a fully static `dist/` (the ~22MB icon corpus in
 `public/data/` is copied in; sets lazy-load one at a time, initial JS is
 about 40KB).
 
-Note on the dataset: upstream, both repos carry the same 23MB dataset
+Note on the dataset: upstream, both repos carry the same 22MB dataset
 (icolab at `public/data/`, themeanizor at `frontend/public/icons/` for its
 icon browser). To fit the 30MB uncompressed skill-size limit, the skill
 keeps one canonical copy at `assets/repos/icolab/public/data/` with the

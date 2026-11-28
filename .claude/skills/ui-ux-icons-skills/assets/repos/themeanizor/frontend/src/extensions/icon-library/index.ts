@@ -1,4 +1,4 @@
-// Icon library — search 40,000+ inline currentColor SVG icons (12 sets,
+// Icon library — search 36,000+ inline currentColor SVG icons (11 sets,
 // bundled under public/icons/) and add any of them to the theme as a named
 // glyph. Glyphs live in spec.icons.customGlyphs, render everywhere the
 // builtin glyphs do (panels, app chrome, exports), and OVERRIDE builtins on
@@ -36,7 +36,7 @@ register({
     searchRow.innerHTML = `<span class="ins-label">Search</span>`;
     const input = document.createElement("input");
     input.className = "ins-text";
-    input.placeholder = "search 40k+ icons\u2026";
+    input.placeholder = "search 36k+ icons\u2026";
     searchRow.appendChild(input);
     box.appendChild(searchRow);
 

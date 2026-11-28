@@ -1,6 +1,6 @@
 # Dataset removed here (deduplicated)
 
-themeanizor v1.1.3 normally bundles the same 40,302-icon dataset as IcoLab
+themeanizor v1.1.3 normally bundles the same 36,769-icon dataset as IcoLab
 in this folder for its in-app icon browser. To keep the skill under the
 30MB uncompressed limit, the skill stores one canonical gzipped copy at
 `assets/repos/icolab/public/data/` and this duplicate was removed

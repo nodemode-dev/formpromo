@@ -21,7 +21,6 @@ const SETS = [
   { prefix: 'bi',       name: 'Bootstrap',     license: 'MIT',        family: 'multi', accent: '#8b5cf6' },
   { prefix: 'heroicons',name: 'Heroicons',     license: 'MIT',        family: 'multi', accent: '#34d399' },
   { prefix: 'iconoir',  name: 'Iconoir',       license: 'MIT',        family: 'line',  accent: '#fb7185' },
-  { prefix: 'ri',       name: 'Remix Icon',    license: 'Apache-2.0', family: 'multi', accent: '#38bdf8' },
   { prefix: 'solar',    name: 'Solar',         license: 'CC-BY-4.0',  family: 'multi', accent: '#fbbf24' },
   { prefix: 'bx',       name: 'Boxicons',      license: 'MIT',        family: 'multi', accent: '#4ade80' },
   { prefix: 'mynaui',   name: 'Myna UI',       license: 'MIT',        family: 'line',  accent: '#f472b6' },

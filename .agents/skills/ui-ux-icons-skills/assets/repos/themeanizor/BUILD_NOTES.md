@@ -92,7 +92,7 @@
   bg/text/muted/glass-tint family (Full palette) from one base color via HSL.
 - **Per-section presets**: every section has a preset bar (save/apply/delete,
   localStorage library themeanizor-presets-v1, survives theme resets).
-- **Icon library**: the icolab dataset (12 sets, 40,302 icons, 23MB lazy
+- **Icon library**: the icolab dataset (11 sets, 36,769 icons, 22MB lazy
   JSON under public/icons/) with search by name/keywords, per-set loading,
   add-as-glyph (optionally stripping stroke-width so --icon-stroke applies),
   SVG upload/paste. Custom glyphs live in spec.icons.customGlyphs, override

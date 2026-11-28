@@ -5,7 +5,7 @@ Regenerates the icon corpus in `../public/data/`. Run in a Node environment.
 ```bash
 npm install @iconify-json/lucide @iconify-json/tabler @iconify-json/ph \
   @iconify-json/bi @iconify-json/heroicons @iconify-json/iconoir \
-  @iconify-json/ri @iconify-json/solar @iconify-json/bx @iconify-json/mynaui \
+  @iconify-json/solar @iconify-json/bx @iconify-json/mynaui \
   @lobehub/icons-static-svg lucide-static
 # optional: drop your custom set's index.ts here as custom-index.ts to include it
 node build-data.mjs

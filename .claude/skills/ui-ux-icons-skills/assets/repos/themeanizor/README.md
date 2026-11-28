@@ -14,7 +14,7 @@ app is the preview.
 - **Infinite canvas** - pan (drag empty space / scroll), zoom (ctrl+scroll or
   the bottom bar, click the % to reset), fit-all, grid snapping, and a
   collapsible **Navigator** minimap (bottom left).
-- **Icon library** - 40,302 inline currentColor SVG icons across 12 sets
+- **Icon library** - 36,769 inline currentColor SVG icons across 11 sets
   (lazy-loaded from `frontend/public/icons/`, licenses per set in the
   manifest). Search, click to add as a named glyph, upload/paste your own
   SVGs. Naming a glyph like a builtin (`download`, `play`, ...) reskins that

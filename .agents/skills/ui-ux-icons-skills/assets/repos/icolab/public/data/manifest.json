@@ -1,6 +1,6 @@
 {
   "generated": "2026-07-16T19:58:50.919Z",
-  "total": 40302,
+  "total": 36769,
   "categoryOrder": [
     "Arrows & Direction",
     "Navigation & Menus",
@@ -41,12 +41,12 @@
       "license": "Your project",
       "family": "custom",
       "accent": "#f97316",
-      "count": 428,
+      "count": 139,
       "styles": [
         "default"
       ],
-      "categories": 28,
-      "bytes": 333380,
+      "categories": 3,
+      "bytes": 218504,
       "file": "set-customized.json"
     },
     {
@@ -159,22 +159,6 @@
       "categories": 28,
       "bytes": 798943,
       "file": "set-iconoir.json"
-    },
-    {
-      "prefix": "ri",
-      "name": "Remix Icon",
-      "license": "Apache-2.0",
-      "family": "multi",
-      "accent": "#38bdf8",
-      "count": 3244,
-      "styles": [
-        "default",
-        "fill",
-        "line"
-      ],
-      "categories": 28,
-      "bytes": 1112922,
-      "file": "set-ri.json"
     },
     {
       "prefix": "solar",

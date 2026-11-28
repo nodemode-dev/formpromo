@@ -22,7 +22,7 @@ export**. Editing the theme restyles the editor itself, live.
 Origin: extracted from two reference builds the user uploaded in earlier
 sessions, `higgsfield-dam` (liquid-glass CSS plus the interactive near-black
 cell-grid background) and `icolab` (inline currentColor SVG icon system and
-the 40k icon dataset). The reference repos are NOT part of this repo.
+the 36k icon dataset). The reference repos are NOT part of this repo.
 
 A kit contains 7 files: `theme.json` (the full spec), `tokens.css`
 (~50 CSS variables + data attributes), `glass.css` (component classes),
@@ -74,7 +74,7 @@ themeanizor/
     vite.config.ts            port 5180 + kitsLibraryPlugin() middleware
     package.json              v1.1.3, devDeps only: vite ^8.1.5, ts ^5.9.3
     index.html
-    public/icons/             40,302-icon dataset: manifest.json + 12 set-*.json (23MB)
+    public/icons/             36,769-icon dataset: manifest.json + 11 set-*.json (22MB)
     src/
       main.ts                 imports css, extensions (order matters), awaits Engine.create()
       engine/
@@ -263,8 +263,8 @@ other in the same turn; note it in BUILD_NOTES.
 
 ## 9. Icon system, kit library, MCP
 
-**Icon dataset** (`frontend/public/icons/`): manifest.json lists 12 sets
-(40,302 icons, 23MB). Each `set-<prefix>.json` has
+**Icon dataset** (`frontend/public/icons/`): manifest.json lists 11 sets
+(36,769 icons, 22MB). Each `set-<prefix>.json` has
 `{ prefix, name, license, family, accent, width, height, styles,
 categories, icons: [name, innerSvg, w, h, style, category, keywords[]] }`.
 `lib/iconlib.ts` lazy-loads sets (`ensureSet`), searches loaded sets by

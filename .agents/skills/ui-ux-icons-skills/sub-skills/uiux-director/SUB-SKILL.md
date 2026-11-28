@@ -22,7 +22,7 @@ gates pass.
    over hand-editing generated files.
 3. **Icons in scope?** Any icon selection, extraction, or custom glyph work
    goes through `uiux-icon-librarian`; never invent SVGs freehand when the
-   40k library is sitting in `assets/repos/`.
+   36k library is sitting in `assets/repos/`.
 4. **Does the target need the live apps or MCP?** Only when the user wants
    the GUI, the kit library folder, or agent access via MCP: route to
    `uiux-app-runner-mcp`. The standalone scripts cover generation and icon
