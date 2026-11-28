@@ -43,6 +43,8 @@ def forward(line: str) -> str | None:
     if not url:
         if rid is None:
             return None
+        if not client.installed():
+            return _reply(rid, error={"code": -32000, "message": f"{cfg.APP_NAME} is not installed in {client.REPO}: run ./{cfg.APP_ID} install in that folder, then restart this MCP server."})
         return _reply(rid, error={"code": -32000, "message": f"The {cfg.APP_NAME} engine is not running and could not be started: run ./{cfg.APP_ID} serve in the {cfg.APP_ID} folder, then retry."})
     version = (params.get("_meta") or {}).get("io.modelcontextprotocol/protocolVersion") or params.get("protocolVersion") or "2025-11-25"
     h = client.headers(_name["value"] or "mcp:agent")

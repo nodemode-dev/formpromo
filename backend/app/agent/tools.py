@@ -3,7 +3,7 @@ from pathlib import Path
 
 from .. import __version__
 from ..engine import EngineError, beatgrid, kits, lint, music, outputs, qa, resolve, schema, sheets, stage, templates
-from ..engine.paths import ROOTS, WORKSPACE
+from ..engine.paths import REPO, ROOTS, WORKSPACE
 from . import agent_config as cfg
 from . import consent, terminal
 
@@ -32,12 +32,12 @@ PROMPTS = [{"name": "workflow", "title": "How to make a promo in FormPromo", "de
 _STR = {"type": "string"}
 
 
-def _tool(name: str, description: str, props: dict, required: list[str] | None = None, read_only: bool = False, destructive: bool = False) -> dict:
+def _tool(name: str, description: str, props: dict, required: list[str] | None = None, read_only: bool = False, destructive: bool = False, open_world: bool = False) -> dict:
     return {
         "name": name,
         "description": description,
         "inputSchema": {"type": "object", "properties": props, "required": required or [], "additionalProperties": False},
-        "annotations": {"readOnlyHint": read_only, "destructiveHint": destructive, "idempotentHint": read_only, "openWorldHint": False},
+        "annotations": {"readOnlyHint": read_only, "destructiveHint": destructive, "idempotentHint": read_only, "openWorldHint": open_world},
     }
 
 
@@ -52,8 +52,8 @@ TOOLS = [
            "not_for": {"type": "array", "items": {"enum": list(kits.CHANNELS)}, "description": "Channels the licence terms exclude"},
            "in_place": {"type": "boolean", "description": "Record the files where they are instead of copying them in"}}, ["kit", "paths", "licence"]),
     _tool("kit_set_info", "Merge fields into a kit's info (product, claims, copy, features, platforms, cta). A list you send replaces that list. A new claim marked drafted: true (written from a site, a folder or a conversation) always enters with status check.",
-          {"kit": _STR, "info": {"type": "object"}}, ["kit", "info"]),
-    _tool("kit_set_style", "Merge fields into a kit's style (palette, type, motion, safe_area, and the optional never list and ideas-only references). Send a colour read from a picture or a page with palette_origin {name: \"sampled\"}: a colour the person typed is never replaced by a sampled one (the reply lists kept_typed).", {"kit": _STR, "style": {"type": "object"}}, ["kit", "style"]),
+          {"kit": _STR, "info": {"type": "object"}}, ["kit", "info"], destructive=True),
+    _tool("kit_set_style", "Merge fields into a kit's style (palette, type, motion, safe_area, and the optional never list and ideas-only references). Send a colour read from a picture or a page with palette_origin {name: \"sampled\"}: a colour the person typed is never replaced by a sampled one (the reply lists kept_typed).", {"kit": _STR, "style": {"type": "object"}}, ["kit", "style"], destructive=True),
     _tool("kit_check", "Validate a kit: errors stop a build, notes are warnings (files not in place, claims under check or drafted, unconfirmed music licences, a credit a licence asks for, and licences that clash with a target's channels).",
           {"kit": _STR, "deep": {"type": "boolean"}}, ["kit"], read_only=True),
     _tool("music_beds", "A kit's music beds per cut, with their bars and markers in seconds.", {"kit": _STR}, ["kit"], read_only=True),
@@ -66,7 +66,7 @@ TOOLS = [
     _tool("template_duplicate", "Copy a template (built in or user) to a new user template.", {"source": _STR, "id": _STR, "name": _STR}, ["source", "id"]),
     _tool("template_update", "Replace a user template's document. Built-in templates cannot be changed. Asks the person every time.",
           {"template": _STR, "document": {"type": "object"}}, ["template", "document"], destructive=True),
-    _tool("template_export", "Write a template as a .fptemplate file.", {"template": _STR, "out": _STR}, ["template"]),
+    _tool("template_export", "Write a template as a .fptemplate file.", {"template": _STR, "out": _STR}, ["template"], destructive=True),
     _tool("template_import", "Add a .fptemplate file as a user template. With replace, an existing user template of the same id is replaced (asks every time).",
           {"file": _STR, "replace": {"type": "boolean"}}, ["file"], destructive=True),
     _tool("build", "Resolve a kit and a template into a promo document for one cut (and track): shots with frames and filled slots. Saved beside the kit; stage also adds it to the preview's documents.",
@@ -77,16 +77,16 @@ TOOLS = [
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR,
            "blur": {"type": "integer", "minimum": 1, "maximum": 8}, "sfx": {"type": "boolean"}, "check": {"type": "boolean", "description": "run check_film on the result"},
            "safe_overlay": {"type": "boolean", "description": "with frames: draw the style's safe zone over the stills so text and logos can be checked against it"},
-           "frames": {"type": "array", "items": {"type": "integer", "minimum": 0}}}, ["kit", "template", "cut"]),
+           "frames": {"type": "array", "items": {"type": "integer", "minimum": 0}}}, ["kit", "template", "cut"], destructive=True),
     _tool("export_formcut", "Build a kit and a template for one cut, then have FormCut write it as a real .fc project: media imported, one track per layer, the music bed under it. FormCut is started headless when it is closed. out names the file or folder (default: the kit's builds folder).",
-          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR}, ["kit", "template", "cut"]),
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR}, ["kit", "template", "cut"], destructive=True),
     _tool("preview_frame", "Build, stage the document for FormPromo's own timeline, and render the listed frames (default frame 0) as PNG files when the film root has its render stage. Returns the file paths to look at. With names (start, end, mid, shot:ID, cut:ID, before:ID, marker:NAME, 12.4s or a frame number) or a mode (beats: one frame per shot at its settled moment; markers; strip: consecutive frames around at; overview), the film renderer draws those frames instead and each comes back labelled.",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "frames": {"type": "array", "items": {"type": "integer", "minimum": 0}},
            "names": {"type": "array", "items": _STR}, "mode": {"type": "string", "enum": ["beats", "markers", "strip", "overview", "named"]},
            "at": {"type": "string", "description": "strip: a time in seconds, or seam:ID, cut:ID, marker:NAME"}, "count": {"type": "integer", "minimum": 2, "maximum": 24},
            "step": {"type": "integer", "minimum": 1, "maximum": 30}}, ["kit", "template", "cut"]),
     _tool("export_formvfx", "Build, then have FormVFX write it as a real .fvxproj: one composition with the media, the texts and the bed, its text slots as Template Controls so the person can retune the words in FormVFX. FormVFX is started headless when closed; it refuses when FormVFX has unsaved work open.",
-          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR}, ["kit", "template", "cut"]),
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR}, ["kit", "template", "cut"], destructive=True),
     _tool("contact_sheet", "Export to formcut or formvfx, then have that app render frames of the project (six, evenly spaced, unless times in seconds are given) into one PNG sheet. Look at it before saying a promo is right. With a mode the film renderer draws the sheet instead, no host app needed: even (six), beats (one frame per shot at its settled moment), markers (each marker and 6 frames after), strip (count consecutive frames around at, to judge a fast move or a seam), overview (two frames a second, small), phone (six frames at phone width, to judge legibility), named (names: start, end, mid, shot:ID, cut:ID, before:ID, marker:NAME, 12.4s, a frame number).",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "output": {"type": "string", "enum": ["formcut", "formvfx"]},
            "times": {"type": "array", "items": {"type": "number", "minimum": 0}}, "width": {"type": "integer", "minimum": 160, "maximum": 1920},
@@ -103,15 +103,15 @@ TOOLS = [
     _tool("export_loop", "Build, then make a looping GIF and/or a silent WebM web loop from the film renderer (or from a rendered MP4 given as source), with a palette built once and no dithering, a size budget that lowers width and frame rate until it fits, a poster frame, and a measured loop seam. For loop templates (hero-loop, website-hero-loop, ambient loops) and any cut on request.",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "format": {"type": "string", "enum": ["gif", "webm", "both"]}, "out": _STR,
            "width": {"type": "integer", "minimum": 128, "maximum": 1920}, "fps": {"type": "integer", "minimum": 4, "maximum": 30}, "budget_kb": {"type": "integer", "minimum": 100},
-           "source": _STR, "poster_at": {"type": "number", "minimum": 0}}, ["kit", "template", "cut"]),
+           "source": _STR, "poster_at": {"type": "number", "minimum": 0}}, ["kit", "template", "cut"], destructive=True),
     _tool("encode", "Deliver files: for each aspect (default: the kit's targets for this cut), FormCut writes the project, FormEncoder renders and encodes it with a preset for that aspect (16:9 YouTube 1080p, 9:16 Instagram Reels, 1:1 Instagram feed, or presets {aspect: preset id}), waits and verifies every file. Can take minutes.",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspects": {"type": "array", "items": _STR}, "presets": {"type": "object"}, "out": _STR,
-           "timeout": {"type": "number", "minimum": 30, "maximum": 86400}}, ["kit", "template", "cut"]),
+           "timeout": {"type": "number", "minimum": 30, "maximum": 86400}}, ["kit", "template", "cut"], destructive=True),
     _tool("build_status", "What a kit's builds folder holds: promo documents, FormCut and FormVFX projects, contact sheets and delivered files.", {"kit": _STR}, ["kit"], read_only=True),
     _tool("terminal_open", "Open a shell in FormPromo's agent folder that this agent owns, for the command line and the pipeline scripts. Asks the person every time.",
-          {"title": _STR, "cols": {"type": "integer"}, "rows": {"type": "integer"}}, destructive=True),
+          {"title": _STR, "cols": {"type": "integer"}, "rows": {"type": "integer"}}, destructive=True, open_world=True),
     _tool("terminal_send", "Type text into a terminal this agent opened; enter adds a carriage return after it.",
-          {"id": _STR, "text": _STR, "enter": {"type": "boolean"}}, ["id", "text"]),
+          {"id": _STR, "text": _STR, "enter": {"type": "boolean"}}, ["id", "text"], destructive=True, open_world=True),
     _tool("terminal_read", "The recent output of a terminal this agent opened (up to limit characters, default 4000), whether it is still running, and its exit code.",
           {"id": _STR, "limit": {"type": "integer"}}, ["id"], read_only=True),
 ]
@@ -135,6 +135,9 @@ def _status() -> dict:
 
 def _resolved(args: dict) -> tuple[dict, Path]:
     kit, folder = kits.load(args["kit"])
+    missing = kits.unsourced(kit)
+    if missing:
+        raise EngineError("; ".join(missing[:5]))
     errs = schema.errors("kit", kit)
     if errs:
         raise EngineError("the kit is not valid: " + "; ".join(errs[:5]))
@@ -187,7 +190,28 @@ def _build(args: dict) -> dict:
     return out
 
 
+def _out_roots() -> list[Path]:
+    home = Path.home()
+    found = [REPO, WORKSPACE, *(Path(ROOTS[k]) for k in ("kits", "film", "deliver") if ROOTS.get(k)), home / "Downloads", home / "Documents"]
+    roots = list(dict.fromkeys(p.expanduser().resolve() for p in found))
+    return [r for r in roots if not any(o != r and r.is_relative_to(o) for o in roots)]
+
+
+def _confined(out) -> str:
+    raw = Path(str(out)).expanduser()
+    roots = _out_roots()
+    allowed = ", ".join(str(r) for r in roots)
+    if ".." in raw.parts:
+        raise EngineError(f"out {str(out)!r} climbs out of its folder with '..'; give a path under one of: {allowed}")
+    target = raw.resolve()
+    if not any(target == r or target.is_relative_to(r) for r in roots):
+        raise EngineError(f"out {str(out)!r} is outside the folders {cfg.APP_NAME} writes to (links are followed); give a path under one of: {allowed}")
+    return str(target)
+
+
 def _run(name: str, args: dict, consent_state, owner: str) -> object:
+    if args.get("out"):
+        args = {**args, "out": _confined(args["out"])}
     if name == "status":
         return _status()
     if name == "kit_list":
