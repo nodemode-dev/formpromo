@@ -5,9 +5,9 @@
 <h1 align="center">FormPromo</h1>
 
 <p align="center">
-  <b>Promo films; made from your own media, style and sourced claims.</b><br>
-  Pick a template, preview it, then render a film or hand off a real FormCut,<br>
-  FormVFX or FormEncoder project. Local, no account, and yours.
+  <b>Promo films from your own media, style and sourced claims, from the FormAI family of apps.</b><br>
+  Pick a template, render a film or hand off an editable project; agents drive it over MCP.<br>
+  Free and open-source under GPL-3.0.
 </p>
 
 <p align="center">
@@ -15,7 +15,8 @@
   <img alt="Python" src="https://img.shields.io/badge/Python-3776ab?style=flat-square&logo=python&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
-  <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-3a3a3a?style=flat-square">
+  <img alt="License: GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-3a3a3a?style=flat-square">
+  <img alt="Status: released" src="https://img.shields.io/badge/status-released-2f9e5b?style=flat-square">
 </p>
 
 <p align="center">
@@ -45,8 +46,8 @@
 <table>
   <tr>
     <td width="25%" valign="top"><h3>76 templates</h3>Teasers, launch films, end cards, loops and more, each cut for the aspect ratios it supports.</td>
-    <td width="25%" valign="top"><h3>Sourced claims</h3>Every claim in a film carries its source, and the kit check fails a claim that has none.</td>
-    <td width="25%" valign="top"><h3>Real projects</h3>Render an MP4, or hand off a real FormCut project, FormVFX project or FormEncoder delivery.</td>
+    <td width="25%" valign="top"><h3>Sourced claims</h3>Every claim needs a source: a claim without one stops the film from building, and a claim still under check is marked Not yet verified on screen. Copy text is not checked.</td>
+    <td width="25%" valign="top"><h3>Real projects</h3>Render an MP4, or hand off a FormCut project, FormVFX project or FormEncoder delivery. The target app must be installed, because it writes the project.</td>
     <td width="25%" valign="top"><h3>Agent-ready</h3>The same engine from the window, the command line and an MCP server with 35 tools.</td>
   </tr>
 </table>
@@ -61,8 +62,8 @@
     <td width="50%" valign="top"><img src="docs/images/formpromo-kits.png" alt="The Kits page listing the sample kit's assets with thumbnails, roles and licences" width="100%"><br><sub>Kits: images, video, audio and logos, each with a licence.</sub><h3>Fill a kit</h3>Drop in your media and give every file a licence. The kit holds the style, the music and the claims too.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/formpromo-claims.png" alt="The Info and claims page with the product card and a list of verified claims and their sources" width="100%"><br><sub>Info and claims: what the film says, and where each line comes from.</sub><h3>Claims with sources</h3>Each claim is tied to a document, code, a measurement or a note from you. Nothing unsourced reaches a film.</td>
-    <td width="50%" valign="top"><h3>Many outputs, one build</h3>A build writes one promo document. From it FormPromo plays a preview, renders the MP4, writes a FormCut or FormVFX project, or has FormEncoder deliver every aspect.</td>
+    <td width="50%" valign="top"><img src="docs/images/formpromo-claims.png" alt="The Info and claims page with the product card and a list of verified claims and their sources" width="100%"><br><sub>Info and claims: what the film says, and where each line comes from.</sub><h3>Claims with sources</h3>Each claim is tied to a document, code, a measurement or a note from you. A claim with no source, or one still marked to be checked, stops the film from building.</td>
+    <td width="50%" valign="top"><h3>Many outputs, one build</h3>A build writes one promo document. From it FormPromo plays a preview, renders the MP4, writes a FormCut or FormVFX project, or has FormEncoder deliver every aspect. The FormCut, FormVFX or FormEncoder app must be installed, because it writes the project.</td>
   </tr>
 </table>
 
@@ -97,15 +98,15 @@ The window, the command line and the MCP server all call the same engine, and th
 - **Films:** a deterministic HTML timeline rendered frame by frame in headless Chromium, with the music deciding every cut.
 - **Contracts:** the kit, template and promo document are JSON Schemas in [`contracts/`](contracts).
 - **Panel:** `plugins/formvfx-panel` lays a promo into an open FormVFX project, built as a byte-identical `.formpkg`.
-- **Tested:** 53 test functions (request guard, consent, MCP, versions, boot, release profiles, window smoke).
+- **Tested:** engine and interface suites (request guard, consent, MCP, versions, boot, release profiles, window smoke), run in CI.
 
 ## Download
 
 | Platform | Download | Release |
 |---|---|---|
-| macOS | [Download FormPromo for macOS](https://formai.studio/get/formpromo/macos) | [FormPromo releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formpromo-v&expanded=true) |
-| Windows | [Download FormPromo for Windows](https://formai.studio/get/formpromo/windows) | [FormPromo releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formpromo-v&expanded=true) |
-| Linux | [Download FormPromo for Linux](https://formai.studio/get/formpromo/linux) | [FormPromo releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formpromo-v&expanded=true) |
+| macOS | [Download FormPromo for macOS](https://formai.studio/get/formpromo/macos) | [FormPromo releases](https://github.com/nodemode-dev/formpromo/releases) |
+| Windows | [Download FormPromo for Windows](https://formai.studio/get/formpromo/windows) | [FormPromo releases](https://github.com/nodemode-dev/formpromo/releases) |
+| Linux | [Download FormPromo for Linux](https://formai.studio/get/formpromo/linux) | [FormPromo releases](https://github.com/nodemode-dev/formpromo/releases) |
 
 All FormPromo builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler); this repo holds the source.
 
@@ -113,7 +114,7 @@ All FormPromo builds are compiled and released from [FormCompiler](https://githu
 
 Prefer it in your browser, or want to contribute? Run the web UI straight from this repo.
 
-**Requires:** Python 3.11 or newer, Node 20.19 or newer, and ffmpeg on your PATH (Film export also uses Chromium from Playwright).
+**Requires:** Python 3.11 or newer, Node 20.19 or newer, and ffmpeg on your PATH (Film export also uses Chromium from Playwright, which `./formpromo install-desktop` adds).
 
 ```sh
 git clone git@github.com:nodemode-dev/formpromo.git
@@ -144,15 +145,15 @@ Lines that are not blank, in files git tracks, by area (`./formpromo counts` pri
 
 | Area | Files | Lines |
 | --- | ---: | ---: |
-| Engine service (Python) | 71 | 9,032 |
+| Engine service (Python) | 71 | 9,080 |
 | Interface (TypeScript) | 63 | 14,956 |
 | Interface styles (CSS) | 23 | 1,929 |
 | Desktop shell (Rust, Tauri) | 5 | 427 |
 | FormVFX panel | 10 | 1,124 |
 | Setup and CLI | 28 | 1,427 |
-| Film pipeline (v1, Python and HTML) | 71 | 10,021 |
+| Film pipeline (v1, Python and HTML) | 71 | 10,022 |
 | Contracts (JSON Schema) | 4 | 15,604 |
-| Total | 275 | 54,520 |
+| Total | 275 | 54,569 |
 
 <br>
 
@@ -169,6 +170,8 @@ Code owners are set in [`.github/CODEOWNERS`](.github/CODEOWNERS).
 
 ## License
 
-FormPromo is licensed under the GNU General Public License v3.0 ([`LICENSE`](LICENSE), SPDX `GPL-3.0-only`). Copyright 2026 NodeAgentc, Inc. Third-party notices: [`NOTICE.md`](NOTICE.md), [`LICENSES.md`](LICENSES.md). Footage, music and stock photos belong to their owners and are not in this repo.
+FormPromo is licensed under the GNU General Public License v3.0 only ([`LICENSE`](LICENSE), SPDX `GPL-3.0-only`). Copyright 2026 NodeAgentc, Inc. Third-party notices: [`NOTICE.md`](NOTICE.md), [`LICENSES.md`](LICENSES.md). Footage, music and stock photos belong to their owners and are not in this repo.
 
 <sub>Claude Code, Codex, Cursor, Antigravity, Chromium and FFmpeg are trademarks of their respective owners. FormPromo is an independent project and is not affiliated with or endorsed by them.</sub>
+
+<sub>FormPromo is released and still being actively developed and tested.</sub>

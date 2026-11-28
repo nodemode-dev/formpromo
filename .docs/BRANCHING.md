@@ -17,4 +17,4 @@
 
 ## Updates
 
-The desktop app's updater reads `latest.json` from the `formpromo-updates` release in nodemode-ai/formcompiler. formcompiler writes it after a release is published; this repository never uploads to it.
+The desktop app's updater reads `latest.json` from the `formpromo-updates` release in nodemode-dev/formcompiler. formcompiler writes it after a release is published; this repository never uploads to it.

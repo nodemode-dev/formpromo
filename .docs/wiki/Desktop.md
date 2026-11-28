@@ -28,7 +28,7 @@ On macOS the menus are native, built from the same command list the window's own
 
 ## Updates
 
-The shell checks the `formpromo-updates` feed in nodemode-ai/formcompiler at start and offers a newer version in a dialog. The check stays off until `plugins.updater.pubkey` in `src-tauri/tauri.conf.json` holds the release signing key and `bundle.createUpdaterArtifacts` is on; an empty key means no check is made.
+The shell checks the `formpromo-updates` feed in nodemode-dev/formcompiler at start and offers a newer version in a dialog. The check stays off until `plugins.updater.pubkey` in `src-tauri/tauri.conf.json` holds the release signing key and `bundle.createUpdaterArtifacts` is on; an empty key means no check is made.
 
 ## Preferences
 

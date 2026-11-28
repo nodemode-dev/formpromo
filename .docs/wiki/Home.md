@@ -1,6 +1,6 @@
 # FormPromo
 
-FormPromo is the Form family's promo app. A Promo Kit (your images, video, audio, logos, a style, the product's information and sourced claims) and a template become a promo: previewed in the window, rendered to MP4, or written as a real FormCut or FormVFX project.
+FormPromo is the Form family's promo app. A Promo Kit (your images, video, audio, logos, a style, the product's information and sourced claims) and a template become a promo: previewed in the window, rendered to MP4, or written as a real FormCut or FormVFX project (the target app must be installed, because it writes the project).
 
 These pages are published from `.docs/wiki` in the repository by `.github/workflows/wiki.yml`; edit them there, not in the GitHub wiki.
 

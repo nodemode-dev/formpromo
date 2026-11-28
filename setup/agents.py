@@ -80,7 +80,7 @@ def catalogue_md() -> str:
         needs = tpl.get("needs", {})
         need = ", ".join(needs.get("markers", []) + needs.get("roles", []) + [f"info.{x}" for x in needs.get("lists", [])]) or "nothing"
         cuts = ", ".join(f"{c['id']} ({c['seconds']:g} s)" for c in tpl["cuts"])
-        out.append(f"| [{tpl['name']}]({r['id']}/template.json) | {tpl.get('wave', '')} | {cuts} | {', '.join(tpl['aspects'])} | {need} | {tpl.get('description', '').split('. ')[0].rstrip('.')}. |")
+        out.append(f"| [{tpl['name']}](builtin/{r['id']}/template.json) | {tpl.get('wave', '')} | {cuts} | {', '.join(tpl['aspects'])} | {need} | {tpl.get('description', '').split('. ')[0].rstrip('.')}. |")
     return "\n".join(out)
 
 
