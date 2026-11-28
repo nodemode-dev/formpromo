@@ -112,7 +112,7 @@ All cross-validated. These are the sets that shipped, plus 2 extras:
 | 9 | Boxicons | `bx` | MIT | 2,423 | general-purpose |
 | 10 | Myna UI | `mynaui` | MIT | 2,888 | modern line |
 | + | LobeHub AI | `lobehub` | MIT collection | 903 | AI/LLM brand logos - **marks are TRADEMARKS**, nominative use only |
-| + | Customized | `customized` | MIT (LobeHub) / ISC (`link`) | 139 | the user's own uploaded icons, kept where the path data matches LobeHub (138) or Lucide (1) |
+| + | Brand marks (from LobeHub and Lucide) | `customized` | MIT (LobeHub) / ISC (`link`) | 139 | brand marks from the user's uploaded icons, kept where the path data matches LobeHub (138) or Lucide (1) |
 
 Remix Icon (`ri`, 3,244) was removed: the bundled copy carried icons
 released under the Remix Icon License v1.0, not Apache-2.0 (see the skill

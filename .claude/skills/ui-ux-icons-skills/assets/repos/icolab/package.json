@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "IcoLab — browse, search, theme, and organize 40k+ open-source SVG icons",
+  "description": "IcoLab: browse, search, theme, and organize 36,769 open-source SVG icons",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",

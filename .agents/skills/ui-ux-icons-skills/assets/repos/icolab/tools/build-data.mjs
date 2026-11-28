@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Transforms 10 Iconify JSON sets + LobeHub static SVGs + the uploaded custom
+// Transforms 9 Iconify JSON sets + LobeHub static SVGs + the uploaded custom
 // index.ts into per-set JSON data modules the Vite app lazy-loads.
 // v2 adds: per-icon category (keyword classifier) + tags (Lucide real tags),
 // the "Customized" rebrand with original categories restored, and the N-mark
@@ -144,6 +144,7 @@ for (const set of SETS) {
   try { catMap = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'custom-categories.json'), 'utf8')); } catch {}
 
   const RENAME = { logo: 'custom-n-mark' };
+  const KEEP = new Set(JSON.parse(fs.readFileSync(path.resolve(__dirname, 'custom-keep.json'), 'utf8')));
 
   const icons = [];
   let m;
@@ -159,6 +160,7 @@ for (const set of SETS) {
     // scrub any category label mentioning node-graph branding into neutral wording
     origCat = origCat.replace(/Node Types - /g, '').replace(/Canvas Node Icons/g, 'Canvas & Nodes').replace(/Workflow specific/g, 'Workflow');
     if (RENAME[name]) name = RENAME[name];
+    if (!KEEP.has(name)) continue;
     icons.push([name, inner, w, h, 'default', origCat, []]);
   }
   icons.sort((a, b) => a[0].localeCompare(b[0]));
@@ -169,18 +171,18 @@ for (const set of SETS) {
 
   const outFile = path.join(OUT, 'set-customized.json');
   fs.writeFileSync(outFile, JSON.stringify({
-    prefix: 'customized', name: 'Customized', license: 'Your project',
+    prefix: 'customized', name: 'Brand marks (from LobeHub and Lucide)', license: 'MIT (LobeHub), ISC (Lucide)',
     family: 'custom', accent: '#f97316', width: 24, height: 24,
     styles: ['default'], categories: cats, icons,
   }));
   const bytes = fs.statSync(outFile).size;
   manifest.unshift({
-    prefix: 'customized', name: 'Customized', license: 'Your project', family: 'custom',
+    prefix: 'customized', name: 'Brand marks (from LobeHub and Lucide)', license: 'MIT (LobeHub), ISC (Lucide)', family: 'custom',
     accent: '#f97316', count: icons.length, styles: ['default'],
     categories: cats.length, bytes, file: 'set-customized.json',
   });
   grandTotal += icons.length;
-  console.log(`${'Customized'.padEnd(12)} ${String(icons.length).padStart(5)} icons  ${(bytes/1024).toFixed(0).padStart(5)}KB  cats=${cats.length}  (your custom set)`);
+  console.log(`${'Customized'.padEnd(12)} ${String(icons.length).padStart(5)} icons  ${(bytes/1024).toFixed(0).padStart(5)}KB  cats=${cats.length}  (brand marks)`);
 })();
 
 fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify({
