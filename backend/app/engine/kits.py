@@ -217,6 +217,13 @@ def check(ref: str, deep: bool = False) -> tuple[list[str], list[str]]:
     more_errors, more_notes = licence_notes(kit)
     errors += more_errors
     warnings += more_notes
+    faces = {n for a in kit["assets"] if a["kind"] == "font" and Path(a["path"]).suffix.lower() in (".ttf", ".otf", ".woff", ".woff2")
+             for n in (a["id"], Path(a["path"]).stem)}
+    for slot in ("display", "body", "mono"):
+        face = ((kit.get("style") or {}).get("type") or {}).get(slot)
+        if isinstance(face, str) and face.strip() and face.strip() not in faces | {"Inter", "JetBrains Mono", "system-ui"}:
+            warnings.append(f"style: the {slot} font {face.strip()!r} is not a font file in this kit or a font FormPromo bundles (Inter, JetBrains Mono, system-ui); "
+                            f"the film draws it in {'JetBrains Mono' if slot == 'mono' else 'Inter'}")
     more_errors, more_notes = evidence_notes(kit, folder)
     errors += more_errors
     warnings += more_notes

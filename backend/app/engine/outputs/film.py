@@ -17,6 +17,7 @@ from .base import Output, asset_map
 
 FILM = REPO / "pipeline" / "film"
 STILL = {"image", "logo"}
+FONT_FILES = (".ttf", ".otf", ".woff", ".woff2")
 PROGRESS = re.compile(r"^frame (\d+)/(\d+)")
 DEPENDENCIES = "import numpy, PIL, playwright"
 FIX_PYTHON = "run ./formpromo install-desktop (formpromo.bat install-desktop on Windows) to add Playwright to the engine's venv"
@@ -232,6 +233,8 @@ def stage_film(doc: dict, kit_folder: Path, out: Path, link: Link | None = None,
         elif a["kind"] in STILL and f.is_file():
             w, h = _size(f)
             table[aid] = {"url": where(aid, f), "w": w, "h": h}
+        elif a["kind"] == "font" and f.is_file() and f.suffix.lower() in FONT_FILES:
+            table[aid] = {"url": where(aid, f), "font": [aid, f.stem]}
         elif a["kind"] in ("take", "video"):
             t = _take(a, cache, doc["fps"], link)
             if t:
