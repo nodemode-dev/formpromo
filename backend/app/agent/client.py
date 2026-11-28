@@ -1,3 +1,4 @@
+import importlib.util
 import os
 import subprocess
 import sys
@@ -22,8 +23,15 @@ def engine_url(autostart: bool = True) -> str | None:
     return None
 
 
+def installed() -> bool:
+    if getattr(sys, "frozen", False):
+        return True
+    venv = REPO / "backend" / "venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    return venv.is_file() or importlib.util.find_spec("fastapi") is not None
+
+
 def start_engine() -> bool:
-    if _started["value"] or cfg.env("MCP_AUTOSTART", "1") == "0":
+    if _started["value"] or cfg.env("MCP_AUTOSTART", "1") == "0" or not installed():
         return False
     _started["value"] = True
     if getattr(sys, "frozen", False):

@@ -32,4 +32,4 @@ They live in `.claude/skills`; `./formpromo agents sync` regenerates the harness
 
 ## Terminals
 
-The window's Terminal panel opens a shell, Claude Code, Codex or Cursor per tab, always in the agent folder. An agent can open its own with `terminal_open`, which asks the person every time. `FORMPROMO_TERMINAL=0` turns terminals off.
+The window's Terminal panel opens a shell, Claude Code, Codex, Cursor or Antigravity per tab, always in the agent folder. An agent can open its own with `terminal_open`, which asks the person every time. `FORMPROMO_TERMINAL=0` turns terminals off.

@@ -183,7 +183,7 @@
 .ed-timing-n { width: 72px; flex: none; }
 .is-flash { animation: ed-flash 1.2s ease-out; }
 @keyframes ed-flash { 0% { box-shadow: 0 0 0 3px var(--accent-color); } 100% { box-shadow: 0 0 0 3px transparent; } }
-.ed-chooser { position: absolute; inset: 0; z-index: var(--z-raised); display: grid; place-items: center; background: var(--bg-secondary); }
+.ed-chooser { position: absolute; inset: 0; z-index: var(--z-rail); display: grid; place-items: center; background: var(--bg-secondary); }
 .ed-chooser-box { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); max-width: 420px; text-align: center; }
 .ed-chooser-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--bg-tertiary); color: var(--accent-color); }
 .ed-chooser-title { font-size: var(--fs-16); font-weight: 600; }

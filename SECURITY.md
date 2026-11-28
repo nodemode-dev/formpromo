@@ -6,7 +6,7 @@ Security fixes go into the newest release. Please update before reporting, and c
 
 | Version | Supported |
 | --- | --- |
-| 2.9.x (latest release) | Yes |
+| 2.10.x (latest release) | Yes |
 | Anything older | No |
 
 ## Reporting a vulnerability

@@ -80,7 +80,7 @@
           "additionalProperties": false,
           "properties": {
             "kind": { "enum": ["doc", "url", "code", "measurement", "recording", "owner"] },
-            "ref": { "type": "string", "minLength": 1 },
+            "ref": { "type": "string", "minLength": 1, "pattern": "\\S" },
             "note": { "type": "string" }
           }
         },

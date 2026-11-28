@@ -1,6 +1,6 @@
 # formpromo notices
 
-formpromo is licensed under the GNU General Public License v3.0 (`LICENSE`). It includes or depends on the following work.
+FormPromo's own code is licensed under the GNU General Public License v3.0 only, GPL-3.0-only (`LICENSE`). It includes or depends on the following work.
 
 | Component | Use | License |
 | --- | --- | --- |
@@ -22,7 +22,12 @@ formpromo is licensed under the GNU General Public License v3.0 (`LICENSE`). It 
 | Inter and JetBrains Mono (`@fontsource`) | interface fonts, self-hosted | SIL Open Font License 1.1 |
 | Natural Earth 1:110m land polygons, rasterised to a dot mask (`pipeline/film/world.js`) | the film renderer's world map | Public domain |
 | Lucide icon glyph bodies, with portions after Feather (`pipeline/film/film.html`) | stand-in icons when a kit holds none | ISC, MIT |
-| intro-ai-skillset and ui-ux-icons-skills (`.claude/skills`, mirrored in `.agents/skills`), the owner's skills, with icon sets under their own licences | agent guidance and an icon library; not part of a distributed build | GPL-3.0-only; icon sets ISC, MIT, MPL-2.0, Apache-2.0, CC-BY-4.0 and others, with notices in `assets/repos/icolab/LICENSES.md` |
+| intro-ai-skillset and ui-ux-icons-skills (`.claude/skills`, mirrored in `.agents/skills`), the owner's skills; credits and notices in each pack's `CREDITS.md` | agent guidance and an icon library; not part of a distributed build | GPL-3.0-only for the owner's work; the bundled third-party material as the rows below say |
+| Solar Icon Set by 480 Design (https://github.com/480-Design/Solar-Icon-Set), 7,410 icons in `ui-ux-icons-skills/assets/repos/icolab/public/data/set-solar.json.gz`, redistributed modified (converted to `currentColor` SVG bodies and repackaged as gzipped JSON with names, styles and categories) | icon library data | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ |
+| Lucide (Lucide Icons and Contributors; Feather portions Cole Bemis), Tabler Icons (Paweł Kuna), Phosphor (Phosphor Icons), Bootstrap Icons (The Bootstrap Authors), Heroicons (Tailwind Labs), Iconoir (Luca Burgio), Boxicons, Myna UI Icons (Praveen Juge), redistributed modified the same way in `ui-ux-icons-skills` | icon library data | ISC (Lucide), MIT (the rest and the Feather portions) |
+| Remix Icon (Remix Design), through `@iconify-json/ri`, redistributed modified the same way in `ui-ux-icons-skills` | icon library data | Apache-2.0 |
+| LobeHub AI icons (lobehub/lobe-icons, Copyright (c) 2023 LobeHub), 903 company and product logos in `ui-ux-icons-skills` | icon library data | MIT for the SVG files; each logo is a trademark of its owner, included only to identify that owner's service and not licensed by the icon licence; the same holds for the brand logos in the other sets |
+| lottie-web 5.12.2 (airbnb/lottie-web, Copyright (c) 2015 Bodymovin), inlined in `intro-ai-skillset/reference/own-work/icon-open_final.html` and `icon-close_final.html` | plays the finished icon sequences | MIT |
 | form-motiongraphic (`.claude/skills`), from lottiefiles/motion-design-skill, howseen-ai/claude-motion-design, Barty-Bart/motion-graphics, charlie947/motion-graphics-skills and haidrrrry/claude-remotion-skill | agent motion recipes; attribution in its `NOTICE`; not part of a distributed build | MIT |
 | CC0 sound bank (Kenney and Freesound uploaders) and Geist fonts inside form-motiongraphic | sounds and fonts the sub-skills read; Mixkit sounds are only ever downloaded at run time into a user's project, never committed | CC0-1.0, SIL Open Font License 1.1 |
 | FFmpeg 7.1.5 and ffprobe (not bundled: an installed one is used as before, and when none is found the engine downloads the LGPL build from the nodemode-dev/formcut-binaries release on first run, checks every file's SHA-256 against `backend/app/ffmpeg_record.py`, and runs them as separate programs) | probing, encoding, bed cutting and fitting | LGPL-2.1-or-later for the downloaded build (`--disable-gpl --disable-nonfree`; libopus and libvpx BSD-3-Clause; source attached to the release); an installed one keeps its distributor's licence |

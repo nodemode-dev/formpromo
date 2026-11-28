@@ -19,8 +19,8 @@ FILM = REPO / "pipeline" / "film"
 STILL = {"image", "logo"}
 PROGRESS = re.compile(r"^frame (\d+)/(\d+)")
 DEPENDENCIES = "import numpy, PIL, playwright"
-FIX_PYTHON = "python3 -m pip install numpy pillow playwright"
-FIX_CHROMIUM = "python3 -m playwright install chromium"
+FIX_PYTHON = "run ./formpromo install-desktop (formpromo.bat install-desktop on Windows) to add Playwright to the engine's venv"
+FIX_CHROMIUM = f'run "{sys.executable}" -m playwright install chromium'
 FIX_FFMPEG = "install ffmpeg and put it on the PATH (https://ffmpeg.org/download.html)"
 _probe: dict = {"at": 0.0, "ok": None, "why": ""}
 
@@ -37,7 +37,7 @@ class Link:
 
 
 def python() -> list[str]:
-    return [sys.executable, "--script"] if frozen() else ["python3"]
+    return [sys.executable, "--script"] if frozen() else [sys.executable]
 
 
 def chromium_found() -> bool:
@@ -276,10 +276,10 @@ class Film(Output):
         problems = []
         if shutil.which("ffmpeg") is None:
             problems.append(("ffmpeg is not on the PATH", FIX_FFMPEG))
-        if not chromium_found():
-            problems.append(_chromium_problem())
         if not ok:
             problems.append((f"the render step's Python lacks numpy, Pillow or Playwright ({why})", FIX_PYTHON))
+        if not chromium_found():
+            problems.append(_chromium_problem())
         if problems:
             found.update(available=False, reason="; ".join(p[0] for p in problems), fix=" and ".join(p[1] for p in problems))
         return found

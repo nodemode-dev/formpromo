@@ -1,6 +1,6 @@
 # Releasing
 
-formcompiler (nodemode-ai/formcompiler, `apps/formpromo.json`) builds and publishes FormPromo; this repository never uploads a release itself.
+formcompiler (nodemode-dev/formcompiler, `apps/formpromo.json`) builds and publishes FormPromo; this repository never uploads a release itself.
 
 1. Bump the version everywhere it is written: `VERSION`, `backend/app/__init__.py`, `frontend/package.json` and its lock, `frontend/src/version.ts`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and its lock, and the README badge. The status strip's version in `frontend/index.html` is filled from `frontend/package.json` at build time; leave its placeholder alone. Add the version's section to `CHANGELOG.md`. The F4 test fails when they disagree.
 2. Commit "Release vX.Y.Z" on main and let `checks.yml` pass on it.
@@ -17,4 +17,4 @@ formcompiler (nodemode-ai/formcompiler, `apps/formpromo.json`) builds and publis
 | frontend | type-check and build |
 | window | the window smoke at 4x CPU slowdown with no layout shift, and capture redaction |
 
-See [Branching](https://github.com/nodemode-ai/formpromo/blob/main/.docs/BRANCHING.md) for the branch rules.
+See [Branching](https://github.com/nodemode-dev/formpromo/blob/main/.docs/BRANCHING.md) for the branch rules.

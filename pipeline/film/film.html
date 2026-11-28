@@ -4747,6 +4747,7 @@ const scenes = F.shots.map((sh, i) => {
   const b = (B[sh.type] || B.generic)(sh, i);
   words.first = false; CUR = null;
   if (hasExample(sh)) b.root.appendChild(tag('Example text', true));
+  if (Object.values(sh.slots || {}).some(v => v && !Array.isArray(v) && v.check)) { const tg = tag('Not yet verified', true); if (hasExample(sh)) tg.style.top = ((SAFE ? SAFE.y0 : H * .035) + 52 * U) + 'px'; b.root.appendChild(tg); }
   root.appendChild(b.root);
   return { sh, b, a: sh.start, z: sh.start + sh.frames };
 });
