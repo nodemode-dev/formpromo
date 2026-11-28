@@ -4,7 +4,7 @@
 <style>
 :root{--void:#050506;--ink:#f4f4f6;--dim:#8b8b96;--accent:#f97316;--p1:#3A7BFF;--p2:#9A5CFF;--p3:#FF4F7A;--p4:#FFAE2B}
 *{box-sizing:border-box}
-html,body{margin:0;overflow:hidden;background:var(--void);font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+html,body{margin:0;overflow:hidden;background:var(--void);font-family:var(--f-body,Inter),Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
 #film{position:absolute;left:0;top:0;overflow:hidden;background:var(--void)}
 .scene{position:absolute;inset:0;display:none;overflow:hidden}
 .scene.on{display:block}
@@ -14,17 +14,39 @@ html,body{margin:0;overflow:hidden;background:var(--void);font-family:Inter,sans
 .card{position:absolute;overflow:hidden;background:#0d0d10;transform-style:preserve-3d}
 .card img{position:absolute;left:0;top:0;transform-origin:0 0;display:block}
 .stage{position:absolute;inset:0}
-.line{position:absolute;left:0;right:0;text-align:center;white-space:nowrap}
+.line{position:absolute;left:0;right:0;text-align:center;white-space:nowrap;font-family:var(--f-display,Inter),Inter,sans-serif}
 .mask{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.16em .06em .34em;margin:-.16em -.06em -.34em;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 84%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 84%,transparent 100%)}
 .mask>span{display:inline-block;will-change:auto}
 .caret{display:inline-block;width:.07em;height:.86em;background:var(--accent);vertical-align:-.06em;margin-left:.07em}
 .label{position:absolute;white-space:nowrap;font-weight:600}
-.mono{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace}
+.mono{font-family:var(--f-mono,"JetBrains Mono"),"JetBrains Mono","DejaVu Sans Mono",monospace}
 </style></head>
 <body><div id="film"></div>
 <script src="world.js"></script>
 <script src="data.js"></script>
 <script>
+window.FILM_FACES = (() => {
+  const T = ((window.FILM || {}).style || {}).type || {}, files = {}, loads = {};
+  for (const a of Object.values((window.FILM || {}).assets || {})) if (a && a.font && a.url) for (const n of [].concat(a.font)) files[n] = a.url;
+  const fam = n => n === 'system-ui' ? n : `"${n.replace(/["\\]/g, '')}"`;
+  const pick = (v, std) => {
+    const n = String(v || '').trim();
+    if (!n || ['Inter', 'JetBrains Mono', 'system-ui'].includes(n)) return Promise.resolve(n || std);
+    if (!files[n]) return Promise.resolve(std);
+    loads[n] = loads[n] || Promise.race([new FontFace(n, `url(${JSON.stringify(files[n])})`).load(), new Promise((_, no) => setTimeout(no, 3000))])
+      .then(f => { document.fonts.add(f); return true; }, () => false);
+    return loads[n].then(ok => ok ? n : std);
+  };
+  const display = pick(T.display, 'Inter');
+  return Promise.all([display, T.body ? pick(T.body, 'Inter') : display, pick(T.mono, 'JetBrains Mono')]).then(([d, b, m]) => {
+    const s = document.documentElement.style;
+    s.setProperty('--f-display', fam(d)); s.setProperty('--f-body', fam(b)); s.setProperty('--f-mono', fam(m));
+    return { display: `${fam(d)},Inter,sans-serif`, body: `${fam(b)},Inter,sans-serif`, mono: `${fam(m)},"JetBrains Mono",monospace` };
+  });
+})();
+</script>
+<script>
+window.FILM_FACES.then(FACE => {
 const F = window.FILM, W = F.width, H = F.height, FPS = F.fps, U = Math.min(W, H) / 1080, PORTRAIT = H > W;
 const root = document.getElementById('film');
 root.style.width = W + 'px'; root.style.height = H + 'px';
@@ -125,7 +147,7 @@ function words(parent, text, sizePx, weight, opts) {
   const parts = src0.split(' ');
   const hl = opts.highlight ? hlSet(parts, opts.highlight) : new Set();
   const ctx = (words.c = words.c || document.createElement('canvas').getContext('2d'));
-  ctx.font = `${weight} ${sizePx}px Inter`;
+  ctx.font = `${weight} ${sizePx}px ${FACE.display}`;
   let cyc = null, boxes = [];
   const widest = items ? items.reduce((a, b) => ctx.measureText(b).width > ctx.measureText(a).width ? b : a, items[0]) : '';
   const spans = parts.map((w, i) => {
@@ -146,7 +168,7 @@ function words(parent, text, sizePx, weight, opts) {
   if (SAFE) { room = Math.min(room, (SAFE.x1 - SAFE.x0) * .96); line.style.left = SAFE.x0 + 'px'; line.style.right = (W - SAFE.x1) + 'px'; }
   const cap = Math.min(opts.width || room, room);
   const longest = Math.max(1, ...parts.map(p => ctx.measureText(items && p === '{}' ? widest : p).width * .97));
-  if (longest > cap) { sizePx *= cap / longest; line.style.fontSize = sizePx + 'px'; ctx.font = `${weight} ${sizePx}px Inter`; if (cyc) cyc.size(sizePx); }
+  if (longest > cap) { sizePx *= cap / longest; line.style.fontSize = sizePx + 'px'; ctx.font = `${weight} ${sizePx}px ${FACE.display}`; if (cyc) cyc.size(sizePx); }
   const wide = ctx.measureText(items ? src0.replace('{}', widest) : String(text)).width * .97;
   let rows = 1;
   if (wide > room) {
@@ -4882,5 +4904,6 @@ window.filmCues = () => {
   return raw.filter((c, i) => !raw.slice(0, i).some(d => d.k === c.k && Math.abs(d.t - c.t) < .15));
 };
 window.filmReady = Promise.all(pending.splice(0)).then(() => document.fonts.ready);
+}).catch(e => setTimeout(() => { throw e; }));
 </script>
 </body></html>
