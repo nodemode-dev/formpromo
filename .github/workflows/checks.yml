@@ -147,7 +147,7 @@ jobs:
           npm run build
       - name: Engine, pytest and Playwright
         run: |
-          pip install -r backend/requirements.txt pytest==9.2.0 playwright==1.63.0
+          pip install -r backend/requirements.txt pytest==9.2.0 playwright==1.64.1
           python -m playwright install --with-deps chromium
       - name: Window smoke (F7)
         run: python -m pytest frontend/tests/window -q -p no:cacheprovider

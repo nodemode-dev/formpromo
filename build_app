@@ -73,7 +73,7 @@ if [ "$os" = linux ]; then
   done
   if [ ${#missing[@]} -gt 0 ]; then
     say "the window needs these build packages, missing: ${missing[*]}"
-    say "  Debian, Ubuntu:  sudo apt-get install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev pkg-config build-essential file patchelf"
+    say "  Debian, Ubuntu:  sudo apt-get install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good"
     say "  Fedora:          sudo dnf install webkit2gtk4.1-devel libappindicator-gtk3-devel librsvg2-devel openssl-devel pkgconf-pkg-config gcc file"
     say "  Arch:            sudo pacman -S --needed webkit2gtk-4.1 libappindicator-gtk3 librsvg openssl pkgconf base-devel file"
     die "install them, then run ./build_app again"
