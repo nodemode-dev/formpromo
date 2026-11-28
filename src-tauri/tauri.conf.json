@@ -66,7 +66,7 @@
   "plugins": {
     "updater": {
       "pubkey": "",
-      "endpoints": ["https://github.com/nodemode-ai/formcompiler/releases/download/formpromo-updates/latest.json"]
+      "endpoints": ["https://github.com/nodemode-dev/formcompiler/releases/download/formpromo-updates/latest.json"]
     }
   }
 }
