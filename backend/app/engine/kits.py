@@ -114,7 +114,10 @@ def add(ref: str, files: list[str], licence: str, role: str | None = None, credi
             added.append({"id": by_hash[digest]["id"], "duplicate": True})
             continue
         if in_place:
-            rel = Path(os.path.relpath(src, folder))
+            try:
+                rel = Path(os.path.relpath(src, folder))
+            except ValueError:
+                rel = src
         else:
             rel = Path(MEDIA) / src.name
             dest = folder / rel

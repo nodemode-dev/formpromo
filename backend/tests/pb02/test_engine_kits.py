@@ -277,3 +277,18 @@ def test_revision_changes_when_kit_changes(made):
     before = kits.revision(made)
     kits.edit_asset("pb02-kit", "shot", {"credit": "Ann"})
     assert kits.revision(made) != before
+
+
+def test_add_in_place_from_another_drive_records_the_full_path(made, tmp_path, monkeypatch):
+    src = tmp_path / "elsewhere" / "take1.png"
+    src.parent.mkdir()
+    src.write_bytes(b"other drive")
+
+    def other_mount(path, start=None):
+        raise ValueError("path is on mount 'D:', start on mount 'C:'")
+
+    monkeypatch.setattr(kits.os.path, "relpath", other_mount)
+    added = kits.add("pb02-kit", [str(src)], "Own", in_place=True)
+    k, _ = kits.load("pb02-kit")
+    entry = next(a for a in k["assets"] if a["id"] == added[0]["id"])
+    assert entry["path"] == src.resolve().as_posix()
