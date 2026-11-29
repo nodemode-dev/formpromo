@@ -230,3 +230,41 @@ def test_emit_throttles_unforced_updates(pool, monkeypatch):
     job.update(0.3)
     sent = [e for e in pool.events if e.get("type") == "job"]
     assert [e["job"]["progress"] for e in sent] == [0.1, 0.3]
+
+
+def test_shutdown_stops_a_tracked_render_that_no_job_owns(pool, monkeypatch):
+    monkeypatch.setattr(jobs, "_children", set())
+    proc = FakeProc()
+    jobs.track(proc)
+    jobs.shutdown()
+    assert {"type": "stopped", "pid": FakeProc.pid} in pool.events
+
+
+def test_an_untracked_render_is_left_alone_at_shutdown(pool, monkeypatch):
+    monkeypatch.setattr(jobs, "_children", set())
+    proc = FakeProc()
+    jobs.track(proc)
+    jobs.untrack(proc)
+    jobs.shutdown()
+    assert pool.events == []
+
+
+def test_film_run_tracks_its_process_until_it_ends(monkeypatch):
+    import io
+    from app.engine.outputs import film
+    monkeypatch.setattr(jobs, "_children", set())
+
+    class Render:
+        pid = 4242
+
+        def __init__(self, *a, **k):
+            self.stdout, self.stderr = io.StringIO('{"ok": 1}\n'), io.StringIO("frame 1/2\n")
+
+        def wait(self):
+            return 0
+
+    monkeypatch.setattr(film.subprocess, "Popen", Render)
+    seen = []
+    code, report, _ = film.run(["render"], register=lambda p: seen.append(set(jobs._children)))
+    assert code == 0 and report == {"ok": 1}
+    assert len(seen[0]) == 1 and jobs._children == set()
