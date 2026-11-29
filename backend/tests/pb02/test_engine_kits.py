@@ -277,3 +277,51 @@ def test_revision_changes_when_kit_changes(made):
     before = kits.revision(made)
     kits.edit_asset("pb02-kit", "shot", {"credit": "Ann"})
     assert kits.revision(made) != before
+
+
+def test_add_in_place_from_another_drive_records_the_full_path(made, tmp_path, monkeypatch):
+    src = tmp_path / "elsewhere" / "take1.png"
+    src.parent.mkdir()
+    src.write_bytes(b"other drive")
+
+    def other_mount(path, start=None):
+        raise ValueError("path is on mount 'D:', start on mount 'C:'")
+
+    monkeypatch.setattr(kits.os.path, "relpath", other_mount)
+    added = kits.add("pb02-kit", [str(src)], "Own", in_place=True)
+    k, _ = kits.load("pb02-kit")
+    entry = next(a for a in k["assets"] if a["id"] == added[0]["id"])
+    assert entry["path"] == src.resolve().as_posix()
+
+
+def test_jsonfile_writes_at_once_from_many_threads_leave_one_whole_file(tmp_path):
+    import json
+    from concurrent.futures import ThreadPoolExecutor
+    target = tmp_path / "kit.json"
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(lambda n: jsonfile.write(target, {"n": n, "pad": "x" * 200_000}), range(40)))
+    assert json.loads(target.read_text(encoding="utf-8"))["n"] in range(40)
+    assert [p.name for p in tmp_path.iterdir()] == ["kit.json"]
+
+
+def test_kit_edits_at_once_from_many_threads_all_land(made, monkeypatch):
+    import threading
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+    real_load = kits.load
+    gate = threading.Barrier(2, timeout=0.3)
+
+    def slow_load(ref):
+        out = real_load(ref)
+        try:
+            gate.wait()
+        except threading.BrokenBarrierError:
+            pass
+        time.sleep(0.01)
+        return out
+
+    monkeypatch.setattr(kits, "load", slow_load)
+    colours = {"void": "#000001", "surface": "#000002", "text": "#000003", "dim": "#000004", "accent": "#000005"}
+    with ThreadPoolExecutor(5) as pool:
+        list(pool.map(lambda item: kits.set_style("pb02-kit", {"palette": {item[0]: item[1]}}), colours.items()))
+    assert real_load("pb02-kit")[0]["style"]["palette"] == colours

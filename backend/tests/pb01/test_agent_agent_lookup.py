@@ -141,6 +141,126 @@ def test_start_argv_on_windows_wraps_batch_files_only():
     assert lk.start_argv(["C:\\a\\codex.exe"], env, "win32") == ["C:\\a\\codex.exe"]
 
 
+NPM_SHIM = ('@ECHO off\r\nGOTO start\r\n:find_dp0\r\nSET dp0=%~dp0\r\nEXIT /b\r\n:start\r\nSETLOCAL\r\nCALL :find_dp0\r\n'
+            'IF EXIST "%dp0%\\node.exe" (\r\n  SET "_prog=%dp0%\\node.exe"\r\n) ELSE (\r\n  SET "_prog=node"\r\n)\r\n'
+            'endLocal & goto #_undefined_# 2>NUL || title %COMSPEC% & "%_prog%"  "%dp0%\\node_modules\\pkg\\cli.js" %*\r\n')
+
+
+def test_start_argv_on_windows_runs_an_npm_shim_through_its_node_without_the_interpreter(tmp_path):
+    shim = tmp_path / "claude.cmd"
+    shim.write_text(NPM_SHIM)
+    (tmp_path / "node.exe").write_text("")
+    target = tmp_path / "node_modules" / "pkg" / "cli.js"
+    target.parent.mkdir(parents=True)
+    target.write_text("")
+    prompt = 'make it say "fast & simple'
+    argv = lk.start_argv([str(shim), prompt], {"COMSPEC": "C:\\cmd.exe"}, "win32")
+    assert argv == [str(tmp_path / "node.exe"), str(target), prompt]
+
+
+def test_start_argv_on_windows_runs_a_shim_that_names_an_exe_directly(tmp_path):
+    shim = tmp_path / "codex.cmd"
+    shim.write_text('@ECHO off\r\n"%~dp0\\node_modules\\pkg\\bin\\codex.exe"   %*\r\n')
+    target = tmp_path / "node_modules" / "pkg" / "bin" / "codex.exe"
+    target.parent.mkdir(parents=True)
+    target.write_text("")
+    assert lk.start_argv([str(shim), "-v"], {}, "win32") == [str(target), "-v"]
+
+
+@pytest.mark.parametrize("word", ['say "hi & bye', "a\nb", "tab\x00", "100%", "%PATH%", "a&b", "x|y", "a>b", "a<b", "(x)", "a^b", "wow!",
+                                  'a"b', "del\x7f", "esc\x1b", "fast & simple", "two words (x)", "say hi!", "50 %", 'a "b" c'])
+def test_start_argv_on_windows_refuses_words_the_interpreter_would_act_on(tmp_path, word):
+    shim = tmp_path / "tool.cmd"
+    shim.write_text("@echo off\r\nsomething %*\r\n")
+    with pytest.raises(lk.UnsafeCommand, match="standard input or a file"):
+        lk.start_argv([str(shim), word], {"COMSPEC": "C:\\cmd.exe"}, "win32")
+
+
+def test_start_argv_on_windows_refuses_a_program_path_the_interpreter_would_act_on(tmp_path):
+    folder = tmp_path / "a&b"
+    folder.mkdir()
+    shim = folder / "tool.cmd"
+    shim.write_text("@echo off\r\nsomething %*\r\n")
+    with pytest.raises(lk.UnsafeCommand):
+        lk.start_argv([str(shim), "-v"], {"COMSPEC": "C:\\cmd.exe"}, "win32")
+
+
+def test_start_argv_on_windows_passes_plain_words_with_spaces_to_the_interpreter(tmp_path):
+    shim = tmp_path / "tool.cmd"
+    shim.write_text("@echo off\r\nsomething %*\r\n")
+    argv = lk.start_argv([str(shim), "two words", "plain"], {"COMSPEC": "C:\\cmd.exe"}, "win32")
+    assert argv == ["C:\\cmd.exe", "/c", str(shim), "two words", "plain"]
+
+
+def test_start_argv_on_windows_skips_the_interpreter_for_an_npm_shim_even_with_special_words(tmp_path):
+    shim = tmp_path / "agent.CMD"
+    shim.write_text(NPM_SHIM)
+    (tmp_path / "node.exe").write_text("")
+    target = tmp_path / "node_modules" / "pkg" / "cli.js"
+    target.parent.mkdir(parents=True)
+    target.write_text("")
+    words = ["100% & (more)!", 'a "quoted" ^word', "line\nbreak"]
+    argv = lk.start_argv([str(shim), *words], {"COMSPEC": "C:\\cmd.exe"}, "win32")
+    assert argv == [str(tmp_path / "node.exe"), str(target), *words]
+    assert "C:\\cmd.exe" not in argv
+
+
+def test_start_argv_on_windows_uses_node_from_path_when_none_is_beside_the_shim(tmp_path):
+    shim = tmp_path / "bin" / "agent.cmd"
+    shim.parent.mkdir()
+    shim.write_text(NPM_SHIM)
+    target = tmp_path / "bin" / "node_modules" / "pkg" / "cli.js"
+    target.parent.mkdir(parents=True)
+    target.write_text("")
+    node = make_program(tmp_path / "tools" / "node")
+    argv = lk.start_argv([str(shim), "a & b"], {"PATH": str(node.parent)}, "win32")
+    assert argv == [str(node), str(target), "a & b"]
+
+
+def test_start_argv_on_windows_falls_back_to_the_guarded_interpreter_when_the_shim_target_is_missing(tmp_path):
+    shim = tmp_path / "agent.cmd"
+    shim.write_text(NPM_SHIM)
+    with pytest.raises(lk.UnsafeCommand):
+        lk.start_argv([str(shim), "a & b"], {"COMSPEC": "C:\\cmd.exe", "PATH": ""}, "win32")
+    assert lk.start_argv([str(shim), "-v"], {"COMSPEC": "C:\\cmd.exe", "PATH": ""}, "win32") == ["C:\\cmd.exe", "/c", str(shim), "-v"]
+
+
+@pytest.mark.parametrize("words", [["fast & simple"], ["two words"], ["a&b"], ["-v"]])
+def test_start_argv_on_windows_refuses_quoted_or_special_words_after_a_quoted_program_path(tmp_path, words):
+    folder = tmp_path / "with space" / ("x (86)" if words == ["-v"] else "plain")
+    folder.mkdir(parents=True)
+    shim = folder / "tool.cmd"
+    shim.write_text("@echo off\r\nsomething %*\r\n")
+    with pytest.raises(lk.UnsafeCommand):
+        lk.start_argv([str(shim), *words], {"COMSPEC": "C:\\cmd.exe"}, "win32")
+
+
+def test_start_argv_on_windows_passes_plain_words_after_a_quoted_program_path(tmp_path):
+    folder = tmp_path / "with space"
+    folder.mkdir()
+    shim = folder / "tool.cmd"
+    shim.write_text("@echo off\r\nsomething %*\r\n")
+    argv = lk.start_argv([str(shim), "--version", "plain"], {"COMSPEC": "C:\\cmd.exe"}, "win32")
+    assert argv == ["C:\\cmd.exe", "/c", str(shim), "--version", "plain"]
+
+
+def test_start_argv_on_windows_reads_a_shim_written_in_capitals(tmp_path):
+    shim = tmp_path / "codex.cmd"
+    shim.write_text('@ECHO OFF\r\n"%~DP0\\bin\\codex.exe" %*\r\n')
+    target = tmp_path / "bin" / "codex.exe"
+    target.parent.mkdir()
+    target.write_text("")
+    assert lk.start_argv([str(shim), "a & b"], {}, "win32") == [str(target), "a & b"]
+
+
+def test_a_refused_word_reads_as_a_program_that_does_not_start(tmp_path, monkeypatch):
+    shim = tmp_path / "a&b.cmd"
+    shim.write_text("@echo off\r\nsomething %*\r\n")
+    monkeypatch.setattr(lk, "child_env", lambda *a, **k: {})
+    found = lk.check(lk.Found("codex", "Codex", path=str(shim), state="found"), {}, platform="win32", fresh=True)
+    assert found.state == "broken" and "would act on" in found.error
+
+
 def test_version_and_last_line_pick_the_useful_text():
     assert lk._version("claude 2.1.0 (Claude Code)") == "2.1.0"
     assert lk._version("nodigits here") == "nodigits"

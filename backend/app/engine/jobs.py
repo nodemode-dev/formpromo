@@ -14,6 +14,7 @@ KEPT = 200
 THROTTLE = 0.25
 RUNNERS: dict[str, Callable] = {}
 _jobs: dict[str, "Job"] = {}
+_children: set = set()
 _lock = threading.Lock()
 _pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="formpromo-job")
 _ids = itertools.count(1)
@@ -169,11 +170,25 @@ def file_of(job: Job) -> str | None:
     return result.get("file") or result.get("sheet")
 
 
+def track(proc) -> None:
+    with _lock:
+        _children.add(proc)
+
+
+def untrack(proc) -> None:
+    with _lock:
+        _children.discard(proc)
+
+
 def shutdown() -> None:
     for job in list(_jobs.values()):
         job.cancel_requested = True
         if job.proc is not None:
             stop(job.proc)
+    with _lock:
+        children = list(_children)
+    for proc in children:
+        stop(proc)
 
 
 def running(kind: str) -> bool:

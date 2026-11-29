@@ -1,5 +1,6 @@
 import json
 import shutil
+import threading
 from pathlib import Path
 
 from . import EngineError, jsonfile
@@ -8,6 +9,7 @@ from .paths import DATA, REPO, root
 PREFIX = "window.PROMO_DOCS="
 FILM_FILES = ["render.py", "prep.py", "intro.py", "encode.py", "encode4k.py", "verify.py", "sheet.py", "build_versions.py", "fpconfig.py",
               "run_all.sh", "run_g.sh", "run_4k.sh", "bundle-rejoin.sh"]
+_staging = threading.Lock()
 
 
 def key(doc: dict) -> str:
@@ -36,12 +38,9 @@ def _read_docs(path: Path) -> dict:
 def stage_document(doc: dict, film: Path | None = None) -> Path:
     film = Path(film) if film else root("film")
     path = film / "data" / "documents.js"
-    docs = _read_docs(path)
-    docs[key(doc)] = doc
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(PREFIX + json.dumps(docs, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
-    tmp.replace(path)
+    with _staging:
+        docs = {**_read_docs(path), key(doc): doc}
+        jsonfile.write_text(path, PREFIX + json.dumps(docs, ensure_ascii=False, separators=(",", ":")) + ";\n")
     return path
 
 

@@ -6,8 +6,12 @@ import argparse
 import bisect
 import io
 import json
+import os
+import signal
 import subprocess
 import sys
+import threading
+import time
 from pathlib import Path
 
 import numpy as np
@@ -20,6 +24,32 @@ import sfx
 SHUTTER = .5
 STEP = 1.0
 MOST = 16
+PARTIAL: list[Path] = []
+
+
+def partial_of(out: str) -> Path:
+    p = Path(out)
+    return p.with_name(f"{p.stem}.partial{p.suffix}")
+
+
+def finish(part: Path, out: str, code: int) -> None:
+    if code == 0 and part.is_file():
+        os.replace(part, out)
+
+
+def watch_parent(poll: float = 1.0) -> None:
+    if os.name == "nt":
+        return
+    parent = os.getppid()
+
+    def watch():
+        while os.getppid() == parent:
+            time.sleep(poll)
+        if os.getpgrp() == os.getpid():
+            os.killpg(os.getpgrp(), signal.SIGTERM)
+        else:
+            os.kill(os.getpid(), signal.SIGTERM)
+    threading.Thread(target=watch, daemon=True).start()
 
 
 def bands(bed: str, fps: int, frames: int, n: int = 24) -> dict:
@@ -95,6 +125,8 @@ def main() -> int:
             if mute & {c["k"] for c in cues}:
                 muted = stage / "sfx-muted.wav"
                 sfx.write(muted, sfx.render(cues, total / fps, mute))
+        part = partial_of(a.out)
+        PARTIAL.append(part)
         cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-framerate", str(fps), "-i", "-"]
         for s in sounds + ([str(muted)] if muted else []):
             cmd += ["-i", s]
@@ -109,7 +141,7 @@ def main() -> int:
         if sounds:
             cmd += ["-c:a", "aac", "-b:a", "256k", "-t", f"{len(frames) / fps:.4f}"]
         cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", str(a.crf), "-pix_fmt", "yuv420p", "-color_primaries", "bt709",
-                "-color_trc", "bt709", "-colorspace", "bt709", "-movflags", "+faststart", a.out]
+                "-color_trc", "bt709", "-colorspace", "bt709", "-movflags", "+faststart", str(part)]
         enc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         cuts = pg.evaluate("window.filmCuts") + [total]
         n = max(1, a.blur)
@@ -152,10 +184,17 @@ def main() -> int:
         print(f"screenshots {shots_taken} for {len(frames)} frames", file=sys.stderr, flush=True)
         enc.stdin.close()
         code = enc.wait()
+        finish(part, a.out, code)
         b.close()
     print(json.dumps({"out": a.out, "frames": len(frames), "errors": errors[:5], "ffmpeg": code}))
     return 1 if errors or code else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    watch_parent()
+    try:
+        sys.exit(main())
+    finally:
+        for left in PARTIAL:
+            left.unlink(missing_ok=True)

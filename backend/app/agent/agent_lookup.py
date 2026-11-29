@@ -359,13 +359,81 @@ def _quote(word: str, fish: bool) -> str:
     return "'" + word.replace("'", "'\"'\"'") + "'"
 
 
+class UnsafeCommand(OSError):
+    pass
+
+
+CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+CMD_SPECIAL = frozenset('&|<>^()!%"')
+CMD_HINT = "pass long or special text through standard input or a file if the program supports it"
+SHIM_TARGET = re.compile(r'"%(?:~dp0|dp0%)\\([^"%]+)"\s*%\*', re.IGNORECASE)
+
+
+def _shim_target(shim: str, env: dict) -> list[str] | None:
+    try:
+        text = Path(shim).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    hits = SHIM_TARGET.findall(text)
+    if not hits:
+        return None
+    base = os.path.dirname(shim)
+    target = os.path.join(base, *[p for p in re.split(r"[\\/]", hits[-1]) if p])
+    if not os.path.isfile(target):
+        return None
+    if target.lower().endswith(".exe"):
+        return [target]
+    if not target.lower().endswith((".js", ".cjs", ".mjs")):
+        return None
+    beside = [os.path.join(base, n) for n in ("node.exe", "node")]
+    node = next((n for n in beside if os.path.isfile(n)), None) or shutil.which("node", path=env.get("PATH") or env.get("Path") or "")
+    return [node, target] if node else None
+
+
+def _quoted(word: str) -> bool:
+    return not word or " " in word or "\t" in word
+
+
+def _cmd_safe(word: str, program_quoted: bool = False) -> str:
+    """Any word the command interpreter is given is refused when it holds a control character or one of
+    & | < > ^ ( ) ! % ", quoted or not: the shim reads %* again, so quotes do not protect a word there."""
+    if CONTROL.search(word):
+        raise UnsafeCommand(f"{word[:80]!r} holds a control character, which the Windows command interpreter would act on; {CMD_HINT}")
+    if CMD_SPECIAL & set(word):
+        raise UnsafeCommand(f"{word[:80]!r} holds one of & | < > ^ ( ) ! % \", which the Windows command interpreter would act on; {CMD_HINT}")
+    if program_quoted and "@" in word:
+        raise UnsafeCommand(f"{word[:80]!r} holds @ in a quoted program path, which the Windows command interpreter would act on; {CMD_HINT}")
+    return word
+
+
+def _cmd_words(words: list[str]) -> list[str]:
+    if not _quoted(words[0]):
+        return [_cmd_safe(w) for w in words]
+    for w in words[1:]:
+        if _quoted(w):
+            raise UnsafeCommand(f"{w[:80]!r} needs quotes after a quoted program path, which the Windows command interpreter would strip; {CMD_HINT}")
+    return [_cmd_safe(w, True) for w in words]
+
+
+def windows_argv(words: list[str], env: dict) -> list[str]:
+    """A .cmd or .bat is run as the node or program its npm shim names, with no command interpreter between, when that
+    can be read; otherwise through the command interpreter, refusing any word it would not pass on unchanged."""
+    if not words[0].lower().endswith((".cmd", ".bat")):
+        return words
+    direct = _shim_target(words[0], env)
+    if direct:
+        return [*direct, *words[1:]]
+    return [env.get("COMSPEC") or "cmd.exe", "/c", *_cmd_words(words)]
+
+
 def start_argv(cmd: list, env: dict | None = None, platform: str | None = None) -> list[str]:
     """How a program is started, the same for a tab, Chat and a check: through the person's login shell on macOS and Linux
-    (exec, so the process is the program), directly on Windows with the command interpreter in front of a .cmd or .bat."""
+    (exec, so the process is the program), directly on Windows, a .cmd or .bat as the program its shim names or through
+    the command interpreter."""
     words = [str(c) for c in cmd]
     env = os.environ if env is None else env
     if windows(platform):
-        return [env.get("COMSPEC") or "cmd.exe", "/c", *words] if words[0].lower().endswith((".cmd", ".bat")) else words
+        return windows_argv(words, env)
     shell = login_shell(env, platform)
     fish = Path(shell).name == "fish"
     return [shell, "-l", "-c", "exec " + " ".join(_quote(w, fish) for w in words)]

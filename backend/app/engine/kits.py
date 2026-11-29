@@ -1,7 +1,9 @@
+import functools
 import hashlib
 import os
 import re
 import shutil
+import threading
 from pathlib import Path
 
 from . import EngineError, ingest, jsonfile, music, sample, schema
@@ -60,6 +62,24 @@ def load(ref: str) -> tuple[dict, Path]:
     return _expand(jsonfile.read(path)), path.parent
 
 
+_writers: dict[Path, threading.RLock] = {}
+_writers_guard = threading.Lock()
+
+
+def editing(ref: str) -> threading.RLock:
+    path = locate(ref).resolve()
+    with _writers_guard:
+        return _writers.setdefault(path, threading.RLock())
+
+
+def one_writer(fn):
+    @functools.wraps(fn)
+    def run(ref, *args, **kwargs):
+        with editing(ref):
+            return fn(ref, *args, **kwargs)
+    return run
+
+
 def save(kit: dict, folder: Path) -> None:
     errs = schema.errors("kit", kit)
     if errs:
@@ -90,6 +110,7 @@ LICENCE_CLASSES = ("own", "public-domain", "attribution", "limited", "restricted
 CHANNELS = ("social", "web-ad", "store", "broadcast", "client", "template")
 
 
+@one_writer
 def add(ref: str, files: list[str], licence: str, role: str | None = None, credit: str | None = None, in_place: bool = False,
         licence_class: str | None = None, not_for: list[str] | None = None) -> list[dict]:
     if not licence or not licence.strip():
@@ -114,7 +135,10 @@ def add(ref: str, files: list[str], licence: str, role: str | None = None, credi
             added.append({"id": by_hash[digest]["id"], "duplicate": True})
             continue
         if in_place:
-            rel = Path(os.path.relpath(src, folder))
+            try:
+                rel = Path(os.path.relpath(src, folder))
+            except ValueError:
+                rel = src
         else:
             rel = Path(MEDIA) / src.name
             dest = folder / rel
@@ -376,6 +400,7 @@ def listing() -> list[dict]:
 SECTIONS = ("info", "style", "music", "targets")
 
 
+@one_writer
 def update(ref: str, section: str, value, merge: bool = True) -> dict:
     if section not in SECTIONS:
         raise EngineError(f"a kit's {section!r} is not changed this way; the sections are {', '.join(SECTIONS)} (assets come in through add)")
@@ -417,6 +442,7 @@ def merge_style(old: dict, incoming: dict) -> tuple[dict, list[str]]:
     return merged, kept
 
 
+@one_writer
 def set_style(ref: str, value: dict) -> tuple[dict, list[str]]:
     kit, folder = load(ref)
     kit["style"], kept = merge_style(kit["style"], value)
@@ -479,6 +505,7 @@ def _set_music(kit: dict, folder: Path, asset: dict, was: str | None) -> None:
         kit["music"] = [t for t in tracks if t["id"] not in gone]
 
 
+@one_writer
 def edit_asset(ref: str, asset_id: str, changes: dict) -> dict:
     kit, folder = load(ref)
     asset = _asset(kit, asset_id)
@@ -527,6 +554,7 @@ def edit_asset(ref: str, asset_id: str, changes: dict) -> dict:
     return asset
 
 
+@one_writer
 def remove_asset(ref: str, asset_id: str, files: bool = False) -> dict:
     kit, folder = load(ref)
     asset = _asset(kit, asset_id)

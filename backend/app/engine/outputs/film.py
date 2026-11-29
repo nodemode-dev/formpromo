@@ -11,7 +11,7 @@ from typing import Callable
 
 from PIL import Image
 
-from .. import EngineError, motion, stage
+from .. import EngineError, jobs, motion, stage
 from ..paths import REPO, frozen
 from .base import Output, asset_map
 
@@ -97,20 +97,24 @@ def _dependencies() -> tuple[bool, str]:
 
 def run(cmd: list[str], progress: Callable[[int, int], None] | None = None, register: Callable | None = None) -> tuple[int, dict, str]:
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=os.name != "nt")
-    if register:
-        register(proc)
-    out: list[str] = []
-    drain = threading.Thread(target=lambda: out.extend(proc.stdout), daemon=True)
-    drain.start()
-    tail: list[str] = []
-    for line in proc.stderr:
-        found = PROGRESS.match(line)
-        if found and progress:
-            progress(int(found.group(1)), int(found.group(2)))
-        else:
-            tail = (tail + [line.rstrip()])[-8:]
-    code = proc.wait()
-    drain.join(5)
+    jobs.track(proc)
+    try:
+        if register:
+            register(proc)
+        out: list[str] = []
+        drain = threading.Thread(target=lambda: out.extend(proc.stdout), daemon=True)
+        drain.start()
+        tail: list[str] = []
+        for line in proc.stderr:
+            found = PROGRESS.match(line)
+            if found and progress:
+                progress(int(found.group(1)), int(found.group(2)))
+            else:
+                tail = (tail + [line.rstrip()])[-8:]
+        code = proc.wait()
+        drain.join(5)
+    finally:
+        jobs.untrack(proc)
     lines = [l for l in out if l.startswith("{")]
     return code, json.loads(lines[-1]) if lines else {}, "\n".join(tail)[-400:]
 
