@@ -2,6 +2,13 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## Unreleased · Windows agent starts, kit writes, render shutdown
+
+- Windows starts: `agent_lookup.windows_argv` runs a `.cmd` or `.bat` as the target its npm shim names (`"%dp0%\...\cli.js" %*` with the `node.exe` beside the shim or on PATH, or an `.exe` target directly). When the shim cannot be read, the command interpreter is still used, but a word holding a control character, `%` or a double quote, or one of `& | < > ^ ( )` in a word that `list2cmdline` will not quote, raises `UnsafeCommand` (an `OSError`, so `check` reports broken and the routes answer could not start). `claude_code._wrap` uses the same path. The Claude tab's system prompt holds double quotes, so on Windows it starts only through a shim that can be read or a `claude.exe`. `agent_lookup.py` is the family's shared file: the change is to be carried to the sister engines and its `VERSION` raised there together.
+- Kit writes: `jsonfile.write_text` writes each file through its own `mkstemp` file in the same folder, then `os.replace`, keeping the old file's mode. `kits.editing(ref)` hands out one reentrant lock per resolved kit file; `add`, `update`, `set_style`, `edit_asset`, `remove_asset` and `music.cut_bed` and `end_on_hit` hold it. `stage.stage_document` holds a module lock. `consent._write` still uses a fixed temporary name; it runs on the event loop only.
+- In place from another drive: `os.path.relpath` raises `ValueError` across Windows drives, so the asset keeps its absolute path, which `_collapse` and the resolver already accept.
+- Render shutdown: `outputs/film.run` adds every render process to `jobs.track` until it ends, so `jobs.shutdown` stops renders an agent started with `wait` left on. A hard kill of the engine is handled in `pipeline/film/render.py` (see the pipeline log).
+
 ## 2026-11-28 · v2.10.4 font staging, the open-file route, read-only labels, proprietary files
 
 - Fonts: `outputs/film.py` `stage_film` adds kit font files (.ttf, .otf, .woff, .woff2) to the assets table as `{"url": ..., "font": [id, stem]}`, staged with the same `where` as stills, so the preview gets them through media.json and `/m/{id}` with no route change. `kits.check` warns on a Style font that is neither in the kit nor bundled. The unconfirmed-licence note already covered font assets. Open: about 20 text-fit measurements in `film.html` assume Inter.

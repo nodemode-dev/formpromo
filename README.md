@@ -145,15 +145,15 @@ Lines that are not blank, in files git tracks, by area (`./formpromo counts` pri
 
 | Area | Files | Lines |
 | --- | ---: | ---: |
-| Engine service (Python) | 71 | 9,204 |
+| Engine service (Python) | 71 | 9,301 |
 | Interface (TypeScript) | 63 | 14,987 |
 | Interface styles (CSS) | 23 | 1,929 |
 | Desktop shell (Rust, Tauri) | 5 | 427 |
 | FormVFX panel | 10 | 1,124 |
 | Setup and CLI | 28 | 1,427 |
-| Film pipeline (v1, Python and HTML) | 71 | 10,045 |
+| Film pipeline (v1, Python and HTML) | 71 | 10,077 |
 | Contracts (JSON Schema) | 4 | 15,604 |
-| Total | 275 | 54,747 |
+| Total | 275 | 54,876 |
 
 <br>
 

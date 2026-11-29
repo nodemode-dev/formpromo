@@ -2,6 +2,11 @@
 
 Context for the pipeline scripts, kept here instead of in code comments. Newest first.
 
+## Unreleased · `film/render.py` writes a partial file and follows its engine
+
+- ffmpeg writes `<name>.partial.mp4` beside the output; `finish` moves it into place only when ffmpeg ends with 0, as before even when the page reported errors. SIGTERM (a cancel sends it to the process group) exits through `sys.exit`, and the `__main__` block removes any partial file left.
+- `watch_parent` (macOS and Linux) polls the parent every second. When the engine is gone (the desktop shell kills it hard on quit), the render sends SIGTERM to its own process group when it leads one (the engine starts it with `start_new_session`), which reaches Chromium and ffmpeg, and otherwise to itself only.
+
 ## v2.9.0 · scene params in `film/film.html`, the card wall's rise
 
 - Why: the owner could not edit the card wall or make its cards rise one by one or as a ripple; every number in it was fixed in code.
