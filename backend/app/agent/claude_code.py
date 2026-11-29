@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 from . import agent_config as cfg
-from . import session, workspace
+from . import agent_lookup, session, workspace
 
 NOTE = (
     f"You are running inside {cfg.APP_NAME}, which builds music-synced promo films from a kit (the person's media, style and sourced "
@@ -89,9 +89,9 @@ def child_env(base: dict) -> dict:
     return {k: v for k, v in base.items() if k not in DROP and (not k.startswith("CLAUDE") or k in KEEP)}
 
 
-def _wrap(cmd: list[str]) -> list[str]:
-    if os.name == "nt":
-        return ["cmd.exe", "/c", *cmd] if cmd[0].lower().endswith((".cmd", ".bat")) else cmd
+def _wrap(cmd: list[str], platform: str | None = None) -> list[str]:
+    if agent_lookup.windows(platform or ("win32" if os.name == "nt" else sys.platform)):
+        return agent_lookup.windows_argv([str(c) for c in cmd], os.environ)
     shell = os.environ.get("SHELL") or "/bin/sh"
     return [shell, "-l", "-c", "exec " + shlex.join(cmd)]
 
