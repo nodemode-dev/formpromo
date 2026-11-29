@@ -364,7 +364,8 @@ class UnsafeCommand(OSError):
 
 
 CONTROL = re.compile(r"[\x00-\x1f\x7f]")
-CMD_SPECIAL = frozenset('&|<>^()')
+CMD_SPECIAL = frozenset('&|<>^()!%"')
+CMD_HINT = "pass long or special text through standard input or a file if the program supports it"
 SHIM_TARGET = re.compile(r'"%(?:~dp0|dp0%)\\([^"%]+)"\s*%\*', re.IGNORECASE)
 
 
@@ -394,14 +395,14 @@ def _quoted(word: str) -> bool:
 
 
 def _cmd_safe(word: str, program_quoted: bool = False) -> str:
+    """Any word the command interpreter is given is refused when it holds a control character or one of
+    & | < > ^ ( ) ! % ", quoted or not: the shim reads %* again, so quotes do not protect a word there."""
     if CONTROL.search(word):
-        raise UnsafeCommand(f"{word[:80]!r} holds a control character, which the Windows command interpreter cannot pass on safely")
-    if "%" in word or '"' in word:
-        raise UnsafeCommand(f"{word[:80]!r} holds % or a double quote, which the Windows command interpreter cannot pass on safely")
-    if (program_quoted or not _quoted(word)) and CMD_SPECIAL & set(word):
-        raise UnsafeCommand(f"{word[:80]!r} holds one of & | < > ^ ( ), which the Windows command interpreter would act on")
+        raise UnsafeCommand(f"{word[:80]!r} holds a control character, which the Windows command interpreter would act on; {CMD_HINT}")
+    if CMD_SPECIAL & set(word):
+        raise UnsafeCommand(f"{word[:80]!r} holds one of & | < > ^ ( ) ! % \", which the Windows command interpreter would act on; {CMD_HINT}")
     if program_quoted and "@" in word:
-        raise UnsafeCommand(f"{word[:80]!r} holds @ in a quoted program path, which the Windows command interpreter would unquote")
+        raise UnsafeCommand(f"{word[:80]!r} holds @ in a quoted program path, which the Windows command interpreter would act on; {CMD_HINT}")
     return word
 
 
@@ -410,7 +411,7 @@ def _cmd_words(words: list[str]) -> list[str]:
         return [_cmd_safe(w) for w in words]
     for w in words[1:]:
         if _quoted(w):
-            raise UnsafeCommand(f"{w[:80]!r} needs quotes after a quoted program path, which the Windows command interpreter would strip")
+            raise UnsafeCommand(f"{w[:80]!r} needs quotes after a quoted program path, which the Windows command interpreter would strip; {CMD_HINT}")
     return [_cmd_safe(w, True) for w in words]
 
 

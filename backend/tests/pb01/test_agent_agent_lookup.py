@@ -167,19 +167,62 @@ def test_start_argv_on_windows_runs_a_shim_that_names_an_exe_directly(tmp_path):
     assert lk.start_argv([str(shim), "-v"], {}, "win32") == [str(target), "-v"]
 
 
-@pytest.mark.parametrize("word", ['say "hi & bye', "a\nb", "tab\x00", "100%", "%PATH%", "a&b", "x|y", "a>b", "(x)", "a^b", "del\x7f"])
+@pytest.mark.parametrize("word", ['say "hi & bye', "a\nb", "tab\x00", "100%", "%PATH%", "a&b", "x|y", "a>b", "a<b", "(x)", "a^b", "wow!",
+                                  'a"b', "del\x7f", "esc\x1b", "fast & simple", "two words (x)", "say hi!", "50 %", 'a "b" c'])
 def test_start_argv_on_windows_refuses_words_the_interpreter_would_act_on(tmp_path, word):
     shim = tmp_path / "tool.cmd"
     shim.write_text("@echo off\r\nsomething %*\r\n")
-    with pytest.raises(lk.UnsafeCommand):
+    with pytest.raises(lk.UnsafeCommand, match="standard input or a file"):
         lk.start_argv([str(shim), word], {"COMSPEC": "C:\\cmd.exe"}, "win32")
 
 
-def test_start_argv_on_windows_passes_quoted_words_holding_specials_to_the_interpreter(tmp_path):
+def test_start_argv_on_windows_refuses_a_program_path_the_interpreter_would_act_on(tmp_path):
+    folder = tmp_path / "a&b"
+    folder.mkdir()
+    shim = folder / "tool.cmd"
+    shim.write_text("@echo off\r\nsomething %*\r\n")
+    with pytest.raises(lk.UnsafeCommand):
+        lk.start_argv([str(shim), "-v"], {"COMSPEC": "C:\\cmd.exe"}, "win32")
+
+
+def test_start_argv_on_windows_passes_plain_words_with_spaces_to_the_interpreter(tmp_path):
     shim = tmp_path / "tool.cmd"
     shim.write_text("@echo off\r\nsomething %*\r\n")
-    argv = lk.start_argv([str(shim), "fast & simple", "plain"], {"COMSPEC": "C:\\cmd.exe"}, "win32")
-    assert argv == ["C:\\cmd.exe", "/c", str(shim), "fast & simple", "plain"]
+    argv = lk.start_argv([str(shim), "two words", "plain"], {"COMSPEC": "C:\\cmd.exe"}, "win32")
+    assert argv == ["C:\\cmd.exe", "/c", str(shim), "two words", "plain"]
+
+
+def test_start_argv_on_windows_skips_the_interpreter_for_an_npm_shim_even_with_special_words(tmp_path):
+    shim = tmp_path / "agent.CMD"
+    shim.write_text(NPM_SHIM)
+    (tmp_path / "node.exe").write_text("")
+    target = tmp_path / "node_modules" / "pkg" / "cli.js"
+    target.parent.mkdir(parents=True)
+    target.write_text("")
+    words = ["100% & (more)!", 'a "quoted" ^word', "line\nbreak"]
+    argv = lk.start_argv([str(shim), *words], {"COMSPEC": "C:\\cmd.exe"}, "win32")
+    assert argv == [str(tmp_path / "node.exe"), str(target), *words]
+    assert "C:\\cmd.exe" not in argv
+
+
+def test_start_argv_on_windows_uses_node_from_path_when_none_is_beside_the_shim(tmp_path):
+    shim = tmp_path / "bin" / "agent.cmd"
+    shim.parent.mkdir()
+    shim.write_text(NPM_SHIM)
+    target = tmp_path / "bin" / "node_modules" / "pkg" / "cli.js"
+    target.parent.mkdir(parents=True)
+    target.write_text("")
+    node = make_program(tmp_path / "tools" / "node")
+    argv = lk.start_argv([str(shim), "a & b"], {"PATH": str(node.parent)}, "win32")
+    assert argv == [str(node), str(target), "a & b"]
+
+
+def test_start_argv_on_windows_falls_back_to_the_guarded_interpreter_when_the_shim_target_is_missing(tmp_path):
+    shim = tmp_path / "agent.cmd"
+    shim.write_text(NPM_SHIM)
+    with pytest.raises(lk.UnsafeCommand):
+        lk.start_argv([str(shim), "a & b"], {"COMSPEC": "C:\\cmd.exe", "PATH": ""}, "win32")
+    assert lk.start_argv([str(shim), "-v"], {"COMSPEC": "C:\\cmd.exe", "PATH": ""}, "win32") == ["C:\\cmd.exe", "/c", str(shim), "-v"]
 
 
 @pytest.mark.parametrize("words", [["fast & simple"], ["two words"], ["a&b"], ["-v"]])
