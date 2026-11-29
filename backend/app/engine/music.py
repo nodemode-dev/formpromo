@@ -1,3 +1,4 @@
+import functools
 import os
 import subprocess
 import sys
@@ -9,6 +10,15 @@ from .paths import REPO
 ANALYSIS = ["analyze.py", "grid.py"]
 RING = 3.0
 SHORT_LEAD = 0.25
+
+
+def _one_writer(fn):
+    @functools.wraps(fn)
+    def run(ref, *args, **kwargs):
+        from . import kits
+        with kits.editing(ref):
+            return fn(ref, *args, **kwargs)
+    return run
 
 
 def beds(kit: dict) -> list[dict]:
@@ -38,6 +48,7 @@ def track_for(path: Path, asset_id: str, title: str, taken: set[str]) -> dict:
     return {"id": track_id, "asset": asset_id, "title": title, "bpm": a["bpm"], "beds": {"master": master}}
 
 
+@_one_writer
 def cut_bed(ref: str, track_id: str, cut: str, seconds: float, replace: bool = False) -> dict:
     from . import kits
     kit, folder = kits.load(ref)
@@ -97,6 +108,7 @@ def cut_bed(ref: str, track_id: str, cut: str, seconds: float, replace: bool = F
     return {"track": track_id, "cut": cut, "file": str(out), **track["beds"][cut]}
 
 
+@_one_writer
 def end_on_hit(ref: str, track_id: str, cut: str) -> dict:
     from . import kits
     kit, folder = kits.load(ref)
