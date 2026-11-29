@@ -182,6 +182,34 @@ def test_start_argv_on_windows_passes_quoted_words_holding_specials_to_the_inter
     assert argv == ["C:\\cmd.exe", "/c", str(shim), "fast & simple", "plain"]
 
 
+@pytest.mark.parametrize("words", [["fast & simple"], ["two words"], ["a&b"], ["-v"]])
+def test_start_argv_on_windows_refuses_quoted_or_special_words_after_a_quoted_program_path(tmp_path, words):
+    folder = tmp_path / "with space" / ("x (86)" if words == ["-v"] else "plain")
+    folder.mkdir(parents=True)
+    shim = folder / "tool.cmd"
+    shim.write_text("@echo off\r\nsomething %*\r\n")
+    with pytest.raises(lk.UnsafeCommand):
+        lk.start_argv([str(shim), *words], {"COMSPEC": "C:\\cmd.exe"}, "win32")
+
+
+def test_start_argv_on_windows_passes_plain_words_after_a_quoted_program_path(tmp_path):
+    folder = tmp_path / "with space"
+    folder.mkdir()
+    shim = folder / "tool.cmd"
+    shim.write_text("@echo off\r\nsomething %*\r\n")
+    argv = lk.start_argv([str(shim), "--version", "plain"], {"COMSPEC": "C:\\cmd.exe"}, "win32")
+    assert argv == ["C:\\cmd.exe", "/c", str(shim), "--version", "plain"]
+
+
+def test_start_argv_on_windows_reads_a_shim_written_in_capitals(tmp_path):
+    shim = tmp_path / "codex.cmd"
+    shim.write_text('@ECHO OFF\r\n"%~DP0\\bin\\codex.exe" %*\r\n')
+    target = tmp_path / "bin" / "codex.exe"
+    target.parent.mkdir()
+    target.write_text("")
+    assert lk.start_argv([str(shim), "a & b"], {}, "win32") == [str(target), "a & b"]
+
+
 def test_a_refused_word_reads_as_a_program_that_does_not_start(tmp_path, monkeypatch):
     shim = tmp_path / "a&b.cmd"
     shim.write_text("@echo off\r\nsomething %*\r\n")

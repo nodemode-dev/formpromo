@@ -365,7 +365,7 @@ class UnsafeCommand(OSError):
 
 CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 CMD_SPECIAL = frozenset('&|<>^()')
-SHIM_TARGET = re.compile(r'"%(?:~dp0|dp0%)\\([^"%]+)"\s*%\*')
+SHIM_TARGET = re.compile(r'"%(?:~dp0|dp0%)\\([^"%]+)"\s*%\*', re.IGNORECASE)
 
 
 def _shim_target(shim: str, env: dict) -> list[str] | None:
@@ -389,14 +389,29 @@ def _shim_target(shim: str, env: dict) -> list[str] | None:
     return [node, target] if node else None
 
 
-def _cmd_safe(word: str) -> str:
+def _quoted(word: str) -> bool:
+    return not word or " " in word or "\t" in word
+
+
+def _cmd_safe(word: str, program_quoted: bool = False) -> str:
     if CONTROL.search(word):
         raise UnsafeCommand(f"{word[:80]!r} holds a control character, which the Windows command interpreter cannot pass on safely")
     if "%" in word or '"' in word:
         raise UnsafeCommand(f"{word[:80]!r} holds % or a double quote, which the Windows command interpreter cannot pass on safely")
-    if not (" " in word or "\t" in word) and CMD_SPECIAL & set(word):
+    if (program_quoted or not _quoted(word)) and CMD_SPECIAL & set(word):
         raise UnsafeCommand(f"{word[:80]!r} holds one of & | < > ^ ( ), which the Windows command interpreter would act on")
+    if program_quoted and "@" in word:
+        raise UnsafeCommand(f"{word[:80]!r} holds @ in a quoted program path, which the Windows command interpreter would unquote")
     return word
+
+
+def _cmd_words(words: list[str]) -> list[str]:
+    if not _quoted(words[0]):
+        return [_cmd_safe(w) for w in words]
+    for w in words[1:]:
+        if _quoted(w):
+            raise UnsafeCommand(f"{w[:80]!r} needs quotes after a quoted program path, which the Windows command interpreter would strip")
+    return [_cmd_safe(w, True) for w in words]
 
 
 def windows_argv(words: list[str], env: dict) -> list[str]:
@@ -407,7 +422,7 @@ def windows_argv(words: list[str], env: dict) -> list[str]:
     direct = _shim_target(words[0], env)
     if direct:
         return [*direct, *words[1:]]
-    return [env.get("COMSPEC") or "cmd.exe", "/c", *(_cmd_safe(w) for w in words)]
+    return [env.get("COMSPEC") or "cmd.exe", "/c", *_cmd_words(words)]
 
 
 def start_argv(cmd: list, env: dict | None = None, platform: str | None = None) -> list[str]:
