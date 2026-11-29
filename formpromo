@@ -24,6 +24,7 @@ formpromo, promo films from your own media, style and sourced claims
   ./formpromo paths-check          no fixed home or scratch paths
   ./formpromo lint-text            the text rules (no emoji, no em dash in Markdown)
   ./formpromo counts [--check]     lines of code, as the README's Code size table
+  ./formpromo notices [--check]    THIRD-PARTY-NOTICES.txt, the licence texts of what ships
   ./formpromo test [layer]         run the tests: interface (vitest), engine (pytest), window (Playwright), or interface and engine
   ./formpromo clean [--all]        remove build output (--all: venv and node_modules too)
   ./formpromo kit|template|build|render|lint|film|music ...   promo commands (./formpromo help-cli lists them)
@@ -39,6 +40,7 @@ case "${1:-}" in
   freeze) shift; exec "$ROOT/setup/freeze_backend" "$@" ;;
   lint-text) shift; exec python3 "$ROOT/setup/lint_text.py" "$@" ;;
   counts) shift; exec python3 "$ROOT/setup/line_counts.py" "$@" ;;
+  notices) shift; exec "$PY" "$ROOT/setup/notices.py" "$@" ;;
   clean) shift; exec "$ROOT/setup/clean" "$@" ;;
   test) shift; exec "$ROOT/setup/test" "$@" ;;
 esac

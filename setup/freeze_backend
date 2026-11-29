@@ -83,6 +83,7 @@ DATA=(
   --add-data "$ROOT/pipeline/config.py${SEP}pipeline"
   --add-data "$ROOT/formpromo.config.json${SEP}."
   --add-data "$ROOT/VERSION${SEP}."
+  --add-data "$ROOT/THIRD-PARTY-NOTICES.txt${SEP}."
   --add-data "$ROOT/data${SEP}data"
   --add-data "$ROOT/setup/agents.py${SEP}setup"
   --add-data "$ROOT/setup/doctor.py${SEP}setup"

@@ -145,15 +145,15 @@ Lines that are not blank, in files git tracks, by area (`./formpromo counts` pri
 
 | Area | Files | Lines |
 | --- | ---: | ---: |
-| Engine service (Python) | 71 | 9,313 |
-| Interface (TypeScript) | 63 | 14,987 |
-| Interface styles (CSS) | 23 | 1,929 |
+| Engine service (Python) | 71 | 9,357 |
+| Interface (TypeScript) | 64 | 15,009 |
+| Interface styles (CSS) | 23 | 1,932 |
 | Desktop shell (Rust, Tauri) | 5 | 427 |
 | FormVFX panel | 10 | 1,124 |
-| Setup and CLI | 28 | 1,427 |
+| Setup and CLI | 31 | 1,905 |
 | Film pipeline (v1, Python and HTML) | 71 | 10,077 |
 | Contracts (JSON Schema) | 4 | 15,604 |
-| Total | 275 | 54,888 |
+| Total | 279 | 55,435 |
 
 <br>
 
@@ -170,7 +170,7 @@ Code owners are set in [`.github/CODEOWNERS`](.github/CODEOWNERS).
 
 ## License
 
-FormPromo is licensed under the GNU General Public License v3.0 only ([`LICENSE`](LICENSE), SPDX `GPL-3.0-only`). Copyright 2026 NodeAgentc, Inc. Third-party notices: [`NOTICE.md`](NOTICE.md), [`LICENSES.md`](LICENSES.md). Footage, music and stock photos belong to their owners and are not in this repo.
+FormPromo is licensed under the GNU General Public License v3.0 only ([`LICENSE`](LICENSE), SPDX `GPL-3.0-only`). Copyright 2026 NodeAgentc, Inc. Third-party notices: [`NOTICE.md`](NOTICE.md), [`LICENSES.md`](LICENSES.md) (what each component is and why) and [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt) (their full licence texts, written and checked by `./formpromo notices`). Footage, music and stock photos belong to their owners and are not in this repo.
 
 <sub>Claude Code, Codex, Cursor, Antigravity, Chromium and FFmpeg are trademarks of their respective owners. FormPromo is an independent project and is not affiliated with or endorsed by them.</sub>
 

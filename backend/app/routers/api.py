@@ -3,17 +3,18 @@ import tempfile
 from pathlib import Path
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 
 from .. import __version__, sysmem
 from ..agent import agent_config as cfg
 from ..agent import session
 from ..agent.bus import bus
 from ..agent.tools import _build
-from ..engine import EngineError, kits, templates
+from ..engine import EngineError, kits, paths, templates
 from .agents import require_window
 
 router = APIRouter(prefix="/api", tags=["engine"])
+NOTICES_CAP = 16 * 1024 * 1024
 CHUNK = 1 << 20
 
 
@@ -50,6 +51,18 @@ async def _save_upload(upload: UploadFile, folder: Path, limit: int) -> Path:
 @router.get("/health")
 def health() -> dict:
     return {"status": "ok", "app": cfg.APP_ID, "version": __version__, "memory": sysmem.memory()}
+
+
+@router.get("/notices", response_class=PlainTextResponse)
+def notices() -> str:
+    try:
+        with open(paths.NOTICES, encoding="utf-8") as handle:
+            text = handle.read(NOTICES_CAP + 1)
+    except OSError:
+        raise HTTPException(404, "The third-party notices are not in this build") from None
+    if len(text) > NOTICES_CAP:
+        raise HTTPException(500, "The third-party notices file is larger than expected")
+    return text
 
 
 @router.get("/kits")

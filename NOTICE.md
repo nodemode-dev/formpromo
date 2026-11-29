@@ -37,4 +37,4 @@ FormPromo's own code is licensed under the GNU General Public License v3.0 only,
 
 Removed: the icon frames and the two icon sequences that were in `intro-ai-skillset/reference/own-work/` (`icon-source-frames/`, `icon-source-frames-white.svg`, `icon-open_final.html`, `icon-close_final.html`) were the owner's proprietary work, Copyright 2026 NodeAgentc, Inc., all rights reserved, never licensed under GPL-3.0-only, and were removed on 2026-11-28; no right is granted in copies obtained earlier. See `reference/own-work/PROPRIETARY.md` in that pack.
 
-Versions, and whether each one ships in a desktop build, are in `LICENSES.md`. Footage, music, stock photos and recordings in a kit belong to their owners; each asset records its own licence and credit in the kit.
+Versions, and whether each one ships in a desktop build, are in `LICENSES.md`. The full licence texts of everything a desktop build contains are in `THIRD-PARTY-NOTICES.txt`, which ships beside this file and is shown in the app under Preferences, General, About. Footage, music, stock photos and recordings in a kit belong to their owners; each asset records its own licence and credit in the kit.

@@ -489,3 +489,12 @@ describe('reset all', () => {
     expect(localStorage.getItem('unrelated')).toBe('keep');
   });
 });
+
+describe('About', () => {
+  it('holds the third-party notices under General', () => {
+    dlg.open();
+    const notices = auto('notices');
+    expect(notices?.tagName).toBe('DETAILS');
+    expect(notices.closest('.fp-prefs-group')?.querySelector('.fp-prefs-gtitle')?.textContent).toBe('About');
+  });
+});
