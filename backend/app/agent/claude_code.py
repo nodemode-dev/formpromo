@@ -90,8 +90,9 @@ def child_env(base: dict) -> dict:
 
 
 def _wrap(cmd: list[str], platform: str | None = None) -> list[str]:
-    if agent_lookup.windows(platform or ("win32" if os.name == "nt" else sys.platform)):
-        return agent_lookup.windows_argv([str(c) for c in cmd], os.environ)
+    platform = platform or ("win32" if os.name == "nt" else sys.platform)
+    if agent_lookup.windows(platform):
+        return agent_lookup.start_argv(cmd, os.environ, platform)
     shell = os.environ.get("SHELL") or "/bin/sh"
     return [shell, "-l", "-c", "exec " + shlex.join(cmd)]
 
