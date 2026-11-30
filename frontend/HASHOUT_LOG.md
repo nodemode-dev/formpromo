@@ -16,6 +16,14 @@ The owner's FORM-MENU-OVERLAP-FIX guide 1.2.0 (group C for formpromo), from Form
     this.openAt(r.left, r.bottom + 4, items, anchor);
 ```
 
+- The more-below hint (`ui/popup.ts` constructor, `fill`, `showMore`, `key`; `styles/base.css` after `.menu-sep`): the menu is see-through glass, so a gradient over the rows would band and a mask on `.menu` would fade its glass, border and shadow. `.menu` is now a card that does not scroll (`:not([hidden])` flex column, `overflow: hidden`, which beats the old `overflow-y: auto`); the rows live in `.menu-list`, which scrolls and carries the mask, and `.menu-more` is the 56 by 12 pill with a currentColor chevron, `pointer-events: none`. `showMore(true)` sets `has-more` under `no-fade` before the panel turns visible, so a long menu opens with the hint already in place; the list's `scroll` calls `showMore()`, which fades both out in 160 ms at the last row and back in over 490 ms (`--menu-more` is a registered `@property` so the mask animates). Reduced motion drops the transitions. `.menu-list` and `.menu-more` use the existing `.menu` prefix and the card's own `--glass-bg`, `--glass-border` and `--text-secondary`; no z-index was added. `scroll-padding-block-end` keeps an arrow-focused row out of the fade. Home and End now move focus to the first and last enabled row: End used to scroll the panel itself, which no longer scrolls. Nothing outside `ui/popup.ts` reads the panel's children or `scrollTop`; one existing test (`tests/unit/ui/popup.test.ts`, the separator case) read `panel().children[1]` and now reads the list's.
+
+```ts
+    this.panel = el('<div class="menu" role="menu" tabindex="-1" hidden></div>');
+    patchList(this.panel, entries, {
+    this.panel.scrollTop = 0;
+```
+
 ## 2026-11-25 · the interface test harness
 
 - vitest 5.0.5 and happy-dom 21.0.4 are exact devDependencies (both MIT), run by `npm test` (`vitest run`). `vitest.config.ts` is formmorpheus's: happy-dom, `tests/unit/**/*.test.ts`, the `@src` alias for `src`, `restoreMocks`, a 20 s timeout. `npm ci` from the lock file alone installs them.

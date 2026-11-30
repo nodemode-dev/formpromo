@@ -118,6 +118,15 @@ a:hover { color: var(--accent-color-hover); }
 .menu-item.is-checked .mi-check { visibility: visible; }
 .menu-item .mi-keys { color: var(--text-muted); font-size: var(--fs-11); }
 .menu-sep { height: 1px; margin: var(--space-1) 0; background: var(--border-color); }
+@property --menu-more { syntax: '<number>'; inherits: false; initial-value: 0; }
+.menu:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
+.menu-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; --menu-more: 0; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - min(88px, 40%)), rgb(0 0 0 / calc(1 - var(--menu-more))) calc(100% - min(22px, 10%))); mask-image: linear-gradient(to bottom, #000 calc(100% - min(88px, 40%)), rgb(0 0 0 / calc(1 - var(--menu-more))) calc(100% - min(22px, 10%))); transition: --menu-more 160ms ease-out; }
+.menu-more { position: absolute; left: 50%; bottom: 6px; width: 56px; height: 12px; margin-left: -28px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--glass-border); border-radius: 999px; background: var(--glass-bg); color: var(--text-secondary); pointer-events: none; opacity: 0; transition: opacity 160ms ease-out; }
+.menu-more svg { width: 12px; height: 8px; }
+.menu.has-more > .menu-list { --menu-more: 1; scroll-padding-block-end: min(88px, 40%); transition-duration: 490ms; }
+.menu.has-more > .menu-more { opacity: 1; transition-duration: 490ms; }
+.menu.no-fade > .menu-list, .menu.no-fade > .menu-more { transition: none; }
+@media (prefers-reduced-motion: reduce) { .menu-list, .menu-more { transition: none; } }
 
 .consent-who { display: flex; align-items: center; gap: var(--space-3); }
 .consent-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--bg-tertiary); color: var(--accent-color); }
