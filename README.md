@@ -150,10 +150,10 @@ Lines that are not blank, in files git tracks, by area (`./formpromo counts` pri
 | Interface styles (CSS) | 23 | 1,932 |
 | Desktop shell (Rust, Tauri) | 5 | 427 |
 | FormVFX panel | 10 | 1,124 |
-| Setup and CLI | 31 | 1,905 |
+| Setup and CLI | 31 | 1,931 |
 | Film pipeline (v1, Python and HTML) | 71 | 10,077 |
 | Contracts (JSON Schema) | 4 | 15,604 |
-| Total | 279 | 55,435 |
+| Total | 279 | 55,461 |
 
 <br>
 

@@ -70,7 +70,7 @@ The licences above are read from each installed package's own `package.json` (`n
 | rand | MIT OR Apache-2.0 | the launch token | yes |
 | objc2, objc2-app-kit, objc2-foundation | MIT | the macOS title bar inset (macOS builds only) | yes, macOS builds |
 
-Licences are as each crate declares them; the full set with versions is in `src-tauri/Cargo.lock`, and each crate's licence files are in `THIRD-PARTY-NOTICES.txt` (a crate that publishes none is listed there with its SPDX licence and repository, and the file says so).
+Licences are as each crate declares them; the full set with versions is in `src-tauri/Cargo.lock`, and each crate's licence files are in `THIRD-PARTY-NOTICES.txt` (a crate that publishes none takes the upstream texts kept in `licenses/crate/<name>-<version>/`, or the SPDX text with its holders filled in where none exists upstream, and its notice names that source; each folder's `SOURCE.txt` records the files, repository and ref).
 
 ## Pipeline tools (not part of a distributed build)
 

@@ -76,3 +76,26 @@ def test_the_notices_ship_in_every_installer_and_inside_the_frozen_engine():
     assert conf["bundle"]["resources"]["../THIRD-PARTY-NOTICES.txt"] == "THIRD-PARTY-NOTICES.txt"
     assert '--add-data "$ROOT/THIRD-PARTY-NOTICES.txt${SEP}."' in (REPO / "setup" / "freeze_backend").read_text(encoding="utf-8")
     assert '--add-data "%ROOT%\\THIRD-PARTY-NOTICES.txt;."' in (REPO / "setup" / "freeze_backend.bat").read_text(encoding="utf-8")
+
+
+def test_a_crate_published_without_licence_files_takes_the_vendored_texts_and_names_their_source(nt):
+    info = nt.notices_crates.vendored_texts(("objc2", "0.6.5"))
+    assert info is not None
+    files, note = info
+    assert [name for name, _body in files] == ["LICENSE-MIT.txt", "LICENSE.md"]
+    assert "https://github.com/madsmtm/objc2/blob/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt" in note
+    assert note.endswith("Provenance: licenses/crate/objc2-0.6.5/SOURCE.txt.")
+    _files, rebuilt = nt.notices_crates.vendored_texts(("sigchld", "0.2.5"))
+    assert "reconstructed from SPDX MIT" in rebuilt and "/text/MIT.txt" in rebuilt
+    assert nt.notices_crates.vendored_texts(("no-such-crate", "0.0.0")) is None
+
+
+def test_a_crate_notice_without_any_licence_text_fails_the_check(nt, tmp_path, monkeypatch):
+    text = (REPO / "THIRD-PARTY-NOTICES.txt").read_text(encoding="utf-8")
+    sections = nt.parse(text)
+    bare = next(s for s in sections if s.kind == "crate" and s.name == "objc2")
+    stripped = [nt.Section(s.kind, s.name, s.version, s.licence, s.source, [], s.note) if s is bare else s for s in sections]
+    out = tmp_path / "THIRD-PARTY-NOTICES.txt"
+    out.write_text(nt.render(stripped), encoding="utf-8")
+    monkeypatch.setattr(nt, "OUT", str(out))
+    assert nt.check() == [f"crate objc2 {bare.version} has no licence text (add it under licenses/crate)"]

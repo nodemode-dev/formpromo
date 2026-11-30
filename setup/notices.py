@@ -215,7 +215,7 @@ def crate_sections(offline: bool) -> List[Section]:
     sections = []
     for crate in notices_crates.locked_crates(tauri):
         info = notices_crates.describe(crate, metadata)
-        note = CRATE_NOTES.get(info["state"], "")
+        note = info["note"] or CRATE_NOTES.get(info["state"], "")
         sections.append(Section("crate", crate[0], crate[1], info["licence"], info["source"], info["files"], note))
     return sections
 
@@ -357,6 +357,8 @@ def check() -> List[str]:
     problems += _compare("bundled", {(rel, digest) for rel, digest, _text in notices_bundled.skill_files(REPO)}, listed)
     problems += _compare("data", {(s.name, s.version) for s in bundled_sections() if s.kind == "data"}, listed)
     problems += _compare("binary", {(s.name, s.version) for s in binary_sections()}, listed)
+    problems += [f"crate {s.name} {s.version} has no licence text (add it under licenses/crate)"
+                 for s in _previous() if s.kind == "crate" and not s.files]
     if not any(kind == "runtime" for kind, _name, _version in listed):
         problems.append("the Python runtime has no notice")
     return problems
