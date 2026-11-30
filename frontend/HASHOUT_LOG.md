@@ -2,6 +2,20 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## v2.11.0 · menus keep under the menu bar, with a hint while rows remain below
+
+The owner's FORM-MENU-OVERLAP-FIX guide 1.2.0 (group C for formpromo), from FormVis 2.8.3 and 2.8.4. Every menu in the window is the one `Popup` in `ui/popup.ts`; the bar, the kit switch and the panel buttons reach it through `below()`, and nothing opens it at a pointer today.
+
+- Bar menus (`ui/popup.ts` `openUnder`, `below(..., under)`, `ui/menu.ts` `MenuBar.show`): `MenuBar.show` went through `below()` to `openAt`, which flips a menu above its point when it does not fit below and then clamps it 4 px from the window top. Only the CSS cap (`.menu` `max-height: 70vh`) kept that from covering the bar, and only in windows over about 150 px. Bar menus now open through `openUnder`: top fixed at the button's bottom plus 4, never flipped, with an inline `max-height` of `menuCap(top)` (`min(75% of innerHeight, innerHeight - top - 4)`) set while the panel is still `visibility: hidden`, so it never paints at the wrong size. The menu closes on window resize, which covers a changed window height. `below()` takes `under` so the bar alone opts in; the kit switch and panel buttons keep the flip.
+
+```ts
+    this.popup.below(b, entriesOf(this.commands, this.menus[i].items), 220);
+```
+
+```ts
+    this.openAt(r.left, r.bottom + 4, items, anchor);
+```
+
 ## 2026-11-25 · the interface test harness
 
 - vitest 5.0.5 and happy-dom 21.0.4 are exact devDependencies (both MIT), run by `npm test` (`vitest run`). `vitest.config.ts` is formmorpheus's: happy-dom, `tests/unit/**/*.test.ts`, the `@src` alias for `src`, `restoreMocks`, a 20 s timeout. `npm ci` from the lock file alone installs them.

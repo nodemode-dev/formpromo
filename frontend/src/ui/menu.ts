@@ -70,7 +70,7 @@ export class MenuBar {
     this.open = i;
     this.popup.onClose = null;
     this.popup.close();
-    this.popup.below(b, entriesOf(this.commands, this.menus[i].items), 220);
+    this.popup.below(b, entriesOf(this.commands, this.menus[i].items), 220, true);
     this.popup.onClose = () => {
       if (this.open === i) {
         this.open = null;

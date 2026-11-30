@@ -12,6 +12,9 @@ export interface PopupItem {
 
 export type PopupEntry = PopupItem | '-';
 
+const MENU_SHARE = 0.75, MENU_PAD = 4;
+const menuCap = (top: number): number => Math.max(0, Math.min(Math.floor(window.innerHeight * MENU_SHARE), Math.floor(window.innerHeight - top - MENU_PAD)));
+
 export class Popup {
   private readonly panel: HTMLElement;
   private rows: HTMLButtonElement[] = [];
@@ -102,10 +105,27 @@ export class Popup {
     this.panel.focus({ preventScroll: true });
   }
 
-  below(anchor: HTMLElement, items: PopupEntry[], minWidth?: number): void {
+  openUnder(x: number, y: number, items: PopupEntry[], anchor: HTMLElement | null = null): void {
+    this.anchor = anchor;
+    this.fill(items);
+    this.panel.style.visibility = 'hidden';
+    this.panel.hidden = false;
+    this.panel.style.maxHeight = `${menuCap(y)}px`;
+    this.panel.scrollTop = 0;
+    const w = this.panel.offsetWidth;
+    const left = Math.max(MENU_PAD, Math.min(x, window.innerWidth - w - MENU_PAD));
+    this.panel.style.left = `${Math.round(left)}px`;
+    this.panel.style.top = `${Math.round(y)}px`;
+    this.panel.style.visibility = '';
+    this.focusIndex = -1;
+    this.panel.focus({ preventScroll: true });
+  }
+
+  below(anchor: HTMLElement, items: PopupEntry[], minWidth?: number, under = false): void {
     const r = anchor.getBoundingClientRect();
     this.panel.style.minWidth = `${Math.round(minWidth ?? r.width)}px`;
-    this.openAt(r.left, r.bottom + 4, items, anchor);
+    if (under) this.openUnder(r.left, r.bottom + 4, items, anchor);
+    else this.openAt(r.left, r.bottom + 4, items, anchor);
   }
 
   private key(e: KeyboardEvent): void {
