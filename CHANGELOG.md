@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.11.0 · 2026-11-30
+
+- Menus: a menu from the menu bar always opens just under its button and never covers the bar. It is at most three quarters of the window tall, and the rest scrolls. Before, in a very short window a long menu could open over the bar
+- Menus: a menu that is cut off shows a soft fade and a small down arrow at its bottom while more rows are below. Both fade away at the last row and come back when you scroll up. A menu that fits shows neither
+- Menus: the kit switch and the menus opened from buttons on the pages keep opening at their button, and now also stay under the menu bar, take the same three-quarter cap and show the same hint
+- Menus: Home and End move to the first and last row
+- Checked: 1875 interface tests, the type check, the production build and the text check pass on Linux; the four menu bar menus were measured in headless Chrome at 1280x800 and 1000x480 with the CPU slowed 4 times. Not run: the engine tests, the desktop build, the window smoke, the kit switch and page button menus in a browser, and a Windows machine
+
 ## v2.10.5 · 2026-11-29
 
 - Agents on Windows: an agent installed as a `.cmd` or `.bat` program is started as the program its launcher names, so a path with a space in it works. When the launcher cannot be read, arguments holding characters the Windows command line would treat specially are refused with a message that says to pass such text through standard input or a file instead. The Claude tab starts the same way

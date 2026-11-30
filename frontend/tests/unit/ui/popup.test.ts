@@ -42,7 +42,7 @@ describe('opening', () => {
     popup.openAt(0, 0, [{ label: 'A' }, '-', { label: 'B' }]);
     expect(panel().querySelectorAll('.menu-sep')).toHaveLength(1);
     expect(labels()).toEqual(['A', 'B']);
-    expect(panel().children[1].classList.contains('menu-sep')).toBe(true);
+    expect(panel().querySelector('.menu-list')!.children[1].classList.contains('menu-sep')).toBe(true);
   });
 
   it('shows the key in preference to the hint', () => {
