@@ -14,6 +14,10 @@ export type PopupEntry = PopupItem | '-';
 
 const MENU_SHARE = 0.75, MENU_PAD = 4;
 const menuCap = (top: number): number => Math.max(0, Math.min(Math.floor(window.innerHeight * MENU_SHARE), Math.floor(window.innerHeight - top - MENU_PAD)));
+const barFloor = (): number => {
+  const r = document.querySelector('.cv-menubar')?.getBoundingClientRect();
+  return r && r.height > 0 ? r.bottom + MENU_PAD : MENU_PAD;
+};
 
 export class Popup {
   private readonly panel: HTMLElement;
@@ -96,13 +100,16 @@ export class Popup {
     this.fill(items);
     this.panel.style.visibility = 'hidden';
     this.panel.hidden = false;
+    const floor = barFloor();
+    this.panel.style.maxHeight = `${menuCap(floor)}px`;
     this.list.scrollTop = 0;
     const w = this.panel.offsetWidth;
     const h = this.panel.offsetHeight;
     const left = Math.max(4, Math.min(x + w <= window.innerWidth - 4 ? x : x - w, window.innerWidth - w - 4));
-    const top = Math.max(4, Math.min(y + h <= window.innerHeight - 4 ? y : y - h, window.innerHeight - h - 4));
+    const top = Math.max(floor, Math.min(y + h <= window.innerHeight - 4 ? y : y - h, window.innerHeight - h - 4));
     this.panel.style.left = `${Math.round(left)}px`;
     this.panel.style.top = `${Math.round(top)}px`;
+    this.showMore(true);
     this.panel.style.visibility = '';
     this.focusIndex = -1;
     this.panel.focus({ preventScroll: true });

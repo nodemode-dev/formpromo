@@ -24,6 +24,12 @@ The owner's FORM-MENU-OVERLAP-FIX guide 1.2.0 (group C for formpromo), from Form
     this.panel.scrollTop = 0;
 ```
 
+- Menus opened at a point (`ui/popup.ts` `openAt`, `barFloor`): there is no right-click menu in the window (the only `contextmenu` listener is the popup's own, which suppresses the browser's), but `openAt` is public and is what the kit switch and the panel buttons (Kits row more, Editor pickers, Style font menus) reach through `below()`. It keeps opening at its point, flipped left or above when there is no room, and gains the three changes: its top is never above `barFloor()` (the `.cv-menubar` bottom plus 4, or 4 when the bar is hidden for the macOS system menu, `height 0`), its `max-height` is `menuCap(floor)` set while hidden, and it shows the hint from its first frame. The stylesheet's `max-height: 70vh` on `.menu` stays as the value for any path that sets none, but every open now sets one inline.
+
+```ts
+    const top = Math.max(4, Math.min(y + h <= window.innerHeight - 4 ? y : y - h, window.innerHeight - h - 4));
+```
+
 ## 2026-11-25 · the interface test harness
 
 - vitest 5.0.5 and happy-dom 21.0.4 are exact devDependencies (both MIT), run by `npm test` (`vitest run`). `vitest.config.ts` is formmorpheus's: happy-dom, `tests/unit/**/*.test.ts`, the `@src` alias for `src`, `restoreMocks`, a 20 s timeout. `npm ci` from the lock file alone installs them.
