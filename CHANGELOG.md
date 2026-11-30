@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.10.5 · 2026-11-29
+
+- Agents on Windows: an agent installed as a `.cmd` or `.bat` program is started as the program its launcher names, so a path with a space in it works. When the launcher cannot be read, arguments holding characters the Windows command line would treat specially are refused with a message that says to pass such text through standard input or a file instead. The Claude tab starts the same way
+- Kits: two edits to the same kit made at the same time no longer overwrite each other, and two saves at once no longer collide on one temporary file. On Windows, adding a file in place from a different drive than the kit records it by its full path instead of failing
+- Renders: a film that is cancelled or fails no longer replaces the film already there; the new film takes its place only when the render finishes. Stopping the engine stops every render it started, including ones an agent started, and on macOS and Linux a render left behind by an engine that has gone away stops itself
+- Checked: 907 engine tests, 1871 interface tests, the type check, the production build, the text, counts, agents, packages and paths checks pass on macOS. Not run: the desktop build, the window smoke and a Windows machine
+
 ## v2.10.4 · 2026-11-28
 
 - Style: a font file you add to a kit and choose in Style is used in the film and the preview, with no flash of another font and nothing fetched from the network. `kit check` notes a Style font that is neither in the kit nor one FormPromo bundles. Text fitting in the templates still assumes Inter's widths, so a much wider or narrower font may fit differently
