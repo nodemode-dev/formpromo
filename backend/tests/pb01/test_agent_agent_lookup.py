@@ -172,7 +172,7 @@ def test_start_argv_on_windows_runs_a_shim_that_names_an_exe_directly(tmp_path):
 def test_start_argv_on_windows_refuses_words_the_interpreter_would_act_on(tmp_path, word):
     shim = tmp_path / "tool.cmd"
     shim.write_text("@echo off\r\nsomething %*\r\n")
-    with pytest.raises(lk.UnsafeCommand, match="standard input or a file"):
+    with pytest.raises(lk.CommandLineRefused, match="standard input or a file"):
         lk.start_argv([str(shim), word], {"COMSPEC": "C:\\cmd.exe"}, "win32")
 
 
@@ -181,7 +181,7 @@ def test_start_argv_on_windows_refuses_a_program_path_the_interpreter_would_act_
     folder.mkdir()
     shim = folder / "tool.cmd"
     shim.write_text("@echo off\r\nsomething %*\r\n")
-    with pytest.raises(lk.UnsafeCommand):
+    with pytest.raises(lk.CommandLineRefused):
         lk.start_argv([str(shim), "-v"], {"COMSPEC": "C:\\cmd.exe"}, "win32")
 
 
@@ -220,7 +220,7 @@ def test_start_argv_on_windows_uses_node_from_path_when_none_is_beside_the_shim(
 def test_start_argv_on_windows_falls_back_to_the_guarded_interpreter_when_the_shim_target_is_missing(tmp_path):
     shim = tmp_path / "agent.cmd"
     shim.write_text(NPM_SHIM)
-    with pytest.raises(lk.UnsafeCommand):
+    with pytest.raises(lk.CommandLineRefused):
         lk.start_argv([str(shim), "a & b"], {"COMSPEC": "C:\\cmd.exe", "PATH": ""}, "win32")
     assert lk.start_argv([str(shim), "-v"], {"COMSPEC": "C:\\cmd.exe", "PATH": ""}, "win32") == ["C:\\cmd.exe", "/c", str(shim), "-v"]
 
@@ -231,7 +231,7 @@ def test_start_argv_on_windows_refuses_quoted_or_special_words_after_a_quoted_pr
     folder.mkdir(parents=True)
     shim = folder / "tool.cmd"
     shim.write_text("@echo off\r\nsomething %*\r\n")
-    with pytest.raises(lk.UnsafeCommand):
+    with pytest.raises(lk.CommandLineRefused):
         lk.start_argv([str(shim), *words], {"COMSPEC": "C:\\cmd.exe"}, "win32")
 
 
@@ -258,7 +258,7 @@ def test_a_refused_word_reads_as_a_program_that_does_not_start(tmp_path, monkeyp
     shim.write_text("@echo off\r\nsomething %*\r\n")
     monkeypatch.setattr(lk, "child_env", lambda *a, **k: {})
     found = lk.check(lk.Found("codex", "Codex", path=str(shim), state="found"), {}, platform="win32", fresh=True)
-    assert found.state == "broken" and "would act on" in found.error
+    assert found.state == "broken" and "standard input or a file" in found.error
 
 
 def test_version_and_last_line_pick_the_useful_text():

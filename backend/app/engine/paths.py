@@ -17,6 +17,7 @@ REPO = bundle_root()
 CONTRACTS = REPO / "contracts"
 BUILTIN_TEMPLATES = REPO / "templates" / "builtin"
 DATA = REPO / "data"
+NOTICES = REPO / "THIRD-PARTY-NOTICES.txt"
 
 _spec = importlib.util.spec_from_file_location("formpromo_paths_config", REPO / "pipeline" / "config.py")
 _config = importlib.util.module_from_spec(_spec)

@@ -14,29 +14,33 @@ FormPromo's own code is GPL-3.0-only (`LICENSE`; the short form is `NOTICE.md`).
 | pillow | 12.3.0 | MIT-CMU | image sizes and thumbnails on ingest | yes |
 | fastapi | 0.142.3 | MIT | the engine service | yes |
 | starlette | 1.10.0 | BSD-3-Clause | fastapi dependency, the request guard | yes |
-| pydantic, pydantic-core | 2.14.1, 2.50.1 | MIT | fastapi dependency | yes |
-| annotated-doc, annotated-types, typing-inspection | 0.0.5, 0.8.0, 0.4.4 | MIT | fastapi dependencies | yes |
+| pydantic, pydantic-core | 2.14.4, 2.50.5 | MIT | fastapi dependency | yes |
+| annotated-doc, annotated-types, typing-inspection | 0.0.7, 0.8.0, 0.4.5 | MIT | fastapi dependencies | yes |
 | typing-extensions | 4.16.0 | PSF-2.0 | fastapi dependency | yes |
-| anyio | 4.15.1 | MIT | starlette dependency | yes |
+| anyio | 4.16.0 | MIT | starlette dependency | yes |
 | idna | 3.20 | BSD-3-Clause | anyio dependency | yes |
-| opentelemetry-api | 1.45.1 | Apache-2.0 | fastapi dependency | yes |
+| opentelemetry-api | 1.45.2 | Apache-2.0 | fastapi dependency | yes |
 | uvicorn | 0.54.0 | BSD-3-Clause | serves the engine | yes |
 | h11, httptools, uvloop, watchfiles | 0.16.0, 0.9.0, 0.23.0, 1.3.0 | MIT | uvicorn[standard] | yes |
-| websockets | 17.3 | BSD-3-Clause | uvicorn[standard], the window and live sockets | yes |
+| websockets | 17.4 | BSD-3-Clause | uvicorn[standard], the window and live sockets | yes |
 | python-dotenv | 1.2.4 | BSD-3-Clause | uvicorn[standard] | yes |
-| PyYAML | 6.0.3 | MIT | uvicorn[standard] | yes |
-| click | 8.5.0 | BSD-3-Clause | uvicorn dependency | yes |
+| PyYAML | 6.0.4 | MIT | uvicorn[standard] | yes |
+| click | 8.5.1 | BSD-3-Clause | uvicorn dependency | yes |
 | python-multipart | 0.0.32 | Apache-2.0 | uploads | yes |
 | pywinpty | 3.0.5 | MIT | terminals on Windows only (`sys_platform == "win32"`) | yes, Windows builds |
 | pytest | 9.1.1 | MIT | the family test layers (`requirements-test.txt`) | no, development only |
 | httpx | 0.28.1 | BSD-3-Clause | the test client for the family test layers | no, development only |
 | numpy | 2.5.4 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | the film renderer's frames and sound, and the film staging's detail maps of takes (`requirements.txt`, so also inside the frozen engine) | yes, the desktop engine |
-| playwright (Python package and its Node driver) | 1.64.1 | Apache-2.0 | the film renderer inside the frozen engine; the browser itself (Chromium) is never bundled | yes, the desktop engine |
+| playwright (Python package and its Node driver) | 1.64.1 | Apache-2.0; the driver carries Node.js (MIT, with the licences of the libraries Node.js includes) and playwright-core's bundled packages, each with its own licence file | the film renderer inside the frozen engine; the browser itself (Chromium) is never bundled | yes, the desktop engine |
+| greenlet | 3.5.6 | MIT AND PSF-2.0 | playwright dependency | yes, the desktop engine |
+| pyee | 14.0.0 | MIT | playwright dependency | yes, the desktop engine |
 | pyinstaller | 6.22.3 | GPL-2.0-or-later with the PyInstaller bootloader exception, which allows building and distributing non-free and commercial programs | freezing the engine into the desktop sidecar (`setup/freeze_backend`) | no, development only; the frozen engine is not a derivative work under the exception |
 | pyinstaller-hooks-contrib | 2026.9 | Apache-2.0 and GPL-2.0 (per file, as its own classifiers say) | the hooks PyInstaller uses | no, development only |
 | altgraph | 0.17.5 | MIT | PyInstaller dependency | no, development only |
 
-The licences above are read from each installed package's own metadata (`pip show` in `backend/venv`, as `./formpromo install` made it on 2026-10-27).
+The licences above are read from each installed package's own metadata (`pip show` in `backend/venv`, as `./formpromo install` made it, checked again on 2026-11-29).
+
+This ledger is the human list. The full licence texts (copyright lines, conditions and disclaimers) of everything a distributed build contains, from the Python packages, the window's JavaScript packages, every Rust crate in `src-tauri/Cargo.lock`, the licence files of the agent skills frozen into the engine, the film renderer's data and the programs the engine downloads, are in `THIRD-PARTY-NOTICES.txt`. `./formpromo notices` writes it and `./formpromo notices --check` (in CI) fails when it no longer covers what ships. It ships in every installer beside this file and inside the frozen engine, which shows it under Preferences, General, About.
 
 ## Frontend packages (the window, `frontend/`)
 
@@ -66,7 +70,7 @@ The licences above are read from each installed package's own `package.json` (`n
 | rand | MIT OR Apache-2.0 | the launch token | yes |
 | objc2, objc2-app-kit, objc2-foundation | MIT | the macOS title bar inset (macOS builds only) | yes, macOS builds |
 
-Licences are as each crate declares them; the full set with versions is in `src-tauri/Cargo.lock`.
+Licences are as each crate declares them; the full set with versions is in `src-tauri/Cargo.lock`, and each crate's licence files are in `THIRD-PARTY-NOTICES.txt` (a crate that publishes none takes the upstream texts kept in `licenses/crate/<name>-<version>/`, or the SPDX text with its holders filled in where none exists upstream, and its notice names that source; each folder's `SOURCE.txt` records the files, repository and ref).
 
 ## Pipeline tools (not part of a distributed build)
 

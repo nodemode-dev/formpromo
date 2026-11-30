@@ -7,6 +7,7 @@ import { Dialog } from './dialogs';
 import { el, escapeHtml, patchList, q, setAttr, setClass, setHidden, setText, setTitle, setValue } from './dom';
 import { icon } from './icons';
 import { isTauriMac, menusInWindow, setMenusInWindow } from './native-menu';
+import { noticesSection } from './notices';
 import type { PanelCtx } from './panel';
 import { ACCENTS, STORAGE_KEY as THEME_KEY, THEMES, readChoice, setAccent, setIntensity, setTheme } from './themes';
 import { segmented, slider, switchControl } from './widgets';
@@ -169,6 +170,7 @@ export class Preferences {
       setText(ver, `formpromo v${VERSION}, engine ${b?.version || 'offline'}. These preferences stay in this window's web view; kits, templates and agent approvals live in the folders above.${b?.roots.data_source === 'env' ? ' The engine data folder is set by FORMPROMO_DATA_DIR.' : ''}`);
     });
     this.group('General', 'Settings Storage', ...paths, ver);
+    this.group('General', 'About', this.note('FormPromo is GPL-3.0-only. LICENSES.md and NOTICE.md beside the app list what it includes and why; the full licence texts of everything it ships are below and in THIRD-PARTY-NOTICES.txt.'), noticesSection());
     const reset = this.button('Reset All Preferences...', 'resetAll', () => void this.resetAll(), 'danger');
     reset.classList.add('fp-prefs-reset');
     this.group('General', 'Reset', reset, this.note('Clears the theme, accent, Home and startup choices, remembered selection and every other setting this window keeps. Kits, templates and the engine\'s agent approvals are not touched.'));
