@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://formpromo.formai.studio/"><b>Download FormPromo on formai.studio</b></a> ·
+  <a href="https://formpromo.formai.tools/"><b>Download FormPromo on formai.tools</b></a> ·
   <a href="#run-it-from-source">Run it from source</a>
 </p>
 
@@ -104,9 +104,9 @@ The window, the command line and the MCP server all call the same engine, and th
 
 | Platform | Download | Release |
 |---|---|---|
-| macOS | [Download FormPromo for macOS](https://formai.studio/get/formpromo/macos) | [FormPromo releases](https://github.com/nodemode-dev/formpromo/releases) |
-| Windows | [Download FormPromo for Windows](https://formai.studio/get/formpromo/windows) | [FormPromo releases](https://github.com/nodemode-dev/formpromo/releases) |
-| Linux | [Download FormPromo for Linux](https://formai.studio/get/formpromo/linux) | [FormPromo releases](https://github.com/nodemode-dev/formpromo/releases) |
+| macOS | [Download FormPromo for macOS](https://formai.tools/get/formpromo/macos) | [FormPromo releases](https://github.com/nodemode-dev/formpromo/releases) |
+| Windows | [Download FormPromo for Windows](https://formai.tools/get/formpromo/windows) | [FormPromo releases](https://github.com/nodemode-dev/formpromo/releases) |
+| Linux | [Download FormPromo for Linux](https://formai.tools/get/formpromo/linux) | [FormPromo releases](https://github.com/nodemode-dev/formpromo/releases) |
 
 All FormPromo builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler); this repo holds the source.
 
