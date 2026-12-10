@@ -7,6 +7,7 @@ from .. import __version__
 from ..agent import agent_config as cfg
 from ..agent import consent, session, tools
 from ..agent.bus import bus
+from ..engine import EngineError
 
 router = APIRouter(tags=["mcp"])
 VERSIONS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"]
@@ -69,7 +70,15 @@ async def mcp(request: Request) -> Response:
         if name not in tools.NAMES or not isinstance(args, dict):
             out = _err(rid, -32602, f"No tool named {name}")
         else:
-            denied = await consent.gate(client, inapp, name, args, name in tools.READ_ONLY)
+            denied = tools.bad_args(name, args)
+            far: list[str] = []
+            if not denied:
+                try:
+                    far = tools.outside(tools.touched(name, args))
+                except EngineError as e:
+                    denied = str(e)
+            if not denied:
+                denied = await consent.gate(client, inapp, name, args, name in tools.READ_ONLY, far)
             if denied:
                 result = tools.fail(denied)
             else:

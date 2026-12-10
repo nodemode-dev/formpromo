@@ -91,7 +91,9 @@ def main(argv: list[str] | None = None) -> int:
     os.environ[f"{cfg.ENV_PREFIX}_PORT"] = str(port)
     token = os.environ.setdefault(f"{cfg.ENV_PREFIX}_LAUNCH_TOKEN", secrets.token_urlsafe(32))
     quiet = a.headless or a.announce or a.open_window
-    if not quiet:
+    if not quiet and not sys.stderr.isatty():
+        print(f"[{cfg.APP_ID}] engine on http://127.0.0.1:{port}; the window's link is printed only to a terminal", file=sys.stderr, flush=True)
+    elif not quiet:
         print(f"[{cfg.APP_ID}] engine on http://127.0.0.1:{port}; the window opens at http://127.0.0.1:{port}/#k={token}", file=sys.stderr, flush=True)
     import uvicorn
     if a.reload:

@@ -132,11 +132,11 @@ Arguments: `template` (string); `document` (object).
 
 ## template_export
 
-Write a template as a .fptemplate file.
+Write a template as a .fptemplate file. With no out it goes into the agent folder under a name that is not taken yet; an existing file is replaced only with overwrite true.
 
 Kind: changes things.
 
-Arguments: `template` (string); `out?` (string).
+Arguments: `template` (string); `out?` (string); `overwrite?` (boolean).
 
 ## template_import
 
@@ -156,7 +156,7 @@ Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string
 
 ## approval_status
 
-Whether outside agents are asked, allowed or blocked, and which are approved for this session.
+Whether outside agents are asked, allowed or blocked, and which tools the person allowed always until FormPromo restarts.
 
 Kind: read-only.
 

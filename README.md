@@ -89,7 +89,7 @@ The window, the command line and the MCP server all call the same engine, and th
 ./formpromo export film --kit my-app --template feature-spotlight --cut s30 --out ~/Promos/spotlight.mp4
 ```
 
-`.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. A changing tool asks once per agent in the FormPromo window. See [`AGENTS.md`](AGENTS.md).
+`.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. A changing tool asks in the FormPromo window on each call (deny, once, or always for that tool until FormPromo restarts). See [`AGENTS.md`](AGENTS.md).
 
 ## Under the hood
 
@@ -145,15 +145,15 @@ Lines that are not blank, in files git tracks, by area (`./formpromo counts` pri
 
 | Area | Files | Lines |
 | --- | ---: | ---: |
-| Engine service (Python) | 71 | 9,357 |
+| Engine service (Python) | 72 | 9,613 |
 | Interface (TypeScript) | 64 | 15,052 |
-| Interface styles (CSS) | 23 | 1,941 |
+| Interface styles (CSS) | 23 | 1,942 |
 | Desktop shell (Rust, Tauri) | 5 | 427 |
 | FormVFX panel | 10 | 1,124 |
 | Setup and CLI | 31 | 1,931 |
 | Film pipeline (v1, Python and HTML) | 71 | 10,077 |
 | Contracts (JSON Schema) | 4 | 15,604 |
-| Total | 279 | 55,513 |
+| Total | 280 | 55,770 |
 
 <br>
 

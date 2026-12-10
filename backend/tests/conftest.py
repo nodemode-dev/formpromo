@@ -72,6 +72,8 @@ os.environ["USERPROFILE"] = str(_SANDBOX / "home")
 for _key in [k for k in os.environ if k.startswith(f"{ENV_PREFIX}_") and k not in (DATA_ENV, PORT_ENV)]:
     os.environ.pop(_key)
 os.environ[WORKSPACE_ENV] = str(_SANDBOX / "workspace")
+LAUNCH_TOKEN = "family-test-launch-token-0123456789"
+os.environ[f"{ENV_PREFIX}_LAUNCH_TOKEN"] = LAUNCH_TOKEN
 os.environ[AGENT_DIR_ENV] = str(_SANDBOX / "agent")
 sys.path.insert(0, str(BACKEND))
 
@@ -110,7 +112,7 @@ def data_dir(tmp_path, monkeypatch) -> Path:
 def window_headers() -> dict:
     cfg = importlib.import_module("app.agent.agent_config")
     session = importlib.import_module("app.agent.session")
-    return {"cookie": f"{cfg.SESSION_COOKIE}={session.open_session(session.LAUNCH_TOKEN)}", cfg.HEADER_LOCAL: "1"}
+    return {"cookie": f"{cfg.SESSION_COOKIE}={session.open_session(LAUNCH_TOKEN)}", cfg.HEADER_LOCAL: "1"}
 
 
 @pytest.fixture

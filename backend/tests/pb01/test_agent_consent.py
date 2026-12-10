@@ -2,6 +2,7 @@ import asyncio
 import json
 
 import pytest
+from conftest import LAUNCH_TOKEN
 
 from app.agent import agent_config as cfg
 from app.agent import consent, session
@@ -26,9 +27,8 @@ class Window:
 def fresh(data_dir, monkeypatch):
     monkeypatch.delenv(f"{cfg.ENV_PREFIX}_AGENTS", raising=False)
     monkeypatch.setattr(bus, "windows", set())
-    monkeypatch.setattr(consent, "_session", set())
+    monkeypatch.setattr(consent, "_always", set())
     monkeypatch.setattr(consent, "_declined", {})
-    monkeypatch.setattr(consent, "_lock", asyncio.Lock())
     return data_dir
 
 
@@ -93,45 +93,52 @@ def test_ask_without_a_window_is_refused(fresh):
     assert gate(tool="kit_set_style").startswith(f"Open {cfg.APP_NAME} to approve")
 
 
-def test_an_allowed_answer_with_remember_lets_later_calls_through(fresh):
+def test_a_session_answer_allows_only_that_call(fresh):
     window = Window({"allow": True, "remember": "session"})
     bus.windows.add(window)
     assert gate(tool="kit_set_style") is None
     asked = [e for e in window.events if e["type"] == "consent"]
     assert len(asked) == 1 and asked[0]["client"] == "mcp:Tool-X" and asked[0]["always_asks"] is False
+    assert asked[0]["agent_self_reported"] is True
     assert any(e["type"] == "consent-closed" for e in window.events)
     window.reply = {"allow": False}
-    assert gate(tool="kit_set_style") is None
-    assert consent.state()["session"] == ["tool-x"]
+    assert gate(tool="kit_set_style") is not None
+    assert consent.state()["session"] == []
     assert consent.state()["remembered"] == []
     assert bus.pending == {} and bus.asks == {}
 
 
-def test_always_remembered_agents_are_written_and_forget_clears_them(fresh):
-    bus.windows.add(Window({"allow": True, "remember": "always"}))
+def test_always_allows_that_tool_for_this_run_only_and_forget_clears_it(fresh):
+    window = Window({"allow": True, "remember": "always"})
+    bus.windows.add(window)
     assert gate(tool="kit_set_style") is None
-    assert json.loads((fresh / "agents.json").read_text())["remembered"] == ["tool-x"]
+    window.reply = {"allow": False}
+    assert gate(source="mcp:other", tool="kit_set_style") is None
+    assert "remembered" not in consent._read()
+    assert consent.state()["session"] == ["kit_set_style"]
+    assert "declined" in gate(tool="kit_set_info")
     consent.forget()
-    assert consent.state()["remembered"] == [] and consent.state()["session"] == []
+    assert consent.state()["session"] == []
 
 
-def test_gated_actions_ask_every_time_even_when_remembered(fresh):
+def test_gated_actions_ask_every_time_even_after_always(fresh):
     window = Window({"allow": True, "remember": "always"})
     bus.windows.add(window)
     assert gate(tool="terminal_open") is None
     assert gate(tool="terminal_open") is None
     asked = [e for e in window.events if e["type"] == "consent"]
     assert len(asked) == 2 and all(e["always_asks"] for e in asked)
-    assert consent.state()["remembered"] == []
+    assert all(e["offers"] == ["deny", "once"] for e in asked)
+    assert consent.state()["session"] == []
 
 
-def test_a_decline_holds_the_agent_off_for_a_while(fresh):
+def test_a_decline_holds_that_tool_off_for_a_while(fresh):
     window = Window({"allow": False})
     bus.windows.add(window)
     assert "declined" in gate(tool="kit_set_style")
     window.reply = {"allow": True}
-    assert "a moment ago" in gate(tool="kit_set_style")
-    assert gate(source="mcp:other", tool="kit_set_style") is None
+    assert "a moment ago" in gate(source="mcp:other", tool="kit_set_style")
+    assert gate(tool="kit_set_info") is None
 
 
 def test_nobody_answering_is_refused(fresh, monkeypatch):
@@ -176,7 +183,7 @@ def test_note_keeps_the_latest_two_hundred_entries():
 def test_session_opens_only_with_the_launch_token():
     assert session.open_session("wrong") is None
     assert session.open_session(None) is None
-    value = session.open_session(session.LAUNCH_TOKEN)
+    value = session.open_session(LAUNCH_TOKEN)
     assert value and session.is_window({"cookie": f"a=b; {cfg.SESSION_COOKIE}={value}"})
     assert not session.is_window({"cookie": f"{cfg.SESSION_COOKIE}=forged"})
     assert not session.is_window({"cookie": f"{cfg.SESSION_COOKIE}x={value}"})

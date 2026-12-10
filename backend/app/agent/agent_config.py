@@ -14,6 +14,7 @@ CHAT_PANE = False
 SKILLS = ("formpromo-harness", "formpromo-skillset", "intro-ai-skillset", "ui-ux-icons-skills", "form-motiongraphic")
 
 HEADER_AGENT = f"x-{APP_ID}-agent"
+HEADER_AGENT_KEY = f"x-{APP_ID}-agent-key"
 HEADER_INAPP = f"x-{APP_ID}-inapp"
 HEADER_LOCAL = f"x-{APP_ID}-local"
 PANEL_SOURCE = "panel:formvfx-panel"

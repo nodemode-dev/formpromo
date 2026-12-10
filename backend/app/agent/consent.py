@@ -1,16 +1,19 @@
-import asyncio
 import json
+import re
 import time
 
 from . import agent_config as cfg
 from .bus import bus
 
 POLICIES = ("ask", "allowed", "blocked")
-ASK_SECONDS = 120
-DECLINE_SECONDS = 600
-_session: set[str] = set()
+ASK_SECONDS = 90
+DECLINE_SECONDS = 120
+ARGS_MAX = 20_000
+NO_ALWAYS = frozenset({"terminal_open", "terminal_send"})
+SECRET_ARG = re.compile(r"(?i)^(?:.*_)?(?:token|secret|password|passwd|api_?key|authorization|cookie|credentials?)$")
+_INVISIBLE = re.compile("[\u0000-\u0008\u000b-\u001f\u007f​-‏‪-‮⁠-⁩﻿]")
+_always: set[str] = set()
 _declined: dict[str, float] = {}
-_lock = asyncio.Lock()
 
 
 def _store():
@@ -49,16 +52,13 @@ def set_policy(value: str) -> str:
     return policy()
 
 
-def _remembered() -> set[str]:
-    return set(_read().get("remembered", []))
-
-
 def forget() -> None:
-    _session.clear()
+    _always.clear()
     _declined.clear()
     data = _read()
-    data.pop("remembered", None)
-    _write(data)
+    if "remembered" in data:
+        data.pop("remembered")
+        _write(data)
 
 
 def client_key(source: str) -> str:
@@ -66,39 +66,58 @@ def client_key(source: str) -> str:
 
 
 def state() -> dict:
-    return {"policy": policy(), "forced": cfg.env("AGENTS").strip().lower() in POLICIES, "session": sorted(_session),
-            "remembered": sorted(_remembered()), "asking": list(bus.pending.values()), "windows": len(bus.windows)}
+    allowed = sorted(_always)
+    return {"policy": policy(), "forced": cfg.env("AGENTS").strip().lower() in POLICIES, "session": allowed, "always": allowed,
+            "remembered": [], "asking": list(bus.pending.values()), "windows": len(bus.windows)}
 
 
-async def gate(source: str, inapp: bool, tool: str, args: dict, read_only: bool) -> str | None:
+class TooLong(ValueError):
+    pass
+
+
+def describe_args(tool: str, args: dict) -> str:
+    shown = {k: "(hidden)" if SECRET_ARG.match(str(k)) and v not in (None, "") else v for k, v in args.items()}
+    text = _INVISIBLE.sub(lambda m: f"\\u{ord(m.group(0)):04x}", json.dumps(shown, ensure_ascii=False, default=str))
+    if len(text) > ARGS_MAX:
+        raise TooLong(f"The arguments to {tool} are {len(text)} characters, more than the {ARGS_MAX} {cfg.APP_NAME} shows the person when it asks; "
+                      "split the work into smaller calls.")
+    return text
+
+
+def _every_time(tool: str, gated: str | None, outside: list[str]) -> bool:
+    return bool(gated) or bool(outside) or tool in NO_ALWAYS
+
+
+async def gate(source: str, inapp: bool, tool: str, args: dict, read_only: bool, outside: list[str] | None = None) -> str | None:
     if inapp:
         return None
     current = policy()
     if current == "blocked":
         return f"Outside agents are turned off in {cfg.APP_NAME}. Start the agent from {cfg.APP_NAME}'s Terminal panel, or ask the person to change the policy."
+    outside = list(outside or [])
     gated = cfg.gated_action(tool, args)
-    if read_only and not gated:
+    every = _every_time(tool, gated, outside)
+    if read_only and not every:
         return None
-    key = client_key(source)
-    if not gated and (current == "allowed" or key in _session or key in _remembered()):
+    if not every and (current == "allowed" or tool in _always):
         return None
-    if _declined.get(key, 0) > time.monotonic():
-        return "The person declined this agent a moment ago. Ask them in chat before trying again."
+    if _declined.get(tool, 0) > time.monotonic():
+        return f"The person declined {tool} a moment ago. Ask them in chat before trying again."
     if not bus.windows:
-        return f"Open {cfg.APP_NAME} to approve: no {cfg.APP_NAME} window is open to ask the person, and {'this tool always asks' if gated else 'the policy is ask'}."
-    async with _lock:
-        if not gated and (key in _session or key in _remembered()):
-            return None
-        reply = await bus.ask({"client": source, "tool": tool, "detail": gated or tool, "always_asks": bool(gated)}, ASK_SECONDS)
+        return f"Open {cfg.APP_NAME} to approve: no {cfg.APP_NAME} window is open to ask the person, and {'this call always asks' if every else 'the policy is ask'}."
+    try:
+        shown = describe_args(tool, args)
+    except TooLong as e:
+        return str(e)
+    detail = gated or (f"use files outside {cfg.APP_NAME}'s folders: {', '.join(outside)}" if outside else tool)
+    offers = ["deny", "once"] if every else ["deny", "once", "always"]
+    reply = await bus.ask({"client": source, "agent_self_reported": True, "tool": tool, "detail": detail, "args": shown,
+                           "outside": outside, "always_asks": every, "offers": offers}, ASK_SECONDS)
     if not reply:
         return f"Nobody answered in the {cfg.APP_NAME} window within {ASK_SECONDS} s. Ask the person to allow the agent there, then retry."
     if reply.get("allow"):
-        if not gated and reply.get("remember"):
-            _session.add(key)
-            if reply.get("remember") == "always":
-                data = _read()
-                data["remembered"] = sorted(_remembered() | {key})
-                _write(data)
+        if not every and reply.get("remember") == "always":
+            _always.add(tool)
         return None
-    _declined[key] = time.monotonic() + DECLINE_SECONDS
+    _declined[tool] = time.monotonic() + DECLINE_SECONDS
     return "The person declined. Ask them in chat what they want instead."

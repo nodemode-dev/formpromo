@@ -48,7 +48,7 @@ describe('consent dialog', () => {
     expect(scrim().hidden).toBe(false);
     expect(anyDialogOpen()).toBe(true);
     expect(text('.consent-client')).toBe('Agent One');
-    expect(text('.consent-tool')).toBe('wants to run render_film');
+    expect(text('.consent-tool')).toBe('wants to run render_film (the agent names itself)');
   });
 
   it('opens when a request arrives and closes when the queue empties', () => {
@@ -103,16 +103,23 @@ describe('consent dialog', () => {
     expect(scrim().hidden).toBe(false);
   });
 
-  it('hides the remember choices for an action that asks every time', () => {
+  it('hides the always choice for a call that asks every time', () => {
     const f = fakeStore([{ id: 1, client: 'A', tool: 't', always_asks: true }]);
     mountConsent(f.store);
     expect(btn('always').hidden).toBe(true);
-    expect(btn('session').hidden).toBe(true);
+    expect(btn('session')).toBeNull();
     expect(btn('once').hidden).toBe(false);
     expect(btn('decline').hidden).toBe(false);
     f.set([{ id: 2, client: 'A', tool: 't' }]);
     expect(btn('always').hidden).toBe(false);
-    expect(btn('session').hidden).toBe(false);
+  });
+
+  it('shows the arguments in full', () => {
+    const long = `{"text": "${'x'.repeat(4000)}END"}`;
+    const f = fakeStore([{ id: 1, client: 'A', tool: 't', args: long }]);
+    mountConsent(f.store);
+    expect(text('.consent-args')).toBe(long);
+    expect((document.querySelector('.consent-args') as HTMLElement).hidden).toBe(false);
   });
 
   it('answers decline as not allowed and not remembered', () => {
@@ -129,14 +136,7 @@ describe('consent dialog', () => {
     expect(f.answerConsent).toHaveBeenCalledWith(7, true, false);
   });
 
-  it('answers session as allowed and remembered for the session', () => {
-    const f = fakeStore([{ id: 7, client: 'A', tool: 't' }]);
-    mountConsent(f.store);
-    btn('session').click();
-    expect(f.answerConsent).toHaveBeenCalledWith(7, true, true);
-  });
-
-  it('answers always as allowed and remembered for good', () => {
+  it('answers always as allowed and remembered for that tool', () => {
     const f = fakeStore([{ id: 7, client: 'A', tool: 't' }]);
     mountConsent(f.store);
     btn('always').click();

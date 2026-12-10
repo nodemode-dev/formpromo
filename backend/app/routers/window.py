@@ -55,6 +55,8 @@ def _found(kit: dict, asset_id: str) -> dict:
 
 @router.get("/boot")
 async def boot(request: Request) -> dict:
+    if not session.is_window(request.headers):
+        return {"app": cfg.APP_ID, "version": __version__, "window": False}
     state = consent.state()
     loop = asyncio.get_running_loop()
     rows = await loop.run_in_executor(None, lambda: (kits.listing(), templates.listing()))

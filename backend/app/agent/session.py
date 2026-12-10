@@ -2,21 +2,33 @@ import hashlib
 import hmac
 import os
 import secrets
+from pathlib import Path
 
 from . import agent_config as cfg
 
-LAUNCH_TOKEN = os.environ.get(f"{cfg.ENV_PREFIX}_LAUNCH_TOKEN") or secrets.token_urlsafe(32)
+LAUNCH_ENV = f"{cfg.ENV_PREFIX}_LAUNCH_TOKEN"
+AGENT_FILE = "mcp-agent.key"
+
+
+def _digest(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+_given = os.environ.pop(LAUNCH_ENV, "")
+LAUNCH_DIGEST = _digest(_given or secrets.token_urlsafe(32))
+del _given
 INAPP_TOKEN = os.environ.get(f"{cfg.ENV_PREFIX}_INAPP_TOKEN") or secrets.token_urlsafe(32)
 _SECRET = secrets.token_bytes(32)
 TAB_TOKENS: dict[str, str] = {}
+AGENT: dict = {"digest": "", "path": None, "written": ""}
 
 
 def _session_value() -> str:
-    return hmac.new(_SECRET, LAUNCH_TOKEN.encode(), hashlib.sha256).hexdigest()
+    return hmac.new(_SECRET, b"window", hashlib.sha256).hexdigest()
 
 
-def open_session(token: str) -> str | None:
-    if not isinstance(token, str) or not secrets.compare_digest(token, LAUNCH_TOKEN):
+def open_session(token) -> str | None:
+    if not isinstance(token, str) or not token or not hmac.compare_digest(_digest(token), LAUNCH_DIGEST):
         return None
     return _session_value()
 
@@ -38,3 +50,44 @@ def is_window(headers) -> bool:
 def is_inapp(headers) -> bool:
     value = headers.get(cfg.HEADER_INAPP, "").encode("utf-8", "replace")
     return bool(value) and any(secrets.compare_digest(value, t.encode("utf-8")) for t in [INAPP_TOKEN, *TAB_TOKENS])
+
+
+def agent_key_path(data: Path | None = None) -> Path:
+    return (data or cfg.data_dir()) / AGENT_FILE
+
+
+def issue_agent_key(data: Path | None = None) -> Path:
+    key = secrets.token_urlsafe(32)
+    path = agent_key_path(data)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_name(f".{AGENT_FILE}.{secrets.token_hex(6)}")
+    fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        handle.write(key)
+    os.replace(temp, path)
+    AGENT.update(digest=_digest(key), path=path, written=_digest(key))
+    return path
+
+
+def withdraw_agent_key() -> None:
+    path = AGENT.get("path")
+    if path is None:
+        return
+    try:
+        if _digest(path.read_text(encoding="utf-8").strip()) == AGENT["written"]:
+            path.unlink()
+    except OSError:
+        pass
+    AGENT.update(digest="", path=None, written="")
+
+
+def read_agent_key(data: Path | None = None) -> str:
+    try:
+        return agent_key_path(data).read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+
+
+def is_agent(headers) -> bool:
+    value = headers.get(cfg.HEADER_AGENT_KEY, "")
+    return bool(value) and bool(AGENT["digest"]) and hmac.compare_digest(_digest(value), AGENT["digest"])

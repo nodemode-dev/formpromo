@@ -2,6 +2,10 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## Unreleased · consent per tool
+
+The engine now asks per call and remembers "always" per tool for one engine run, never per agent name (see `backend/HASHOUT_LOG.md`). `ui/consent.ts` drops "Allow this agent for the session", labels the remaining choice "Always allow this tool until FormPromo restarts", hides it when the engine says the call asks every time, and shows the call's arguments in full in `.consent-args` (a scrolling block, never clipped). The tool line says the agent named itself. The Agents page's group is "Allowed always" with the tools listed, and Preferences' forget button is enabled when any tool is allowed always.
+
 ## v2.11.0 · menus keep under the menu bar, with a hint while rows remain below
 
 The owner's FORM-MENU-OVERLAP-FIX guide 1.2.0 (group C for formpromo), from FormVis 2.8.3 and 2.8.4. Every menu in the window is the one `Popup` in `ui/popup.ts`; the bar, the kit switch and the panel buttons reach it through `below()`, and nothing opens it at a pointer today.
