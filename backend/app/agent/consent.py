@@ -14,8 +14,9 @@ LABEL_MAX = 300
 NAME_MAX = 60
 WAITING_MAX = 4
 NO_ALWAYS = frozenset({"terminal_open", "terminal_send"})
-SECRET_WORDS = frozenset({"token", "secret", "password", "passwd", "passphrase", "apikey", "api_key", "access_key", "private_key", "credential",
-                          "auth", "authorization", "bearer", "cookie"})
+SECRET_WORDS = frozenset({"token", "secret", "password", "passwd", "passphrase", "auth", "authorization", "bearer", "cookie", "credential",
+                          "apikey", "accesskey", "secretkey", "privatekey", "signingkey"})
+KEY_OWNERS = frozenset({"api", "access", "secret", "private", "signing"})
 NAME_PARTS = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+")
 HIDDEN_CATEGORIES = frozenset({"Cc", "Cf", "Zl", "Zp", "Co", "Cs", "Cn"})
 _always: set[str] = set()
@@ -91,26 +92,37 @@ def _word(part: str) -> bool:
 
 def secret_name(key) -> bool:
     parts = [p.lower() for p in NAME_PARTS.findall(str(key))]
-    if not parts:
-        return False
-    last_two = parts[-2:]
-    return _word(parts[-1]) or (len(last_two) == 2 and (_word("_".join(last_two)) or _word("".join(last_two))))
+    if parts == ["key"] or any(_word(p) for p in parts):
+        return True
+    return any(a in KEY_OWNERS and b in ("key", "keys") for a, b in zip(parts, parts[1:]))
 
 
-def _masked(value):
+def _supplied(value) -> str:
+    return f"(secret supplied, {len(str(value))} characters)"
+
+
+def _log_mark(value) -> str:
+    return "(secret)"
+
+
+def _masked(value, mark):
     if isinstance(value, dict):
-        return _hidden(value)
+        return _hidden(value, mark)
     if isinstance(value, list):
-        return [_masked(v) for v in value]
-    return value if value in (None, "") else f"(secret supplied, {len(str(value))} characters)"
+        return [_masked(v, mark) for v in value]
+    return value if value in (None, "") else mark(value)
 
 
-def _hidden(value):
+def _hidden(value, mark=_supplied):
     if isinstance(value, dict):
-        return {k: _masked(v) if secret_name(k) else _hidden(v) for k, v in value.items()}
+        return {k: _masked(v, mark) if secret_name(k) else _hidden(v, mark) for k, v in value.items()}
     if isinstance(value, list):
-        return [_hidden(v) for v in value]
+        return [_hidden(v, mark) for v in value]
     return value
+
+
+def log_masked(value):
+    return _hidden(value, _log_mark)
 
 
 def _holds_value(value) -> bool:

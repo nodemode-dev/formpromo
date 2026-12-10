@@ -2,6 +2,12 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## Unreleased · Secret names fail closed; ffmpeg protocol prefixes refused
+
+- `consent.secret_name` now fails closed: a name split on `_`, `-` and camelCase is secret when any part is a secret word (token, secret, password, passwd, passphrase, auth, authorization, bearer, cookie, credential, plurals too), when two neighbouring parts are api, access, secret, private or signing followed by key, or when the whole name is `key`. So `token_expiry_raw`, `password_hint`, `tokenCount`, `api_key_id` and `key` are secret; `sort_key`, `keyframe` and `tokenizer` are not. The one rule serves three places: the question (`(secret supplied, N characters)`), `carries_secret` (no always) and `log_masked` (`(secret)`, nothing about the value), which `jobs.Job.describe` applies to the parameters it reports to the window and to `job_status`; the job still runs with the real values. The activity log keeps no arguments.
+- `tools.SCHEME`: ffmpeg treats a leading `name:` and `name,` as a protocol (`subfile,,start,0,end,0,,:/path`, `concat:`, `data:`, `pipe:`, `fd:`), one-letter names included. A non-free-text string is refused when its leading run of `[A-Za-z0-9+.-]` holds a letter and is followed by `:` or `,`; a Windows drive root (`X:\`) is the one exception (formpromo has no url arguments). Numbers such as `16:9`, `00:00:05` and `1,2,3` still pass.
+- Tests: 20 new cases in `backend/tests/test_mcp_sessions_and_paths.py` failed on the previous commit; three earlier cases follow the fail-closed rule by hand.
+
 ## Unreleased · MCP sessions own jobs and terminals; strict path strings; secrets shown as supplied
 
 - Ownership: `initialize` issues a random id in the `Mcp-Session-Id` response header (`session.new_mcp_session`, the newest 512 kept); `tools/call` passes `tools.owner_of(session.mcp_session(headers))` as the owner of the jobs and terminals it starts. A call without a known id gets a fresh owner nobody else has, so it can start work but never reach another call's job or terminal. Before, the owner was the client name the agent reported, so a second agent using the same name could cancel the first one's jobs and type into its terminals. The stdio relay keeps the id from its `initialize` answer and sends it on every later request; HTTP clients echo it as the MCP transport requires.

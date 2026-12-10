@@ -128,15 +128,15 @@ def test_free_text_is_left_as_written():
 
 
 def test_a_secret_shows_that_it_is_supplied_never_its_value():
-    shown = consent.describe_args("t", {"api_key": "abcd1234", "key": "visible-key", "token": {"note": "nested words"}})
+    shown = consent.describe_args("t", {"api_key": "abcd1234", "kit": "visible-kit", "token": {"note": "nested words"}})
     assert "abcd1234" not in shown
     assert "secret supplied, 8 characters" in shown
-    assert "visible-key" in shown and "nested words" in shown
+    assert "visible-kit" in shown and "nested words" in shown
 
 
-def test_only_exact_secret_names_are_hidden():
-    shown = consent.describe_args("t", {"my_token_count": "3", "password": "hunter2"})
-    assert '"my_token_count": "3"' in shown and "hunter2" not in shown
+def test_a_secret_word_anywhere_in_the_name_hides_the_value():
+    shown = consent.describe_args("t", {"my_token_count": "3", "password": "hunter2", "kit": "k"})
+    assert '"my_token_count": "3"' not in shown and "hunter2" not in shown and '"kit": "k"' in shown
 
 
 def test_a_call_carrying_a_secret_never_offers_always(fresh):
@@ -188,7 +188,7 @@ def test_secret_names_are_found_by_their_last_words(name):
     assert consent.carries_secret({name: "s3cret-value"})
 
 
-@pytest.mark.parametrize("name", ["key", "sort_key", "tokenizer", "secretary"])
+@pytest.mark.parametrize("name", ["sort_key", "keyframe", "tokenizer", "secretary", "kit"])
 def test_names_that_only_look_like_secrets_are_shown(name):
     shown = consent.describe_args("t", {name: "plain-value"})
     assert "plain-value" in shown
@@ -207,3 +207,42 @@ def test_a_dict_under_a_secret_name_shows_its_keys_by_the_same_rule():
     assert '"user": "visible-user"' in shown and "hidden-pass" not in shown
     assert consent.carries_secret({"credentials": {"password": "p"}})
     assert not consent.carries_secret({"credentials": {"user": "u"}})
+
+
+FAIL_CLOSED = ["token_expiry_raw", "password_hint", "tokenCount", "api_key_id", "key", "signingKey", "secret_key_ref", "authHeader"]
+
+
+@pytest.mark.parametrize("name", FAIL_CLOSED)
+def test_secret_names_fail_closed_in_the_question(name):
+    shown = consent.describe_args("t", {name: "s3cret-value"})
+    assert "s3cret-value" not in shown and "secret supplied, 12 characters" in shown
+    assert consent.carries_secret({name: "s3cret-value"})
+
+
+@pytest.mark.parametrize("name", FAIL_CLOSED)
+def test_secret_names_fail_closed_in_the_logs(name):
+    job = tools.jobs.Job("encode", {"kit": "k", "presets": {name: "s3cret-value", "16:9": "yt"}})
+    logged = json.dumps(job.describe())
+    assert "s3cret-value" not in logged and "12 characters" not in logged and '"16:9": "yt"' in logged
+    assert job.params["presets"][name] == "s3cret-value"
+    assert json.dumps(consent.log_masked({name: ["a", "b"]})) == json.dumps({name: ["(secret)", "(secret)"]})
+
+
+@pytest.mark.parametrize("value", [
+    "subfile,,start,0,end,0,,:/etc/hosts",
+    "concat:/a.mp4|/b.mp4",
+    "pipe:0",
+    "data:text/plain;base64,QQ==",
+    "fd:3",
+    "x:/etc/hosts",
+    "f,/etc/hosts",
+    "a1.b-c+d:/x",
+])
+def test_ffmpeg_protocols_are_refused(value):
+    said = tools.bad_args("build", {"kit": "k", "template": value, "cut": "c"})
+    assert said and "refused" in said
+
+
+@pytest.mark.parametrize("value", ["16:9", "00:00:05", "1,2,3", "C:\\Users\\x\\clip.mp4"])
+def test_numbers_and_a_windows_drive_still_pass(value):
+    assert tools.bad_args("build", {"kit": "k", "template": "t", "cut": "c", "aspect": value}) is None

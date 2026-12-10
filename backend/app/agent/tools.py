@@ -171,7 +171,8 @@ def _type_ok(value, spec: dict) -> bool:
 
 FREE_TEXT = frozenset({"credit", "licence", "name", "names", "product", "text", "title", "waive"})
 OUT_ARGS = frozenset({"out", "source", "stage", "file"})
-SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]+:")
+SCHEME = re.compile(r"^(?=[A-Za-z0-9+.-]*[A-Za-z])[A-Za-z0-9+.-]+[:,]")
+DRIVE_ROOT = re.compile(r"^[A-Za-z]:\\")
 
 
 def bad_args(name: str, args: dict) -> str | None:
@@ -201,7 +202,7 @@ def _strict(name: str, key: str, value: str) -> str | None:
         return f"{key} is empty; refused. Give a full path, or leave {key} out."
     if value != value.strip():
         return f"{key} {value!r} has white space around it; refused. Give it exactly, with nothing around it."
-    if SCHEME.match(value):
+    if SCHEME.match(value) and not DRIVE_ROOT.match(value):
         return f"{key} {value!r} starts with a URL or protocol scheme; refused. Give a full path on this computer, or an id."
     if ".." in re.split(r"[\\/]", value):
         return f"{key} {value!r} has a '..' part; refused. Give the path without climbing out of a folder."
