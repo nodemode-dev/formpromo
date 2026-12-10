@@ -1,4 +1,5 @@
 import json
+import re
 
 from . import agent_config as cfg
 from . import session
@@ -26,12 +27,17 @@ def caller(scope) -> str | None:
     return None
 
 
+def _plain(path: str) -> str:
+    return re.sub("/{2,}", "/", path)
+
+
 def guarded(path: str) -> bool:
+    path = _plain(path)
     return path.startswith("/api/") or path == "/api" or path == MCP or path.startswith(MCP + "/")
 
 
 def admitted(scope) -> tuple[bool, str | None]:
-    method, path = scope.get("method"), str(scope.get("path", ""))
+    method, path = scope.get("method"), _plain(str(scope.get("path", "")))
     if not guarded(path) or method == "OPTIONS" or (method, path) in OPEN:
         return True, caller(scope)
     who = caller(scope)

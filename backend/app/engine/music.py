@@ -1,11 +1,10 @@
 import functools
-import os
 import subprocess
 import sys
 from pathlib import Path
 
 from . import EngineError
-from .paths import REPO
+from .paths import REPO, helper_env
 
 ANALYSIS = ["analyze.py", "grid.py"]
 RING = 3.0
@@ -152,7 +151,7 @@ def analyze(files: list[str]) -> None:
     missing = [p for p in paths if not Path(p).is_file()]
     if missing:
         raise EngineError("no such file: " + ", ".join(missing))
-    env = dict(os.environ, FORMPROMO_REPO=str(REPO))
+    env = helper_env()
     for script in ANALYSIS:
         r = subprocess.run([sys.executable, str(REPO / "pipeline" / "audio" / script), *paths], env=env)
         if r.returncode:

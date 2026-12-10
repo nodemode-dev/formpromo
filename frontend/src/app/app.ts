@@ -7,6 +7,7 @@ import type { BootInfo } from '../engine/types';
 import { mountConsent } from '../ui/consent';
 import { revealApp, setHidden, setText } from '../ui/dom';
 import { guardWindowDrops } from '../ui/dropzone';
+import { keptToken, takeToken } from './launch';
 import { Shell } from '../ui/shell';
 import { applyTheme } from '../ui/themes';
 import { toast } from '../ui/toast';
@@ -23,11 +24,6 @@ window.addEventListener('formpromo:open-file', (e) => {
   if (openTemplate) openTemplate(path);
   else openQueue.push(path);
 });
-
-function readToken(): string | null {
-  const m = /[#&]k=([^&]+)/.exec(location.hash);
-  return m ? decodeURIComponent(m[1]) : null;
-}
 
 function fontsReady(): Promise<void> {
   const loads = Promise.all(['400 13px Inter', '500 13px Inter', '600 13px Inter', '400 12px "JetBrains Mono"'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready);
@@ -72,17 +68,22 @@ async function start(): Promise<void> {
   onDenied(() => store.markDenied());
   guardWindowDrops();
 
-  const token = readToken();
-  if (token) {
+  const claim = async (token: string): Promise<void> => {
     try {
       await client.openSession(token);
     } catch {
       store.markDenied();
     }
-    history.replaceState(null, '', `${location.pathname}${location.search}`);
-  }
+  };
+  const token = takeToken();
+  if (token) await claim(token);
 
-  const boot = await loadBoot(client);
+  let boot = await loadBoot(client);
+  const kept = token ? null : keptToken();
+  if (boot && !boot.window && kept) {
+    await claim(kept);
+    boot = await loadBoot(client);
+  }
 
   let shell: Shell | null = null;
   const ctx = createCtx({ client, prefs, store, catalog }, (page) => shell?.go(page));

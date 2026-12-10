@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import os
 import secrets
+import threading
 from pathlib import Path
 
 from . import agent_config as cfg
@@ -21,15 +22,27 @@ INAPP_TOKEN = os.environ.get(f"{cfg.ENV_PREFIX}_INAPP_TOKEN") or secrets.token_u
 _SECRET = secrets.token_bytes(32)
 TAB_TOKENS: dict[str, str] = {}
 AGENT: dict = {"digest": "", "path": None, "written": ""}
+STATE = {"claimed": False, "secondClaim": False}
+_claim_lock = threading.Lock()
+SAME_ORIGIN = ("same-origin", "none")
 
 
 def _session_value() -> str:
     return hmac.new(_SECRET, b"window", hashlib.sha256).hexdigest()
 
 
+def token_ok(token) -> bool:
+    return isinstance(token, str) and bool(token) and hmac.compare_digest(_digest(token), LAUNCH_DIGEST)
+
+
 def open_session(token) -> str | None:
-    if not isinstance(token, str) or not token or not hmac.compare_digest(_digest(token), LAUNCH_DIGEST):
+    if not token_ok(token):
         return None
+    with _claim_lock:
+        if STATE["claimed"]:
+            STATE["secondClaim"] = True
+            return None
+        STATE["claimed"] = True
     return _session_value()
 
 
@@ -42,9 +55,14 @@ def _cookie(headers) -> str:
     return ""
 
 
+def _own_page(headers) -> bool:
+    site = headers.get("sec-fetch-site")
+    return site is None or site.strip().lower() in SAME_ORIGIN or bool(headers.get("origin"))
+
+
 def is_window(headers) -> bool:
     value = _cookie(headers)
-    return bool(value) and secrets.compare_digest(value, _session_value())
+    return bool(value) and secrets.compare_digest(value, _session_value()) and _own_page(headers)
 
 
 def is_inapp(headers) -> bool:

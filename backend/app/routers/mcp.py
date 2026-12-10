@@ -39,6 +39,8 @@ async def mcp(request: Request) -> Response:
     rid, method, params = msg.get("id"), msg.get("method"), msg.get("params") or {}
     if rid is None:
         return Response(status_code=202)
+    if not isinstance(params, dict) or not all(isinstance(params.get(k) or {}, dict) for k in ("_meta", "clientInfo")):
+        return _json(_err(rid, -32602, "params, params._meta and params.clientInfo must be objects"))
     meta = params.get("_meta") or {}
     version = meta.get("io.modelcontextprotocol/protocolVersion") or request.headers.get("mcp-protocol-version") or "2025-11-25"
     modern = version == "2026-07-28"

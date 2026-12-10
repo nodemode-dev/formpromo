@@ -59,6 +59,8 @@ def gated_action(tool: str, args: dict) -> str | None:
         return "replace one of your templates with an imported file"
     if tool == "template_update":
         return "overwrite one of your templates"
+    if args.get("overwrite") is True:
+        return f"replace a file that is already there ({args.get('out') or 'the default name'})"
     if tool == "terminal_open":
         return "open a terminal on this computer, in the agent folder, that the agent can type into"
     if tool == "terminal_send":

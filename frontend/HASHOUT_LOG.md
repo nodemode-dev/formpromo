@@ -2,6 +2,10 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## Unreleased · the launch token leaves the address at once
+
+`app/launch.ts` reads `#k=`, replaces the address without it before the claim is sent, and keeps the token in sessionStorage. The engine accepts the token once; a reload keeps the cookie and needs no claim, and when the cookie is gone the window tries the kept token once and otherwise shows the no-session page. Before, the token stayed in the address until the claim had answered.
+
 ## Unreleased · consent per tool
 
 The engine now asks per call and remembers "always" per tool for one engine run, never per agent name (see `backend/HASHOUT_LOG.md`). `ui/consent.ts` drops "Allow this agent for the session", labels the remaining choice "Always allow this tool until FormPromo restarts", hides it when the engine says the call asks every time, and shows the call's arguments in full in `.consent-args` (a scrolling block, never clipped). The tool line says the agent named itself. The Agents page's group is "Allowed always" with the tools listed, and Preferences' forget button is enabled when any tool is allowed always.

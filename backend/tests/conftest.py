@@ -108,11 +108,19 @@ def data_dir(tmp_path, monkeypatch) -> Path:
     return path
 
 
+@pytest.fixture(autouse=True)
+def unclaimed_launch(monkeypatch):
+    session = importlib.import_module("app.agent.session")
+    consent = importlib.import_module("app.agent.consent")
+    monkeypatch.setattr(session, "STATE", {"claimed": False, "secondClaim": False})
+    monkeypatch.setattr(consent, "_window_allowed", {"value": False})
+
+
 @pytest.fixture
-def window_headers() -> dict:
+def window_headers(unclaimed_launch) -> dict:
     cfg = importlib.import_module("app.agent.agent_config")
     session = importlib.import_module("app.agent.session")
-    return {"cookie": f"{cfg.SESSION_COOKIE}={session.open_session(LAUNCH_TOKEN)}", cfg.HEADER_LOCAL: "1"}
+    return {"cookie": f"{cfg.SESSION_COOKIE}={session._session_value()}", cfg.HEADER_LOCAL: "1"}
 
 
 @pytest.fixture

@@ -15,9 +15,12 @@ def require_window(request: Request) -> None:
 @router.post("/session")
 async def open_session(request: Request, response: Response) -> dict:
     body = await request.json() if await request.body() else {}
-    value = session.open_session(body.get("token", ""))
-    if not value:
+    token = body.get("token", "") if isinstance(body, dict) else ""
+    if not session.token_ok(token):
         raise HTTPException(403, "that is not this launch's token")
+    value = session.open_session(token)
+    if not value:
+        raise HTTPException(409, f"another window already opened this launch's session; use that window, or restart {cfg.APP_NAME}")
     response.set_cookie(cfg.SESSION_COOKIE, value, httponly=True, samesite="strict", path="/")
     return {"window": True}
 

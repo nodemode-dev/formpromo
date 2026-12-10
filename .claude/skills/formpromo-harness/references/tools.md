@@ -136,7 +136,7 @@ Write a template as a .fptemplate file. With no out it goes into the agent folde
 
 Kind: changes things.
 
-Arguments: `template` (string); `out?` (string); `overwrite?` (boolean).
+Arguments: `template` (string); `out?` (string); `overwrite?` (boolean): true replaces a file already there (asked every time); without it a named file that exists is refused and a default name moves to a free _2 name.
 
 ## template_import
 
@@ -172,7 +172,7 @@ Build, then render the finished MP4 with FormPromo's own film renderer: the take
 
 Kind: changes things.
 
-Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `out?` (string); `blur?` (integer); `sfx?` (boolean); `check?` (boolean): run check_film on the result; `safe_overlay?` (boolean): with frames: draw the style's safe zone over the stills so text and logos can be checked against it; `frames?` (array of integer); `wait?` (boolean): false starts it as a job in the render queue and returns the job id at once; follow it with job_status.
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `out?` (string); `overwrite?` (boolean): true replaces a file already there (asked every time); without it a named file that exists is refused and a default name moves to a free _2 name; `blur?` (integer); `sfx?` (boolean); `check?` (boolean): run check_film on the result; `safe_overlay?` (boolean): with frames: draw the style's safe zone over the stills so text and logos can be checked against it; `frames?` (array of integer); `wait?` (boolean): false starts it as a job in the render queue and returns the job id at once; follow it with job_status.
 
 ## export_formcut
 
@@ -180,7 +180,7 @@ Build a kit and a template for one cut, then have FormCut write it as a real .fc
 
 Kind: changes things.
 
-Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `out?` (string); `wait?` (boolean): false starts it as a job in the render queue and returns the job id at once; follow it with job_status.
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `out?` (string); `overwrite?` (boolean): true replaces a file already there (asked every time); without it a named file that exists is refused and a default name moves to a free _2 name; `wait?` (boolean): false starts it as a job in the render queue and returns the job id at once; follow it with job_status.
 
 ## preview_frame
 
@@ -196,7 +196,7 @@ Build, then have FormVFX write it as a real .fvxproj: one composition with the m
 
 Kind: changes things.
 
-Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `out?` (string); `wait?` (boolean): false starts it as a job in the render queue and returns the job id at once; follow it with job_status.
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `out?` (string); `overwrite?` (boolean): true replaces a file already there (asked every time); without it a named file that exists is refused and a default name moves to a free _2 name; `wait?` (boolean): false starts it as a job in the render queue and returns the job id at once; follow it with job_status.
 
 ## contact_sheet
 
@@ -236,7 +236,7 @@ Build, then make a looping GIF and/or a silent WebM web loop from the film rende
 
 Kind: changes things.
 
-Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `format?` (string); `out?` (string); `width?` (integer); `fps?` (integer); `budget_kb?` (integer); `source?` (string); `poster_at?` (number).
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspect?` (string); `format?` (string); `out?` (string); `overwrite?` (boolean): true replaces a file already there (asked every time); without it a named file that exists is refused and a default name moves to a free _2 name; `width?` (integer); `fps?` (integer); `budget_kb?` (integer); `source?` (string); `poster_at?` (number).
 
 ## encode
 
@@ -244,7 +244,7 @@ Deliver files: for each aspect (default: the kit's targets for this cut), FormCu
 
 Kind: changes things.
 
-Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspects?` (array of string); `presets?` (object); `out?` (string); `timeout?` (number); `wait?` (boolean): false starts it as a job in the render queue and returns the job id at once; follow it with job_status.
+Arguments: `kit` (string); `template` (string); `cut` (string); `track?` (string); `aspects?` (array of string); `presets?` (object); `out?` (string); `overwrite?` (boolean): true replaces a file already there (asked every time); without it a named file that exists is refused and a default name moves to a free _2 name; `timeout?` (number); `wait?` (boolean): false starts it as a job in the render queue and returns the job id at once; follow it with job_status.
 
 ## build_status
 

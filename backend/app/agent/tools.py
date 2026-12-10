@@ -37,6 +37,7 @@ PROMPTS = [{"name": "workflow", "title": "How to make a promo in FormPromo", "de
 
 _STR = {"type": "string"}
 _WAIT = {"type": "boolean", "description": "false starts it as a job in the render queue and returns the job id at once; follow it with job_status"}
+_OVER = {"type": "boolean", "description": "true replaces a file already there (asked every time); without it a named file that exists is refused and a default name moves to a free _2 name"}
 
 
 def _tool(name: str, title: str, description: str, props: dict, required: list[str] | None = None, *,
@@ -87,7 +88,7 @@ TOOLS = [
     _tool("template_update", "Replace a template's document", "Replace a user template's document. Built-in templates cannot be changed. Asks the person every time.",
           {"template": _STR, "document": {"type": "object"}}, ["template", "document"], readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False),
     _tool("template_export", "Export a template file", "Write a template as a .fptemplate file. With no out it goes into the agent folder under a name that is not taken yet; an existing file is replaced only with overwrite true.",
-          {"template": _STR, "out": _STR, "overwrite": {"type": "boolean"}}, ["template"], readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False),
+          {"template": _STR, "out": _STR, "overwrite": _OVER}, ["template"], readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False),
     _tool("template_import", "Import a template file", "Add a .fptemplate file as a user template. With replace, an existing user template of the same id is replaced (asks every time).",
           {"file": _STR, "replace": {"type": "boolean"}}, ["file"], readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False),
     _tool("build", "Build a promo document", "Resolve a kit and a template into a promo document for one cut (and track): shots with frames and filled slots. Saved beside the kit; stage also adds it to the preview's documents.",
@@ -95,19 +96,19 @@ TOOLS = [
     _tool("approval_status", "Outside agent approvals", "Whether outside agents are asked, allowed or blocked, and which tools the person allowed always until FormPromo restarts.", {}, readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     _tool("outputs", "List the outputs", "The outputs FormPromo can realise a build as (preview, formcut), and whether each one's app is running or can be started here.", {}, readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     _tool("export_film", "Render the film", "Build, then render the finished MP4 with FormPromo's own film renderer: the takes with the camera punching in on each click, word-by-word type, the formvis ending, motion blur, synthesised sound design under the bed (hits, booms and swells in the mix; clicks, typing ticks and whooshes muted, kept as a second, non-default audio track). About 8 minutes per 30 s at 1080p (blur 1 makes it about 2). out names the .mp4 or a folder (default: the kit's builds folder); frames renders those frames as PNG stills to look at instead; sfx false leaves the bed alone. A kit with a transcript asset (role transcript, .srt or .vtt) gets word-synced captions burned in inside the safe zone, and the file comes with .srt and .vtt beside it.",
-          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR,
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR, "overwrite": _OVER,
            "blur": {"type": "integer", "minimum": 1, "maximum": 8}, "sfx": {"type": "boolean"}, "check": {"type": "boolean", "description": "run check_film on the result"},
            "safe_overlay": {"type": "boolean", "description": "with frames: draw the style's safe zone over the stills so text and logos can be checked against it"},
            "frames": {"type": "array", "items": {"type": "integer", "minimum": 0}}, "wait": _WAIT}, ["kit", "template", "cut"], readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False),
     _tool("export_formcut", "Write a FormCut project", "Build a kit and a template for one cut, then have FormCut write it as a real .fc project: media imported, one track per layer, the music bed under it. FormCut is started headless when it is closed. out names the file or folder (default: the kit's builds folder).",
-          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR, "wait": _WAIT}, ["kit", "template", "cut"], readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False),
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR, "overwrite": _OVER, "wait": _WAIT}, ["kit", "template", "cut"], readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False),
     _tool("preview_frame", "Preview frames", "Build, stage the document for FormPromo's own timeline, and render the listed frames (default frame 0) as PNG files when the film root has its render stage. Returns the file paths to look at. With names (start, end, mid, shot:ID, cut:ID, before:ID, marker:NAME, 12.4s or a frame number) or a mode (beats: one frame per shot at its settled moment; markers; strip: consecutive frames around at; overview), the film renderer draws those frames instead and each comes back labelled.",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "frames": {"type": "array", "items": {"type": "integer", "minimum": 0}},
            "names": {"type": "array", "items": _STR}, "mode": {"type": "string", "enum": ["beats", "markers", "strip", "overview", "named"]},
            "at": {"type": "string", "description": "strip: a time in seconds, or seam:ID, cut:ID, marker:NAME"}, "count": {"type": "integer", "minimum": 2, "maximum": 24},
            "step": {"type": "integer", "minimum": 1, "maximum": 30}}, ["kit", "template", "cut"], readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     _tool("export_formvfx", "Write a FormVFX project", "Build, then have FormVFX write it as a real .fvxproj: one composition with the media, the texts and the bed, its text slots as Template Controls so the person can retune the words in FormVFX. FormVFX is started headless when closed; it refuses when FormVFX has unsaved work open.",
-          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR, "wait": _WAIT}, ["kit", "template", "cut"], readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False),
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "out": _STR, "overwrite": _OVER, "wait": _WAIT}, ["kit", "template", "cut"], readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False),
     _tool("contact_sheet", "Make a contact sheet", "Export to formcut or formvfx, then have that app render frames of the project (six, evenly spaced, unless times in seconds are given) into one PNG sheet. Look at it before saying a promo is right. With a mode the film renderer draws the sheet instead, no host app needed: even (six), beats (one frame per shot at its settled moment), markers (each marker and 6 frames after), strip (count consecutive frames around at, to judge a fast move or a seam), overview (two frames a second, small), phone (six frames at phone width, to judge legibility), named (names: start, end, mid, shot:ID, cut:ID, before:ID, marker:NAME, 12.4s, a frame number).",
           {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "output": {"type": "string", "enum": ["formcut", "formvfx"]},
            "times": {"type": "array", "items": {"type": "number", "minimum": 0}}, "width": {"type": "integer", "minimum": 160, "maximum": 1920},
@@ -122,11 +123,11 @@ TOOLS = [
           {"file": _STR, "stage": {"type": "string", "description": "the film stage folder (default: builds/film/NAME beside the file)"}, "target": {"type": "string", "enum": ["social", "web", "store"]},
            "loop": {"type": "boolean"}, "scan": {"type": "boolean", "description": "false skips the frame scan"}}, ["file"], readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     _tool("export_loop", "Make a web loop", "Build, then make a looping GIF and/or a silent WebM web loop from the film renderer (or from a rendered MP4 given as source), with a palette built once and no dithering, a size budget that lowers width and frame rate until it fits, a poster frame, and a measured loop seam. For loop templates (hero-loop, website-hero-loop, ambient loops) and any cut on request.",
-          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "format": {"type": "string", "enum": ["gif", "webm", "both"]}, "out": _STR,
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspect": _STR, "format": {"type": "string", "enum": ["gif", "webm", "both"]}, "out": _STR, "overwrite": _OVER,
            "width": {"type": "integer", "minimum": 128, "maximum": 1920}, "fps": {"type": "integer", "minimum": 4, "maximum": 30}, "budget_kb": {"type": "integer", "minimum": 100},
            "source": _STR, "poster_at": {"type": "number", "minimum": 0}}, ["kit", "template", "cut"], readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False),
     _tool("encode", "Deliver encoded files", "Deliver files: for each aspect (default: the kit's targets for this cut), FormCut writes the project, FormEncoder renders and encodes it with a preset for that aspect (16:9 YouTube 1080p, 9:16 Instagram Reels, 1:1 Instagram feed, or presets {aspect: preset id}), waits and verifies every file. Can take minutes.",
-          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspects": {"type": "array", "items": _STR}, "presets": {"type": "object"}, "out": _STR,
+          {"kit": _STR, "template": _STR, "cut": _STR, "track": _STR, "aspects": {"type": "array", "items": _STR}, "presets": {"type": "object"}, "out": _STR, "overwrite": _OVER,
            "timeout": {"type": "number", "minimum": 30, "maximum": 86400}, "wait": _WAIT}, ["kit", "template", "cut"], readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False),
     _tool("build_status", "List a kit's builds", "What a kit's builds folder holds: promo documents, FormCut and FormVFX projects, contact sheets and delivered files.", {"kit": _STR}, ["kit"], readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     _tool("terminal_open", "Open a terminal", "Open a shell in FormPromo's agent folder that this agent owns, for the command line and the pipeline scripts. Asks the person every time.",
@@ -188,6 +189,8 @@ def _pathlike(value: str) -> bool:
 
 
 def _absolute(arg: str, value: str) -> str:
+    if value.startswith(("\\\\", "//")) or value.replace("/", "\\").startswith(("\\\\?\\", "\\\\.\\")):
+        raise EngineError(f"{arg} {value!r} is a network or device path; give a path on this computer's own disks")
     p = Path(value).expanduser()
     if not p.is_absolute():
         raise EngineError(f"{arg} {value!r} is a relative path; give an absolute path (or, for a kit or template, its id)")
@@ -209,7 +212,7 @@ def touched(name: str, args: dict) -> list[str]:
 
 
 def granted() -> list[Path]:
-    return _out_roots()
+    return [*_out_roots(), REPO.resolve()]
 
 
 def outside(paths: list[str]) -> list[str]:
@@ -323,7 +326,7 @@ def _build(args: dict) -> dict:
 
 def _out_roots() -> list[Path]:
     home = Path.home()
-    found = [REPO, WORKSPACE, *(Path(ROOTS[k]) for k in ("kits", "film", "deliver") if ROOTS.get(k)), home / "Downloads", home / "Documents", agent_workspace.root()]
+    found = [WORKSPACE, *(Path(ROOTS[k]) for k in ("kits", "film", "deliver") if ROOTS.get(k)), home / "Downloads", home / "Documents", agent_workspace.root()]
     roots = list(dict.fromkeys(p.expanduser().resolve() for p in found))
     return [r for r in roots if not any(o != r and r.is_relative_to(o) for o in roots)]
 
@@ -389,6 +392,53 @@ def _export_target(args: dict) -> Path:
     return _free(folder / f"{tpl['id']}-{tpl['version']}.fptemplate")
 
 
+OUT_FILES = {"export_film": ".mp4", "export_formcut": ".fc", "export_formvfx": ".fvxproj"}
+LOOP_FILES = (".gif", ".webm", ".poster.png")
+
+
+def _free_folder(path: Path) -> Path:
+    n = 2
+    while path.with_name(f"{path.name}_{n}").exists():
+        n += 1
+    return path.with_name(f"{path.name}_{n}")
+
+
+def _out_file(name: str, args: dict) -> dict:
+    suffix = OUT_FILES[name]
+    doc, folder = _resolved(args)
+    key = stage.key(doc)
+    named = Path(args["out"]) if args.get("out") else None
+    out = named or folder / "builds" / f"{key}{suffix}"
+    if out.is_dir() or out.suffix.lower() != suffix:
+        named, out = None, out / f"{key}{suffix}"
+    if not out.exists() or args.get("overwrite"):
+        return {**args, "out": str(out)}
+    if named:
+        raise EngineError(f"{out} is there already; pass overwrite: true to replace it (asked every time), or name another file")
+    return {**args, "out": str(_free(out))}
+
+
+def _out_folder(name: str, args: dict) -> dict:
+    kit_folder = kits.load(args["kit"])[1]
+    folder = Path(args["out"]) if args.get("out") else kit_folder / "builds" / ("loops" if name == "export_loop" else "deliver")
+    if args.get("overwrite") or not folder.is_dir():
+        return {**args, "out": str(folder)}
+    if name == "export_loop":
+        key = stage.key(_resolved(args)[0])
+        busy = any((folder / f"{key}{end}").exists() for end in LOOP_FILES)
+    else:
+        busy = any(folder.iterdir())
+    return {**args, "out": str(_free_folder(folder) if busy else folder)}
+
+
+def _fresh_out(name: str, args: dict) -> dict:
+    if name in OUT_FILES and not (name == "export_film" and args.get("frames")):
+        return _out_file(name, args)
+    if name in ("export_loop", "encode"):
+        return _out_folder(name, args)
+    return args
+
+
 JOB_KINDS = {"export_film": "film", "export_formcut": "formcut", "export_formvfx": "formvfx", "encode": "encode"}
 _owned: dict[str, str] = {}
 
@@ -407,6 +457,7 @@ def _job_status(job_id: str) -> dict:
 def _run(name: str, args: dict, consent_state, owner: str) -> object:
     if args.get("out"):
         args = {**args, "out": _confined(args["out"])}
+    args = _fresh_out(name, args)
     if name in JOB_KINDS and args.get("wait") is False:
         return _job(name, args, owner)
     if name == "job_status":

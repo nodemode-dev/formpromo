@@ -9,11 +9,13 @@ POLICIES = ("ask", "allowed", "blocked")
 ASK_SECONDS = 90
 DECLINE_SECONDS = 120
 ARGS_MAX = 20_000
+LABEL_MAX = 300
 NO_ALWAYS = frozenset({"terminal_open", "terminal_send"})
 SECRET_ARG = re.compile(r"(?i)^(?:.*_)?(?:token|secret|password|passwd|api_?key|authorization|cookie|credentials?)$")
 _INVISIBLE = re.compile("[\u0000-\u0008\u000b-\u001f\u007f​-‏‪-‮⁠-⁩﻿]")
 _always: set[str] = set()
 _declined: dict[str, float] = {}
+_window_allowed = {"value": False}
 
 
 def _store():
@@ -40,12 +42,15 @@ def policy() -> str:
     if forced in POLICIES:
         return forced
     saved = _read().get("policy")
+    if saved == "allowed" and not _window_allowed["value"]:
+        return "ask"
     return saved if saved in POLICIES else "ask"
 
 
 def set_policy(value: str) -> str:
     if value not in POLICIES:
         raise ValueError(f"policy is one of {', '.join(POLICIES)}")
+    _window_allowed["value"] = value == "allowed"
     data = _read()
     data["policy"] = value
     _write(data)
@@ -75,9 +80,25 @@ class TooLong(ValueError):
     pass
 
 
+def _hidden(value):
+    if isinstance(value, dict):
+        return {k: "(hidden)" if SECRET_ARG.match(str(k)) and v not in (None, "") else _hidden(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_hidden(v) for v in value]
+    return value
+
+
+def _visible(text: str) -> str:
+    return _INVISIBLE.sub(lambda m: f"\\u{ord(m.group(0)):04x}", text)
+
+
+def label(text) -> str:
+    shown = _visible(str(text))
+    return shown if len(shown) <= LABEL_MAX else shown[:LABEL_MAX] + f"... ({len(shown) - LABEL_MAX} more characters)"
+
+
 def describe_args(tool: str, args: dict) -> str:
-    shown = {k: "(hidden)" if SECRET_ARG.match(str(k)) and v not in (None, "") else v for k, v in args.items()}
-    text = _INVISIBLE.sub(lambda m: f"\\u{ord(m.group(0)):04x}", json.dumps(shown, ensure_ascii=False, default=str))
+    text = _visible(json.dumps(_hidden(args), ensure_ascii=False, default=str))
     if len(text) > ARGS_MAX:
         raise TooLong(f"The arguments to {tool} are {len(text)} characters, more than the {ARGS_MAX} {cfg.APP_NAME} shows the person when it asks; "
                       "split the work into smaller calls.")
@@ -111,8 +132,8 @@ async def gate(source: str, inapp: bool, tool: str, args: dict, read_only: bool,
         return str(e)
     detail = gated or (f"use files outside {cfg.APP_NAME}'s folders: {', '.join(outside)}" if outside else tool)
     offers = ["deny", "once"] if every else ["deny", "once", "always"]
-    reply = await bus.ask({"client": source, "agent_self_reported": True, "tool": tool, "detail": detail, "args": shown,
-                           "outside": outside, "always_asks": every, "offers": offers}, ASK_SECONDS)
+    reply = await bus.ask({"client": label(source), "agent_self_reported": True, "tool": tool, "detail": label(detail), "args": shown,
+                           "outside": [label(p) for p in outside], "always_asks": every, "offers": offers}, ASK_SECONDS)
     if not reply:
         return f"Nobody answered in the {cfg.APP_NAME} window within {ASK_SECONDS} s. Ask the person to allow the agent there, then retry."
     if reply.get("allow"):
