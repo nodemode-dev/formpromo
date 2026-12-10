@@ -179,3 +179,31 @@ def test_the_question_shows_the_file_that_will_be_written(fresh, client, monkeyp
     bus.windows.add(window)
     call(client, "export_formcut", {"kit": "k", "template": "t", "cut": "c"}, {})
     assert str(kit / "builds" / "promo-c_2.fc") in window.asked()[0]["args"]
+
+
+@pytest.mark.parametrize("name", ["api_token", "github_password", "stripe-secret", "access_key", "apiKey", "authTokens", "bearer", "private_key"])
+def test_secret_names_are_found_by_their_last_words(name):
+    shown = consent.describe_args("t", {name: "s3cret-value"})
+    assert "s3cret-value" not in shown and "secret supplied, 12 characters" in shown
+    assert consent.carries_secret({name: "s3cret-value"})
+
+
+@pytest.mark.parametrize("name", ["key", "sort_key", "tokenizer", "secretary"])
+def test_names_that_only_look_like_secrets_are_shown(name):
+    shown = consent.describe_args("t", {name: "plain-value"})
+    assert "plain-value" in shown
+    assert not consent.carries_secret({name: "plain-value"})
+
+
+def test_a_list_under_a_secret_name_hides_each_item():
+    shown = consent.describe_args("t", {"tokens": ["first-one", "second"]})
+    assert "first-one" not in shown and "second" not in shown
+    assert "secret supplied, 9 characters" in shown and "secret supplied, 6 characters" in shown
+    assert consent.carries_secret({"tokens": ["a"]})
+
+
+def test_a_dict_under_a_secret_name_shows_its_keys_by_the_same_rule():
+    shown = consent.describe_args("t", {"credentials": {"user": "visible-user", "password": "hidden-pass"}})
+    assert '"user": "visible-user"' in shown and "hidden-pass" not in shown
+    assert consent.carries_secret({"credentials": {"password": "p"}})
+    assert not consent.carries_secret({"credentials": {"user": "u"}})

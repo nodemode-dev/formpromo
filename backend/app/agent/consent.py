@@ -1,4 +1,5 @@
 import json
+import re
 import time
 import unicodedata
 
@@ -13,8 +14,9 @@ LABEL_MAX = 300
 NAME_MAX = 60
 WAITING_MAX = 4
 NO_ALWAYS = frozenset({"terminal_open", "terminal_send"})
-SECRET_NAMES = frozenset({"token", "secret", "password", "passwd", "passphrase", "api_key", "apikey", "authorization", "cookie", "credential",
-                          "credentials", "access_token", "refresh_token", "client_secret", "private_key"})
+SECRET_WORDS = frozenset({"token", "secret", "password", "passwd", "passphrase", "apikey", "api_key", "access_key", "private_key", "credential",
+                          "auth", "authorization", "bearer", "cookie"})
+NAME_PARTS = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+")
 HIDDEN_CATEGORIES = frozenset({"Cc", "Cf", "Zl", "Zp", "Co", "Cs", "Cn"})
 _always: set[str] = set()
 _declined: dict[str, float] = {}
@@ -83,21 +85,45 @@ class TooLong(ValueError):
     pass
 
 
-def _secret(key, value) -> bool:
-    return str(key).lower() in SECRET_NAMES and not isinstance(value, (dict, list)) and value not in (None, "")
+def _word(part: str) -> bool:
+    return part in SECRET_WORDS or (part.endswith("s") and part[:-1] in SECRET_WORDS)
+
+
+def secret_name(key) -> bool:
+    parts = [p.lower() for p in NAME_PARTS.findall(str(key))]
+    if not parts:
+        return False
+    last_two = parts[-2:]
+    return _word(parts[-1]) or (len(last_two) == 2 and (_word("_".join(last_two)) or _word("".join(last_two))))
+
+
+def _masked(value):
+    if isinstance(value, dict):
+        return _hidden(value)
+    if isinstance(value, list):
+        return [_masked(v) for v in value]
+    return value if value in (None, "") else f"(secret supplied, {len(str(value))} characters)"
 
 
 def _hidden(value):
     if isinstance(value, dict):
-        return {k: f"(secret supplied, {len(str(v))} characters)" if _secret(k, v) else _hidden(v) for k, v in value.items()}
+        return {k: _masked(v) if secret_name(k) else _hidden(v) for k, v in value.items()}
     if isinstance(value, list):
         return [_hidden(v) for v in value]
     return value
 
 
+def _holds_value(value) -> bool:
+    if isinstance(value, dict):
+        return carries_secret(value)
+    if isinstance(value, list):
+        return any(_holds_value(v) for v in value)
+    return value not in (None, "")
+
+
 def carries_secret(value) -> bool:
     if isinstance(value, dict):
-        return any(_secret(k, v) or carries_secret(v) for k, v in value.items())
+        return any(_holds_value(v) if secret_name(k) else carries_secret(v) for k, v in value.items())
     return isinstance(value, list) and any(carries_secret(v) for v in value)
 
 
