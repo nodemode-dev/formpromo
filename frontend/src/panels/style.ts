@@ -4,6 +4,7 @@ import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setStyleVa
 import type { PanelDescriptor } from '../ui/panel';
 import type { PopupEntry } from '../ui/popup';
 import { HEX, colorField, segmented, slider, switchControl, type ColorField } from '../ui/widgets';
+import { signedUrl } from '../engine/signed-url';
 
 const REQUIRED = ['void', 'text', 'accent'];
 const KEY = /^[a-z][a-z0-9-]{0,31}$/;
@@ -381,7 +382,7 @@ const descriptor: PanelDescriptor = {
         const tag = `${kit.id}:${a.id}:${a.sha256 ?? ''}`;
         if (registered.has(tag)) continue;
         registered.add(tag);
-        const url = `/api/kits/${encodeURIComponent(kit.id)}/asset/${encodeURIComponent(a.id)}/file?v=${(a.sha256 ?? '').slice(0, 12)}`;
+        const url = signedUrl(`/api/kits/${encodeURIComponent(kit.id)}/asset/${encodeURIComponent(a.id)}/file?v=${(a.sha256 ?? '').slice(0, 12)}`);
         for (const family of new Set([a.id, baseName(a.path)])) {
           const face = new FontFace(family, `url(${url})`);
           pendingFaces.set(kit.id, (pendingFaces.get(kit.id) ?? 0) + 1);

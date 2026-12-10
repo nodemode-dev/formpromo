@@ -54,7 +54,8 @@ def test_cross_site_fetch_without_origin_is_refused():
 @pytest.mark.parametrize("method", ["POST", "PUT", "PATCH", "DELETE"])
 def test_a_changing_api_request_needs_the_local_header(method):
     assert local_guard.decide(scope(method=method), PORT) == "local header"
-    assert local_guard.decide(scope(method=method, **{cfg.HEADER_LOCAL.replace("-", "_"): "1"}), PORT) is None
+    assert local_guard.decide(scope(method=method, **{cfg.HEADER_LOCAL.replace("-", "_"): "1"}), PORT) == "no origin"
+    assert local_guard.decide(scope(method=method, origin=f"http://127.0.0.1:{PORT}", **{cfg.HEADER_LOCAL.replace("-", "_"): "1"}), PORT) is None
     assert local_guard.decide(scope(method=method, **{cfg.HEADER_LOCAL.replace("-", "_"): "yes"}), PORT) == "local header"
 
 

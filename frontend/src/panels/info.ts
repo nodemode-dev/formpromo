@@ -3,6 +3,7 @@ import type { Claim, ClaimStatus, Feature, FeatureCut, Info, Kit, KitCheck, Sour
 import { el, escapeHtml, patchList, q, qa, setAttr, setClass, setDisabled, setHidden, setHtml, setStyleVar, setText, setTitle, setValue, syncOptions } from '../ui/dom';
 import type { PanelDescriptor } from '../ui/panel';
 import { segmented, switchControl, type Segmented, type Switch } from '../ui/widgets';
+import { signedUrl } from '../engine/signed-url';
 
 type Sec = 'product' | 'claims' | 'copy' | 'features' | 'platforms';
 type StatusFilter = 'all' | ClaimStatus;
@@ -303,7 +304,7 @@ const descriptor: PanelDescriptor = {
       const logo = k.assets.find((a) => a.id === k.info.product.logo);
       const missing = missingAssets(k, st().kitCheck);
       const v = (logo?.sha256 ?? '').slice(0, 12);
-      const want = logo && THUMB_KINDS.has(logo.kind) && !missing.has(logo.id) ? `/api/kits/${encodeURIComponent(k.id)}/asset/${encodeURIComponent(logo.id)}/file?v=${v}` : '';
+      const want = logo && THUMB_KINDS.has(logo.kind) && !missing.has(logo.id) ? signedUrl(`/api/kits/${encodeURIComponent(k.id)}/asset/${encodeURIComponent(logo.id)}/file?v=${v}`) : '';
       if ((filmImg.dataset.want ?? '') === want) return;
       filmImg.dataset.want = want;
       filmImg.classList.remove('is-loaded');
@@ -836,7 +837,7 @@ const descriptor: PanelDescriptor = {
       setDisabled(q<HTMLButtonElement>(n, '[data-act=down]'), index === count - 1);
       const asset = k.assets.find((a) => a.id === f.take);
       const img = q<HTMLImageElement>(n, '.ft-thumb img');
-      const want = asset && THUMB_KINDS.has(asset.kind) && !missing.has(asset.id) ? `/api/kits/${encodeURIComponent(k.id)}/thumb/${encodeURIComponent(asset.id)}?v=${(asset.sha256 ?? '').slice(0, 12)}` : '';
+      const want = asset && THUMB_KINDS.has(asset.kind) && !missing.has(asset.id) ? signedUrl(`/api/kits/${encodeURIComponent(k.id)}/thumb/${encodeURIComponent(asset.id)}?v=${(asset.sha256 ?? '').slice(0, 12)}`) : '';
       if (settled && (img.dataset.want ?? '') !== want) {
         img.dataset.want = want;
         img.classList.remove('is-loaded');

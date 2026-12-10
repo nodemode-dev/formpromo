@@ -35,7 +35,8 @@ def run_preview(params: dict, job: jobs.Job) -> dict:
         key = stage.key(doc)
         path = stage.save_build(doc, folder)
         jobs.notify({"type": "build", "key": key, "document": str(path)})
-    link = film.Link(f"/api/stages/{folder.name}/{key}/")
+    base = f"/api/stages/{folder.name}/{key}/"
+    link = film.Link("")
     bed_url = None
     if doc.get("bed"):
         file = (asset_map(doc, folder).get(doc["bed"]) or {}).get("file")
@@ -51,7 +52,7 @@ def run_preview(params: dict, job: jobs.Job) -> dict:
     drafts = sorted((p for p in stages_root(folder).glob("draft-*") if p.is_dir()), key=lambda p: p.stat().st_mtime, reverse=True)
     for old in drafts[DRAFTS_KEPT:]:
         shutil.rmtree(old, ignore_errors=True)
-    return {"key": key, "draft": draft, "base": link.base, "entry": "film.html", "frames": doc["frames"], "fps": doc["fps"], "width": doc["width"],
+    return {"key": key, "draft": draft, "base": base, "entry": "film.html", "frames": doc["frames"], "fps": doc["fps"], "width": doc["width"],
             "height": doc["height"], "markers": doc["markers"], "bed_url": bed_url, "track": doc.get("track"),
             "shots": [{"id": s["id"], "scene": s["scene"], "type": s["type"], "start": s["start"], "frames": s["frames"]} for s in doc["shots"]],
             "claims": doc["claims"], "claims_under_check": [c["id"] for c in doc["claims"] if c["status"] == "check"],

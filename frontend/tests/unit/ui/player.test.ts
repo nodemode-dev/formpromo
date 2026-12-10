@@ -474,8 +474,8 @@ describe('options', () => {
 
   it('points the audio at the bed and removes it when the next film has none', async () => {
     const audio = one<HTMLAudioElement>('.pl-audio');
-    await loadFilm(result({ bed_url: '/bed.mp3' }));
-    expect(audio.getAttribute('src')).toBe('/bed.mp3');
+    await loadFilm(result({ bed_url: 'm/bed' }));
+    expect(audio.getAttribute('src')).toBe('/b/m/bed');
     await loadFilm(result({ key: 'k2', base: '/c/', bed_url: null }));
     expect(audio.hasAttribute('src')).toBe(false);
   });

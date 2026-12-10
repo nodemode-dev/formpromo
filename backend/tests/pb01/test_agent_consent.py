@@ -184,9 +184,9 @@ def test_session_opens_only_with_the_launch_token():
     assert session.open_session("wrong") is None
     assert session.open_session(None) is None
     value = session.open_session(LAUNCH_TOKEN)
-    assert value and session.is_window({"cookie": f"a=b; {cfg.SESSION_COOKIE}={value}"})
-    assert not session.is_window({"cookie": f"{cfg.SESSION_COOKIE}=forged"})
-    assert not session.is_window({"cookie": f"{cfg.SESSION_COOKIE}x={value}"})
+    assert value and session.is_window({cfg.HEADER_WINDOW_KEY: value})
+    assert not session.is_window({cfg.HEADER_WINDOW_KEY: "forged"})
+    assert not session.is_window({"cookie": f"{cfg.APP_ID}_session={value}"})
     assert not session.is_window({})
 
 

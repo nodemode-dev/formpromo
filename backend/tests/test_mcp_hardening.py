@@ -38,23 +38,19 @@ def gate(tool, args=None, source="mcp:Tool-X"):
 
 
 def test_the_launch_token_opens_one_window_only(anon_client):
-    anon_client.headers[cfg.HEADER_LOCAL] = "1"
-    first = anon_client.post("/api/agent/session", json={"token": LAUNCH_TOKEN})
+    anon_client.headers.update({cfg.HEADER_LOCAL: "1", "origin": conftest.own_origin()})
+    first = anon_client.post("/api/agent/session", json={"code": LAUNCH_TOKEN})
     assert first.status_code == 200
-    second = anon_client.post("/api/agent/session", json={"token": LAUNCH_TOKEN})
+    second = anon_client.post("/api/agent/session", json={"code": LAUNCH_TOKEN})
     assert second.status_code == 409
-    assert anon_client.post("/api/agent/session", json={"token": "wrong"}).status_code == 403
+    assert anon_client.post("/api/agent/session", json={"code": "wrong"}).status_code == 403
     assert anon_client.post("/api/agent/session", json=["not", "an", "object"]).status_code == 403
 
 
-def test_the_window_cookie_is_refused_from_another_site():
-    cookie = {"cookie": f"{cfg.SESSION_COOKIE}={session._session_value()}"}
-    assert session.is_window(cookie)
-    assert session.is_window({**cookie, "sec-fetch-site": "same-origin"})
-    assert session.is_window({**cookie, "sec-fetch-site": "none"})
-    assert not session.is_window({**cookie, "sec-fetch-site": "same-site"})
-    assert not session.is_window({**cookie, "sec-fetch-site": "cross-site"})
-    assert session.is_window({**cookie, "sec-fetch-site": "cross-site", "origin": "tauri://localhost"})
+def test_the_window_key_is_a_header_never_a_cookie():
+    key = session.open_session(LAUNCH_TOKEN)
+    assert session.is_window({cfg.HEADER_WINDOW_KEY: key})
+    assert not session.is_window({"cookie": f"{cfg.APP_ID}_session={key}"})
 
 
 def test_a_policy_file_saying_allowed_is_not_honoured_unless_the_window_chose_it(fresh):

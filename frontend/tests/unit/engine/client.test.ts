@@ -184,17 +184,6 @@ describe('wsUrl', () => {
   });
 });
 
-describe('Client', () => {
-  it('opens a session by posting the token', async () => {
-    fetchMock.mockResolvedValue(json({ window: true }));
-    const c = new Client();
-    await expect(c.openSession('tok')).resolves.toEqual({ window: true });
-    const call = lastCall();
-    expect(call.path).toBe('/api/agent/session');
-    expect(call.init.body).toBe('{"token":"tok"}');
-  });
-});
-
 class FakeXhr {
   static last: FakeXhr;
   status = 0;

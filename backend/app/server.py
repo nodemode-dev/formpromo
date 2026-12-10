@@ -94,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
     if not quiet and not sys.stderr.isatty():
         print(f"[{cfg.APP_ID}] engine on http://127.0.0.1:{port}; the window's link is printed only to a terminal", file=sys.stderr, flush=True)
     elif not quiet:
-        print(f"[{cfg.APP_ID}] engine on http://127.0.0.1:{port}; the window opens at http://127.0.0.1:{port}/#k={token}", file=sys.stderr, flush=True)
+        print(f"[{cfg.APP_ID}] engine on http://127.0.0.1:{port}; the window opens at http://127.0.0.1:{port}/#claim={token}", file=sys.stderr, flush=True)
     import uvicorn
     if a.reload:
         uvicorn.run("app.main:app", host="127.0.0.1", port=port, reload=True, log_level="warning", proxy_headers=False, server_header=False)
@@ -116,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
     server = Engine(uvicorn.Config(app, log_level="warning", proxy_headers=False, server_header=False))
     watch_parent(server)
     if a.open_window:
-        open_when_started(server, f"http://127.0.0.1:{port}/#k={token}")
+        open_when_started(server, f"http://127.0.0.1:{port}/#claim={token}")
     try:
         server.run(sockets=[sock])
     except KeyboardInterrupt:

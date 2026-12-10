@@ -4,10 +4,10 @@ import { Client, RpcFailure, onDenied } from '../engine/client';
 import { Prefs } from '../engine/prefs';
 import { Store } from '../engine/store';
 import type { BootInfo } from '../engine/types';
+import { claimWindow, keptWindowKey, loadSigningKey, takeClaim, useWindowKey } from '../engine/window-key';
 import { mountConsent } from '../ui/consent';
 import { revealApp, setHidden, setText } from '../ui/dom';
 import { guardWindowDrops } from '../ui/dropzone';
-import { takeToken } from './launch';
 import { Shell } from '../ui/shell';
 import { applyTheme } from '../ui/themes';
 import { toast } from '../ui/toast';
@@ -68,14 +68,13 @@ async function start(): Promise<void> {
   onDenied(() => store.markDenied());
   guardWindowDrops();
 
-  const token = takeToken();
-  if (token) {
-    try {
-      await client.openSession(token);
-    } catch {
-      store.markDenied();
-    }
+  const code = takeClaim();
+  const kept = keptWindowKey();
+  if (!code || !(await claimWindow(code))) {
+    if (kept) useWindowKey(kept);
+    else if (code) store.markDenied();
   }
+  await loadSigningKey();
 
   const boot = await loadBoot(client);
 

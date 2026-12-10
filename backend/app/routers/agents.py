@@ -1,28 +1,34 @@
-from fastapi import APIRouter, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 
 from ..agent import agent_config as cfg
-from ..agent import connect, consent, session
+from ..agent import connect, consent, key_guard, session
 from ..agent.bus import bus
 
 router = APIRouter(prefix="/api/agent", tags=["agents"])
 
 
 def require_window(request: Request) -> None:
-    if not session.is_window(request.headers):
+    if request.scope.get(key_guard.SCOPE_KEY) != "signed" and not session.is_window(request.headers):
         raise HTTPException(403, f"only the {cfg.APP_NAME} window can do this")
 
 
 @router.post("/session")
-async def open_session(request: Request, response: Response) -> dict:
+async def open_session(request: Request) -> dict:
     body = await request.json() if await request.body() else {}
-    token = body.get("token", "") if isinstance(body, dict) else ""
-    if not session.token_ok(token):
-        raise HTTPException(403, "that is not this launch's token")
-    value = session.open_session(token)
-    if not value:
+    code = body.get("code", "") if isinstance(body, dict) else ""
+    if not session.token_ok(code):
+        raise HTTPException(403, "that is not this launch's claim code")
+    key = session.open_session(code)
+    if not key:
         raise HTTPException(409, f"another window already opened this launch's session; use that window, or restart {cfg.APP_NAME}")
-    response.set_cookie(cfg.SESSION_COOKIE, value, httponly=True, samesite="strict", path="/")
-    return {"window": True}
+    return {"window": True, "key": key}
+
+
+@router.post("/signing-key")
+def signing_key(request: Request) -> dict:
+    if not session.is_window(request.headers):
+        raise HTTPException(403, f"only the {cfg.APP_NAME} window can do this")
+    return {"key": session.signing_key()}
 
 
 @router.get("/agents")
@@ -61,7 +67,7 @@ def forget(request: Request) -> dict:
 @router.websocket("/stream")
 @router.websocket("/agents/stream")
 async def stream(ws: WebSocket) -> None:
-    if not session.is_window(ws.headers):
+    if not session.ws_window(ws):
         await ws.close(code=4403)
         return
     await ws.accept()

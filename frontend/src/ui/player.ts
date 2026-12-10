@@ -4,6 +4,7 @@ import { timecode } from '../engine/timing';
 import type { PreviewResult } from '../engine/types';
 import { delayedIndicator, el, mountOnce, patchList, q, setAttr, setClass, setDisabled, setHidden, setHtml, setStyleVar, setText } from './dom';
 import { icon } from './icons';
+import { signedStage } from '../engine/signed-url';
 
 interface FilmWindow extends Window {
   seekToFrame?: (f: number) => Promise<void>;
@@ -307,7 +308,8 @@ export function createPlayer(host: HTMLElement, opts: PlayerOptions = {}): Playe
       const back = frames[1 - front];
       setState(result ? state : 'loading');
       try {
-        const w = await frameReady(back, `${next.base}${next.entry || 'film.html'}`);
+        const base = signedStage(next.base);
+        const w = await frameReady(back, `${base}${next.entry || 'film.html'}`);
         if (seq !== loadSeq) return;
         const wasPlaying = playing;
         const keep = Math.max(0, want);
@@ -318,7 +320,8 @@ export function createPlayer(host: HTMLElement, opts: PlayerOptions = {}): Playe
         fps = next.fps || 30;
         hasBed = !!next.bed_url;
         if (hasBed) {
-          if (audio.getAttribute('src') !== next.bed_url) audio.src = next.bed_url as string;
+          const bed = `${base}${next.bed_url}`;
+          if (audio.getAttribute('src') !== bed) audio.src = bed;
         } else {
           audio.removeAttribute('src');
           audio.load();

@@ -178,7 +178,7 @@ async def build(request: Request) -> dict:
 
 @router.websocket("/live")
 async def live(ws: WebSocket) -> None:
-    if not session.is_window(ws.headers):
+    if not session.ws_window(ws):
         await ws.close(code=4403)
         return
     await ws.accept()

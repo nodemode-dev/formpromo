@@ -6,6 +6,7 @@ import { icon } from './icons';
 import type { PanelCtx } from './panel';
 import { createPlayer, type Player } from './player';
 import { segmented } from './widgets';
+import { signedUrl } from '../engine/signed-url';
 
 const SAMPLE = 'formpromo-sample';
 const NAMES: Record<string, string> = { '16:9': 'Landscape', '9:16': 'Vertical', '1:1': 'Square', '4:5': 'Portrait', '3:4': 'iPad', '886:1920': 'iPhone' };
@@ -111,7 +112,7 @@ export async function openTemplateView(ctx: PanelCtx, opts: ViewOptions): Promis
       const img = el<HTMLImageElement>('<img class="tv-poster" alt="" decoding="async">');
       img.addEventListener('load', () => root.classList.add('has-poster'));
       img.addEventListener('error', () => img.removeAttribute('src'));
-      img.src = `/api/templates/${encodeURIComponent(row.id)}/poster?aspect=${encodeURIComponent(a)}&v=${encodeURIComponent(row.version)}`;
+      img.src = signedUrl(`/api/templates/${encodeURIComponent(row.id)}/poster?aspect=${encodeURIComponent(a)}&v=${encodeURIComponent(row.version)}`);
       q(root, '.pl-stage').prepend(img);
     }
     const tile: Tile = { aspect: a, root, player, status: q(root, '.tv-status'), time: q(root, '.tv-time'), bar: q(root, '.tv-prog i'), redo: q<HTMLButtonElement>(root, '.tv-redo'), state: 'queued', result: null };

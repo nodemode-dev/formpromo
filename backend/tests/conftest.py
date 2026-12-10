@@ -113,6 +113,7 @@ def unclaimed_launch(monkeypatch):
     session = importlib.import_module("app.agent.session")
     consent = importlib.import_module("app.agent.consent")
     monkeypatch.setattr(session, "STATE", {"claimed": False, "secondClaim": False})
+    monkeypatch.setattr(session, "WINDOW", {"digest": ""})
     monkeypatch.setattr(consent, "_window_allowed", {"value": False})
 
 
@@ -120,7 +121,7 @@ def unclaimed_launch(monkeypatch):
 def window_headers(unclaimed_launch) -> dict:
     cfg = importlib.import_module("app.agent.agent_config")
     session = importlib.import_module("app.agent.session")
-    return {"cookie": f"{cfg.SESSION_COOKIE}={session._session_value()}", cfg.HEADER_LOCAL: "1"}
+    return {cfg.HEADER_WINDOW_KEY: session.open_session(LAUNCH_TOKEN), cfg.HEADER_LOCAL: "1", "origin": own_origin()}
 
 
 @pytest.fixture

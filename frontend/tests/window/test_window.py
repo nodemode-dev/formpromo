@@ -26,7 +26,7 @@ ENGINE_ENV = {
 CLEAR_ENV_PREFIX = "FORMPROMO_"
 DIST = REPO / "frontend" / "dist"
 HEALTH_PATH = "/api/health"
-PAGES = ["/#k=window-smoke-launch-token"]
+PAGES = ["/#claim=window-smoke-launch-token"]
 SETTLE_MS = 3000
 CLS_LIMIT = 0.0
 IGNORED_REQUESTS = []

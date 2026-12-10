@@ -37,11 +37,13 @@ def test_foreign_origin_cannot_post(client, origin):
 
 
 def test_cross_site_request_without_origin_is_refused(client):
+    client.headers.pop("origin", None)
     assert client.get(HEALTH_PATH, headers={"sec-fetch-site": "cross-site"}).status_code == 403
 
 
 @pytest.mark.parametrize("value", ["CROSS-SITE", " cross-site "])
 def test_cross_site_marker_is_read_loosely(client, value):
+    client.headers.pop("origin", None)
     assert client.get(HEALTH_PATH, headers={"sec-fetch-site": value}).status_code == 403
 
 

@@ -19,7 +19,7 @@ HEADER_INAPP = f"x-{APP_ID}-inapp"
 HEADER_LOCAL = f"x-{APP_ID}-local"
 PANEL_SOURCE = "panel:formvfx-panel"
 PANEL_HEADER = f"x-{APP_ID}-panel"
-SESSION_COOKIE = f"{APP_ID}_session"
+HEADER_WINDOW_KEY = f"x-{APP_ID}-window-key"
 
 
 def env(name: str, default: str = "") -> str:

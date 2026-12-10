@@ -7,6 +7,7 @@ import { el, escapeHtml, patchList, q, qa, setAttr, setChecked, setClass, setDis
 import { icon } from '../ui/icons';
 import type { PanelCtx, PanelDescriptor } from '../ui/panel';
 import { meter, slider, switchControl, type Meter } from '../ui/widgets';
+import { signedUrl } from '../engine/signed-url';
 
 type OutName = 'film' | 'formcut' | 'formvfx' | 'formencoder';
 
@@ -480,7 +481,7 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
   async function openSheet(job: Job): Promise<void> {
     const img = new Image();
     img.decoding = 'async';
-    img.src = `/api/jobs/${encodeURIComponent(job.id)}/file`;
+    img.src = signedUrl(`/api/jobs/${encodeURIComponent(job.id)}/file`);
     img.alt = 'Contact sheet';
     img.className = 'out-sheet';
     try {
@@ -612,7 +613,7 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
         setHidden(row.viewBtn, !(isSheet && !!file));
         const dl = !!file && !isSheet;
         setHidden(row.dlLink, !dl);
-        if (dl && job) setAttr(row.dlLink, 'href', `/api/jobs/${encodeURIComponent(job.id)}/file`);
+        if (dl && job) setAttr(row.dlLink, 'href', signedUrl(`/api/jobs/${encodeURIComponent(job.id)}/file`));
         setAttr(row.dlLink, 'download', file ? fileName(file) : null);
         setHidden(row.revealBtn, !ctx.tauri);
       }

@@ -235,7 +235,7 @@ fn main() {
                         break;
                     }
                     started.store(true, Ordering::SeqCst);
-                    let url: tauri::Url = format!("http://127.0.0.1:{port}/#k={token}").parse().expect("loopback url");
+                    let url: tauri::Url = format!("http://127.0.0.1:{port}/#claim={token}").parse().expect("loopback url");
                     open_main(&handle, url);
                     check_for_updates(handle.clone());
                 }

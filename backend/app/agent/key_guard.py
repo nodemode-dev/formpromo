@@ -43,7 +43,11 @@ def admitted(scope) -> tuple[bool, str | None]:
     who = caller(scope)
     if path == MCP or path.startswith(MCP + "/"):
         return who is not None, who
-    return who == "window", who
+    if who == "window":
+        return True, who
+    if method in ("GET", "HEAD") and (session.signed_stage(scope) or session.signed_read(scope)):
+        return True, "signed"
+    return False, who
 
 
 class KeyGuard:
