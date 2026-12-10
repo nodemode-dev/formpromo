@@ -72,9 +72,9 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
 </div>
 </section>
 <section class="card ag-sec ag-sec-approved">
-<header class="ag-head"><span class="ag-head-icon">${icon('lock', 16)}</span><h2>Approved and remembered</h2></header>
+<header class="ag-head"><span class="ag-head-icon">${icon('lock', 16)}</span><h2>Allowed always</h2></header>
 <div class="ag-body">
-<div class="ag-approved"><span class="ag-group-label">This session</span><div class="ag-chips" data-g="session"></div></div>
+<div class="ag-approved"><span class="ag-group-label">Tools, until FormPromo restarts</span><div class="ag-chips" data-g="session"></div></div>
 <div class="ag-approved"><span class="ag-group-label">Remembered</span><div class="ag-chips" data-g="remembered"></div></div>
 </div>
 <footer class="ag-foot"><span class="muted ag-windows"></span><button type="button" class="btn btn-sm" data-act="forget">Forget all</button></footer>

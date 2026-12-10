@@ -1,5 +1,6 @@
 import atexit
 import glob
+import json
 import os
 import shlex
 import shutil
@@ -101,12 +102,21 @@ def open_window(url: str) -> tuple[str, subprocess.Popen | None]:
     browser = chromium()
     if browser:
         profile = Path(tempfile.mkdtemp(prefix=f"{cfg.APP_ID}-window-"))
-        proc = subprocess.Popen(_app_command(browser, url, profile), **_quiet())
+        proc = subprocess.Popen(_app_command(browser, bootstrap(url, profile), profile), **_quiet())
         atexit.register(_retire, proc, profile)
         return "browser app window", proc
-    if webbrowser.open(url):
+    folder = Path(tempfile.mkdtemp(prefix=f"{cfg.APP_ID}-open-"))
+    if webbrowser.open(bootstrap(url, folder)):
         return "default browser", None
     return "none", None
+
+
+def bootstrap(url: str, folder: Path) -> str:
+    page = folder / "open-window.html"
+    fd = os.open(page, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        handle.write(f"<!doctype html><meta charset=utf-8><meta name=referrer content=no-referrer><script>location.replace({json.dumps(url)});</script>")
+    return page.as_uri()
 
 
 def _stop(proc: subprocess.Popen) -> None:

@@ -167,7 +167,7 @@ async def stream(ws: WebSocket, sid: str) -> None:
     if s is None:
         await ws.close(code=4404)
         return
-    if not session.is_window(ws.headers):
+    if not session.ws_window(ws):
         await ws.close(code=4403)
         return
     if terminal.SOCKETS["n"] >= terminal.MAX_SOCKETS:

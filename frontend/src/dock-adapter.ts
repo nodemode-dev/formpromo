@@ -1,6 +1,7 @@
 import type { DockAdapter, DockAgentStatus, DockChannel, DockLegacy, DockProgram, DockState, DockStore, DockTerminal, PtyKind } from './dock/adapter';
 import { LOCAL_HEADERS, RpcFailure, api, wsUrl } from './engine/client';
 import { PREFS_KEY } from './engine/prefs';
+import { signedUrl } from './engine/signed-url';
 import { isMac } from './ui/dom';
 import { t } from './ui/i18n';
 
@@ -68,7 +69,7 @@ function socketChannel(id: string): DockChannel {
   let timer: number | undefined;
   const queued: string[] = [];
   const connect = (again: boolean): void => {
-    const s = new WebSocket(wsUrl(`/api/terminal/${encodeURIComponent(id)}/stream`));
+    const s = new WebSocket(wsUrl(signedUrl(`/api/terminal/${encodeURIComponent(id)}/stream`)));
     socket = s;
     s.binaryType = 'arraybuffer';
     s.addEventListener('open', () => {

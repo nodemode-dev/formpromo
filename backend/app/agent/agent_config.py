@@ -14,11 +14,12 @@ CHAT_PANE = False
 SKILLS = ("formpromo-harness", "formpromo-skillset", "intro-ai-skillset", "ui-ux-icons-skills", "form-motiongraphic")
 
 HEADER_AGENT = f"x-{APP_ID}-agent"
+HEADER_AGENT_KEY = f"x-{APP_ID}-agent-key"
 HEADER_INAPP = f"x-{APP_ID}-inapp"
 HEADER_LOCAL = f"x-{APP_ID}-local"
 PANEL_SOURCE = "panel:formvfx-panel"
 PANEL_HEADER = f"x-{APP_ID}-panel"
-SESSION_COOKIE = f"{APP_ID}_session"
+HEADER_WINDOW_KEY = f"x-{APP_ID}-window-key"
 
 
 def env(name: str, default: str = "") -> str:
@@ -58,6 +59,8 @@ def gated_action(tool: str, args: dict) -> str | None:
         return "replace one of your templates with an imported file"
     if tool == "template_update":
         return "overwrite one of your templates"
+    if args.get("overwrite") is True:
+        return f"replace a file that is already there ({args.get('out') or 'the default name'})"
     if tool == "terminal_open":
         return "open a terminal on this computer, in the agent folder, that the agent can type into"
     if tool == "terminal_send":

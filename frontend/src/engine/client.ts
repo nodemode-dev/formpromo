@@ -1,4 +1,5 @@
 import { Emitter } from './events';
+import { signedUrl } from './signed-url';
 
 export const LOCAL_HEADERS: Record<string, string> = { 'x-formpromo-local': '1' };
 
@@ -118,7 +119,7 @@ export class Socket {
     this.stopped = false;
     window.clearTimeout(this.timer);
     if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) return;
-    const ws = new WebSocket(wsUrl(STREAM_PATH));
+    const ws = new WebSocket(wsUrl(signedUrl(STREAM_PATH)));
     this.ws = ws;
     let opened = false;
     ws.onopen = () => {
@@ -183,8 +184,4 @@ export class Client {
   readonly put = put;
   readonly del = del;
   readonly upload = upload;
-
-  openSession(token: string): Promise<{ window: boolean }> {
-    return post<{ window: boolean }>('/api/agent/session', { token });
-  }
 }

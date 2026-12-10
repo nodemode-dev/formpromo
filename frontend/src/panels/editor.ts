@@ -9,6 +9,7 @@ import { paramPanel, readableType, type ParamPanel, type SceneParams } from '../
 import { createPlayer } from '../ui/player';
 import { segmented, switchControl, type Segmented, type Switch } from '../ui/widgets';
 import { importFlow } from './templates';
+import { signedUrl } from '../engine/signed-url';
 
 type J = any;
 type Tab = 'template' | 'cut' | 'scene' | 'step';
@@ -748,7 +749,7 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     return b?.many || b?.role === 'item.take' ? list : list.slice(0, 1);
   };
   const roleChoices = (): string[] => [...new Set(['features.take', 'item.take', ...(store.state.kit?.assets ?? []).map((a) => a.role ?? '').filter(Boolean), ...catalog.roles()])];
-  const thumbOf = (a: Asset): string => `/api/kits/${encodeURIComponent(store.state.kitId ?? '')}/thumb/${encodeURIComponent(a.id)}?v=${(a.sha256 ?? '').slice(0, 12)}`;
+  const thumbOf = (a: Asset): string => signedUrl(`/api/kits/${encodeURIComponent(store.state.kitId ?? '')}/thumb/${encodeURIComponent(a.id)}?v=${(a.sha256 ?? '').slice(0, 12)}`);
   const claimOf = (id: string): Claim | undefined => store.state.kit?.info.claims.find((c) => c.id === id);
   const slotSegs = new WeakMap<HTMLElement, Segmented<string>>();
   const slotMany = new WeakMap<HTMLElement, Switch>();
@@ -1651,7 +1652,7 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     setDisabled(q<HTMLButtonElement>(root, '.ed-addscene'), ro);
     setDisabled(q<HTMLButtonElement>(root, '.ed-addstep'), ro);
     const exp = q<HTMLAnchorElement>(root, '.ed-export');
-    const href = `/api/templates/${encodeURIComponent(d.id)}/export`;
+    const href = signedUrl(`/api/templates/${encodeURIComponent(d.id)}/export`);
     if (exp.getAttribute('href') !== href) exp.setAttribute('href', href);
     setText(q(root, '.ed-problems-count'), String(errs.length));
     setAttr(root.querySelector('.ed-problems-count'), 'data-tone', errs.length ? 'error' : 'ok');

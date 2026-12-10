@@ -2,6 +2,22 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## Unreleased · window key header and signed element URLs
+
+`engine/window-key.ts` replaces `app/launch.ts`: `takeClaim` reads `#claim=`, keeps it in sessionStorage only until the engine answers (a refusal removes it, a network error keeps it for the next load) and takes it out of the address; `claimWindow` posts `{code}` and puts the window key into `LOCAL_HEADERS`, so every fetch, upload and dock request carries it, and keeps it in sessionStorage for a reload; `loadSigningKey` fetches the per-run signing key with it. `engine/signed-url.ts` is formdeck's (SHA-256 and HMAC written out because WebCrypto is async and these URLs are built while rendering), with `fpx` and `fps` and `signedStage(base)` for the preview frame. Every element-loaded `/api/` URL goes through `signedUrl`: template posters and exports, kit thumbnails and asset files (images, video, audio, fonts), job files and their download link, the agents stream and terminal websockets (signed again at each reconnect). The player loads the film at `signedStage(base) + entry` and the bed at the same base plus its relative `bed_url`.
+
+## Unreleased · no kept launch token; the consent question holds its buttons on a swap
+
+`app/launch.ts` no longer keeps the token in sessionStorage and clears a copy an earlier build kept: a window that lost its cookie shows the no-session page instead of retrying, since the engine accepts the token once anyway. `ui/consent.ts` shows "Outside agent: <name>" and, when a new question replaces the one showing in an open dialog, disables its three buttons for one second so a click meant for the old question cannot answer the new one.
+
+## Unreleased · the launch token leaves the address at once
+
+`app/launch.ts` reads `#k=`, replaces the address without it before the claim is sent, and keeps the token in sessionStorage. The engine accepts the token once; a reload keeps the cookie and needs no claim, and when the cookie is gone the window tries the kept token once and otherwise shows the no-session page. Before, the token stayed in the address until the claim had answered.
+
+## Unreleased · consent per tool
+
+The engine now asks per call and remembers "always" per tool for one engine run, never per agent name (see `backend/HASHOUT_LOG.md`). `ui/consent.ts` drops "Allow this agent for the session", labels the remaining choice "Always allow this tool until FormPromo restarts", hides it when the engine says the call asks every time, and shows the call's arguments in full in `.consent-args` (a scrolling block, never clipped). The tool line says the agent named itself. The Agents page's group is "Allowed always" with the tools listed, and Preferences' forget button is enabled when any tool is allowed always.
+
 ## v2.11.0 · menus keep under the menu bar, with a hint while rows remain below
 
 The owner's FORM-MENU-OVERLAP-FIX guide 1.2.0 (group C for formpromo), from FormVis 2.8.3 and 2.8.4. Every menu in the window is the one `Popup` in `ui/popup.ts`; the bar, the kit switch and the panel buttons reach it through `below()`, and nothing opens it at a pointer today.

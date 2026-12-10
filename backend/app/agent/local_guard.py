@@ -55,9 +55,12 @@ def decide(scope: dict, port: int) -> str | None:
             return "origin"
     elif headers.get("sec-fetch-site", "").strip().lower() == "cross-site":
         return "cross-site"
-    path = scope.get("path", "")
-    if scope["type"] == "http" and scope.get("method") in MUTATING and path.startswith("/api/") and headers.get(cfg.HEADER_LOCAL) != "1":
-        return "local header"
+    path = "/" + scope.get("path", "").lstrip("/")
+    if scope["type"] == "http" and scope.get("method") in MUTATING and path.startswith("/api/"):
+        if headers.get(cfg.HEADER_LOCAL) != "1":
+            return "local header"
+        if origin is None:
+            return "no origin"
     return None
 
 

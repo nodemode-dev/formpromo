@@ -16,7 +16,7 @@ In this repository `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` alre
 
 ## Consent
 
-Read-only tools never ask. A changing tool asks once per agent per session in the FormPromo window, and replacing a template asks every time. `./formpromo agents policy allowed|ask|blocked` sets the policy; ask is the default. With no window open and the policy at ask, an outside agent is told to open FormPromo to approve.
+Read-only tools never ask. A changing tool asks in the FormPromo window on each call, showing every argument; the person answers deny, once, or always for that tool until FormPromo restarts (for any agent, never by the name an agent gives itself). Replacing a template, the terminal tools and any path outside FormPromo's folders ask every time. Outside agents reach `/mcp` with the agent key FormPromo writes to `mcp-agent.key` in its data folder at each start; `./formpromo mcp` sends it. `./formpromo agents policy allowed|ask|blocked` sets the policy; ask is the default. With no window open and the policy at ask, an outside agent is told to open FormPromo to approve.
 
 ## Skills
 

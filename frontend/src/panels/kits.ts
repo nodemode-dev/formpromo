@@ -9,6 +9,7 @@ import { pickFiles } from '../ui/file-dialog';
 import { copyPath } from '../ui/tauri';
 import type { PanelDescriptor } from '../ui/panel';
 import { meter, type Meter } from '../ui/widgets';
+import { signedUrl } from '../engine/signed-url';
 
 const THUMB_KINDS = new Set<AssetKind>(['image', 'video', 'logo', 'take', 'still-set']);
 const KIND_ORDER: AssetKind[] = ['image', 'video', 'take', 'still-set', 'logo', 'audio', 'font', 'session-log', 'transcript'];
@@ -64,8 +65,8 @@ function sameValue(a: unknown, b: unknown): boolean {
 type Status = 'ok' | 'missing' | 'pending';
 
 const kitPath = (kit: string, tail: string): string => `/api/kits/${encodeURIComponent(kit)}/${tail}`;
-const thumbUrl = (kit: string, a: Asset): string => `${kitPath(kit, `thumb/${encodeURIComponent(a.id)}`)}?v=${(a.sha256 ?? '').slice(0, 12)}`;
-const fileUrl = (kit: string, a: Asset): string => `${kitPath(kit, `asset/${encodeURIComponent(a.id)}/file`)}?v=${(a.sha256 ?? '').slice(0, 12)}`;
+const thumbUrl = (kit: string, a: Asset): string => signedUrl(`${kitPath(kit, `thumb/${encodeURIComponent(a.id)}`)}?v=${(a.sha256 ?? '').slice(0, 12)}`);
+const fileUrl = (kit: string, a: Asset): string => signedUrl(`${kitPath(kit, `asset/${encodeURIComponent(a.id)}/file`)}?v=${(a.sha256 ?? '').slice(0, 12)}`);
 const slug = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^[^a-z]+/, '').replace(/-+$/, '').slice(0, 32);
 
 function bytesText(n?: number): string {

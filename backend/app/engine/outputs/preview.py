@@ -1,10 +1,9 @@
-import os
 import subprocess
 import sys
 from pathlib import Path
 
 from .. import stage
-from ..paths import REPO, root
+from ..paths import REPO, helper_env, root
 from .base import Output, plan
 
 
@@ -30,7 +29,7 @@ class Preview(Output):
             return out
         folder = Path(options["out"]) if options.get("out") else film / "out" / stage.key(doc) / "frames"
         cmd = [sys.executable, "render.py", stage.key(doc), "--out", str(folder), "--frames", ",".join(str(int(f)) for f in frames)]
-        r = subprocess.run(cmd, cwd=film, env=dict(os.environ, FORMPROMO_REPO=str(REPO)), capture_output=True, text=True)
+        r = subprocess.run(cmd, cwd=film, env=helper_env(), capture_output=True, text=True)
         out.update(frames=sorted(str(p) for p in folder.glob("*.png")) if folder.is_dir() else [], code=r.returncode)
         if r.returncode:
             out["notes"] = [f"render.py stopped with code {r.returncode}: {(r.stderr or r.stdout).strip()[-300:]}"]

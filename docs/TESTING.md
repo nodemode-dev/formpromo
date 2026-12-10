@@ -37,7 +37,7 @@ CI runs the interface and engine layers in the `tests` job of `.github/workflows
 - Test modules have no `__init__.py`, so every test file name is unique across `backend/tests`, `frontend/tests/window` and `pipeline/capture/tests` (`test_window.py` and `test_redact.py` are taken); one pytest run collects all three.
 - `backend/tests/conftest.py` gives every test:
   - `data_dir`: a fresh data folder. It sets `FORMPROMO_DATA_DIR` to it, `FORMPROMO_WORKSPACE` to a fresh workspace beside it (every root in `formpromo.config.json`, such as `kits`, `templates_user` and `film`, follows it) and `FORMPROMO_AGENT_DIR` to a fresh agent folder.
-  - `window_headers`: what the window sends, the `formpromo_session` cookie of this launch and `x-formpromo-local: 1`.
+  - `window_headers`: what the window sends: the window key of this launch (`x-formpromo-window-key`, claimed with the test launch code), `x-formpromo-local: 1` and the engine's own Origin.
   - `client`: a client on `http://127.0.0.1:8350` that carries `window_headers`, with its own `data_dir`.
   - `anon_client`: the same client without them; the engine refuses it where it refuses anything but its window (a changing `/api/` request, the file browser, terminals, agent settings).
   - The clients do not run the engine's startup; a test that needs it uses `with client:`.

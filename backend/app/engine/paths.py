@@ -1,4 +1,5 @@
 import importlib.util
+import os
 import sys
 from pathlib import Path
 
@@ -31,3 +32,8 @@ def root(name: str) -> Path:
     if name not in ROOTS:
         raise EngineError(f"formpromo.config.json has no root named {name!r}")
     return Path(ROOTS[name])
+
+
+def helper_env() -> dict:
+    keep = {"FORMPROMO_CONFIG", "FORMPROMO_WORKSPACE", *(f"FORMPROMO_{k.upper()}" for k in ROOTS)}
+    return {**{k: v for k, v in os.environ.items() if not k.startswith("FORMPROMO_") or k in keep}, "FORMPROMO_REPO": str(REPO)}

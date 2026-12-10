@@ -7,6 +7,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Callable
 
+from ..agent.consent import log_masked
 from . import EngineError
 
 EXCLUSIVE = {"formcut", "formvfx", "encode", "contact-sheet", "posters"}
@@ -54,7 +55,7 @@ class Job:
         self._sent = 0.0
 
     def describe(self) -> dict:
-        return {"id": self.id, "kind": self.kind, "params": {k: v for k, v in self.params.items() if k != "document"}, "draft": "document" in self.params,
+        return {"id": self.id, "kind": self.kind, "params": log_masked({k: v for k, v in self.params.items() if k != "document"}), "draft": "document" in self.params,
                 "state": self.state, "progress": self.progress, "message": self.message,
                 "queued": self.queued, "started": self.started, "ended": self.ended, "result": self.result, "error": self.error,
                 "cancel_requested": self.cancel_requested}

@@ -72,6 +72,8 @@ os.environ["USERPROFILE"] = str(_SANDBOX / "home")
 for _key in [k for k in os.environ if k.startswith(f"{ENV_PREFIX}_") and k not in (DATA_ENV, PORT_ENV)]:
     os.environ.pop(_key)
 os.environ[WORKSPACE_ENV] = str(_SANDBOX / "workspace")
+LAUNCH_TOKEN = "family-test-launch-token-0123456789"
+os.environ[f"{ENV_PREFIX}_LAUNCH_TOKEN"] = LAUNCH_TOKEN
 os.environ[AGENT_DIR_ENV] = str(_SANDBOX / "agent")
 sys.path.insert(0, str(BACKEND))
 
@@ -106,11 +108,20 @@ def data_dir(tmp_path, monkeypatch) -> Path:
     return path
 
 
+@pytest.fixture(autouse=True)
+def unclaimed_launch(monkeypatch):
+    session = importlib.import_module("app.agent.session")
+    consent = importlib.import_module("app.agent.consent")
+    monkeypatch.setattr(session, "STATE", {"claimed": False, "secondClaim": False})
+    monkeypatch.setattr(session, "WINDOW", {"digest": ""})
+    monkeypatch.setattr(consent, "_window_allowed", {"value": False})
+
+
 @pytest.fixture
-def window_headers() -> dict:
+def window_headers(unclaimed_launch) -> dict:
     cfg = importlib.import_module("app.agent.agent_config")
     session = importlib.import_module("app.agent.session")
-    return {"cookie": f"{cfg.SESSION_COOKIE}={session.open_session(session.LAUNCH_TOKEN)}", cfg.HEADER_LOCAL: "1"}
+    return {cfg.HEADER_WINDOW_KEY: session.open_session(LAUNCH_TOKEN), cfg.HEADER_LOCAL: "1", "origin": own_origin()}
 
 
 @pytest.fixture

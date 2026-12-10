@@ -9,6 +9,7 @@ import { icon } from './icons';
 import { jobName } from './jobs-list';
 import type { PanelCtx } from './panel';
 import { toast } from './toast';
+import { signedUrl } from '../engine/signed-url';
 
 export interface HomeDeps {
   ctx: PanelCtx;
@@ -323,7 +324,7 @@ export class HomeScreen {
           when: k.updated ?? 0,
           rank: r >= 0 ? 1e13 - r : (k.updated ?? 0),
           glyph: 'kits',
-          thumb: k.cover ? `/api/kits/${encodeURIComponent(k.id)}/thumb/${encodeURIComponent(k.cover)}` : undefined,
+          thumb: k.cover ? signedUrl(`/api/kits/${encodeURIComponent(k.id)}/thumb/${encodeURIComponent(k.cover)}`) : undefined,
           current: k.id === st.kitId,
         };
       });
@@ -337,7 +338,7 @@ export class HomeScreen {
         when: 0,
         rank: (t.id === st.templateId ? 1e6 : 0) + (t.origin === 'user' ? 1e5 : 0) - i,
         glyph: 'templates',
-        thumb: t.poster ? `/api/templates/${encodeURIComponent(t.id)}/poster?v=${encodeURIComponent(t.version)}` : undefined,
+        thumb: t.poster ? signedUrl(`/api/templates/${encodeURIComponent(t.id)}/poster?v=${encodeURIComponent(t.version)}`) : undefined,
         current: t.id === st.templateId,
       }));
     }

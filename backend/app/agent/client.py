@@ -6,7 +6,7 @@ import tempfile
 import time
 
 from . import agent_config as cfg
-from . import discovery
+from . import discovery, session
 from .connect import REPO, launcher
 
 _started = {"value": False}
@@ -56,4 +56,7 @@ def headers(agent: str) -> dict:
     inapp = os.environ.get(f"{cfg.ENV_PREFIX}_INAPP_TOKEN")
     if inapp:
         h[cfg.HEADER_INAPP] = inapp
+    key = session.read_agent_key()
+    if key:
+        h[cfg.HEADER_AGENT_KEY] = key
     return h

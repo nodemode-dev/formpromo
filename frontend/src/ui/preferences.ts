@@ -268,7 +268,7 @@ export class Preferences {
       void this.ctx.store.setPolicy(v).catch((e: unknown) => this.ctx.toast(e instanceof Error ? e.message : String(e), 'error'));
     }, 'Agent policy');
     const policyNote = this.note('');
-    const forget = this.button('Forget remembered agents', 'forgetAgents', () => void this.ctx.store.forgetAgents().then(() => this.ctx.toast('Remembered agents forgotten', 'info'), (e: unknown) => this.ctx.toast(e instanceof Error ? e.message : String(e), 'error')));
+    const forget = this.button('Forget the tools allowed always', 'forgetAgents', () => void this.ctx.store.forgetAgents().then(() => this.ctx.toast('Tools allowed always are forgotten', 'info'), (e: unknown) => this.ctx.toast(e instanceof Error ? e.message : String(e), 'error')));
     const page = this.button('Open the Agents page', 'openAgents', () => {
       this.close();
       this.ctx.go('agents');
@@ -280,7 +280,7 @@ export class Preferences {
       seg.set(a.policy);
       seg.enable(a.forced ? [] : null);
       setText(policyNote, a.forced ? 'The policy is set by FORMPROMO_AGENTS when the engine starts, so it cannot be changed here.' : POLICY_TEXT[a.policy] ?? '');
-      setAttr(forget, 'disabled', a.remembered.length ? null : '');
+      setAttr(forget, 'disabled', a.remembered.length || a.session?.length ? null : '');
     };
     this.syncs.push(syncPolicy);
     this.ctx.store.events.on('agents', syncPolicy);

@@ -4,6 +4,7 @@ import { Client, RpcFailure, onDenied } from '../engine/client';
 import { Prefs } from '../engine/prefs';
 import { Store } from '../engine/store';
 import type { BootInfo } from '../engine/types';
+import { claimWindow, keptWindowKey, loadSigningKey, takeClaim, useWindowKey } from '../engine/window-key';
 import { mountConsent } from '../ui/consent';
 import { revealApp, setHidden, setText } from '../ui/dom';
 import { guardWindowDrops } from '../ui/dropzone';
@@ -23,11 +24,6 @@ window.addEventListener('formpromo:open-file', (e) => {
   if (openTemplate) openTemplate(path);
   else openQueue.push(path);
 });
-
-function readToken(): string | null {
-  const m = /[#&]k=([^&]+)/.exec(location.hash);
-  return m ? decodeURIComponent(m[1]) : null;
-}
 
 function fontsReady(): Promise<void> {
   const loads = Promise.all(['400 13px Inter', '500 13px Inter', '600 13px Inter', '400 12px "JetBrains Mono"'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready);
@@ -72,15 +68,13 @@ async function start(): Promise<void> {
   onDenied(() => store.markDenied());
   guardWindowDrops();
 
-  const token = readToken();
-  if (token) {
-    try {
-      await client.openSession(token);
-    } catch {
-      store.markDenied();
-    }
-    history.replaceState(null, '', `${location.pathname}${location.search}`);
+  const code = takeClaim();
+  const kept = keptWindowKey();
+  if (!code || !(await claimWindow(code))) {
+    if (kept) useWindowKey(kept);
+    else if (code) store.markDenied();
   }
+  await loadSigningKey();
 
   const boot = await loadBoot(client);
 

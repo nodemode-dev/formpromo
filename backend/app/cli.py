@@ -1,13 +1,12 @@
 import argparse
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
 
 from . import __version__
 from .engine import EngineError, kits, music, posters, resolve, schema, stage, templates
-from .engine.paths import REPO, root
+from .engine.paths import REPO, helper_env, root
 
 
 def _out(args, data, text: str) -> None:
@@ -205,7 +204,7 @@ def render(args) -> int:
         cmd += ["--frames", args.frames]
     if args.step:
         cmd += ["--step", str(args.step)]
-    env = dict(os.environ, FORMPROMO_REPO=str(REPO))
+    env = helper_env()
     return subprocess.run(cmd, cwd=film, env=env).returncode
 
 

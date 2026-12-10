@@ -6,6 +6,7 @@ import { el, escapeHtml, patchList, q, setAttr, setClass, setDisabled, setHidden
 import type { PanelCtx, PanelDescriptor, PanelHandle } from '../ui/panel';
 import { openTemplateView } from '../ui/tview';
 import { segmented, switchControl } from '../ui/widgets';
+import { signedUrl } from '../engine/signed-url';
 
 interface Filters {
   q: string;
@@ -322,7 +323,7 @@ function mountGallery(host: HTMLElement, ctx: PanelCtx): PanelHandle {
       update: (n, t) => setText(n.querySelector('b'), t),
     });
     const img = q<HTMLImageElement>(card, '.tg-img');
-    const want = row.poster ? `/api/templates/${encodeURIComponent(row.id)}/poster?v=${encodeURIComponent(row.version)}` : '';
+    const want = row.poster ? signedUrl(`/api/templates/${encodeURIComponent(row.id)}/poster?v=${encodeURIComponent(row.version)}`) : '';
     if (want && want !== img.dataset.bad && img.getAttribute('src') !== want) img.src = want;
     if (!want && img.hasAttribute('src')) {
       img.removeAttribute('src');
@@ -345,7 +346,7 @@ function mountGallery(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     setClass(card, 'is-unfit', miss.length > 0);
     setClass(card, 'is-current', st.templateId === row.id);
     const exp = q<HTMLAnchorElement>(card, '.tg-export');
-    const href = `/api/templates/${encodeURIComponent(row.id)}/export`;
+    const href = signedUrl(`/api/templates/${encodeURIComponent(row.id)}/export`);
     if (exp.getAttribute('href') !== href) exp.setAttribute('href', href);
     const del = q<HTMLButtonElement>(card, '.tg-del');
     setHidden(del, row.origin !== 'user');

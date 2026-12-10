@@ -90,8 +90,9 @@ def dev() -> int:
         port = free_port()
     token = os.environ.setdefault(f"{cfg.ENV_PREFIX}_LAUNCH_TOKEN", secrets.token_urlsafe(32))
     os.environ[f"{cfg.ENV_PREFIX}_PORT"] = str(port)
-    vite = subprocess.Popen([npm, "run", "dev"], cwd=REPO / "frontend", env=dict(os.environ), stdout=subprocess.DEVNULL)
-    url = f"http://localhost:{cfg.WINDOW_PORTS[0]}/#k={token}"
+    vite = subprocess.Popen([npm, "run", "dev"], cwd=REPO / "frontend", env={k: v for k, v in os.environ.items() if k != f"{cfg.ENV_PREFIX}_LAUNCH_TOKEN"},
+                            stdout=subprocess.DEVNULL)
+    url = f"http://localhost:{cfg.WINDOW_PORTS[0]}/#claim={token}"
     if sys.stderr.isatty():
         say(f"engine on http://127.0.0.1:{port}; the dev window is {url}")
     try:

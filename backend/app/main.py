@@ -6,8 +6,9 @@ from fastapi import FastAPI
 
 from . import __version__, ffmpeg_fetch, panel
 from .agent import agent_config as cfg
-from .agent import agent_programs, discovery, terminal
+from .agent import agent_programs, discovery, session, terminal
 from .agent.bus import bus
+from .agent.key_guard import KeyGuard
 from .agent.local_guard import LocalGuard
 from .engine import jobs
 from .routers import agents, api, claude, files, install, mcp, preview, window
@@ -29,6 +30,7 @@ async def lifespan(app: FastAPI):
     terminal.bind(asyncio.get_running_loop())
     agent_programs.sweep()
     jobs.bind(asyncio.get_running_loop(), bus.broadcast)
+    session.issue_agent_key()
     try:
         discovery.publish(cfg.engine_port(), __version__)
     except OSError:
@@ -38,10 +40,12 @@ async def lifespan(app: FastAPI):
     await panel.stop()
     jobs.shutdown()
     terminal.close_all()
+    session.withdraw_agent_key()
     discovery.withdraw()
 
 
 app = FastAPI(title=f"{cfg.APP_NAME} engine", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(KeyGuard)
 app.add_middleware(LocalGuard)
 for r in ROUTERS:
     app.include_router(r)
