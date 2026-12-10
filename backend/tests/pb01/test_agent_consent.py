@@ -98,7 +98,7 @@ def test_a_session_answer_allows_only_that_call(fresh):
     bus.windows.add(window)
     assert gate(tool="kit_set_style") is None
     asked = [e for e in window.events if e["type"] == "consent"]
-    assert len(asked) == 1 and asked[0]["client"] == "mcp:Tool-X" and asked[0]["always_asks"] is False
+    assert len(asked) == 1 and asked[0]["client"] == "Tool-X" and asked[0]["always_asks"] is False
     assert asked[0]["agent_self_reported"] is True
     assert any(e["type"] == "consent-closed" for e in window.events)
     window.reply = {"allow": False}

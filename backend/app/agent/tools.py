@@ -2,6 +2,8 @@ import base64
 import io
 import json
 import os
+import re
+import secrets
 from pathlib import Path
 
 from .. import __version__
@@ -167,6 +169,11 @@ def _type_ok(value, spec: dict) -> bool:
     return True
 
 
+FREE_TEXT = frozenset({"credit", "licence", "name", "names", "product", "text", "title", "waive"})
+OUT_ARGS = frozenset({"out", "source", "stage", "file"})
+SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]+:")
+
+
 def bad_args(name: str, args: dict) -> str | None:
     schema_ = SCHEMAS[name]
     props = schema_["properties"]
@@ -181,6 +188,23 @@ def bad_args(name: str, args: dict) -> str | None:
     if wrong:
         said = ", ".join(f"{k} ({props[k].get('type') or 'one of ' + ', '.join(map(str, props[k].get('enum', [])))})" for k in wrong)
         return f"{takes}; these have the wrong type or value: {said}."
+    for key, value in args.items():
+        for v in value if isinstance(value, list) else [value]:
+            said = _strict(name, key, v) if isinstance(v, str) and key not in FREE_TEXT else None
+            if said:
+                return said
+    return None
+
+
+def _strict(name: str, key: str, value: str) -> str | None:
+    if not value and (key in PATH_ARGS.get(name, ()) or key in OUT_ARGS):
+        return f"{key} is empty; refused. Give a full path, or leave {key} out."
+    if value != value.strip():
+        return f"{key} {value!r} has white space around it; refused. Give it exactly, with nothing around it."
+    if SCHEME.match(value):
+        return f"{key} {value!r} starts with a URL or protocol scheme; refused. Give a full path on this computer, or an id."
+    if ".." in re.split(r"[\\/]", value):
+        return f"{key} {value!r} has a '..' part; refused. Give the path without climbing out of a folder."
     return None
 
 
@@ -454,10 +478,20 @@ def _job_status(job_id: str) -> dict:
     return {**job.describe(), "file": jobs.file_of(job)}
 
 
-def _run(name: str, args: dict, consent_state, owner: str) -> object:
+def prepare(name: str, args: dict) -> dict:
     if args.get("out"):
         args = {**args, "out": _confined(args["out"])}
-    args = _fresh_out(name, args)
+    if name == "template_export":
+        return {**args, "out": str(_export_target(args))}
+    return _fresh_out(name, args)
+
+
+def owner_of(mcp_session: str | None) -> str:
+    return "agent:" + (mcp_session or "unbound-" + secrets.token_hex(16))
+
+
+def _run(name: str, args: dict, consent_state, owner: str) -> object:
+    args = prepare(name, args)
     if name in JOB_KINDS and args.get("wait") is False:
         return _job(name, args, owner)
     if name == "job_status":
@@ -572,9 +606,9 @@ def _terminal(name: str, args: dict, owner: str) -> dict:
     return {**s.describe(), "seq": seq, "text": text[-limit:]}
 
 
-def call(name: str, args: dict, consent_state, client: str = "agent") -> dict:
+def call(name: str, args: dict, consent_state, client: str = "agent", owner: str | None = None) -> dict:
     try:
-        result = _run(name, args, consent_state, "agent:" + consent.client_key(client))
+        result = _run(name, args, consent_state, owner or owner_of(None))
         out = ok(result)
         if name in PICTURE_TOOLS:
             out["content"] += _pictures(result)

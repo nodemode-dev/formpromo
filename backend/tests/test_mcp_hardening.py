@@ -69,7 +69,7 @@ def test_a_policy_file_saying_allowed_is_not_honoured_unless_the_window_chose_it
 
 def test_secret_named_arguments_are_hidden_at_any_depth():
     shown = consent.describe_args("t", {"info": {"nested": [{"api_key": "deep-s3cret", "kit": "k"}]}})
-    assert "deep-s3cret" not in shown and "(hidden)" in shown and '"kit": "k"' in shown
+    assert "deep-s3cret" not in shown and "secret supplied" in shown and '"kit": "k"' in shown
 
 
 def test_the_question_escapes_and_caps_the_agent_name_and_detail(fresh):
@@ -78,7 +78,7 @@ def test_the_question_escapes_and_caps_the_agent_name_and_detail(fresh):
     assert gate("terminal_send", {"id": "t1", "text": "ls\u202e"}, source="mcp:Na\u200bme" + "x" * 1000) is None
     asked = [e for e in window.events if e["type"] == "consent"][0]
     assert "\u200b" not in asked["client"] and "\\u200b" in asked["client"]
-    assert len(asked["client"]) < 400 and "more characters" in asked["client"]
+    assert len(asked["client"]) <= 60 and asked["client"].endswith("...")
     assert "\u202e" not in asked["detail"]
 
 

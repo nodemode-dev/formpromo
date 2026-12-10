@@ -152,7 +152,7 @@ def test_the_question_shows_every_argument_in_full(fresh):
 
 
 def test_secret_named_arguments_are_hidden(fresh):
-    assert "(hidden)" in consent.describe_args("t", {"api_key": "s3cret", "kit": "k"})
+    assert "secret supplied" in consent.describe_args("t", {"api_key": "s3cret", "kit": "k"})
     assert "s3cret" not in consent.describe_args("t", {"api_key": "s3cret"})
 
 

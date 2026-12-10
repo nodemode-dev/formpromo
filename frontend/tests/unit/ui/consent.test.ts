@@ -28,11 +28,13 @@ const btn = (act: string): HTMLButtonElement => document.querySelector(`[data-ac
 const text = (sel: string): string => document.querySelector(sel)?.textContent ?? '';
 
 beforeEach(() => {
+  vi.useFakeTimers();
   document.body.innerHTML = '<div id="overlay-root"></div>';
 });
 
 afterEach(() => {
   for (const h of made.splice(0)) h.set([]);
+  vi.useRealTimers();
 });
 
 describe('consent dialog', () => {
@@ -47,7 +49,7 @@ describe('consent dialog', () => {
     mountConsent(store);
     expect(scrim().hidden).toBe(false);
     expect(anyDialogOpen()).toBe(true);
-    expect(text('.consent-client')).toBe('Agent One');
+    expect(text('.consent-client')).toBe('Outside agent: Agent One');
     expect(text('.consent-tool')).toBe('wants to run render_film (the agent names itself)');
   });
 
@@ -64,7 +66,7 @@ describe('consent dialog', () => {
   it('names an unnamed client generically', () => {
     const { store } = fakeStore([{ id: 1, client: '', tool: 't' }]);
     mountConsent(store);
-    expect(text('.consent-client')).toBe('An agent');
+    expect(text('.consent-client')).toBe('Outside agent: unnamed');
   });
 
   it('describes the action when detail differs from the tool name', () => {
@@ -97,9 +99,9 @@ describe('consent dialog', () => {
   it('shows the oldest request first and moves on to the next', () => {
     const f = fakeStore([{ id: 1, client: 'First', tool: 't' }, { id: 2, client: 'Second', tool: 'u' }]);
     mountConsent(f.store);
-    expect(text('.consent-client')).toBe('First');
+    expect(text('.consent-client')).toBe('Outside agent: First');
     f.set([{ id: 2, client: 'Second', tool: 'u' }]);
-    expect(text('.consent-client')).toBe('Second');
+    expect(text('.consent-client')).toBe('Outside agent: Second');
     expect(scrim().hidden).toBe(false);
   });
 
@@ -148,8 +150,25 @@ describe('consent dialog', () => {
     mountConsent(f.store);
     f.set([{ id: 2, client: 'B', tool: 'u' }]);
     btn('once').click();
+    expect(f.answerConsent).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1000);
+    btn('once').click();
     expect(f.answerConsent).toHaveBeenCalledTimes(1);
     expect(f.answerConsent).toHaveBeenCalledWith(2, true, false);
+  });
+
+  it('holds its buttons for a second when a new question swaps in under the pointer', () => {
+    const f = fakeStore([{ id: 1, client: 'A', tool: 't' }]);
+    mountConsent(f.store);
+    btn('decline').click();
+    expect(f.answerConsent).toHaveBeenCalledWith(1, false, false);
+    f.set([{ id: 2, client: 'B', tool: 'u' }]);
+    expect(btn('decline').disabled).toBe(true);
+    expect(btn('once').disabled).toBe(true);
+    vi.advanceTimersByTime(999);
+    expect(btn('once').disabled).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(btn('once').disabled).toBe(false);
   });
 
   it('cannot be dismissed with Escape or the backdrop', () => {

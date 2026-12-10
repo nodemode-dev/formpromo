@@ -1,6 +1,6 @@
 import json
-import re
 import time
+import unicodedata
 
 from . import agent_config as cfg
 from .bus import bus
@@ -10,9 +10,12 @@ ASK_SECONDS = 90
 DECLINE_SECONDS = 120
 ARGS_MAX = 20_000
 LABEL_MAX = 300
+NAME_MAX = 60
+WAITING_MAX = 4
 NO_ALWAYS = frozenset({"terminal_open", "terminal_send"})
-SECRET_ARG = re.compile(r"(?i)^(?:.*_)?(?:token|secret|password|passwd|api_?key|authorization|cookie|credentials?)$")
-_INVISIBLE = re.compile("[\u0000-\u0008\u000b-\u001f\u007f​-‏‪-‮⁠-⁩﻿]")
+SECRET_NAMES = frozenset({"token", "secret", "password", "passwd", "passphrase", "api_key", "apikey", "authorization", "cookie", "credential",
+                          "credentials", "access_token", "refresh_token", "client_secret", "private_key"})
+HIDDEN_CATEGORIES = frozenset({"Cc", "Cf", "Zl", "Zp", "Co", "Cs", "Cn"})
 _always: set[str] = set()
 _declined: dict[str, float] = {}
 _window_allowed = {"value": False}
@@ -80,21 +83,36 @@ class TooLong(ValueError):
     pass
 
 
+def _secret(key, value) -> bool:
+    return str(key).lower() in SECRET_NAMES and not isinstance(value, (dict, list)) and value not in (None, "")
+
+
 def _hidden(value):
     if isinstance(value, dict):
-        return {k: "(hidden)" if SECRET_ARG.match(str(k)) and v not in (None, "") else _hidden(v) for k, v in value.items()}
+        return {k: f"(secret supplied, {len(str(v))} characters)" if _secret(k, v) else _hidden(v) for k, v in value.items()}
     if isinstance(value, list):
         return [_hidden(v) for v in value]
     return value
 
 
+def carries_secret(value) -> bool:
+    if isinstance(value, dict):
+        return any(_secret(k, v) or carries_secret(v) for k, v in value.items())
+    return isinstance(value, list) and any(carries_secret(v) for v in value)
+
+
 def _visible(text: str) -> str:
-    return _INVISIBLE.sub(lambda m: f"\\u{ord(m.group(0)):04x}", text)
+    return "".join(f"\\u{ord(c):04x}" if unicodedata.category(c) in HIDDEN_CATEGORIES else c for c in text)
 
 
-def label(text) -> str:
+def label(text, limit: int = LABEL_MAX) -> str:
     shown = _visible(str(text))
-    return shown if len(shown) <= LABEL_MAX else shown[:LABEL_MAX] + f"... ({len(shown) - LABEL_MAX} more characters)"
+    return shown if len(shown) <= limit else shown[:limit] + f"... ({len(shown) - limit} more characters)"
+
+
+def agent_name(source: str) -> str:
+    name = _visible(unicodedata.normalize("NFKC", str(source or "").split(":", 1)[-1].strip())) or "an unnamed agent"
+    return name if len(name) <= NAME_MAX else name[:NAME_MAX - 3] + "..."
 
 
 def describe_args(tool: str, args: dict) -> str:
@@ -105,8 +123,8 @@ def describe_args(tool: str, args: dict) -> str:
     return text
 
 
-def _every_time(tool: str, gated: str | None, outside: list[str]) -> bool:
-    return bool(gated) or bool(outside) or tool in NO_ALWAYS
+def _every_time(tool: str, gated: str | None, outside: list[str], args: dict | None = None) -> bool:
+    return bool(gated) or bool(outside) or tool in NO_ALWAYS or carries_secret(args or {})
 
 
 async def gate(source: str, inapp: bool, tool: str, args: dict, read_only: bool, outside: list[str] | None = None) -> str | None:
@@ -117,7 +135,7 @@ async def gate(source: str, inapp: bool, tool: str, args: dict, read_only: bool,
         return f"Outside agents are turned off in {cfg.APP_NAME}. Start the agent from {cfg.APP_NAME}'s Terminal panel, or ask the person to change the policy."
     outside = list(outside or [])
     gated = cfg.gated_action(tool, args)
-    every = _every_time(tool, gated, outside)
+    every = _every_time(tool, gated, outside, args)
     if read_only and not every:
         return None
     if not every and (current == "allowed" or tool in _always):
@@ -126,13 +144,15 @@ async def gate(source: str, inapp: bool, tool: str, args: dict, read_only: bool,
         return f"The person declined {tool} a moment ago. Ask them in chat before trying again."
     if not bus.windows:
         return f"Open {cfg.APP_NAME} to approve: no {cfg.APP_NAME} window is open to ask the person, and {'this call always asks' if every else 'the policy is ask'}."
+    if len(bus.pending) >= WAITING_MAX:
+        return f"{WAITING_MAX} questions are already waiting in the {cfg.APP_NAME} window; wait for the person to answer them, then retry."
     try:
         shown = describe_args(tool, args)
     except TooLong as e:
         return str(e)
     detail = gated or (f"use files outside {cfg.APP_NAME}'s folders: {', '.join(outside)}" if outside else tool)
     offers = ["deny", "once"] if every else ["deny", "once", "always"]
-    reply = await bus.ask({"client": label(source), "agent_self_reported": True, "tool": tool, "detail": label(detail), "args": shown,
+    reply = await bus.ask({"client": agent_name(source), "agent_self_reported": True, "tool": tool, "detail": label(detail), "args": shown,
                            "outside": [label(p) for p in outside], "always_asks": every, "offers": offers}, ASK_SECONDS)
     if not reply:
         return f"Nobody answered in the {cfg.APP_NAME} window within {ASK_SECONDS} s. Ask the person to allow the agent there, then retry."

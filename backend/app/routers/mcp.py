@@ -22,8 +22,8 @@ def _err(rid, code: int, message: str) -> dict:
     return {"jsonrpc": "2.0", "id": rid, "error": {"code": code, "message": message}}
 
 
-def _json(body: dict, status: int = 200) -> Response:
-    return Response(content=json.dumps(body), media_type="application/json", status_code=status)
+def _json(body: dict, status: int = 200, headers: dict | None = None) -> Response:
+    return Response(content=json.dumps(body), media_type="application/json", status_code=status, headers=headers)
 
 
 @router.post("/mcp")
@@ -47,7 +47,9 @@ async def mcp(request: Request) -> Response:
     server = {"name": cfg.APP_ID, "title": cfg.APP_NAME, "version": __version__}
     client = request.headers.get(cfg.HEADER_AGENT) or "mcp:" + str((params.get("clientInfo") or {}).get("name") or request.headers.get("user-agent", "agent").split("/")[0])
     inapp = session.is_inapp(request.headers)
+    issued = None
     if method == "initialize":
+        issued = session.new_mcp_session()
         asked = params.get("protocolVersion")
         out = _ok(rid, {"protocolVersion": asked if asked in VERSIONS else "2025-11-25", "capabilities": {"tools": {}, "prompts": {}},
                         "serverInfo": server, "instructions": tools.INSTRUCTIONS}, False)
@@ -77,6 +79,7 @@ async def mcp(request: Request) -> Response:
             if not denied:
                 try:
                     far = tools.outside(tools.touched(name, args))
+                    args = tools.prepare(name, args)
                 except EngineError as e:
                     denied = str(e)
             if not denied:
@@ -84,10 +87,11 @@ async def mcp(request: Request) -> Response:
             if denied:
                 result = tools.fail(denied)
             else:
-                result = await asyncio.get_running_loop().run_in_executor(None, tools.call, name, args, consent.state, client)
+                result = await asyncio.get_running_loop().run_in_executor(None, tools.call, name, args, consent.state, client,
+                                                                             tools.owner_of(session.mcp_session(request.headers)))
             entry = bus.note(client, name, "refused" if denied else ("error" if result.get("isError") else "ok"))
             await bus.broadcast({"type": "activity", **entry})
             out = _ok(rid, result, modern)
     else:
         out = _err(rid, -32601, f"Method not found: {method}")
-    return _json(out)
+    return _json(out, headers={"Mcp-Session-Id": issued} if issued else None)

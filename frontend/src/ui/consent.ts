@@ -3,6 +3,8 @@ import { Dialog } from './dialogs';
 import { el, q, setHidden, setText } from './dom';
 import { icon } from './icons';
 
+const SWAP_HOLD_MS = 1000;
+
 export function mountConsent(store: Store): void {
   const d = new Dialog('An agent wants to use FormPromo', 640, { dismissable: false, role: 'alertdialog' });
   d.title.id = 'consent-title';
@@ -28,6 +30,15 @@ export function mountConsent(store: Store): void {
   declineBtn.dataset.act = 'decline';
   alwaysBtn.dataset.act = 'always';
   onceBtn.dataset.act = 'once';
+  const buttons = [declineBtn, alwaysBtn, onceBtn];
+  let hold = 0;
+  const holdButtons = (): void => {
+    window.clearTimeout(hold);
+    for (const b of buttons) b.disabled = true;
+    hold = window.setTimeout(() => {
+      for (const b of buttons) b.disabled = false;
+    }, SWAP_HOLD_MS);
+  };
 
   const render = (): void => {
     const asks = store.state.asks;
@@ -39,7 +50,7 @@ export function mountConsent(store: Store): void {
     }
     const changed = currentId !== ask.id;
     currentId = ask.id;
-    setText(client, ask.client || 'An agent');
+    setText(client, `Outside agent: ${ask.client || 'unnamed'}`);
     setText(tool, `wants to run ${ask.tool} (the agent names itself)`);
     setText(detail, ask.detail && ask.detail !== ask.tool ? `It wants to ${ask.detail}.` : 'Nothing allows this tool for outside agents yet.');
     setText(args, typeof ask.args === 'string' ? ask.args : '');
@@ -50,7 +61,10 @@ export function mountConsent(store: Store): void {
     setHidden(alwaysBtn, !!ask.always_asks);
     const wasOpen = d.isOpen;
     d.open(declineBtn);
-    if (wasOpen && changed) declineBtn.focus({ preventScroll: true });
+    if (wasOpen && changed) {
+      holdButtons();
+      declineBtn.focus({ preventScroll: true });
+    }
   };
 
   store.events.on('asks', render);

@@ -7,7 +7,7 @@ import type { BootInfo } from '../engine/types';
 import { mountConsent } from '../ui/consent';
 import { revealApp, setHidden, setText } from '../ui/dom';
 import { guardWindowDrops } from '../ui/dropzone';
-import { keptToken, takeToken } from './launch';
+import { takeToken } from './launch';
 import { Shell } from '../ui/shell';
 import { applyTheme } from '../ui/themes';
 import { toast } from '../ui/toast';
@@ -68,22 +68,16 @@ async function start(): Promise<void> {
   onDenied(() => store.markDenied());
   guardWindowDrops();
 
-  const claim = async (token: string): Promise<void> => {
+  const token = takeToken();
+  if (token) {
     try {
       await client.openSession(token);
     } catch {
       store.markDenied();
     }
-  };
-  const token = takeToken();
-  if (token) await claim(token);
-
-  let boot = await loadBoot(client);
-  const kept = token ? null : keptToken();
-  if (boot && !boot.window && kept) {
-    await claim(kept);
-    boot = await loadBoot(client);
   }
+
+  const boot = await loadBoot(client);
 
   let shell: Shell | null = null;
   const ctx = createCtx({ client, prefs, store, catalog }, (page) => shell?.go(page));

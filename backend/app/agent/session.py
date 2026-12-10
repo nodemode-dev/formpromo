@@ -25,6 +25,22 @@ AGENT: dict = {"digest": "", "path": None, "written": ""}
 STATE = {"claimed": False, "secondClaim": False}
 _claim_lock = threading.Lock()
 SAME_ORIGIN = ("same-origin", "none")
+MCP_SESSIONS_MAX = 512
+MCP_SESSIONS: dict[str, float] = {}
+
+
+def new_mcp_session() -> str:
+    sid = secrets.token_urlsafe(24)
+    with _claim_lock:
+        MCP_SESSIONS[sid] = 0.0
+        for old in list(MCP_SESSIONS)[:-MCP_SESSIONS_MAX]:
+            MCP_SESSIONS.pop(old, None)
+    return sid
+
+
+def mcp_session(headers) -> str | None:
+    sid = headers.get("mcp-session-id") or ""
+    return sid if sid in MCP_SESSIONS else None
 
 
 def _session_value() -> str:

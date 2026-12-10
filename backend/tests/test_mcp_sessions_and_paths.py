@@ -1,0 +1,181 @@
+import asyncio
+import io
+import json
+
+import pytest
+
+from app.agent import agent_config as cfg
+from app.agent import consent, session, stdio, tools
+from app.agent.bus import bus
+
+INIT = {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "probe", "version": "1"}}
+
+
+def rpc(c, method, params=None, headers=None, rid=1):
+    return c.post("/mcp", json={"jsonrpc": "2.0", "id": rid, "method": method, "params": params or {}}, headers=headers or {})
+
+
+def init(c, headers):
+    sid = rpc(c, "initialize", INIT, headers).headers.get("mcp-session-id")
+    assert sid
+    return sid
+
+
+def call(c, name, args, headers):
+    r = rpc(c, "tools/call", {"name": name, "arguments": args}, headers)
+    assert r.status_code == 200, r.text
+    return r.json()["result"]
+
+
+class Window:
+    def __init__(self, reply=None):
+        self.events = []
+        self.reply = reply
+
+    async def send_json(self, event):
+        self.events.append(event)
+        if event.get("type") == "consent" and self.reply is not None:
+            bus.answer(event["id"], self.reply)
+
+    def asked(self):
+        return [e for e in self.events if e["type"] == "consent"]
+
+
+@pytest.fixture
+def fresh(data_dir, monkeypatch):
+    monkeypatch.delenv(f"{cfg.ENV_PREFIX}_AGENTS", raising=False)
+    monkeypatch.setattr(bus, "windows", set())
+    monkeypatch.setattr(consent, "_declined", {})
+    monkeypatch.setattr(consent, "_always", set())
+    return data_dir
+
+
+@pytest.fixture
+def same_name():
+    return {cfg.HEADER_INAPP: session.INAPP_TOKEN, cfg.HEADER_AGENT: "mcp:Same Name"}
+
+
+def test_initialize_issues_a_fresh_session_id(client, same_name):
+    assert init(client, same_name) != init(client, same_name)
+
+
+def test_job_ownership_follows_the_session_not_the_reported_name(client, same_name, monkeypatch):
+    first, second = init(client, same_name), init(client, same_name)
+    cancelled = []
+    monkeypatch.setattr(tools.jobs, "cancel", cancelled.append)
+    monkeypatch.setattr(tools, "_job_status", lambda job_id: {"id": job_id})
+    monkeypatch.setitem(tools._owned, "j1", tools.owner_of(first))
+    assert call(client, "job_cancel", {"id": "j1"}, {**same_name, "mcp-session-id": second})["isError"]
+    assert call(client, "job_cancel", {"id": "j1"}, {**same_name, "mcp-session-id": "made-up"})["isError"]
+    assert call(client, "job_cancel", {"id": "j1"}, same_name)["isError"]
+    assert cancelled == []
+    assert not call(client, "job_cancel", {"id": "j1"}, {**same_name, "mcp-session-id": first})["isError"]
+    assert cancelled == ["j1"]
+
+
+def test_the_stdio_bridge_echoes_the_session_id(monkeypatch):
+    sent = []
+
+    class Reply(io.BytesIO):
+        headers = {"Mcp-Session-Id": "sid-from-engine"}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def fake_open(req, timeout=None):
+        sent.append({k.lower(): v for k, v in req.header_items()})
+        return Reply(json.dumps({"jsonrpc": "2.0", "id": 1, "result": {}}).encode())
+
+    monkeypatch.setattr(stdio, "_url", lambda: "http://127.0.0.1:1/mcp")
+    monkeypatch.setattr(stdio.urllib.request, "urlopen", fake_open)
+    monkeypatch.setattr(stdio, "_session", {"id": ""})
+    stdio.forward(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": INIT}))
+    stdio.forward(json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}))
+    assert "mcp-session-id" not in sent[0]
+    assert sent[1]["mcp-session-id"] == "sid-from-engine"
+
+
+@pytest.mark.parametrize("args", [
+    {"file": "file:///etc/passwd"},
+    {"file": "concat:/a.mp4|/b.mp4"},
+    {"file": " /tmp/x.mp4"},
+    {"file": "/tmp/x.mp4\n"},
+    {"file": ""},
+    {"file": "/tmp/../etc/x.mp4"},
+])
+def test_path_arguments_are_checked_exactly_as_given(fresh, client, args):
+    result = call(client, "check_film", args, {})
+    assert result["isError"]
+    assert "always asks" not in result["content"][0]["text"]
+
+
+@pytest.mark.parametrize("args", [
+    {"kit": "../elsewhere", "template": "t", "cut": "c"},
+    {"kit": "k", "template": "pipe:1", "cut": "c"},
+    {"kit": "k", "template": "t", "cut": "c", "track": "subfile:x"},
+    {"kit": "k", "template": "t", "cut": " c"},
+])
+def test_other_non_free_text_strings_refuse_schemes_dots_and_padding(fresh, args):
+    said = tools.bad_args("build", args)
+    assert said and "refused" in said
+
+
+def test_free_text_is_left_as_written():
+    assert tools.bad_args("kit_create", {"id": "k", "name": " Promo: file:/ ../ ", "product": "pipe: dream"}) is None
+
+
+def test_a_secret_shows_that_it_is_supplied_never_its_value():
+    shown = consent.describe_args("t", {"api_key": "abcd1234", "key": "visible-key", "token": {"note": "nested words"}})
+    assert "abcd1234" not in shown
+    assert "secret supplied, 8 characters" in shown
+    assert "visible-key" in shown and "nested words" in shown
+
+
+def test_only_exact_secret_names_are_hidden():
+    shown = consent.describe_args("t", {"my_token_count": "3", "password": "hunter2"})
+    assert '"my_token_count": "3"' in shown and "hunter2" not in shown
+
+
+def test_a_call_carrying_a_secret_never_offers_always(fresh):
+    window = Window({"allow": True, "remember": "always"})
+    bus.windows.add(window)
+    for _ in range(2):
+        assert asyncio.run(consent.gate("mcp:x", False, "kit_set_info", {"kit": "k", "info": {"password": "p"}}, False)) is None
+    asked = window.asked()
+    assert len(asked) == 2 and asked[0]["offers"] == ["deny", "once"]
+
+
+def test_the_agent_is_named_as_an_outside_agent_within_sixty_characters(fresh):
+    window = Window({"allow": True})
+    bus.windows.add(window)
+    asyncio.run(consent.gate("mcp:Ａgent" + "y" * 200, False, "kit_set_info", {"kit": "k", "info": {}}, False))
+    client = window.asked()[0]["client"]
+    assert client.startswith("Agent") and len(client) <= 60
+
+
+def test_at_most_four_questions_wait(fresh, monkeypatch):
+    window = Window()
+    bus.windows.add(window)
+    monkeypatch.setattr(consent, "ASK_SECONDS", 0.3)
+
+    async def many():
+        return await asyncio.gather(*(consent.gate("mcp:x", False, f"tool{i}", {}, False) for i in range(6)))
+
+    said = asyncio.run(many())
+    assert len(window.asked()) == 4
+    assert sum(1 for s in said if s and "waiting" in s) == 2
+
+
+def test_the_question_shows_the_file_that_will_be_written(fresh, client, monkeypatch, tmp_path):
+    kit = tmp_path / "kit"
+    (kit / "builds").mkdir(parents=True)
+    (kit / "builds" / "promo-c.fc").write_bytes(b"old")
+    monkeypatch.setattr(tools, "_resolved", lambda args: ({"cut": "c"}, kit))
+    monkeypatch.setattr(tools.stage, "key", lambda doc: "promo-c")
+    window = Window({"allow": False})
+    bus.windows.add(window)
+    call(client, "export_formcut", {"kit": "k", "template": "t", "cut": "c"}, {})
+    assert str(kit / "builds" / "promo-c_2.fc") in window.asked()[0]["args"]

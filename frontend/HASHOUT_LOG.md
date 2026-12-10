@@ -2,6 +2,10 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## Unreleased · no kept launch token; the consent question holds its buttons on a swap
+
+`app/launch.ts` no longer keeps the token in sessionStorage and clears a copy an earlier build kept: a window that lost its cookie shows the no-session page instead of retrying, since the engine accepts the token once anyway. `ui/consent.ts` shows "Outside agent: <name>" and, when a new question replaces the one showing in an open dialog, disables its three buttons for one second so a click meant for the old question cannot answer the new one.
+
 ## Unreleased · the launch token leaves the address at once
 
 `app/launch.ts` reads `#k=`, replaces the address without it before the claim is sent, and keeps the token in sessionStorage. The engine accepts the token once; a reload keeps the cookie and needs no claim, and when the cookie is gone the window tries the kept token once and otherwise shows the no-session page. Before, the token stayed in the address until the claim had answered.

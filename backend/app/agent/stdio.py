@@ -11,6 +11,7 @@ from . import client, discovery
 TIMEOUT = 900
 WORKERS = 8
 _name = {"value": ""}
+_session = {"id": ""}
 _finding = threading.Lock()
 _writing = threading.Lock()
 
@@ -55,10 +56,15 @@ def forward(line: str) -> str | None:
     version = (params.get("_meta") or {}).get("io.modelcontextprotocol/protocolVersion") or params.get("protocolVersion") or "2025-11-25"
     h = client.headers(_name["value"] or "mcp:agent")
     h["MCP-Protocol-Version"] = version
+    if _session["id"]:
+        h["Mcp-Session-Id"] = _session["id"]
     req = urllib.request.Request(url, data=line.encode(), method="POST", headers=h)
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
             body = r.read().decode()
+            issued = r.headers.get("Mcp-Session-Id")
+            if issued and msg.get("method") == "initialize":
+                _session["id"] = issued
     except urllib.error.HTTPError as exc:
         body = exc.read().decode() or ""
         if not body.strip().startswith("{"):
