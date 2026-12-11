@@ -176,7 +176,7 @@
 .in-cta .field { gap: var(--space-1); }
 .in-film-end { align-items: center; justify-content: center; gap: var(--space-2); text-align: center; }
 .in-film-end .in-film-name { max-width: 100%; margin-top: auto; }
-.in-end-cta { display: inline-flex; align-items: center; flex: none; max-width: 100%; padding: 0.55em 1.4em; border-radius: var(--radius-pill); background: var(--pv-accent, var(--accent-color)); color: var(--pv-bg, var(--text-on-accent)); font-size: clamp(var(--fs-12), 3cqi, var(--fs-22)); line-height: 1.2; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.in-end-cta { display: inline-flex; align-items: center; flex: none; max-width: 100%; padding: 0.55em 1.4em; border-radius: var(--radius-pill); background: var(--pv-accent, var(--accent-color)); color: var(--pv-bg, var(--accent-contrast)); font-size: clamp(var(--fs-12), 3cqi, var(--fs-22)); line-height: 1.2; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .in-end-cta.is-empty { border: 1px dashed var(--pv-dim, var(--text-muted)); background: transparent; color: var(--pv-dim, var(--text-muted)); font-weight: 400; }
 .in-film-end .in-film-foot { justify-content: center; margin-top: 0; }
 .in-end-plat { flex: none; min-height: 16px; margin-top: auto; color: var(--pv-dim, var(--text-muted)); font-size: clamp(var(--fs-11), 2.2cqi, var(--fs-14)); }

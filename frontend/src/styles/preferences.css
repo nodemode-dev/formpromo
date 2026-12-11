@@ -11,7 +11,7 @@
 .fp-prefs-dlg.is-rail-collapsed .fp-prefs-nav { align-items: center; }
 .fp-prefs-railtab { position: relative; z-index: var(--z-raised); display: flex; align-items: center; gap: 10px; flex: none; width: 100%; height: 40px; padding: 0 10px; box-sizing: border-box; border: 1px solid var(--border-soft); border-radius: var(--radius-lg); background: var(--bg-tertiary); box-shadow: var(--shadow-sm); color: var(--text-secondary); font-size: var(--fs-13); text-align: left; }
 .fp-prefs-railtab:hover { background: var(--bg-hover); color: var(--text-primary); }
-.fp-prefs-railtab.is-active { background: var(--accent-color); border-color: var(--accent-color); color: var(--text-on-accent); }
+.fp-prefs-railtab.is-active { background: var(--accent-color); border-color: var(--accent-color); color: var(--accent-contrast); }
 .fp-prefs-tabicon { display: inline-flex; flex: none; color: var(--accent-color); }
 .fp-prefs-railtab.is-active .fp-prefs-tabicon { color: currentColor; }
 .fp-prefs-tablabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -44,6 +44,7 @@
 .fp-prefs-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .fp-prefs-ctl { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
 .fp-prefs-ctl .input { width: 100%; height: var(--ctl-md); }
+.fp-prefs-ctl .fp-prefs-scale { width: 88px; }
 .fp-prefs-ctl .slider { width: 100%; }
 .fp-prefs-ctlpair { display: inline-flex; align-items: center; gap: 6px; }
 .fp-prefs-ctl .fp-prefs-num { width: 96px; }

@@ -2,24 +2,27 @@ import json
 import os
 import secrets
 import subprocess
+import threading
 import time
 from pathlib import Path
 
 from . import agent_config as cfg
-from . import agent_lookup, claude_code, session, terminal
+from . import agent_lookup, claude_code, session, terminal, workspace
 
 TOKEN_VAR = f"{cfg.ENV_PREFIX}_INAPP_TOKEN"
 TAB_ENTRY = f"{cfg.APP_ID}_tab"
 TOKEN_DIR = "AgentTokens"
 SHELL_WAIT = 10.0
 CHECK_WAIT = 15.0
-KINDS = ("claude", "codex", "cursor", "antigravity")
+KINDS = ("claude", "codex", "cursor", "antigravity", "grok")
 OVERRIDES = {kind: (f"{cfg.ENV_PREFIX}_{kind.upper()}_BIN",) for kind in KINDS}
 PROGRAMS = {
     "codex": {"title": "Codex", "config": (".codex", "config.toml")},
     "cursor": {"title": "Cursor", "config": (".cursor", "mcp.json")},
     "antigravity": {"title": "Antigravity", "config": (".agents", "mcp_config.json")},
+    "grok": {"title": "Grok", "config": (".mcp.json",)},
 }
+OWN_FOLDER = ("antigravity", "grok")
 RESUME_CHARS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_")
 _cache: dict = {"at": 0.0, "value": None}
 
@@ -97,7 +100,7 @@ def claude_file(token: str) -> Path:
 
 def sweep() -> None:
     folder = cfg.data_dir() / TOKEN_DIR
-    for stale in folder.glob("mcp-*.json") if folder.is_dir() else []:
+    for stale in [*folder.glob("mcp-*.json"), *folder.glob("note-*.txt")] if folder.is_dir() else []:
         try:
             stale.unlink()
         except OSError:
@@ -118,9 +121,8 @@ def tab_folder(kind: str) -> Path:
     return folder
 
 
-def _mcp_file(folder: Path) -> Path:
-    sub, name = PROGRAMS["antigravity"]["config"]
-    return folder / sub / name
+def _mcp_file(folder: Path, kind: str = "antigravity") -> Path:
+    return folder.joinpath(*PROGRAMS[kind]["config"])
 
 
 def _servers(path: Path) -> dict:
@@ -130,15 +132,16 @@ def _servers(path: Path) -> dict:
     return data
 
 
-def write_tab_entry(folder: Path, token: str) -> None:
-    path = _mcp_file(folder)
+def write_tab_entry(folder: Path, token: str, kind: str = "antigravity") -> None:
+    path = _mcp_file(folder, kind)
     data = _servers(path)
-    data.setdefault("mcpServers", {})[TAB_ENTRY] = {"serverUrl": terminal.base_url() + "/mcp", "headers": _headers(token, "Antigravity")}
+    url, headers = terminal.base_url() + "/mcp", _headers(token, PROGRAMS[kind]["title"])
+    data.setdefault("mcpServers", {})[TAB_ENTRY] = {"type": "http", "url": url, "headers": headers} if kind == "grok" else {"serverUrl": url, "headers": headers}
     _private(path, json.dumps(data, indent=2) + "\n")
 
 
-def remove_tab_entry(folder: Path, token: str) -> None:
-    path = _mcp_file(folder)
+def remove_tab_entry(folder: Path, token: str, kind: str = "antigravity") -> None:
+    path = _mcp_file(folder, kind)
     try:
         data = _servers(path)
         entry = data.get("mcpServers", {}).get(TAB_ENTRY)
@@ -158,17 +161,22 @@ def open_claude(cols=100, rows=30, prompt: str | None = None, resume: str | None
         raise terminal.NotInstalled(said(found))
     token = issue(f"Claude Code in {cfg.APP_NAME}")
     path = None
+    made: list[Path] = []
     try:
         path = claude_file(token)
         env = claude_code.child_env(child_env(found.path, terminal.environment(token)))
-        argv = claude_code.argv(terminal.base_url(), prompt, str(path), found.path, resume)
+        argv, later, made = claude_code.launch(terminal.base_url(), prompt, str(path), found.path, resume, workspace.ensure())
         s = terminal._open("claude", "window", argv, env, cols, rows, "Claude Code (resumed)" if resume else None)
     except BaseException:
         revoke(token)
         _unlink(path)
+        claude_code.forget(made)
         raise
     s.on_close.append(lambda: revoke(token))
     s.on_close.append(lambda: _unlink(path))
+    s.on_close.append(lambda: claude_code.forget(made))
+    if later:
+        terminal.type_when_ready(s, later)
     return s
 
 
@@ -177,26 +185,52 @@ def open_agent(kind: str, cols=100, rows=30) -> terminal.Session:
     found = usable(kind)
     if found.state != "runs" or not found.path:
         raise terminal.NotInstalled(said(found))
-    own = tab_folder(kind) if kind == "antigravity" else None
+    own = tab_folder(kind) if kind in OWN_FOLDER else None
     token = issue(f"{program['title']} in {cfg.APP_NAME}")
     try:
         if own:
-            write_tab_entry(own, token)
+            write_tab_entry(own, token, kind)
         env = child_env(found.path, terminal.environment(token))
         s = terminal._open(kind, "window", agent_lookup.start_argv([found.path], env), env, cols, rows, program["title"], str(own) if own else None)
     except BaseException:
         revoke(token)
         if own:
-            remove_tab_entry(own, token)
+            remove_tab_entry(own, token, kind)
         raise
     s.on_close.append(lambda: revoke(token))
     if own:
-        s.on_close.append(lambda: remove_tab_entry(own, token))
+        s.on_close.append(lambda: remove_tab_entry(own, token, kind))
+    return s
+
+
+TITLES = {"claude": "Claude Code", **{kind: p["title"] for kind, p in PROGRAMS.items()}}
+
+
+def _forget_when_done(s: terminal.Session) -> None:
+    def wait() -> None:
+        while s.alive:
+            time.sleep(1.0)
+        agent_lookup.forget()
+        _cache["value"] = None
+        claude_code._cache["info"] = None
+    threading.Thread(target=wait, name=f"install-{s.id}", daemon=True).start()
+
+
+def install_tab(kind: str, cols=100, rows=30) -> terminal.Session:
+    if kind not in TITLES:
+        raise KeyError(kind)
+    title = f"Install {TITLES[kind]}"
+    running = next((s for s in terminal.SESSIONS.values() if s.kind == "shell" and s.alive and s.title == title), None)
+    if running is not None:
+        return running
+    words = agent_lookup.install_argv(kind)
+    if not words:
+        raise terminal.TerminalError(f"{cfg.APP_NAME} has no install command for {TITLES[kind]} on this computer.")
+    lead = ("PS> " if agent_lookup.windows() else "$ ") + agent_lookup.install(kind) + "\r\n"
+    s = terminal._open("shell", "window", words, terminal.environment(), cols, rows, title, str(Path.home()), lead)
+    _forget_when_done(s)
     return s
 
 
 def mcp_config(s: terminal.Session) -> bool:
-    if s.kind == "antigravity":
-        return _mcp_file(Path(s.cwd)).is_file()
-    sub, name = PROGRAMS[s.kind]["config"]
-    return (Path(s.cwd) / sub / name).is_file()
+    return _mcp_file(Path(s.cwd), s.kind).is_file()

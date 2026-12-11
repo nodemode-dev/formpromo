@@ -54,7 +54,7 @@
 .tg-block[data-c="5"] { --tg-c: var(--text-muted); }
 .tg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--transition-glass); }
 .tg-card.has-poster .tg-img { opacity: 1; }
-.tg-current { position: absolute; left: var(--space-2); top: var(--space-2); display: none; height: 18px; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--accent-color); color: var(--text-on-accent); font-size: var(--fs-10); font-weight: 600; line-height: 18px; }
+.tg-current { position: absolute; left: var(--space-2); top: var(--space-2); display: none; height: 18px; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--accent-color); color: var(--accent-contrast); font-size: var(--fs-10); font-weight: 600; line-height: 18px; }
 .tg-card.is-current .tg-current { display: block; }
 .tg-body { display: flex; flex-direction: column; flex: 1 0 auto; gap: var(--space-1); padding: var(--space-3) var(--space-3) var(--space-1); }
 .tg-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); height: 22px; }

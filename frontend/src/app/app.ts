@@ -6,6 +6,7 @@ import { Store } from '../engine/store';
 import type { BootInfo } from '../engine/types';
 import { claimWindow, keptWindowKey, loadSigningKey, takeClaim, useWindowKey } from '../engine/window-key';
 import { mountConsent } from '../ui/consent';
+import { announceEntry } from '../ui/desktop-entry';
 import { revealApp, setHidden, setText } from '../ui/dom';
 import { guardWindowDrops } from '../ui/dropzone';
 import { Shell } from '../ui/shell';
@@ -119,6 +120,7 @@ async function start(): Promise<void> {
 
   await fontsReady();
   revealApp();
+  void announceEntry();
 
   const opener = shell;
   let chain = Promise.resolve();

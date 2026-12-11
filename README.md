@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version v2.11.0" src="https://img.shields.io/badge/version-v2.11.0-eef0f4?style=flat-square">
+  <img alt="Status: Live - v2.12.0" src="https://img.shields.io/badge/status-Live%20--%20v2.12.0-2ea043?style=flat-square">
+  <img alt="version v2.12.0" src="https://img.shields.io/badge/version-v2.12.0-eef0f4?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-3776ab?style=flat-square&logo=python&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
   <img alt="License: GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-3a3a3a?style=flat-square">
-  <img alt="Status: released" src="https://img.shields.io/badge/status-released-2f9e5b?style=flat-square">
 </p>
 
 <p align="center">
@@ -83,13 +83,13 @@ The window, the command line and the MCP server all call the same engine, and th
 
 ```sh
 ./formpromo serve                      # the engine on http://127.0.0.1:8350, this computer only
-./formpromo mcp                        # MCP server on stdio for Claude Code, Codex, Cursor and Antigravity
+./formpromo mcp                        # MCP server on stdio for Claude Code, Codex, Cursor, Antigravity and Grok
 ./formpromo agents install             # add the server and the harness skill to Claude Code, Codex, Cursor and Antigravity (~/.gemini/config/mcp_config.json)
 ./formpromo template list              # built-in and your own templates
 ./formpromo export film --kit my-app --template feature-spotlight --cut s30 --out ~/Promos/spotlight.mp4
 ```
 
-`.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. A changing tool asks in the FormPromo window on each call (deny, once, or always for that tool until FormPromo restarts). See [`AGENTS.md`](AGENTS.md).
+`.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. In the window, the terminal dock opens Claude Code, Codex, Cursor, Antigravity or Grok in a tab with the FormPromo server already connected, and installs a missing one with one click, showing the maker's install command as it runs. A changing tool asks in the FormPromo window on each call (deny, once, or always for that tool until FormPromo restarts). See [`AGENTS.md`](AGENTS.md).
 
 ## Under the hood
 
@@ -145,15 +145,15 @@ Lines that are not blank, in files git tracks, by area (`./formpromo counts` pri
 
 | Area | Files | Lines |
 | --- | ---: | ---: |
-| Engine service (Python) | 72 | 9,856 |
-| Interface (TypeScript) | 66 | 15,229 |
-| Interface styles (CSS) | 23 | 1,942 |
-| Desktop shell (Rust, Tauri) | 5 | 427 |
+| Engine service (Python) | 72 | 10,042 |
+| Interface (TypeScript) | 68 | 15,438 |
+| Interface styles (CSS) | 23 | 1,952 |
+| Desktop shell (Rust, Tauri) | 8 | 747 |
 | FormVFX panel | 10 | 1,124 |
 | Setup and CLI | 31 | 1,931 |
 | Film pipeline (v1, Python and HTML) | 71 | 10,077 |
 | Contracts (JSON Schema) | 4 | 15,604 |
-| Total | 282 | 56,190 |
+| Total | 287 | 56,915 |
 
 <br>
 
@@ -172,6 +172,6 @@ Code owners are set in [`.github/CODEOWNERS`](.github/CODEOWNERS).
 
 FormPromo is licensed under the GNU General Public License v3.0 only ([`LICENSE`](LICENSE), SPDX `GPL-3.0-only`). Copyright 2026 NodeAgentc, Inc. Third-party notices: [`NOTICE.md`](NOTICE.md), [`LICENSES.md`](LICENSES.md) (what each component is and why) and [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt) (their full licence texts, written and checked by `./formpromo notices`). Footage, music and stock photos belong to their owners and are not in this repo.
 
-<sub>Claude Code, Codex, Cursor, Antigravity, Chromium and FFmpeg are trademarks of their respective owners. FormPromo is an independent project and is not affiliated with or endorsed by them.</sub>
+<sub>Claude Code, Codex, Cursor, Antigravity, Grok, Chromium and FFmpeg are trademarks of their respective owners. FormPromo is an independent project and is not affiliated with or endorsed by them.</sub>
 
-<sub>FormPromo is released and still being actively developed and tested.</sub>
+<sub>FormPromo is built and released for macOS, Windows and Linux.</sub>

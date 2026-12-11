@@ -17,9 +17,11 @@ import type { PanelDescriptor, PanelCtx, PanelHandle, PanelId } from './panel';
 import { Preferences, type Section } from './preferences';
 import { StatusBar } from './status';
 import { inTauri } from './tauri';
-import { THEMES, readChoice, setTheme } from './themes';
+import { DEFAULT_THEME, THEMES, readChoice, setTheme } from './themes';
+import { scaleChord, zoomIn, zoomOut, zoomReset } from './ui-scale';
 
 const APP = 'formpromo';
+const INSTALLS: Array<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']];
 
 const modules = import.meta.glob<{ default: PanelDescriptor }>('../panels/*.ts', { eager: true });
 
@@ -221,7 +223,7 @@ export class Shell {
   }
 
   private bindTitle(): void {
-    q(document, '.cv-tt-btn[data-tt="theme"]').addEventListener('click', () => setTheme(THEMES[readChoice().theme]?.light ? 'studio' : 'light'));
+    q(document, '.cv-tt-btn[data-tt="theme"]').addEventListener('click', () => setTheme(THEMES[readChoice().theme]?.light ? DEFAULT_THEME : 'light'));
     this.ttTerminal.addEventListener('click', () => this.setDock(!this.dockOpen));
     q(document, '.cv-tt-btn[data-tt="settings"]').addEventListener('click', () => this.openPreferences());
     const term = `Terminal (${isMac ? 'Cmd' : 'Ctrl'}+J)`;
@@ -348,7 +350,11 @@ export class Shell {
       { id: 'terminal', label: 'Terminal', keys: ['Mod+J'], inFields: true, checked: () => this.dockOpen, run: () => this.setDock(!this.dockOpen) },
       { id: 'new-terminal', label: 'New Terminal', run: () => void this.dock?.newTerminal() },
       { id: 'claude-code', label: 'Claude Code', run: () => void this.dock?.show('claude') },
-      { id: 'light-theme', label: 'Light Theme', checked: () => !!THEMES[readChoice().theme]?.light, run: () => setTheme(THEMES[readChoice().theme]?.light ? 'studio' : 'light') },
+      ...INSTALLS.map(([kind, name]) => ({ id: `install-${kind}`, label: `Install ${name}`, run: () => void this.dock?.install(kind) })),
+      { id: 'zoom-in', label: 'Zoom In', keys: ['Mod+='], inFields: true, run: () => void zoomIn() },
+      { id: 'zoom-out', label: 'Zoom Out', keys: ['Mod+-'], inFields: true, run: () => void zoomOut() },
+      { id: 'zoom-reset', label: 'Actual Size', keys: ['Mod+0'], inFields: true, run: () => void zoomReset() },
+      { id: 'light-theme', label: 'Light Theme', checked: () => !!THEMES[readChoice().theme]?.light, run: () => setTheme(THEMES[readChoice().theme]?.light ? DEFAULT_THEME : 'light') },
       {
         id: 'menus-in-window',
         label: 'Menus in Window',
@@ -367,7 +373,7 @@ export class Shell {
     const menus: MenuDef[] = [
       { label: 'File', items: ['new-kit', 'open-kit', 'import-template', '-', 'home'] },
       { label: 'Edit', items: ['undo', 'redo', '-', 'cut', 'copy', 'paste', 'select-all', '-', 'settings'] },
-      { label: 'View', items: [...pages.map(([p]) => `go-${p}`), '-', 'terminal', 'new-terminal', 'claude-code', 'light-theme', '-', 'menus-in-window'] },
+      { label: 'View', items: [...pages.map(([p]) => `go-${p}`), '-', 'terminal', 'new-terminal', 'claude-code', 'light-theme', '-', 'zoom-in', 'zoom-out', 'zoom-reset', '-', 'menus-in-window'] },
       { label: 'Window', items: ['window-minimize', 'window-zoom', '-', 'window-fullscreen'], nativeOnly: true },
       { label: 'Help', items: ['help', 'about'] },
     ];
@@ -380,6 +386,10 @@ export class Shell {
       this.refreshMenus = () => native.refresh();
     }
     window.addEventListener('keydown', (e) => {
+      if (!e.defaultPrevented && scaleChord(e)) {
+        e.preventDefault();
+        return;
+      }
       if (anyDialogOpen() || e.defaultPrevented) return;
       c.handleKey(e);
     });

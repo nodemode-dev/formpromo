@@ -2,6 +2,55 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## Unreleased · The shell keeps the interface scale
+
+- `src-tauri/src/ui_scale.rs` is the family's module: the scale lives in `ui-scale.json` in the app's config folder, `ui_scale_get` reads it and `ui_scale_set` clamps it to 0.5 to 2, writes it and sets the page zoom of every web view window. `main.rs` registers both commands, and the main window's `on_page_load` calls `ui_scale::apply` on every load event before its traffic-light step, so a reload paints at the saved scale. `build.rs` lists the commands; `capabilities/default.json` allows them and `core:webview:allow-set-webview-zoom`.
+
+## Unreleased · The AppImage adds itself to the applications menu
+
+- `src-tauri/src/desktop_entry.rs` is the family's module copied whole. `main.rs` gives it `DESKTOP` (id `ai.nodemode.formpromo`, the bundle identifier, so the entry, its icons and the deb's own entry never share a name with another app; name FormPromo; the catalogue summary as the comment; `AudioVideo;Video;Graphics;`), manages `DesktopEntry`, and calls `desktop_entry::sync` first in `setup` on Linux, which runs after `system_wayland` has restarted the process when it had to. `sync` does something only when `APPIMAGE` names a file: it writes `~/.local/share/applications/ai.nodemode.formpromo.desktop` (Exec and TryExec the AppImage, StartupWMClass the program's file name) and copies the AppImage's hicolor icons, rewrites the entry when the AppImage moved, and does nothing while `desktop-entry-off` is in the app's config folder.
+- Two commands, `desktop_entry_status` and `desktop_entry_set(on)`, are registered and allowed in `capabilities/default.json` (and listed in `build.rs`); off Linux they answer `{outcome: "none", appimage: false, enabled: false, path: ""}`. Turning it off writes the off file and removes the entry and icons; turning it on removes the off file and writes them again. `serde` is now a direct dependency (it was already in the lock through Tauri).
+
+## Unreleased · The Linux AppImage on Wayland desktops
+
+- `src-tauri/src/system_wayland.rs` is FormVis 2.10.1's module with `FORMPROMO_BUNDLED_WAYLAND` and the `formpromo:` message: when the window runs from an AppImage that carries its own libwayland-client, -cursor, -egl and -server, it starts itself once more with the system's copies in `LD_PRELOAD`, because the system's Mesa EGL driver needs the newer libwayland and WebKitGTK otherwise stops with "Could not create default EGL display: EGL_BAD_PARAMETER". `main()` calls `system_wayland::use_system_wayland()` first on Linux, before anything else runs; FormPromo's shell has no command-line subcommand that must come before it. `FORMPROMO_BUNDLED_WAYLAND=1` keeps the AppImage's copies. deb, rpm and Flatpak set no `APPDIR`, so nothing changes there.
+- Checked: `cargo check --locked` on Linux; not run on a real Wayland desktop.
+
+## Unreleased · The Windows installer ends a running engine first
+
+- `src-tauri/windows/hooks.nsh` (formpdf's) runs `"$SYSDIR\taskkill.exe" /F /T /IM formpromo-engine.exe` in `NSIS_HOOK_PREINSTALL` and `NSIS_HOOK_PREUNINSTALL`, pops the result (nothing running is not an error) and waits 800 ms, so an engine left running by the app or by `./formpromo mcp` no longer holds `formpromo-engine.exe` open while the installer replaces or removes it (the stray "cannot write" error at install). `tauri.conf.json` names it in `bundle.windows.nsis.installerHooks`. The sidecar is `binaries/formpromo-engine` (Tauri drops the target triple when it bundles it), the name the freeze scripts give it; the macOS bundle uses no sidecar and no NSIS.
+
+## Unreleased · Install buttons: each agent program's own installer in a terminal tab
+
+- `POST /api/terminal/install {kind, cols, rows}` (window only) opens a shell tab titled "Install <Program>" in the home folder running `agent_lookup.install_argv(kind)`: PowerShell with the maker's Windows line on Windows, the login shell with `-l -c` and the maker's line elsewhere, so cmd.exe reads none of it. The line is written at the top of the tab (`$ ` or `PS> ` before it, through `terminal._open(lead=...)`, kept in the scrollback before the program starts), so the person sees what runs. An unknown kind is 404, a kind with no line for this system is 400 with a sentence, and a second click while that install tab still runs returns the same tab. When the tab ends, the finder's cache, the status cache and Claude Code's `info` cache are cleared, so the dock's next status call finds the new program.
+- `/api/agent/install` already means the outside-client setup (`./formpromo agents install` from the window), so the route lives under `/api/terminal`, like formvfx's.
+
+## Unreleased · The Terminal tab on Windows
+
+- Read through: a shell tab runs the shell alone (`login_shell()`), with no words of the app's; the agent folder, which may have spaces, is the pseudo terminal's working folder (`PtyProcess.spawn(cwd=...)`), never a word on a command line, and pywinpty starts the program directly, so cmd.exe parses nothing the app made.
+- Fixed: `COMSPEC` was used as it stood, so a value in quotes or one naming a file that is gone made the tab fail to start. Now quotes are stripped, and when the file is not there the shell is `cmd.exe` on PATH, then `%SystemRoot%\System32\cmd.exe`, then PowerShell (`powershell.exe`, `pwsh.exe`).
+
+## Unreleased · Claude Code starts on Windows through a batch file: the note in a file, short or relative paths, the first prompt typed
+
+- The bug: `claude_code.argv` passed `NOTE` (it holds a double quote and parentheses) with `--append-system-prompt`. When Claude Code is a `claude.cmd` the finder cannot read as a shim, `start_argv` must go through cmd.exe and `cmd_safe` refuses the words, so the Claude tab and `./formpromo claude` did not start at all on such a computer. The first prompt the dock sends carries the window's context in parentheses, so it was refused too.
+- The fix follows formpdf (`services/claude_code.py`): `claude_code.launch` tries the words as before; only when the starter refuses them on Windows does it write the note to `note-<hex>.txt` (0600, O_EXCL) in the data folder's `AgentTokens`, pass it with `--append-system-prompt-file`, try the note and MCP file paths by their 8.3 short names (`plain`), and when one still has a space copy both into `.formpromo-tab/` of the agent folder (the tab's working folder, 0700) and pass them relatively (`beside`). If the words are still refused and there is a first prompt, the tab starts without it and `terminal.type_when_ready` types it as a bracketed paste once the tab's output has been still for 1.5 s (at most 45 s). Every file made is removed when the tab closes (`forget`), and `sweep` also clears `note-*.txt` left by an engine that did not stop cleanly. Off Windows nothing changes.
+- The MCP settings were already a private file (`claude_file`, 0600). Codex, Cursor, Antigravity and Grok start with their program path alone, their settings in files, so `start_argv` has no app words to refuse; a spaced program path goes through the finder's short-name retry.
+- `./formpromo claude` (`main`) does the same on Windows with the note file, and prints the refusal instead of a traceback when the person's own words cannot pass.
+- FormPromo has no Chat pane (`CHAT_PANE` is false and the dock adapter gives no `chat`), so there is no Chat start to fix; the dock's prompts go to the Claude tab above.
+- Checked off Windows with `platform="win32"` and an unreadable `claude.cmd`: no prompt, a plain prompt and a prompt with quotes, `&` and parentheses each start with the note file passed relatively from a spaced data folder; only the last leaves its prompt to be typed; the files are 0600 and gone after `forget`. `type_when_ready` typed into a real pseudo terminal once it settled.
+
+## Unreleased · Grok is the fifth agent program
+
+- `grok` is in `terminal.AGENTS` (title Grok, so `/api/terminal/status` lists it in `kinds`), `agent_programs.KINDS` (so `/api/agent/status` reports it, with `FORMPROMO_GROK_BIN` as its development override) and `agent_programs.PROGRAMS`; `/api/agent/grok/open` and `POST /api/terminal {"kind": "grok"}` open it with its own tab token.
+- Grok Build reads project `.mcp.json` files in Claude Code's format, so a Grok tab works like an Antigravity tab: it starts in `<data>/agent-tabs/grok/`, and `write_tab_entry` puts `formpromo_tab` (`type` http, `url`, the tab token and the agent name in `headers`) into that folder's `.mcp.json` at mode 0600, keeping every other entry; `remove_tab_entry` takes it out when the tab closes, only when the token is still this tab's. `PROGRAMS[kind]["config"]` is the path of each program's file below its folder, so `_mcp_file` and `mcp_config` serve all four.
+- Checked with a stand-in `grok` program: the entry is written beside an existing one at 0600, the tab starts in its folder, and closing the tab leaves only the other entry.
+- `./formpromo agents install` still sets up Claude Code, Codex, Cursor and Antigravity only; Grok outside the app's own tab is in the sprint's bug log.
+
+## Unreleased · The shared finder is 1.2.0: Grok, install words and short names
+
+- `agent_lookup.py` is the family's 1.2.0 byte for byte (SHA-256 `83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b`). The pin in `tests/pb01/test_agent_lookup_windows.py` is now a record of the hashes per version (1.1.0 kept, 1.2.0 added) and checks the file against the one its `VERSION` names, so an edit in place still fails.
+- What changed against 1.1.0: a `grok` entry (Grok Build's `grok`, found in `~/.grok/bin`, `%USERPROFILE%\.grok\bin` and `%LOCALAPPDATA%\Programs\grok`, installed with its maker's lines), Cursor's own Windows install line, `install_argv` (PowerShell on Windows, the login shell elsewhere, so no command interpreter reads an install line), and `short_name`: when a .cmd or .bat path and another word both have a space, `start_argv` tries every spaced word by its 8.3 short name before it refuses.
+
 ## Unreleased · Window key and signed URLs instead of the cookie; the claim code out of argv
 
 - The cookie is gone. Browsers send a localhost cookie to every port whatever its name, and a local process that reads it can replay it with forged `Sec-Fetch-Site` and `Host`. `POST /api/agent/session {code}` now answers a window key (`session.open_session`, digest kept as `WINDOW["digest"]`), sent as `x-formpromo-window-key`; `is_window` reads only that header. `HEADER_WINDOW_KEY` replaces `SESSION_COOKIE`.

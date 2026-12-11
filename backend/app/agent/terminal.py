@@ -23,9 +23,10 @@ MAX_SOCKETS = 24
 MAX_INPUT = 64 * 1024
 COLS = (10, 1000)
 ROWS = (4, 500)
-AGENTS = {"codex": ("codex", "Codex"), "cursor": ("cursor-agent", "Cursor"), "antigravity": ("agy", "Antigravity")}
-DOCK = "2.2.1"
+AGENTS = {"codex": ("codex", "Codex"), "cursor": ("cursor-agent", "Cursor"), "antigravity": ("agy", "Antigravity"), "grok": ("grok", "Grok")}
+DOCK = "2.3.0"
 PASS = ("PORT", "DATA_DIR", "CONFIG", "WORKSPACE")
+PASTE = ("\x1b[200~", "\x1b[201~")
 
 
 class TerminalError(RuntimeError):
@@ -52,7 +53,12 @@ def login_shell() -> list[str]:
     if POSIX:
         shell = os.environ.get("SHELL") or ("/bin/zsh" if os.path.exists("/bin/zsh") else "/bin/bash")
         return [shell, "-l"] if os.path.basename(shell) in ("bash", "zsh") else [shell]
-    return [os.environ.get("COMSPEC", "cmd.exe")]
+    spec = os.environ.get("COMSPEC", "").strip().strip('"')
+    if spec and os.path.isfile(spec):
+        return [spec]
+    system = os.path.join(os.environ.get("SystemRoot", "C:\\Windows"), "System32", "cmd.exe")
+    found = shutil.which("cmd.exe") or (system if os.path.isfile(system) else None) or shutil.which("powershell.exe") or shutil.which("pwsh.exe")
+    return [found or "cmd.exe"]
 
 
 def base_url() -> str:
@@ -282,13 +288,15 @@ def _title(kind: str, title: str | None) -> str:
     return {"claude": "Claude Code", **{k: v[1] for k, v in AGENTS.items()}}.get(kind, kind)
 
 
-def _open(kind: str, owner: str, argv: list[str], env: dict, cols, rows, title: str | None = None, cwd: str | None = None) -> Session:
+def _open(kind: str, owner: str, argv: list[str], env: dict, cols, rows, title: str | None = None, cwd: str | None = None, lead: str = "") -> Session:
     if not enabled():
         raise TerminalError(f"The terminal is turned off ({cfg.ENV_PREFIX}_TERMINAL=0).")
     with _guard:
         if len(SESSIONS) >= MAX_SESSIONS:
             raise TerminalError(f"{MAX_SESSIONS} terminals are open; close one first.")
     s = Session(secrets.token_hex(8), _title(kind, title), kind, owner, cwd or str(workspace.ensure()), argv, env, *clamp(cols, rows))
+    if lead:
+        s.keep(lead)
     _spawn(s)
     SESSIONS[s.id] = s
     return s
@@ -338,6 +346,20 @@ def write(s: Session, data: str) -> None:
             os.write(s.fd, data.encode("utf-8"))
         elif s.winpty is not None:
             s.winpty.write(data)
+
+
+def type_when_ready(s: Session, text: str, limit: float = 45.0) -> None:
+    def wait() -> None:
+        started, seen, still = time.monotonic(), "", 0.0
+        while s.alive and time.monotonic() - started < limit:
+            time.sleep(0.3)
+            now = s.snapshot()[0][-2000:]
+            still = still + 0.3 if now and now == seen else 0.0
+            seen = now
+            if still >= 1.5:
+                write(s, PASTE[0] + text + PASTE[1] + "\r")
+                return
+    threading.Thread(target=wait, name=f"first-message-{s.id}", daemon=True).start()
 
 
 def resize(s: Session, cols, rows) -> None:

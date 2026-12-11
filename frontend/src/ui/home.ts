@@ -112,7 +112,7 @@ export class HomeScreen {
       ${cmdItem('new-kit', 'newFile', 'New kit')}${cmdItem('from-template', 'templates', 'New from a template')}${cmdItem('import-template', 'import', 'Import a template')}
       <div class="cv-home-nav-sep"></div>
       <div class="cv-home-nav-title">Agents</div>
-      <button class="cv-home-nav-item" type="button" data-cmd="agent" title="Build with an agent">${icon('agents', 16)}<span>Claude Code, Codex, Cursor, Antigravity</span></button>
+      <button class="cv-home-nav-item" type="button" data-cmd="agent" title="Build with an agent">${icon('agents', 16)}<span>Claude Code, Codex, Cursor, Antigravity, Grok</span></button>
       <div class="cv-home-nav-foot"><button class="cv-home-nav-item" type="button" data-cmd="local" title="Your kits, templates and films stay on this computer">${icon('lock', 16)}<span>Local only</span></button>${cmdItem('settings', 'settings', 'Preferences')}${cmdItem('help', 'infoCircle', 'Help')}<div class="cv-home-version" translate="no">formpromo v${VERSION}</div></div>
     </nav>
     <div class="cv-home-resizer" role="separator" aria-orientation="vertical" aria-label="Resize the side panel"></div>

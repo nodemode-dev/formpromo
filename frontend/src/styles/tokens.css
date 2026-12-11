@@ -14,6 +14,7 @@
   --accent-ink: color-mix(in srgb, var(--accent-color) calc(80% * var(--accent-intensity)), var(--text-primary));
   --accent-wash: color-mix(in srgb, var(--accent-color) calc(10% * var(--accent-intensity)), transparent);
   --text-on-accent: #14060b;
+  --accent-contrast: #000000;
   --violet: #9a5cff;
   --gold: #ffae2b;
 
@@ -155,6 +156,13 @@
   --z-account-panel: 10500;
   --z-overlay: 50000;
   --z-overlay-modal: 60000;
+}
+
+:root[data-oled] {
+  --surface-1: #000000;
+  --surface-raised: #000000;
+  --group-head: #000000;
+  --glass-bg: #000000;
 }
 
 body.theme-light {

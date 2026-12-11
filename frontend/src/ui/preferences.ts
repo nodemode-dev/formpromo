@@ -3,13 +3,15 @@ import { LICENCE_PRESETS } from '../engine/catalog';
 import type { UiPrefs } from '../engine/prefs';
 import type { AgentPolicy, OutputStatus } from '../engine/types';
 import { VERSION } from '../version';
+import { entryKnown, setEntry } from './desktop-entry';
 import { Dialog } from './dialogs';
 import { el, escapeHtml, patchList, q, setAttr, setClass, setHidden, setText, setTitle, setValue } from './dom';
 import { icon } from './icons';
 import { isTauriMac, menusInWindow, setMenusInWindow } from './native-menu';
 import { noticesSection } from './notices';
 import type { PanelCtx } from './panel';
-import { ACCENTS, STORAGE_KEY as THEME_KEY, THEMES, readChoice, setAccent, setIntensity, setTheme } from './themes';
+import { ACCENTS, OFFERED, STORAGE_KEY as THEME_KEY, THEMES, readChoice, setAccent, setIntensity, setTheme } from './themes';
+import { UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS, readScale, setScale } from './ui-scale';
 import { segmented, slider, switchControl } from './widgets';
 
 const RAIL_KEY = 'formpromo.prefsRailCollapsed';
@@ -170,6 +172,13 @@ export class Preferences {
       setText(ver, `formpromo v${VERSION}, engine ${b?.version || 'offline'}. These preferences stay in this window's web view; kits, templates and agent approvals live in the folders above.${b?.roots.data_source === 'env' ? ' The engine data folder is set by FORMPROMO_DATA_DIR.' : ''}`);
     });
     this.group('General', 'Settings Storage', ...paths, ver);
+    const entry = switchControl((on) => void setEntry(on).then((st) => entry.set(!!st?.enabled)), 'Add to the applications menu (AppImage)');
+    const menuGroup = this.group('General', 'Applications Menu', this.row('Add to the applications menu (AppImage)', entry.el, 'desktopEntry'), this.note('The AppImage adds FormPromo to your applications menu, with its icon, when it starts. Turning this off removes the entry and keeps it off.'));
+    this.syncs.push(() => {
+      const st = entryKnown();
+      setHidden(menuGroup, !st?.appimage);
+      entry.set(!!st?.enabled);
+    });
     this.group('General', 'About', this.note('FormPromo is GPL-3.0-only. LICENSES.md and NOTICE.md beside the app list what it includes and why; the full licence texts of everything it ships are below and in THIRD-PARTY-NOTICES.txt.'), noticesSection());
     const reset = this.button('Reset All Preferences...', 'resetAll', () => void this.resetAll(), 'danger');
     reset.classList.add('fp-prefs-reset');
@@ -185,13 +194,15 @@ export class Preferences {
     } catch {
       return;
     }
+    await setScale(1).catch(() => 1);
     location.reload();
   }
 
   private fillInterface(): void {
     const grid = el('<div class="fp-prefs-themes"></div>');
     const chips = new Map<string, HTMLElement>();
-    for (const [id, th] of Object.entries(THEMES)) {
+    for (const id of OFFERED) {
+      const th = THEMES[id];
       const b = el<HTMLButtonElement>(`<button class="fp-theme-chip" type="button" data-automation-id="preferences.theme.${id}"><span class="fp-theme-sw" style="background:${th.vars['--bg-secondary']}"></span><span class="fp-theme-name"></span></button>`);
       setText(q(b, '.fp-theme-name'), th.label);
       b.addEventListener('click', () => {
@@ -225,6 +236,19 @@ export class Preferences {
       strength.set(c.intensity ?? 1);
     });
     this.group('Interface', 'Theme', grid, this.row('Accent', swatches, 'accent'), this.row('Accent strength', strength.el, 'intensity'), this.note('Themes and accents are the Form family\'s; formpromo keeps its own choice.'));
+    const sizes = segmented<string>(UI_SCALE_PRESETS.map((v) => ({ value: String(v), label: `${Math.round(v * 100)}%` })), (v) => void setScale(Number(v)), 'Interface size');
+    const customScale = el<HTMLInputElement>(`<input class="input fp-prefs-scale" type="number" min="${UI_SCALE_MIN * 100}" max="${UI_SCALE_MAX * 100}" step="5" aria-label="Custom interface size in percent">`);
+    customScale.addEventListener('change', () => {
+      const n = Number(customScale.value);
+      if (customScale.value !== '' && Number.isFinite(n)) void setScale(n / 100);
+    });
+    const showScale = (scale: number): void => {
+      sizes.set(String(scale));
+      setValue(customScale, String(Math.round(scale * 100)));
+    };
+    this.syncs.push(() => showScale(readScale()));
+    document.addEventListener(UI_SCALE_EVENT, (e) => showScale((e as CustomEvent<{ scale: number }>).detail.scale));
+    this.group('Interface', 'Interface Size', this.row('Interface size', sizes.el, 'uiScale'), this.row('Custom (%)', customScale, 'uiScaleCustom'), this.note('Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with + and - change it, and 0 goes back to 100%.'));
     this.group('Interface', 'Motion', ...this.toggle('Reduce motion', 'reduceMotion', 'Turns off the window\'s transitions. The films you render are not changed.'));
     if (isTauriMac()) {
       const sw = switchControl((on) => {

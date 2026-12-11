@@ -32,4 +32,4 @@ They live in `.claude/skills`; `./formpromo agents sync` regenerates the harness
 
 ## Terminals
 
-The window's Terminal panel opens a shell, Claude Code, Codex, Cursor or Antigravity per tab, always in the agent folder. An agent can open its own with `terminal_open`, which asks the person every time. `FORMPROMO_TERMINAL=0` turns terminals off.
+The window's Terminal panel opens a shell, Claude Code, Codex, Cursor, Antigravity or Grok per tab, in the agent folder. Antigravity and Grok each start in a folder of their own in FormPromo's data folder, where the tab's `formpromo_tab` server entry is written for as long as the tab is open (Antigravity's `.agents/mcp_config.json`, Grok's `.mcp.json`). An agent can open its own with `terminal_open`, which asks the person every time. `FORMPROMO_TERMINAL=0` turns terminals off.

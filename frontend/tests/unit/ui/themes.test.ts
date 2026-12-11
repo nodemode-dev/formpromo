@@ -5,6 +5,7 @@ import {
   DEFAULT_ACCENT,
   DEFAULT_INTENSITY,
   DEFAULT_THEME,
+  OLD_DEFAULT_THEME,
   STORAGE_KEY,
   THEMES,
   applyTheme,
@@ -73,9 +74,9 @@ describe('readChoice', () => {
     expect(readChoice()).toEqual({ theme: 'forest', accentColor: '#22c55e', intensity: 0.5 });
   });
 
-  it('falls back to the default theme for an unknown theme name', () => {
+  it('falls back to the theme an existing record was shown with for an unknown theme name', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ theme: 'nope', accentColor: '#22c55e' }));
-    expect(readChoice().theme).toBe(DEFAULT_THEME);
+    expect(readChoice().theme).toBe(OLD_DEFAULT_THEME);
     expect(readChoice().accentColor).toBe('#22c55e');
   });
 
