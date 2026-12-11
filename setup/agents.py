@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""./formpromo agents: Claude Code, Codex, Cursor and Antigravity driving FormPromo.
+"""./formpromo agents: Claude Code, Codex, Cursor, Antigravity and Grok driving FormPromo.
 
   sync [--check]       regenerate the formpromo-harness skill's generated references (tools.md, templates.md) from the engine,
                        mirror .claude/skills to .agents/skills and write agents/manifest.json; --check exits 1 when anything drifted
-  install [--dry-run] [claude|codex|cursor|antigravity|claude-desktop ...]
-                       set the clients up for this user account: the MCP server and the skill (claude, codex, cursor and antigravity
-                       by default; Antigravity's file is ~/.gemini/config/mcp_config.json)
-  status               which clients are on this computer, the consent policy, and whether the skills are in step
+  install [--dry-run] [claude|codex|cursor|antigravity|grok|claude-desktop ...]
+                       set the clients up for this user account: the MCP server and the skill (claude, codex, cursor, antigravity
+                       and grok by default; Antigravity's file is ~/.gemini/config/mcp_config.json, Grok's is ~/.grok/config.toml
+                       or $GROK_HOME/config.toml); each file is backed up beside itself before it changes
+  uninstall [--dry-run] [claude|codex|cursor|antigravity|grok|claude-desktop ...]
+                       take the MCP server out of the same files (the same five by default); the skill folders are kept
+  status               which clients are on this computer, whether each has the MCP server, the consent policy, and whether
+                       the skills are in step
   policy ask|allowed|blocked
                        how outside agents are treated (ask is the default; the window can change it too)
 """
@@ -147,7 +151,8 @@ def sync(check: bool) -> int:
 def status() -> int:
     print(f"policy: {consent.policy()}" + (f" (forced by {cfg.ENV_PREFIX}_AGENTS)" if consent.state()["forced"] else ""))
     for name, found in connect.clients().items():
-        print(f"{name}: {'found' if found else 'not found on PATH'}")
+        mcp = any("already" in line and "MCP server" in line for line in connect.install([name], dry=True))
+        print(f"{name}: {'found' if found else 'not found on PATH'}, MCP server {'set up' if mcp else 'not set up'}")
     sync(check=True)
     return 0
 
@@ -164,6 +169,10 @@ def main(argv: list[str]) -> int:
     if cmd == "install":
         dry = "--dry-run" in rest
         for line in connect.install([a for a in rest if not a.startswith("--")] or None, dry):
+            print(line)
+        return 0
+    if cmd == "uninstall":
+        for line in connect.uninstall([a for a in rest if not a.startswith("--")] or None, "--dry-run" in rest):
             print(line)
         return 0
     if cmd == "status":

@@ -84,7 +84,7 @@ The window, the command line and the MCP server all call the same engine, and th
 ```sh
 ./formpromo serve                      # the engine on http://127.0.0.1:8350, this computer only
 ./formpromo mcp                        # MCP server on stdio for Claude Code, Codex, Cursor, Antigravity and Grok
-./formpromo agents install             # add the server and the harness skill to Claude Code, Codex, Cursor and Antigravity (~/.gemini/config/mcp_config.json)
+./formpromo agents install             # add the server and the harness skill to Claude Code, Codex, Cursor, Antigravity (~/.gemini/config/mcp_config.json) and Grok (~/.grok/config.toml)
 ./formpromo template list              # built-in and your own templates
 ./formpromo export film --kit my-app --template feature-spotlight --cut s30 --out ~/Promos/spotlight.mp4
 ```

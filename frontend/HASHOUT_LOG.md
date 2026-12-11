@@ -2,6 +2,10 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## v2.13.0 · Grok on the Agents page
+
+`panels/agents.ts` lists Grok as the fifth client row, after Antigravity, with the same chips (Installed, MCP, Skill), What will change and Install; Install posts `{clients: ["grok"]}` to `/api/agent/install`, which writes `~/.grok/config.toml`. The row is part of the markup built once at mount, like the other four, and `render` fills it from `workspace.clients.grok`, so nothing is added or rebuilt later. `ui/icons.ts` gains `grok`, the same circle and arrow as the dock's own `dock/icons.ts` entry, drawn in `currentColor`.
+
 ## Unreleased · Reset All Preferences resets the interface size too
 
 Reset All Preferences promises every setting this window keeps goes back to how FormPromo comes, but the interface size lives in `formai.uiScale` (and in the desktop shell's `ui-scale.json`), outside the `formpromo.` keys it clears, so a reset kept a 150% window. It now calls `setScale(1)` before the reload. The README's Code size table, which `./formpromo counts --check` found out of date after this release's code, is brought up to date in the same change.
