@@ -2,6 +2,10 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## Unreleased · the shared dock is module 2.3.0
+
+`src/dock/` is the family's 2.3.0 folder copied whole, `CONTRACT.md` and `MANIFEST.json` included; every file matches the manifest's SHA-256 and there is no extra file. The engine reports `dock: "2.3.0"` in `/api/terminal/status`. What 2.3.0 brings: Grok in `agents.ts` with its own picture, an Install button in a missing program's More agents row and in Claude Code's not-installed note when the adapter gives `install`, Claude Code as the tab the dock opens on when no tab is open and Chat was not the last tab, and the words `grok`, `install`, `installing`, `installed` with four sentences that name Grok. FormPromo ships in English only, so there is no table to translate them into.
+
 ## Unreleased · window key header and signed element URLs
 
 `engine/window-key.ts` replaces `app/launch.ts`: `takeClaim` reads `#claim=`, keeps it in sessionStorage only until the engine answers (a refusal removes it, a network error keeps it for the next load) and takes it out of the address; `claimWindow` posts `{code}` and puts the window key into `LOCAL_HEADERS`, so every fetch, upload and dock request carries it, and keeps it in sessionStorage for a reload; `loadSigningKey` fetches the per-run signing key with it. `engine/signed-url.ts` is formdeck's (SHA-256 and HMAC written out because WebCrypto is async and these URLs are built while rendering), with `fpx` and `fps` and `signedStage(base)` for the preview frame. Every element-loaded `/api/` URL goes through `signedUrl`: template posters and exports, kit thumbnails and asset files (images, video, audio, fonts), job files and their download link, the agents stream and terminal websockets (signed again at each reconnect). The player loads the film at `signedStage(base) + entry` and the bed at the same base plus its relative `bed_url`.
