@@ -2,6 +2,10 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## Unreleased · The Windows installer ends a running engine first
+
+- `src-tauri/windows/hooks.nsh` (formpdf's) runs `"$SYSDIR\taskkill.exe" /F /T /IM formpromo-engine.exe` in `NSIS_HOOK_PREINSTALL` and `NSIS_HOOK_PREUNINSTALL`, pops the result (nothing running is not an error) and waits 800 ms, so an engine left running by the app or by `./formpromo mcp` no longer holds `formpromo-engine.exe` open while the installer replaces or removes it (the stray "cannot write" error at install). `tauri.conf.json` names it in `bundle.windows.nsis.installerHooks`. The sidecar is `binaries/formpromo-engine` (Tauri drops the target triple when it bundles it), the name the freeze scripts give it; the macOS bundle uses no sidecar and no NSIS.
+
 ## Unreleased · Install buttons: each agent program's own installer in a terminal tab
 
 - `POST /api/terminal/install {kind, cols, rows}` (window only) opens a shell tab titled "Install <Program>" in the home folder running `agent_lookup.install_argv(kind)`: PowerShell with the maker's Windows line on Windows, the login shell with `-l -c` and the maker's line elsewhere, so cmd.exe reads none of it. The line is written at the top of the tab (`$ ` or `PS> ` before it, through `terminal._open(lead=...)`, kept in the scrollback before the program starts), so the person sees what runs. An unknown kind is 404, a kind with no line for this system is 400 with a sentence, and a second click while that install tab still runs returns the same tab. When the tab ends, the finder's cache, the status cache and Claude Code's `info` cache are cleared, so the dock's next status call finds the new program.
