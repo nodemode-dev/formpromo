@@ -2,6 +2,10 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## Unreleased · the Home side panel header on one line each
+
+Home already opened with FormDeck's side panel header (the FormPromo mark, formpromo, "by nodemode.ai"), and About (Help, About formpromo), Preferences and the Home footer already show `VERSION` from `src/version.ts`. At the default 232-pixel panel the words were 18 pixels too wide, so "by nodemode.ai" broke between "by" and "nodemode.ai". `.cv-home-brand` is now a two-column grid: the mark spans both rows, the name is the first row and "by nodemode.ai" the second, each kept on one line (an ellipsis only when the panel is dragged below about 150 pixels of text), inside the same 36-pixel height, so nothing below moves.
+
 ## Unreleased · Interface size in Preferences, the View menu, the palette and the keys
 
 - Preferences, Interface has an Interface Size group: "Interface size" with the presets 75, 90, 100, 110, 125 and 150% as a segmented control, "Custom (%)" as a number field (50 to 200, step 5, any whole value typed is kept) and a note naming the keys. Both follow `formai:ui-scale`, so a change from the keys or the menu shows at once; only the active segment and the field's value are written.

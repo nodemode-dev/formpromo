@@ -13,11 +13,11 @@
 .cv-home.is-nav-hidden .cv-home-nav-show { display: inline-flex; }
 .cv-home-open { display: flex; flex: none; flex-direction: column; gap: 2px; }
 .cv-home-open[hidden] { display: none; }
-.cv-home-brand-mark { flex: none; align-self: center; border-radius: var(--radius-md); }
+.cv-home-brand-mark { flex: none; grid-row: span 2; align-self: center; border-radius: var(--radius-md); }
 .cv-home-version { padding: var(--space-2) 10px 0; color: var(--text-muted); font-size: var(--fs-11); font-variant-numeric: tabular-nums; }
 .cv-home-nav { display: flex; flex-direction: column; gap: 2px; min-height: 0; padding: var(--space-3) 10px var(--space-3); background: var(--surface-0); border-right: 1px solid var(--line-0); overflow-y: auto; overscroll-behavior: contain; }
-.cv-home-brand { display: flex; align-items: center; gap: var(--space-2); flex: none; height: 36px; margin-bottom: var(--space-2); padding: 0 var(--space-2); color: var(--text-primary); font-size: 15px; font-weight: 600; letter-spacing: -0.005em; }
-.cv-home-brand span { color: var(--text-muted); font-size: var(--fs-12); font-weight: 400; letter-spacing: 0; }
+.cv-home-brand { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; column-gap: var(--space-2); flex: none; height: 36px; margin-bottom: var(--space-2); padding: 0 var(--space-2); color: var(--text-primary); font-size: 15px; font-weight: 600; line-height: 1.2; letter-spacing: -0.005em; }
+.cv-home-brand span { min-width: 0; overflow: hidden; color: var(--text-muted); font-size: var(--fs-12); font-weight: 400; letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
 .cv-home-nav-title { flex: none; padding: var(--space-2) 10px var(--space-1); color: var(--text-muted); font-size: var(--fs-11); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
 .cv-home-nav-item { display: flex; align-items: center; gap: 10px; flex: none; height: var(--ctl); padding: 0 10px; border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--fs-13); text-align: left; cursor: pointer; }
 .cv-home-nav-key { flex: none; margin-left: auto; color: var(--text-muted); font: inherit; font-size: var(--fs-11); font-variant-numeric: tabular-nums; opacity: 0.8; }
