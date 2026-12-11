@@ -35,5 +35,6 @@ describe('the version sites', () => {
   it('heads the changelog and the README badge', () => {
     expect(read('CHANGELOG.md').match(/^## v(\S+) /m)?.[1]).toBe(VERSION);
     expect(read('README.md')).toContain(`badge/version-v${VERSION}-`);
+    expect(read('README.md')).toContain(`badge/status-Live%20--%20v${VERSION}-`);
   });
 });
