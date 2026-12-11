@@ -2,6 +2,15 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## Unreleased · Claude Code starts on Windows through a batch file: the note in a file, short or relative paths, the first prompt typed
+
+- The bug: `claude_code.argv` passed `NOTE` (it holds a double quote and parentheses) with `--append-system-prompt`. When Claude Code is a `claude.cmd` the finder cannot read as a shim, `start_argv` must go through cmd.exe and `cmd_safe` refuses the words, so the Claude tab and `./formpromo claude` did not start at all on such a computer. The first prompt the dock sends carries the window's context in parentheses, so it was refused too.
+- The fix follows formpdf (`services/claude_code.py`): `claude_code.launch` tries the words as before; only when the starter refuses them on Windows does it write the note to `note-<hex>.txt` (0600, O_EXCL) in the data folder's `AgentTokens`, pass it with `--append-system-prompt-file`, try the note and MCP file paths by their 8.3 short names (`plain`), and when one still has a space copy both into `.formpromo-tab/` of the agent folder (the tab's working folder, 0700) and pass them relatively (`beside`). If the words are still refused and there is a first prompt, the tab starts without it and `terminal.type_when_ready` types it as a bracketed paste once the tab's output has been still for 1.5 s (at most 45 s). Every file made is removed when the tab closes (`forget`), and `sweep` also clears `note-*.txt` left by an engine that did not stop cleanly. Off Windows nothing changes.
+- The MCP settings were already a private file (`claude_file`, 0600). Codex, Cursor, Antigravity and Grok start with their program path alone, their settings in files, so `start_argv` has no app words to refuse; a spaced program path goes through the finder's short-name retry.
+- `./formpromo claude` (`main`) does the same on Windows with the note file, and prints the refusal instead of a traceback when the person's own words cannot pass.
+- FormPromo has no Chat pane (`CHAT_PANE` is false and the dock adapter gives no `chat`), so there is no Chat start to fix; the dock's prompts go to the Claude tab above.
+- Checked off Windows with `platform="win32"` and an unreadable `claude.cmd`: no prompt, a plain prompt and a prompt with quotes, `&` and parentheses each start with the note file passed relatively from a spaced data folder; only the last leaves its prompt to be typed; the files are 0600 and gone after `forget`. `type_when_ready` typed into a real pseudo terminal once it settled.
+
 ## Unreleased · Grok is the fifth agent program
 
 - `grok` is in `terminal.AGENTS` (title Grok, so `/api/terminal/status` lists it in `kinds`), `agent_programs.KINDS` (so `/api/agent/status` reports it, with `FORMPROMO_GROK_BIN` as its development override) and `agent_programs.PROGRAMS`; `/api/agent/grok/open` and `POST /api/terminal {"kind": "grok"}` open it with its own tab token.

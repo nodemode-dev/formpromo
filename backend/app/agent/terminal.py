@@ -26,6 +26,7 @@ ROWS = (4, 500)
 AGENTS = {"codex": ("codex", "Codex"), "cursor": ("cursor-agent", "Cursor"), "antigravity": ("agy", "Antigravity"), "grok": ("grok", "Grok")}
 DOCK = "2.3.0"
 PASS = ("PORT", "DATA_DIR", "CONFIG", "WORKSPACE")
+PASTE = ("\x1b[200~", "\x1b[201~")
 
 
 class TerminalError(RuntimeError):
@@ -338,6 +339,20 @@ def write(s: Session, data: str) -> None:
             os.write(s.fd, data.encode("utf-8"))
         elif s.winpty is not None:
             s.winpty.write(data)
+
+
+def type_when_ready(s: Session, text: str, limit: float = 45.0) -> None:
+    def wait() -> None:
+        started, seen, still = time.monotonic(), "", 0.0
+        while s.alive and time.monotonic() - started < limit:
+            time.sleep(0.3)
+            now = s.snapshot()[0][-2000:]
+            still = still + 0.3 if now and now == seen else 0.0
+            seen = now
+            if still >= 1.5:
+                write(s, PASTE[0] + text + PASTE[1] + "\r")
+                return
+    threading.Thread(target=wait, name=f"first-message-{s.id}", daemon=True).start()
 
 
 def resize(s: Session, cols, rows) -> None:

@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 
 from . import agent_config as cfg
-from . import agent_lookup, claude_code, session, terminal
+from . import agent_lookup, claude_code, session, terminal, workspace
 
 TOKEN_VAR = f"{cfg.ENV_PREFIX}_INAPP_TOKEN"
 TAB_ENTRY = f"{cfg.APP_ID}_tab"
@@ -99,7 +99,7 @@ def claude_file(token: str) -> Path:
 
 def sweep() -> None:
     folder = cfg.data_dir() / TOKEN_DIR
-    for stale in folder.glob("mcp-*.json") if folder.is_dir() else []:
+    for stale in [*folder.glob("mcp-*.json"), *folder.glob("note-*.txt")] if folder.is_dir() else []:
         try:
             stale.unlink()
         except OSError:
@@ -160,17 +160,22 @@ def open_claude(cols=100, rows=30, prompt: str | None = None, resume: str | None
         raise terminal.NotInstalled(said(found))
     token = issue(f"Claude Code in {cfg.APP_NAME}")
     path = None
+    made: list[Path] = []
     try:
         path = claude_file(token)
         env = claude_code.child_env(child_env(found.path, terminal.environment(token)))
-        argv = claude_code.argv(terminal.base_url(), prompt, str(path), found.path, resume)
+        argv, later, made = claude_code.launch(terminal.base_url(), prompt, str(path), found.path, resume, workspace.ensure())
         s = terminal._open("claude", "window", argv, env, cols, rows, "Claude Code (resumed)" if resume else None)
     except BaseException:
         revoke(token)
         _unlink(path)
+        claude_code.forget(made)
         raise
     s.on_close.append(lambda: revoke(token))
     s.on_close.append(lambda: _unlink(path))
+    s.on_close.append(lambda: claude_code.forget(made))
+    if later:
+        terminal.type_when_ready(s, later)
     return s
 
 
