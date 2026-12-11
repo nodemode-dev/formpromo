@@ -13,13 +13,15 @@ TAB_ENTRY = f"{cfg.APP_ID}_tab"
 TOKEN_DIR = "AgentTokens"
 SHELL_WAIT = 10.0
 CHECK_WAIT = 15.0
-KINDS = ("claude", "codex", "cursor", "antigravity")
+KINDS = ("claude", "codex", "cursor", "antigravity", "grok")
 OVERRIDES = {kind: (f"{cfg.ENV_PREFIX}_{kind.upper()}_BIN",) for kind in KINDS}
 PROGRAMS = {
     "codex": {"title": "Codex", "config": (".codex", "config.toml")},
     "cursor": {"title": "Cursor", "config": (".cursor", "mcp.json")},
     "antigravity": {"title": "Antigravity", "config": (".agents", "mcp_config.json")},
+    "grok": {"title": "Grok", "config": (".mcp.json",)},
 }
+OWN_FOLDER = ("antigravity", "grok")
 RESUME_CHARS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_")
 _cache: dict = {"at": 0.0, "value": None}
 
@@ -118,9 +120,8 @@ def tab_folder(kind: str) -> Path:
     return folder
 
 
-def _mcp_file(folder: Path) -> Path:
-    sub, name = PROGRAMS["antigravity"]["config"]
-    return folder / sub / name
+def _mcp_file(folder: Path, kind: str = "antigravity") -> Path:
+    return folder.joinpath(*PROGRAMS[kind]["config"])
 
 
 def _servers(path: Path) -> dict:
@@ -130,15 +131,16 @@ def _servers(path: Path) -> dict:
     return data
 
 
-def write_tab_entry(folder: Path, token: str) -> None:
-    path = _mcp_file(folder)
+def write_tab_entry(folder: Path, token: str, kind: str = "antigravity") -> None:
+    path = _mcp_file(folder, kind)
     data = _servers(path)
-    data.setdefault("mcpServers", {})[TAB_ENTRY] = {"serverUrl": terminal.base_url() + "/mcp", "headers": _headers(token, "Antigravity")}
+    url, headers = terminal.base_url() + "/mcp", _headers(token, PROGRAMS[kind]["title"])
+    data.setdefault("mcpServers", {})[TAB_ENTRY] = {"type": "http", "url": url, "headers": headers} if kind == "grok" else {"serverUrl": url, "headers": headers}
     _private(path, json.dumps(data, indent=2) + "\n")
 
 
-def remove_tab_entry(folder: Path, token: str) -> None:
-    path = _mcp_file(folder)
+def remove_tab_entry(folder: Path, token: str, kind: str = "antigravity") -> None:
+    path = _mcp_file(folder, kind)
     try:
         data = _servers(path)
         entry = data.get("mcpServers", {}).get(TAB_ENTRY)
@@ -177,26 +179,23 @@ def open_agent(kind: str, cols=100, rows=30) -> terminal.Session:
     found = usable(kind)
     if found.state != "runs" or not found.path:
         raise terminal.NotInstalled(said(found))
-    own = tab_folder(kind) if kind == "antigravity" else None
+    own = tab_folder(kind) if kind in OWN_FOLDER else None
     token = issue(f"{program['title']} in {cfg.APP_NAME}")
     try:
         if own:
-            write_tab_entry(own, token)
+            write_tab_entry(own, token, kind)
         env = child_env(found.path, terminal.environment(token))
         s = terminal._open(kind, "window", agent_lookup.start_argv([found.path], env), env, cols, rows, program["title"], str(own) if own else None)
     except BaseException:
         revoke(token)
         if own:
-            remove_tab_entry(own, token)
+            remove_tab_entry(own, token, kind)
         raise
     s.on_close.append(lambda: revoke(token))
     if own:
-        s.on_close.append(lambda: remove_tab_entry(own, token))
+        s.on_close.append(lambda: remove_tab_entry(own, token, kind))
     return s
 
 
 def mcp_config(s: terminal.Session) -> bool:
-    if s.kind == "antigravity":
-        return _mcp_file(Path(s.cwd)).is_file()
-    sub, name = PROGRAMS[s.kind]["config"]
-    return (Path(s.cwd) / sub / name).is_file()
+    return _mcp_file(Path(s.cwd), s.kind).is_file()

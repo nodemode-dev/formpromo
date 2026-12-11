@@ -23,7 +23,7 @@ MAX_SOCKETS = 24
 MAX_INPUT = 64 * 1024
 COLS = (10, 1000)
 ROWS = (4, 500)
-AGENTS = {"codex": ("codex", "Codex"), "cursor": ("cursor-agent", "Cursor"), "antigravity": ("agy", "Antigravity")}
+AGENTS = {"codex": ("codex", "Codex"), "cursor": ("cursor-agent", "Cursor"), "antigravity": ("agy", "Antigravity"), "grok": ("grok", "Grok")}
 DOCK = "2.3.0"
 PASS = ("PORT", "DATA_DIR", "CONFIG", "WORKSPACE")
 

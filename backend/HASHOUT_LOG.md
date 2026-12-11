@@ -2,6 +2,13 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## Unreleased · Grok is the fifth agent program
+
+- `grok` is in `terminal.AGENTS` (title Grok, so `/api/terminal/status` lists it in `kinds`), `agent_programs.KINDS` (so `/api/agent/status` reports it, with `FORMPROMO_GROK_BIN` as its development override) and `agent_programs.PROGRAMS`; `/api/agent/grok/open` and `POST /api/terminal {"kind": "grok"}` open it with its own tab token.
+- Grok Build reads project `.mcp.json` files in Claude Code's format, so a Grok tab works like an Antigravity tab: it starts in `<data>/agent-tabs/grok/`, and `write_tab_entry` puts `formpromo_tab` (`type` http, `url`, the tab token and the agent name in `headers`) into that folder's `.mcp.json` at mode 0600, keeping every other entry; `remove_tab_entry` takes it out when the tab closes, only when the token is still this tab's. `PROGRAMS[kind]["config"]` is the path of each program's file below its folder, so `_mcp_file` and `mcp_config` serve all four.
+- Checked with a stand-in `grok` program: the entry is written beside an existing one at 0600, the tab starts in its folder, and closing the tab leaves only the other entry.
+- `./formpromo agents install` still sets up Claude Code, Codex, Cursor and Antigravity only; Grok outside the app's own tab is in the sprint's bug log.
+
 ## Unreleased · The shared finder is 1.2.0: Grok, install words and short names
 
 - `agent_lookup.py` is the family's 1.2.0 byte for byte (SHA-256 `83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b`). The pin in `tests/pb01/test_agent_lookup_windows.py` is now a record of the hashes per version (1.1.0 kept, 1.2.0 added) and checks the file against the one its `VERSION` names, so an edit in place still fails.

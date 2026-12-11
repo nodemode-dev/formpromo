@@ -236,7 +236,7 @@ describe('pages and navigation', () => {
   it('names every supported agent program on the agent button', async () => {
     const { $ } = await mount();
     const text = $('.cv-home-nav [data-cmd="agent"]').textContent ?? '';
-    for (const name of ['Claude Code', 'Codex', 'Cursor', 'Antigravity']) expect(text).toContain(name);
+    for (const name of ['Claude Code', 'Codex', 'Cursor', 'Antigravity', 'Grok']) expect(text).toContain(name);
   });
 
   it('tells where the data stays from the local only button', async () => {

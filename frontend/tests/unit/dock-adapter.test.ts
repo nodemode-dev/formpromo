@@ -201,7 +201,7 @@ describe('formpromoDock words and keys', () => {
   it('offers terminal tabs only when the terminal is on', () => {
     expect(formpromoDock(host({ terminalOn: () => false })).tabs().builtin).toEqual([]);
     const on = formpromoDock(host()).tabs().builtin;
-    expect(on).toEqual(expect.arrayContaining(['shell', 'claude', 'codex', 'cursor', 'antigravity']));
+    expect(on).toEqual(expect.arrayContaining(['shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok']));
   });
 
   it('passes first run and settings through to the host', () => {

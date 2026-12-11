@@ -16,7 +16,7 @@ def test_failed_answers_409_for_a_missing_program_and_400_otherwise():
     assert terminal_router.failed(terminal.TerminalError("too many")).status_code == 400
 
 
-@pytest.mark.parametrize("kind", ["codex", "cursor", "antigravity"])
+@pytest.mark.parametrize("kind", ["codex", "cursor", "antigravity", "grok"])
 def test_opening_a_missing_agent_program_answers_409_with_the_sentence(client, monkeypatch, kind):
     missing(monkeypatch)
     r = client.post(f"/api/agent/{kind}/open", json={"cols": 80, "rows": 24})
