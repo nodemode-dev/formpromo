@@ -53,7 +53,12 @@ def login_shell() -> list[str]:
     if POSIX:
         shell = os.environ.get("SHELL") or ("/bin/zsh" if os.path.exists("/bin/zsh") else "/bin/bash")
         return [shell, "-l"] if os.path.basename(shell) in ("bash", "zsh") else [shell]
-    return [os.environ.get("COMSPEC", "cmd.exe")]
+    spec = os.environ.get("COMSPEC", "").strip().strip('"')
+    if spec and os.path.isfile(spec):
+        return [spec]
+    system = os.path.join(os.environ.get("SystemRoot", "C:\\Windows"), "System32", "cmd.exe")
+    found = shutil.which("cmd.exe") or (system if os.path.isfile(system) else None) or shutil.which("powershell.exe") or shutil.which("pwsh.exe")
+    return [found or "cmd.exe"]
 
 
 def base_url() -> str:

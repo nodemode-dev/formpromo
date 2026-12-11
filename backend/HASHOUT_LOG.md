@@ -2,6 +2,11 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## Unreleased · The Terminal tab on Windows
+
+- Read through: a shell tab runs the shell alone (`login_shell()`), with no words of the app's; the agent folder, which may have spaces, is the pseudo terminal's working folder (`PtyProcess.spawn(cwd=...)`), never a word on a command line, and pywinpty starts the program directly, so cmd.exe parses nothing the app made.
+- Fixed: `COMSPEC` was used as it stood, so a value in quotes or one naming a file that is gone made the tab fail to start. Now quotes are stripped, and when the file is not there the shell is `cmd.exe` on PATH, then `%SystemRoot%\System32\cmd.exe`, then PowerShell (`powershell.exe`, `pwsh.exe`).
+
 ## Unreleased · Claude Code starts on Windows through a batch file: the note in a file, short or relative paths, the first prompt typed
 
 - The bug: `claude_code.argv` passed `NOTE` (it holds a double quote and parentheses) with `--append-system-prompt`. When Claude Code is a `claude.cmd` the finder cannot read as a shim, `start_argv` must go through cmd.exe and `cmd_safe` refuses the words, so the Claude tab and `./formpromo claude` did not start at all on such a computer. The first prompt the dock sends carries the window's context in parentheses, so it was refused too.
