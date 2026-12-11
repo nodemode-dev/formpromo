@@ -136,6 +136,8 @@ a:hover { color: var(--accent-color-hover); }
 .toast { max-width: 420px; padding: var(--space-2) var(--space-3); border: 1px solid var(--border-light); border-radius: var(--radius-md); background: var(--bg-elevated); color: var(--text-primary); font-size: var(--fs-12); box-shadow: var(--shadow-lg); }
 .toast.is-error { border-color: var(--danger); }
 .toast.is-ok { border-color: var(--ok); }
+.toast.has-action { display: flex; align-items: center; gap: var(--space-3); pointer-events: auto; }
+.toast-act { flex: none; }
 
 #overlay-root { position: fixed; inset: 0; z-index: var(--z-context); pointer-events: none; }
 #overlay-root > * { pointer-events: auto; }

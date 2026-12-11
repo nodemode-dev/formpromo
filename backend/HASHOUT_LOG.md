@@ -2,6 +2,11 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## Unreleased · The AppImage adds itself to the applications menu
+
+- `src-tauri/src/desktop_entry.rs` is the family's module copied whole. `main.rs` gives it `DESKTOP` (id `ai.nodemode.formpromo`, the bundle identifier, so the entry, its icons and the deb's own entry never share a name with another app; name FormPromo; the catalogue summary as the comment; `AudioVideo;Video;Graphics;`), manages `DesktopEntry`, and calls `desktop_entry::sync` first in `setup` on Linux, which runs after `system_wayland` has restarted the process when it had to. `sync` does something only when `APPIMAGE` names a file: it writes `~/.local/share/applications/ai.nodemode.formpromo.desktop` (Exec and TryExec the AppImage, StartupWMClass the program's file name) and copies the AppImage's hicolor icons, rewrites the entry when the AppImage moved, and does nothing while `desktop-entry-off` is in the app's config folder.
+- Two commands, `desktop_entry_status` and `desktop_entry_set(on)`, are registered and allowed in `capabilities/default.json` (and listed in `build.rs`); off Linux they answer `{outcome: "none", appimage: false, enabled: false, path: ""}`. Turning it off writes the off file and removes the entry and icons; turning it on removes the off file and writes them again. `serde` is now a direct dependency (it was already in the lock through Tauri).
+
 ## Unreleased · The Linux AppImage on Wayland desktops
 
 - `src-tauri/src/system_wayland.rs` is FormVis 2.10.1's module with `FORMPROMO_BUNDLED_WAYLAND` and the `formpromo:` message: when the window runs from an AppImage that carries its own libwayland-client, -cursor, -egl and -server, it starts itself once more with the system's copies in `LD_PRELOAD`, because the system's Mesa EGL driver needs the newer libwayland and WebKitGTK otherwise stops with "Could not create default EGL display: EGL_BAD_PARAMETER". `main()` calls `system_wayland::use_system_wayland()` first on Linux, before anything else runs; FormPromo's shell has no command-line subcommand that must come before it. `FORMPROMO_BUNDLED_WAYLAND=1` keeps the AppImage's copies. deb, rpm and Flatpak set no `APPDIR`, so nothing changes there.

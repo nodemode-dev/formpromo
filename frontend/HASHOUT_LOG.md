@@ -2,6 +2,10 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## Unreleased · the applications menu notice and setting
+
+`ui/desktop-entry.ts` asks the shell `desktop_entry_status` once after the window is revealed (nothing in a browser tab). When the outcome is `added` (the first start of an AppImage, or the first start after the entry was turned on again elsewhere), one toast says "FormPromo was added to your applications menu. You can remove it now or turn this off at any time in Settings." with a Remove button that calls `desktop_entry_set(false)`. The toast can now carry one action: the text goes in `.toast-text`, the button is a small `.btn` `.toast-act`, the toast stays 12 s and takes pointer events (`#toast-root` itself still does not). Preferences, General has an Applications Menu group with the switch "Add to the applications menu (AppImage)", hidden unless the shell said it runs from an AppImage; the status is known before Preferences can open, so the group never appears under the person's eyes.
+
 ## Unreleased · Install buttons and Install commands
 
 The adapter's `install(kind, {cols, rows})` posts to `/api/terminal/install` and returns the tab's record, so dock 2.3.0 shows Install in a missing program's More agents row and in Claude Code's not-installed note; it opens the dock, attaches the tab and opens the program when the install ends and the program is found. The command catalogue has Install Claude Code, Install Codex, Install Cursor, Install Antigravity and Install Grok (`install-<kind>`, in the palette, not in the menus), each calling `dock.install(kind)`.

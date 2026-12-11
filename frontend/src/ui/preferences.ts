@@ -3,6 +3,7 @@ import { LICENCE_PRESETS } from '../engine/catalog';
 import type { UiPrefs } from '../engine/prefs';
 import type { AgentPolicy, OutputStatus } from '../engine/types';
 import { VERSION } from '../version';
+import { entryKnown, setEntry } from './desktop-entry';
 import { Dialog } from './dialogs';
 import { el, escapeHtml, patchList, q, setAttr, setClass, setHidden, setText, setTitle, setValue } from './dom';
 import { icon } from './icons';
@@ -170,6 +171,13 @@ export class Preferences {
       setText(ver, `formpromo v${VERSION}, engine ${b?.version || 'offline'}. These preferences stay in this window's web view; kits, templates and agent approvals live in the folders above.${b?.roots.data_source === 'env' ? ' The engine data folder is set by FORMPROMO_DATA_DIR.' : ''}`);
     });
     this.group('General', 'Settings Storage', ...paths, ver);
+    const entry = switchControl((on) => void setEntry(on).then((st) => entry.set(!!st?.enabled)), 'Add to the applications menu (AppImage)');
+    const menuGroup = this.group('General', 'Applications Menu', this.row('Add to the applications menu (AppImage)', entry.el, 'desktopEntry'), this.note('The AppImage adds FormPromo to your applications menu, with its icon, when it starts. Turning this off removes the entry and keeps it off.'));
+    this.syncs.push(() => {
+      const st = entryKnown();
+      setHidden(menuGroup, !st?.appimage);
+      entry.set(!!st?.enabled);
+    });
     this.group('General', 'About', this.note('FormPromo is GPL-3.0-only. LICENSES.md and NOTICE.md beside the app list what it includes and why; the full licence texts of everything it ships are below and in THIRD-PARTY-NOTICES.txt.'), noticesSection());
     const reset = this.button('Reset All Preferences...', 'resetAll', () => void this.resetAll(), 'danger');
     reset.classList.add('fp-prefs-reset');
