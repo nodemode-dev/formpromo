@@ -8,6 +8,7 @@ mod reveal_path;
 #[cfg(target_os = "linux")]
 mod system_wayland;
 mod traffic_lights;
+mod ui_scale;
 
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream};
@@ -135,6 +136,7 @@ fn open_main(handle: &tauri::AppHandle, url: tauri::Url) {
     #[cfg(target_os = "macos")]
     let builder = builder.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true);
     let builder = builder.on_page_load(|window, payload| {
+        ui_scale::apply(window.as_ref());
         if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
             traffic_lights::place(&window.as_ref().window());
         }
@@ -207,7 +209,7 @@ fn main() {
                 traffic_lights::place(window);
             }
         })
-        .invoke_handler(tauri::generate_handler![traffic_lights::set_window_title, reveal::app_ready, reveal_path::reveal_path, desktop_entry_status, desktop_entry_set])
+        .invoke_handler(tauri::generate_handler![traffic_lights::set_window_title, reveal::app_ready, reveal_path::reveal_path, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set])
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())

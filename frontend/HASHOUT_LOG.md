@@ -2,6 +2,10 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## Unreleased · the interface scale engine
+
+`ui/ui-scale.ts` is the family's file copied whole: the scale is clamped to 50 to 200% and rounded to whole percent; in the desktop app it is the web view's own page zoom (`ui_scale_set`), so text stays sharp and each monitor's scaling still applies on top; in a browser tab it is CSS `zoom` on the root; the value is also kept in `formai.uiScale` and every change sends `formai:ui-scale`. `main.ts` calls `bootScale()` first and waits for `syncScale()` (the shell's saved value) with the language before the app starts. In a browser tab the inline boot script in `index.html` already sets the saved `zoom` before the first paint, so a scaled window never shows at 100% first; in the desktop app the shell applies the zoom as the page loads.
+
 ## Unreleased · 26 themes with FORM-DARK, true-black AMOLED, readable text on any accent
 
 - The family set (`ref/family-themes.ts`) against this app's 28: the app's 13 own themes (90s, Duck, the four Pro themes, Classic, Solarized Dark, Adwaita Light and Dark, Breeze Dark, Soft Light and Soft Dark) stay, and 13 come from the family list in its order, dropping family dark themes from its end to make room while keeping FORM-DARK and AMOLED Black: FORM-DARK, Studio Dark, NodeMode Dark, Light, GitHub Dark, Midnight Blue, Forest, Sand, AMOLED Black, Paper, Mist, Sage and Blossom. 26 in all, 11 of them light. Ember, Violet Haze, Slate, Mono Ink, Deep Ocean, Rose Noir, Terminal Green and High Contrast carry `hidden: true`: Preferences no longer offers them (`OFFERED`), but a saved one still applies. Graphite, Dusk, Fjord, Aurora and Cocoa are not added.

@@ -2,6 +2,10 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## Unreleased · The shell keeps the interface scale
+
+- `src-tauri/src/ui_scale.rs` is the family's module: the scale lives in `ui-scale.json` in the app's config folder, `ui_scale_get` reads it and `ui_scale_set` clamps it to 0.5 to 2, writes it and sets the page zoom of every web view window. `main.rs` registers both commands, and the main window's `on_page_load` calls `ui_scale::apply` on every load event before its traffic-light step, so a reload paints at the saved scale. `build.rs` lists the commands; `capabilities/default.json` allows them and `core:webview:allow-set-webview-zoom`.
+
 ## Unreleased · The AppImage adds itself to the applications menu
 
 - `src-tauri/src/desktop_entry.rs` is the family's module copied whole. `main.rs` gives it `DESKTOP` (id `ai.nodemode.formpromo`, the bundle identifier, so the entry, its icons and the deb's own entry never share a name with another app; name FormPromo; the catalogue summary as the comment; `AudioVideo;Video;Graphics;`), manages `DesktopEntry`, and calls `desktop_entry::sync` first in `setup` on Linux, which runs after `system_wayland` has restarted the process when it had to. `sync` does something only when `APPIMAGE` names a file: it writes `~/.local/share/applications/ai.nodemode.formpromo.desktop` (Exec and TryExec the AppImage, StartupWMClass the program's file name) and copies the AppImage's hicolor icons, rewrites the entry when the AppImage moved, and does nothing while `desktop-entry-off` is in the app's config folder.
