@@ -5,8 +5,10 @@ OUTDIR = sys.argv[1]
 PROMPT = open(sys.argv[2]).read().strip()
 events=[]; t0=[None]
 def run():
-    p=subprocess.Popen(["claude","-p",PROMPT,"--mcp-config",f"{fpconfig.CAPTURE}/cc/mcp.json","--allowedTools","mcp__formvis__*",
-        "--output-format","stream-json","--verbose"],cwd=f"{fpconfig.CAPTURE}/cc",stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+    argv,env=fpconfig.claude(["-p","--mcp-config",f"{fpconfig.CAPTURE}/cc/mcp.json","--allowedTools","mcp__formvis__*",
+        "--output-format","stream-json","--verbose"])
+    p=subprocess.Popen(argv,cwd=f"{fpconfig.CAPTURE}/cc",env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding="utf-8",errors="replace")
+    p.stdin.write(PROMPT); p.stdin.close()
     t0[0]=time.time()
     for line in p.stdout:
         try: ev=json.loads(line); ev["_t"]=round(time.time()-t0[0],2); events.append(ev)

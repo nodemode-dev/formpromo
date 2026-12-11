@@ -19,9 +19,12 @@ events, t0 = [], [None]
 
 
 def session():
-    p = subprocess.Popen(["claude", "-p", BRIEF, "--mcp-config", f"{fpconfig.CAPTURE}/cc/mcp.json", "--allowedTools", "mcp__formvis__*",
-                          "--output-format", "stream-json", "--verbose"], cwd=f"{fpconfig.CAPTURE}/cc", stdin=subprocess.DEVNULL,
-                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    argv, env = fpconfig.claude(["-p", "--mcp-config", f"{fpconfig.CAPTURE}/cc/mcp.json", "--allowedTools", "mcp__formvis__*",
+                                 "--output-format", "stream-json", "--verbose"])
+    p = subprocess.Popen(argv, cwd=f"{fpconfig.CAPTURE}/cc", env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+    p.stdin.write(BRIEF)
+    p.stdin.close()
     t0[0] = time.time()
     for line in p.stdout:
         try:
