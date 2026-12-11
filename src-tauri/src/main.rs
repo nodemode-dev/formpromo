@@ -3,6 +3,8 @@
 mod packaged;
 mod reveal;
 mod reveal_path;
+#[cfg(target_os = "linux")]
+mod system_wayland;
 mod traffic_lights;
 
 use std::io::{Read, Write};
@@ -149,6 +151,8 @@ fn fail_start(handle: &tauri::AppHandle) {
 }
 
 fn main() {
+    #[cfg(target_os = "linux")]
+    system_wayland::use_system_wayland();
     reveal::mark_launch();
     let app = tauri::Builder::default()
         .on_window_event(|window, event| {

@@ -2,6 +2,11 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## Unreleased · The Linux AppImage on Wayland desktops
+
+- `src-tauri/src/system_wayland.rs` is FormVis 2.10.1's module with `FORMPROMO_BUNDLED_WAYLAND` and the `formpromo:` message: when the window runs from an AppImage that carries its own libwayland-client, -cursor, -egl and -server, it starts itself once more with the system's copies in `LD_PRELOAD`, because the system's Mesa EGL driver needs the newer libwayland and WebKitGTK otherwise stops with "Could not create default EGL display: EGL_BAD_PARAMETER". `main()` calls `system_wayland::use_system_wayland()` first on Linux, before anything else runs; FormPromo's shell has no command-line subcommand that must come before it. `FORMPROMO_BUNDLED_WAYLAND=1` keeps the AppImage's copies. deb, rpm and Flatpak set no `APPDIR`, so nothing changes there.
+- Checked: `cargo check --locked` on Linux; not run on a real Wayland desktop.
+
 ## Unreleased · The Windows installer ends a running engine first
 
 - `src-tauri/windows/hooks.nsh` (formpdf's) runs `"$SYSDIR\taskkill.exe" /F /T /IM formpromo-engine.exe` in `NSIS_HOOK_PREINSTALL` and `NSIS_HOOK_PREUNINSTALL`, pops the result (nothing running is not an error) and waits 800 ms, so an engine left running by the app or by `./formpromo mcp` no longer holds `formpromo-engine.exe` open while the installer replaces or removes it (the stray "cannot write" error at install). `tauri.conf.json` names it in `bundle.windows.nsis.installerHooks`. The sidecar is `binaries/formpromo-engine` (Tauri drops the target triple when it bundles it), the name the freeze scripts give it; the macOS bundle uses no sidecar and no NSIS.
