@@ -24,7 +24,7 @@ MAX_INPUT = 64 * 1024
 COLS = (10, 1000)
 ROWS = (4, 500)
 AGENTS = {"codex": ("codex", "Codex"), "cursor": ("cursor-agent", "Cursor"), "antigravity": ("agy", "Antigravity"), "grok": ("grok", "Grok")}
-DOCK = "2.3.0"
+DOCK = "2.3.1"
 PASS = ("PORT", "DATA_DIR", "CONFIG", "WORKSPACE")
 PASTE = ("\x1b[200~", "\x1b[201~")
 
