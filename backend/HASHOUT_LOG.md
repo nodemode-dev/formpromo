@@ -2,6 +2,11 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## Unreleased · The shared finder is 1.2.0: Grok, install words and short names
+
+- `agent_lookup.py` is the family's 1.2.0 byte for byte (SHA-256 `83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b`). The pin in `tests/pb01/test_agent_lookup_windows.py` is now a record of the hashes per version (1.1.0 kept, 1.2.0 added) and checks the file against the one its `VERSION` names, so an edit in place still fails.
+- What changed against 1.1.0: a `grok` entry (Grok Build's `grok`, found in `~/.grok/bin`, `%USERPROFILE%\.grok\bin` and `%LOCALAPPDATA%\Programs\grok`, installed with its maker's lines), Cursor's own Windows install line, `install_argv` (PowerShell on Windows, the login shell elsewhere, so no command interpreter reads an install line), and `short_name`: when a .cmd or .bat path and another word both have a space, `start_argv` tries every spaced word by its 8.3 short name before it refuses.
+
 ## Unreleased · Window key and signed URLs instead of the cookie; the claim code out of argv
 
 - The cookie is gone. Browsers send a localhost cookie to every port whatever its name, and a local process that reads it can replay it with forged `Sec-Fetch-Site` and `Host`. `POST /api/agent/session {code}` now answers a window key (`session.open_session`, digest kept as `WINDOW["digest"]`), sent as `x-formpromo-window-key`; `is_window` reads only that header. `HEADER_WINDOW_KEY` replaces `SESSION_COOKIE`.
