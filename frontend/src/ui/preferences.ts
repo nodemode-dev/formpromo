@@ -194,6 +194,7 @@ export class Preferences {
     } catch {
       return;
     }
+    await setScale(1).catch(() => 1);
     location.reload();
   }
 

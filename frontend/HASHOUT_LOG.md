@@ -2,6 +2,10 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## Unreleased · Reset All Preferences resets the interface size too
+
+Reset All Preferences promises every setting this window keeps goes back to how FormPromo comes, but the interface size lives in `formai.uiScale` (and in the desktop shell's `ui-scale.json`), outside the `formpromo.` keys it clears, so a reset kept a 150% window. It now calls `setScale(1)` before the reload. The README's Code size table, which `./formpromo counts --check` found out of date after this release's code, is brought up to date in the same change.
+
 ## Unreleased · the Home side panel header on one line each
 
 Home already opened with FormDeck's side panel header (the FormPromo mark, formpromo, "by nodemode.ai"), and About (Help, About formpromo), Preferences and the Home footer already show `VERSION` from `src/version.ts`. At the default 232-pixel panel the words were 18 pixels too wide, so "by nodemode.ai" broke between "by" and "nodemode.ai". `.cv-home-brand` is now a two-column grid: the mark spans both rows, the name is the first row and "by nodemode.ai" the second, each kept on one line (an ellipsis only when the panel is dragged below about 150 pixels of text), inside the same 36-pixel height, so nothing below moves.
