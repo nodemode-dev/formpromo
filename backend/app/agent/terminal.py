@@ -288,13 +288,15 @@ def _title(kind: str, title: str | None) -> str:
     return {"claude": "Claude Code", **{k: v[1] for k, v in AGENTS.items()}}.get(kind, kind)
 
 
-def _open(kind: str, owner: str, argv: list[str], env: dict, cols, rows, title: str | None = None, cwd: str | None = None) -> Session:
+def _open(kind: str, owner: str, argv: list[str], env: dict, cols, rows, title: str | None = None, cwd: str | None = None, lead: str = "") -> Session:
     if not enabled():
         raise TerminalError(f"The terminal is turned off ({cfg.ENV_PREFIX}_TERMINAL=0).")
     with _guard:
         if len(SESSIONS) >= MAX_SESSIONS:
             raise TerminalError(f"{MAX_SESSIONS} terminals are open; close one first.")
     s = Session(secrets.token_hex(8), _title(kind, title), kind, owner, cwd or str(workspace.ensure()), argv, env, *clamp(cols, rows))
+    if lead:
+        s.keep(lead)
     _spawn(s)
     SESSIONS[s.id] = s
     return s

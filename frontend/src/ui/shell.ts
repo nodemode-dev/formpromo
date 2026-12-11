@@ -20,6 +20,7 @@ import { inTauri } from './tauri';
 import { THEMES, readChoice, setTheme } from './themes';
 
 const APP = 'formpromo';
+const INSTALLS: Array<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']];
 
 const modules = import.meta.glob<{ default: PanelDescriptor }>('../panels/*.ts', { eager: true });
 
@@ -348,6 +349,7 @@ export class Shell {
       { id: 'terminal', label: 'Terminal', keys: ['Mod+J'], inFields: true, checked: () => this.dockOpen, run: () => this.setDock(!this.dockOpen) },
       { id: 'new-terminal', label: 'New Terminal', run: () => void this.dock?.newTerminal() },
       { id: 'claude-code', label: 'Claude Code', run: () => void this.dock?.show('claude') },
+      ...INSTALLS.map(([kind, name]) => ({ id: `install-${kind}`, label: `Install ${name}`, run: () => void this.dock?.install(kind) })),
       { id: 'light-theme', label: 'Light Theme', checked: () => !!THEMES[readChoice().theme]?.light, run: () => setTheme(THEMES[readChoice().theme]?.light ? 'studio' : 'light') },
       {
         id: 'menus-in-window',

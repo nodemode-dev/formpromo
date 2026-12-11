@@ -2,6 +2,11 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## Unreleased · Install buttons: each agent program's own installer in a terminal tab
+
+- `POST /api/terminal/install {kind, cols, rows}` (window only) opens a shell tab titled "Install <Program>" in the home folder running `agent_lookup.install_argv(kind)`: PowerShell with the maker's Windows line on Windows, the login shell with `-l -c` and the maker's line elsewhere, so cmd.exe reads none of it. The line is written at the top of the tab (`$ ` or `PS> ` before it, through `terminal._open(lead=...)`, kept in the scrollback before the program starts), so the person sees what runs. An unknown kind is 404, a kind with no line for this system is 400 with a sentence, and a second click while that install tab still runs returns the same tab. When the tab ends, the finder's cache, the status cache and Claude Code's `info` cache are cleared, so the dock's next status call finds the new program.
+- `/api/agent/install` already means the outside-client setup (`./formpromo agents install` from the window), so the route lives under `/api/terminal`, like formvfx's.
+
 ## Unreleased · The Terminal tab on Windows
 
 - Read through: a shell tab runs the shell alone (`login_shell()`), with no words of the app's; the agent folder, which may have spaces, is the pseudo terminal's working folder (`PtyProcess.spawn(cwd=...)`), never a word on a command line, and pywinpty starts the program directly, so cmd.exe parses nothing the app made.

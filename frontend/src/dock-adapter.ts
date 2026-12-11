@@ -189,6 +189,7 @@ export function formpromoDock(host: DockHost): DockAdapter<OwnKind> {
       },
       channel: (id) => socketChannel(id),
     },
+    install: async (kind, o) => record(await api<EngineTerminal>('/api/terminal/install', { method: 'POST', body: JSON.stringify({ kind, cols: o.cols, rows: o.rows }) })),
     agentStatus: async () => {
       let said: Partial<Record<DockProgram | OwnKind, { installed?: unknown; version?: unknown; install?: unknown; signedIn?: unknown; said?: unknown; finding?: unknown }>>;
       try {

@@ -76,6 +76,22 @@ async def open_terminal(request: Request) -> dict:
     return s.describe()
 
 
+@router.post("/install")
+async def install(request: Request) -> dict:
+    require_window(request)
+    body = await _body(request)
+    kind = str(body.get("kind") or "")
+    if kind not in agent_programs.TITLES:
+        raise HTTPException(404, "There is no such agent program.")
+    try:
+        s = await asyncio.to_thread(agent_programs.install_tab, kind, body.get("cols", 100), body.get("rows", 30))
+    except terminal.TerminalError as e:
+        raise failed(e) from None
+    except OSError as e:
+        raise could_not_start(e) from None
+    return s.describe()
+
+
 @router.post("/{sid}/resize")
 async def resize(sid: str, request: Request) -> dict:
     require_window(request)

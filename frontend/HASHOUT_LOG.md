@@ -2,6 +2,10 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## Unreleased · Install buttons and Install commands
+
+The adapter's `install(kind, {cols, rows})` posts to `/api/terminal/install` and returns the tab's record, so dock 2.3.0 shows Install in a missing program's More agents row and in Claude Code's not-installed note; it opens the dock, attaches the tab and opens the program when the install ends and the program is found. The command catalogue has Install Claude Code, Install Codex, Install Cursor, Install Antigravity and Install Grok (`install-<kind>`, in the palette, not in the menus), each calling `dock.install(kind)`.
+
 ## Unreleased · the shared dock is module 2.3.0
 
 `src/dock/` is the family's 2.3.0 folder copied whole, `CONTRACT.md` and `MANIFEST.json` included; every file matches the manifest's SHA-256 and there is no extra file. The engine reports `dock: "2.3.0"` in `/api/terminal/status`. What 2.3.0 brings: Grok in `agents.ts` with its own picture, an Install button in a missing program's More agents row and in Claude Code's not-installed note when the adapter gives `install`, Claude Code as the tab the dock opens on when no tab is open and Chat was not the last tab, and the words `grok`, `install`, `installing`, `installed` with four sentences that name Grok. FormPromo ships in English only, so there is no table to translate them into.
