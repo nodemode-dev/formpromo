@@ -10,7 +10,7 @@ import { icon } from './icons';
 import { isTauriMac, menusInWindow, setMenusInWindow } from './native-menu';
 import { noticesSection } from './notices';
 import type { PanelCtx } from './panel';
-import { ACCENTS, STORAGE_KEY as THEME_KEY, THEMES, readChoice, setAccent, setIntensity, setTheme } from './themes';
+import { ACCENTS, OFFERED, STORAGE_KEY as THEME_KEY, THEMES, readChoice, setAccent, setIntensity, setTheme } from './themes';
 import { segmented, slider, switchControl } from './widgets';
 
 const RAIL_KEY = 'formpromo.prefsRailCollapsed';
@@ -199,7 +199,8 @@ export class Preferences {
   private fillInterface(): void {
     const grid = el('<div class="fp-prefs-themes"></div>');
     const chips = new Map<string, HTMLElement>();
-    for (const [id, th] of Object.entries(THEMES)) {
+    for (const id of OFFERED) {
+      const th = THEMES[id];
       const b = el<HTMLButtonElement>(`<button class="fp-theme-chip" type="button" data-automation-id="preferences.theme.${id}"><span class="fp-theme-sw" style="background:${th.vars['--bg-secondary']}"></span><span class="fp-theme-name"></span></button>`);
       setText(q(b, '.fp-theme-name'), th.label);
       b.addEventListener('click', () => {

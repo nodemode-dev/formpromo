@@ -17,7 +17,7 @@ import type { PanelDescriptor, PanelCtx, PanelHandle, PanelId } from './panel';
 import { Preferences, type Section } from './preferences';
 import { StatusBar } from './status';
 import { inTauri } from './tauri';
-import { THEMES, readChoice, setTheme } from './themes';
+import { DEFAULT_THEME, THEMES, readChoice, setTheme } from './themes';
 
 const APP = 'formpromo';
 const INSTALLS: Array<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']];
@@ -222,7 +222,7 @@ export class Shell {
   }
 
   private bindTitle(): void {
-    q(document, '.cv-tt-btn[data-tt="theme"]').addEventListener('click', () => setTheme(THEMES[readChoice().theme]?.light ? 'studio' : 'light'));
+    q(document, '.cv-tt-btn[data-tt="theme"]').addEventListener('click', () => setTheme(THEMES[readChoice().theme]?.light ? DEFAULT_THEME : 'light'));
     this.ttTerminal.addEventListener('click', () => this.setDock(!this.dockOpen));
     q(document, '.cv-tt-btn[data-tt="settings"]').addEventListener('click', () => this.openPreferences());
     const term = `Terminal (${isMac ? 'Cmd' : 'Ctrl'}+J)`;
@@ -350,7 +350,7 @@ export class Shell {
       { id: 'new-terminal', label: 'New Terminal', run: () => void this.dock?.newTerminal() },
       { id: 'claude-code', label: 'Claude Code', run: () => void this.dock?.show('claude') },
       ...INSTALLS.map(([kind, name]) => ({ id: `install-${kind}`, label: `Install ${name}`, run: () => void this.dock?.install(kind) })),
-      { id: 'light-theme', label: 'Light Theme', checked: () => !!THEMES[readChoice().theme]?.light, run: () => setTheme(THEMES[readChoice().theme]?.light ? 'studio' : 'light') },
+      { id: 'light-theme', label: 'Light Theme', checked: () => !!THEMES[readChoice().theme]?.light, run: () => setTheme(THEMES[readChoice().theme]?.light ? DEFAULT_THEME : 'light') },
       {
         id: 'menus-in-window',
         label: 'Menus in Window',

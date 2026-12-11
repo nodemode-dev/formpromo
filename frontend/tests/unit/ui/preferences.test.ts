@@ -3,7 +3,7 @@ import { Emitter } from '@src/engine/events';
 import { Prefs, PREFS_KEY } from '@src/engine/prefs';
 import { LICENCE_PRESETS } from '@src/engine/catalog';
 import { Preferences } from '@src/ui/preferences';
-import { STORAGE_KEY as THEME_KEY, THEMES, readChoice } from '@src/ui/themes';
+import { OFFERED, STORAGE_KEY as THEME_KEY, THEMES, readChoice } from '@src/ui/themes';
 import { VERSION } from '@src/version';
 
 interface Agents { policy: 'ask' | 'allowed' | 'blocked'; forced: boolean; remembered: string[] }
@@ -224,11 +224,12 @@ describe('storage paths and version', () => {
 
 describe('theme and accent', () => {
   it('offers a chip per theme and marks the saved one active', () => {
-    localStorage.setItem(THEME_KEY, JSON.stringify({ theme: 'ocean', accentColor: '#60a5fa' }));
+    localStorage.setItem(THEME_KEY, JSON.stringify({ theme: 'midnight', accentColor: '#60a5fa' }));
     dlg.open();
-    expect(root().querySelectorAll('.fp-theme-chip')).toHaveLength(Object.keys(THEMES).length);
+    expect(root().querySelectorAll('.fp-theme-chip')).toHaveLength(OFFERED.length);
+    expect(OFFERED).toHaveLength(26);
     const active = Array.from(root().querySelectorAll('.fp-theme-chip.is-active')).map((c) => c.getAttribute('data-automation-id'));
-    expect(active).toEqual(['preferences.theme.ocean']);
+    expect(active).toEqual(['preferences.theme.midnight']);
   });
 
   it('applies and saves a theme from a chip click', () => {
