@@ -44,6 +44,7 @@
 .fp-prefs-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .fp-prefs-ctl { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
 .fp-prefs-ctl .input { width: 100%; height: var(--ctl-md); }
+.fp-prefs-ctl .fp-prefs-scale { width: 88px; }
 .fp-prefs-ctl .slider { width: 100%; }
 .fp-prefs-ctlpair { display: inline-flex; align-items: center; gap: 6px; }
 .fp-prefs-ctl .fp-prefs-num { width: 96px; }

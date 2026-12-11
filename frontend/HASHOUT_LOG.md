@@ -2,6 +2,12 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## Unreleased · Interface size in Preferences, the View menu, the palette and the keys
+
+- Preferences, Interface has an Interface Size group: "Interface size" with the presets 75, 90, 100, 110, 125 and 150% as a segmented control, "Custom (%)" as a number field (50 to 200, step 5, any whole value typed is kept) and a note naming the keys. Both follow `formai:ui-scale`, so a change from the keys or the menu shows at once; only the active segment and the field's value are written.
+- The View menu ends with Zoom In, Zoom Out and Actual Size (`zoom-in`, `zoom-out`, `zoom-reset`), which the palette lists too. Ctrl or Cmd with `+` (or `=`), `-` and `0` go through `scaleChord` in the window's key listener, before the dialog check, so they also work with Preferences open; no canvas in FormPromo uses those keys. The menus show `Ctrl+=`, `Ctrl+-` and `Ctrl+0`; on the macOS native menu only Actual Size gets an accelerator (the converter takes letters and digits only), and the keys still reach `scaleChord` for the other two.
+- Checked in headless Chromium at 75% and 150% (1280 by 800): Home and Preferences draw with no console errors and the controls follow the scale; at 150% the 840-pixel Preferences dialog is wider than the 853 CSS pixels left, which is the family's known minimum-window limit.
+
 ## Unreleased · the interface scale engine
 
 `ui/ui-scale.ts` is the family's file copied whole: the scale is clamped to 50 to 200% and rounded to whole percent; in the desktop app it is the web view's own page zoom (`ui_scale_set`), so text stays sharp and each monitor's scaling still applies on top; in a browser tab it is CSS `zoom` on the root; the value is also kept in `formai.uiScale` and every change sends `formai:ui-scale`. `main.ts` calls `bootScale()` first and waits for `syncScale()` (the shell's saved value) with the language before the app starts. In a browser tab the inline boot script in `index.html` already sets the saved `zoom` before the first paint, so a scaled window never shows at 100% first; in the desktop app the shell applies the zoom as the page loads.

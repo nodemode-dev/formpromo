@@ -11,6 +11,7 @@ import { isTauriMac, menusInWindow, setMenusInWindow } from './native-menu';
 import { noticesSection } from './notices';
 import type { PanelCtx } from './panel';
 import { ACCENTS, OFFERED, STORAGE_KEY as THEME_KEY, THEMES, readChoice, setAccent, setIntensity, setTheme } from './themes';
+import { UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS, readScale, setScale } from './ui-scale';
 import { segmented, slider, switchControl } from './widgets';
 
 const RAIL_KEY = 'formpromo.prefsRailCollapsed';
@@ -234,6 +235,19 @@ export class Preferences {
       strength.set(c.intensity ?? 1);
     });
     this.group('Interface', 'Theme', grid, this.row('Accent', swatches, 'accent'), this.row('Accent strength', strength.el, 'intensity'), this.note('Themes and accents are the Form family\'s; formpromo keeps its own choice.'));
+    const sizes = segmented<string>(UI_SCALE_PRESETS.map((v) => ({ value: String(v), label: `${Math.round(v * 100)}%` })), (v) => void setScale(Number(v)), 'Interface size');
+    const customScale = el<HTMLInputElement>(`<input class="input fp-prefs-scale" type="number" min="${UI_SCALE_MIN * 100}" max="${UI_SCALE_MAX * 100}" step="5" aria-label="Custom interface size in percent">`);
+    customScale.addEventListener('change', () => {
+      const n = Number(customScale.value);
+      if (customScale.value !== '' && Number.isFinite(n)) void setScale(n / 100);
+    });
+    const showScale = (scale: number): void => {
+      sizes.set(String(scale));
+      setValue(customScale, String(Math.round(scale * 100)));
+    };
+    this.syncs.push(() => showScale(readScale()));
+    document.addEventListener(UI_SCALE_EVENT, (e) => showScale((e as CustomEvent<{ scale: number }>).detail.scale));
+    this.group('Interface', 'Interface Size', this.row('Interface size', sizes.el, 'uiScale'), this.row('Custom (%)', customScale, 'uiScaleCustom'), this.note('Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with + and - change it, and 0 goes back to 100%.'));
     this.group('Interface', 'Motion', ...this.toggle('Reduce motion', 'reduceMotion', 'Turns off the window\'s transitions. The films you render are not changed.'));
     if (isTauriMac()) {
       const sw = switchControl((on) => {
