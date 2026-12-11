@@ -225,7 +225,7 @@ def test_start_argv_on_windows_falls_back_to_the_guarded_interpreter_when_the_sh
     assert lk.start_argv([str(shim), "-v"], {"COMSPEC": "C:\\cmd.exe", "PATH": ""}, "win32") == ["C:\\cmd.exe", "/c", str(shim), "-v"]
 
 
-@pytest.mark.parametrize("words", [["fast & simple"], ["two words"], ["a&b"], ["-v"]])
+@pytest.mark.parametrize("words", [["fast & simple"], ["a&b"], ["-v"]])
 def test_start_argv_on_windows_refuses_quoted_or_special_words_after_a_quoted_program_path(tmp_path, words):
     folder = tmp_path / "with space" / ("x (86)" if words == ["-v"] else "plain")
     folder.mkdir(parents=True)
@@ -233,6 +233,19 @@ def test_start_argv_on_windows_refuses_quoted_or_special_words_after_a_quoted_pr
     shim.write_text("@echo off\r\nsomething %*\r\n")
     with pytest.raises(lk.CommandLineRefused):
         lk.start_argv([str(shim), *words], {"COMSPEC": "C:\\cmd.exe"}, "win32")
+
+
+def test_start_argv_on_windows_takes_a_spaced_word_after_a_spaced_program_path_only_by_its_short_name(tmp_path):
+    folder = tmp_path / "with space" / "plain"
+    folder.mkdir(parents=True)
+    shim = folder / "tool.cmd"
+    shim.write_text("@echo off\r\nsomething %*\r\n")
+    short = lk.short_name(str(shim))
+    if short == str(shim):
+        with pytest.raises(lk.CommandLineRefused):
+            lk.start_argv([str(shim), "two words"], {"COMSPEC": "C:\\cmd.exe"}, "win32")
+    else:
+        assert lk.start_argv([str(shim), "two words"], {"COMSPEC": "C:\\cmd.exe"}, "win32") == ["C:\\cmd.exe", "/c", short, "two words"]
 
 
 def test_start_argv_on_windows_passes_plain_words_after_a_quoted_program_path(tmp_path):
