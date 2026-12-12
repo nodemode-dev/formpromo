@@ -5,14 +5,17 @@ FormPromo is built to be driven by agents as well as by hand.
 ## Connect one
 
 ```bash
-./formpromo agents install      # the MCP server and the harness skill into Claude Code, Codex, Cursor and Antigravity
-./formpromo agents status       # clients found, the consent policy, skills in step
+./formpromo agents install      # the MCP server and the harness skill into Claude Code, Codex, Cursor, Antigravity and Grok
+./formpromo agents uninstall    # the MCP server out of the same five again; the skill folders stay
+./formpromo agents status       # clients found, whether each has the MCP server, the consent policy, skills in step
 ./formpromo claude              # Claude Code in the agent folder with this server and the skill
 ```
 
 In this repository `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` already run `./formpromo mcp`, which starts the engine headless when nothing answers. Antigravity has no file in the repository: `agents install` adds formpromo to its `~/.gemini/config/mcp_config.json`, keeping the servers already there, and leaves an older `~/.gemini/antigravity-cli/mcp_config.json` alone. The engine also answers MCP over HTTP at `http://127.0.0.1:8350/mcp`.
 
-`./formpromo agents install --dry-run` lists what would be written without writing it; name clients to limit it (`claude`, `codex`, `cursor`, `antigravity`, `claude-desktop`).
+Grok Build gets a `[mcp_servers.formpromo]` table (`command`, `args = ["mcp"]`, `enabled = true`) in `~/.grok/config.toml` (`%USERPROFILE%\.grok\config.toml` on Windows, `$GROK_HOME/config.toml` when `GROK_HOME` is set). Every other table and comment in the file stays as it was; only that table and its sub-tables are replaced, the file is copied to `config.toml.bak-<time>` first and written in one step, and a file that is not valid TOML, or that names formpromo in a form other than its own table, is left alone with a message. Grok reads the harness skill from `~/.agents/skills`, where Codex, Cursor and Antigravity read it too.
+
+`./formpromo agents install --dry-run` lists what would be written without writing it; name clients to limit it (`claude`, `codex`, `cursor`, `antigravity`, `grok`, `claude-desktop`). `agents uninstall` takes the same names and `--dry-run`.
 
 ## Consent
 

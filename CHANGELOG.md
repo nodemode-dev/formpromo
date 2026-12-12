@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.13.0 · 2026-12-11
+
+- Agents: `./formpromo agents install` and the Install button on the Agents page set up Grok Build too, so Grok started anywhere on the computer (not only in FormPromo's own dock tab or in this repository) has the formpromo MCP server and the harness skill. FormPromo adds its own `[mcp_servers.formpromo]` table to `~/.grok/config.toml` (or `$GROK_HOME/config.toml`), keeps every other setting and comment in the file as it was, copies the file to a `.bak` beside it first, and leaves a file it cannot read safely alone with a message
+- Agents: the Agents page has a Grok row with the same Installed, MCP and Skill chips, What will change and Install as the other four, and `./formpromo agents status` lists Grok and says for every client whether the MCP server is set up
+- Agents: `./formpromo agents uninstall` takes FormPromo's MCP server out of Claude Code, Codex, Cursor, Antigravity and Grok again (or the ones you name, `--dry-run` to see first), with the same backups; the skill folders are kept because several agents read them
+- Developers: the capture scripts that drive Claude Code (`run_cc.py`, `pilot_cc.py`, `shots/agent.py`) find it the way FormPromo does and pass the prompt on standard input, so they run on Windows, where Claude Code is often a `claude.cmd`
+- Checked: 1100 engine tests, 1883 interface tests, the type check, the production build, and the text, counts, packages, paths, notices, compile and agents checks pass on Linux; Grok's file was written, rewritten, left alone and removed in scratch home folders (empty, with other servers and comments, with an old formpromo table and sub-table, with Windows line endings, with an inline entry, and not TOML); the capture start was checked with a stand-in program. Not run: Grok Build itself, a Windows machine, a real Claude Code capture session, the window smoke, and the desktop build
+
 ## v2.12.0 · 2026-12-10
 
 - Agents: Grok (xAI's Grok Build, the `grok` program) is the fifth agent program beside Claude Code, Codex, Cursor and Antigravity. It gets a button in the terminal dock when it is on the computer and opens in a tab with the FormPromo server already connected through a `.mcp.json` of its own, which is removed when the tab closes

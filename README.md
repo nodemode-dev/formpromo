@@ -11,8 +11,8 @@
 </p>
 
 <p align="center">
-  <img alt="Status: Live - v2.12.0" src="https://img.shields.io/badge/status-Live%20--%20v2.12.0-2ea043?style=flat-square">
-  <img alt="version v2.12.0" src="https://img.shields.io/badge/version-v2.12.0-eef0f4?style=flat-square">
+  <img alt="Status: Live - v2.13.0" src="https://img.shields.io/badge/status-Live%20--%20v2.13.0-2ea043?style=flat-square">
+  <img alt="version v2.13.0" src="https://img.shields.io/badge/version-v2.13.0-eef0f4?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-3776ab?style=flat-square&logo=python&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
@@ -84,7 +84,7 @@ The window, the command line and the MCP server all call the same engine, and th
 ```sh
 ./formpromo serve                      # the engine on http://127.0.0.1:8350, this computer only
 ./formpromo mcp                        # MCP server on stdio for Claude Code, Codex, Cursor, Antigravity and Grok
-./formpromo agents install             # add the server and the harness skill to Claude Code, Codex, Cursor and Antigravity (~/.gemini/config/mcp_config.json)
+./formpromo agents install             # add the server and the harness skill to Claude Code, Codex, Cursor, Antigravity (~/.gemini/config/mcp_config.json) and Grok (~/.grok/config.toml)
 ./formpromo template list              # built-in and your own templates
 ./formpromo export film --kit my-app --template feature-spotlight --cut s30 --out ~/Promos/spotlight.mp4
 ```
@@ -145,15 +145,15 @@ Lines that are not blank, in files git tracks, by area (`./formpromo counts` pri
 
 | Area | Files | Lines |
 | --- | ---: | ---: |
-| Engine service (Python) | 72 | 10,042 |
-| Interface (TypeScript) | 68 | 15,438 |
+| Engine service (Python) | 72 | 10,213 |
+| Interface (TypeScript) | 68 | 15,440 |
 | Interface styles (CSS) | 23 | 1,952 |
 | Desktop shell (Rust, Tauri) | 8 | 747 |
 | FormVFX panel | 10 | 1,124 |
-| Setup and CLI | 31 | 1,931 |
-| Film pipeline (v1, Python and HTML) | 71 | 10,077 |
+| Setup and CLI | 31 | 1,941 |
+| Film pipeline (v1, Python and HTML) | 71 | 10,100 |
 | Contracts (JSON Schema) | 4 | 15,604 |
-| Total | 287 | 56,915 |
+| Total | 287 | 57,121 |
 
 <br>
 

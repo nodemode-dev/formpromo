@@ -2,6 +2,13 @@
 
 Context for the pipeline scripts, kept here instead of in code comments. Newest first.
 
+## v2.13.0 · capture scripts start Claude Code through the family finder, prompt on stdin
+
+- `capture/run_cc.py`, `capture/pilot_cc.py` and `capture/shots/agent.py` ran `subprocess.Popen(["claude", "-p", PROMPT, ...])`. On Windows an npm install of Claude Code is `claude.cmd`, which `Popen` without a shell does not find, and through cmd.exe a multi-line prompt with quotes or `%` is refused or changed, so the scripts did not run there.
+- `fpconfig.claude(words)` loads the engine's `backend/app/agent/agent_lookup.py` (the family finder, standard library only) by file path under the name `formpromo_agent_lookup`, so the other modules of that folder never shadow anything on `sys.path`. It finds Claude Code in the finder's order (`FORMPROMO_CLAUDE_BIN`, PATH, the known install folders, the login shell's PATH), stops with the finder's sentence when it is missing, and returns `start_argv` and `child_env` for it: the login shell with `exec` on macOS and Linux; on Windows the shim's node script, or cmd.exe only with words it passes unchanged.
+- The prompt is no longer a word: the scripts open stdin as a pipe, write it and close it (`claude -p` reads the prompt from stdin), and read stdout as UTF-8 with replacement. The rest of each script is unchanged.
+- Checked with a stand-in `claude` that prints its words and its stdin: a two-line prompt with quotes, `&`, `%` and `<>` arrived whole. On Linux, `start_argv` for an npm `claude.cmd` with the scripts' words (platform `win32`) gives a cmd.exe line, while the old prompt-as-word line is refused. Not run on Windows, and not run against a real Claude Code session or the formvis capture setup.
+
 ## v2.10.5 · `film/render.py` writes a partial file and follows its engine
 
 - ffmpeg writes `<name>.partial.mp4` beside the output; `finish` moves it into place only when ffmpeg ends with 0, as before even when the page reported errors. SIGTERM (a cancel sends it to the process group) exits through `sys.exit`, and the `__main__` block removes any partial file left.

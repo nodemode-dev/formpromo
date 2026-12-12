@@ -5,8 +5,10 @@ PROMPT=(f"Open {fpconfig.SRC}/assets/promo-assets_/remove-bkgd_/pexels-cottonbro
         "Then add the headline FORMVIS in large white bold text across the top, and a magenta light leak from the right. Keep every step editable.")
 events=[]
 def run():
-    p=subprocess.Popen(["claude","-p",PROMPT,"--mcp-config",f"{fpconfig.CAPTURE}/cc/mcp_shim.json","--allowedTools","mcp__formvis__*",
-        "--output-format","stream-json","--verbose"],cwd=f"{fpconfig.CAPTURE}/cc",stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+    argv,env=fpconfig.claude(["-p","--mcp-config",f"{fpconfig.CAPTURE}/cc/mcp_shim.json","--allowedTools","mcp__formvis__*",
+        "--output-format","stream-json","--verbose"])
+    p=subprocess.Popen(argv,cwd=f"{fpconfig.CAPTURE}/cc",env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding="utf-8",errors="replace")
+    p.stdin.write(PROMPT); p.stdin.close()
     t0=time.time()
     for line in p.stdout:
         try: ev=json.loads(line); ev["_t"]=round(time.time()-t0,2); events.append(ev)
