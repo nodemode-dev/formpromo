@@ -7,12 +7,12 @@ import { entryKnown, setEntry } from './desktop-entry';
 import { Dialog } from './dialogs';
 import { el, escapeHtml, patchList, q, setAttr, setClass, setHidden, setText, setTitle, setValue } from './dom';
 import { icon } from './icons';
-import { isTauriMac, menusInWindow, setMenusInWindow } from './native-menu';
 import { t } from './i18n';
 import { noticesSection } from './notices';
 import type { PanelCtx } from './panel';
 import { providersParts } from './providers-prefs';
 import { ACCENTS, OFFERED, STORAGE_KEY as THEME_KEY, THEMES, readChoice, setAccent, setIntensity, setTheme } from './themes';
+import { titlebarState, useDesktopTitlebar } from './titlebar';
 import { UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS, readScale, setScale } from './ui-scale';
 import { segmented, slider, switchControl } from './widgets';
 
@@ -253,14 +253,18 @@ export class Preferences {
     document.addEventListener(UI_SCALE_EVENT, (e) => showScale((e as CustomEvent<{ scale: number }>).detail.scale));
     this.group('Interface', 'Interface Size', this.row('Interface size', sizes.el, 'uiScale'), this.row('Custom (%)', customScale, 'uiScaleCustom'), this.note('Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with + and - change it, and 0 goes back to 100%.'));
     this.group('Interface', 'Motion', ...this.toggle('Reduce motion', 'reduceMotion', 'Turns off the window\'s transitions. The films you render are not changed.'));
-    if (isTauriMac()) {
-      const sw = switchControl((on) => {
-        setMenusInWindow(on);
-        this.ctx.toast(on ? 'The menus stay in the window from the next start.' : 'The menus go to the menu bar from the next start.', 'info');
-      }, 'Menus in the window');
-      this.syncs.push(() => sw.set(menusInWindow()));
-      this.group('Interface', 'Menus', this.row('Menus in the window', sw.el, 'menusInWindow'), this.note('Keeps File, Edit, View and Help in the title bar instead of the macOS menu bar, from the next start.'));
-    }
+    const bar = switchControl((on) => {
+      void useDesktopTitlebar(on).then((st) => bar.set(!!st?.desktop), (e: unknown) => {
+        bar.set(!on);
+        this.ctx.toast(e instanceof Error ? e.message : String(e), 'error');
+      });
+    }, t("Use the desktop's titlebar"));
+    const barGroup = this.group('Interface', t('Window'), this.row(t("Use the desktop's titlebar"), bar.el, 'desktopTitlebar'), this.note(t("On, the desktop draws FormPromo's titlebar with its own buttons, and File, Edit, View, Window and Help sit in a row of their own under it. Off, FormPromo draws one titlebar with the menus, the title and its own minimise, maximise and close.")));
+    setHidden(barGroup, true);
+    this.syncs.push(() => void titlebarState().then((st) => {
+      setHidden(barGroup, !st?.setting);
+      bar.set(!!st?.desktop);
+    }));
   }
 
   private fillWorkspace(): void {

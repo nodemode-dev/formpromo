@@ -2,28 +2,9 @@ import type { Commands } from './commands';
 import { normalize } from './keys';
 import { placePalette, type MenuDef } from './menu';
 
-export const MENUS_IN_WINDOW_KEY = 'formpromo.menusInWindow';
-
 export const isTauriMac = (): boolean => '__TAURI_INTERNALS__' in window && /Mac/.test(navigator.platform || navigator.userAgent);
 
-export function menusInWindow(): boolean {
-  try {
-    return localStorage.getItem(MENUS_IN_WINDOW_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-export function setMenusInWindow(on: boolean): void {
-  try {
-    if (on) localStorage.setItem(MENUS_IN_WINDOW_KEY, '1');
-    else localStorage.removeItem(MENUS_IN_WINDOW_KEY);
-  } catch {
-    return;
-  }
-}
-
-export const wantsNativeMenus = (): boolean => isTauriMac() && !menusInWindow();
+export const wantsNativeMenus = (): boolean => isTauriMac();
 
 export function accelerator(combo: string | undefined): string | null {
   if (!combo) return null;
@@ -127,9 +108,9 @@ export class NativeMenus {
       this.live = live;
       this.commands.owned.clear();
       for (const k of owned) this.commands.owned.add(k);
-    } catch {
-      document.documentElement.classList.remove('has-native-menus');
+    } catch (err) {
       this.commands.owned.clear();
+      console.warn('[formpromo] the macOS menu bar could not be built; no menu bar is drawn in the window on macOS, so the command palette reaches every command', err);
     } finally {
       this.building = false;
       if (this.again) {

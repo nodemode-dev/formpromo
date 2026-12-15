@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Commands } from '@src/ui/commands';
 import type { MenuDef } from '@src/ui/menu';
-import { MENUS_IN_WINDOW_KEY, NativeMenus, accelerator, isTauriMac, menusInWindow, setMenusInWindow, wantsNativeMenus } from '@src/ui/native-menu';
+import { NativeMenus, accelerator, isTauriMac, wantsNativeMenus } from '@src/ui/native-menu';
 
 interface Node {
   kind: string;
@@ -86,37 +86,6 @@ describe('accelerator', () => {
   });
 });
 
-describe('menu preferences', () => {
-  it('defaults to native menus not being forced into the window', () => {
-    expect(menusInWindow()).toBe(false);
-  });
-
-  it('round trips the in-window choice through storage', () => {
-    setMenusInWindow(true);
-    expect(localStorage.getItem(MENUS_IN_WINDOW_KEY)).toBe('1');
-    expect(menusInWindow()).toBe(true);
-    setMenusInWindow(false);
-    expect(localStorage.getItem(MENUS_IN_WINDOW_KEY)).toBeNull();
-    expect(menusInWindow()).toBe(false);
-  });
-
-  it('treats any stored value other than 1 as off', () => {
-    localStorage.setItem(MENUS_IN_WINDOW_KEY, 'true');
-    expect(menusInWindow()).toBe(false);
-  });
-
-  it('survives storage that throws', () => {
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new Error('denied');
-    });
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('denied');
-    });
-    expect(menusInWindow()).toBe(false);
-    expect(() => setMenusInWindow(true)).not.toThrow();
-  });
-});
-
 describe('native menu choice', () => {
   it('is only a desktop shell window on a Mac', () => {
     expect(isTauriMac()).toBe(false);
@@ -126,12 +95,10 @@ describe('native menu choice', () => {
     expect(isTauriMac()).toBe(true);
   });
 
-  it('wants native menus on the desktop Mac unless the window menus are chosen', () => {
+  it('always wants native menus on the desktop Mac', () => {
     (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__ = {};
     setPlatform('MacIntel');
     expect(wantsNativeMenus()).toBe(true);
-    setMenusInWindow(true);
-    expect(wantsNativeMenus()).toBe(false);
   });
 });
 
@@ -224,13 +191,14 @@ describe('NativeMenus', () => {
     expect(c.owned.size).toBe(0);
   });
 
-  it('falls back to window menus when the native api fails', async () => {
+  it('keeps the menus out of the window when the native api fails', async () => {
     api.failMenu = true;
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const c = commands();
     c.owned.add('Mod+N');
     const nm = new NativeMenus(c, [{ label: 'File', items: ['new'] }], 'Promo');
     await nm.build();
-    expect(document.documentElement.classList.contains('has-native-menus')).toBe(false);
+    expect(document.documentElement.classList.contains('has-native-menus')).toBe(true);
     expect(c.owned.size).toBe(0);
   });
 

@@ -17,12 +17,13 @@ import { HomeScreen } from './home';
 import { t } from './i18n';
 import { icon } from './icons';
 import { MenuBar, type MenuDef } from './menu';
-import { NativeMenus, isTauriMac, menusInWindow, setMenusInWindow, wantsNativeMenus } from './native-menu';
+import { NativeMenus, wantsNativeMenus } from './native-menu';
 import type { PanelDescriptor, PanelCtx, PanelHandle, PanelId } from './panel';
 import { Preferences, type Section } from './preferences';
 import { StatusBar } from './status';
 import { inTauri } from './tauri';
 import { DEFAULT_THEME, THEMES, readChoice, setTheme } from './themes';
+import { bindTitlebar, ownsWindow, windowAction } from './titlebar';
 import { scaleChord, zoomIn, zoomOut, zoomReset } from './ui-scale';
 
 const APP = 'formpromo';
@@ -80,6 +81,7 @@ export class Shell {
   }
 
   init(): void {
+    bindTitlebar();
     this.bindRail();
     this.bindTitle();
     this.bindTopbar();
@@ -391,17 +393,9 @@ export class Shell {
       { id: 'zoom-out', label: 'Zoom Out', keys: ['Mod+-'], inFields: true, run: () => void zoomOut() },
       { id: 'zoom-reset', label: 'Actual Size', keys: ['Mod+0'], inFields: true, run: () => void zoomReset() },
       { id: 'light-theme', label: 'Light Theme', checked: () => !!THEMES[readChoice().theme]?.light, run: () => setTheme(THEMES[readChoice().theme]?.light ? DEFAULT_THEME : 'light') },
-      {
-        id: 'menus-in-window',
-        label: 'Menus in Window',
-        enabled: isTauriMac,
-        checked: menusInWindow,
-        run: () => {
-          const on = !menusInWindow();
-          setMenusInWindow(on);
-          this.ctx.toast(on ? 'The menus stay in the window from the next start.' : 'The menus go to the menu bar from the next start.', 'info');
-        },
-      },
+      { id: 'window-minimize', label: 'Minimize', enabled: ownsWindow, run: () => windowAction('min') },
+      { id: 'window-zoom', label: 'Maximize or Restore', enabled: ownsWindow, run: () => windowAction('max') },
+      { id: 'window-close', label: 'Close Window', enabled: inTauri, run: () => windowAction('close') },
       { id: 'settings', label: 'Preferences...', keys: ['Mod+,'], run: () => this.openPreferences() },
       { id: 'help', label: 'formpromo Help', keys: ['F1'], inFields: true, run: () => void this.help() },
       { id: 'about', label: 'About formpromo', run: () => void this.ctx.dialogs.notice(`formpromo v${VERSION}`, 'Promo films from your own media, style and sourced claims. Copyright (C) 2026 NodeAgentc, Inc. Free software under the GNU General Public License, version 3.') },
@@ -409,8 +403,8 @@ export class Shell {
     const menus: MenuDef[] = [
       { label: 'File', items: ['new-kit', 'open-kit', 'import-template', '-', 'home'] },
       { label: 'Edit', items: ['undo', 'redo', '-', 'cut', 'copy', 'paste', 'select-all', '-', 'settings'] },
-      { label: 'View', items: [...pages.map(([p]) => `go-${p}`), '-', 'terminal', 'new-terminal', 'claude-code', 'assistant', 'light-theme', '-', 'zoom-in', 'zoom-out', 'zoom-reset', '-', 'menus-in-window'] },
-      { label: 'Window', items: ['window-minimize', 'window-zoom', '-', 'window-fullscreen'], nativeOnly: true },
+      { label: 'View', items: [...pages.map(([p]) => `go-${p}`), '-', 'terminal', 'new-terminal', 'claude-code', 'assistant', 'light-theme', '-', 'zoom-in', 'zoom-out', 'zoom-reset'] },
+      { label: 'Window', items: ['window-minimize', 'window-zoom', '-', 'window-fullscreen', '-', 'window-close'] },
       { label: 'Help', items: ['help', 'about'] },
     ];
     new MenuBar(q(document, '.cv-menubar'), c, menus, this.ctx.popup);

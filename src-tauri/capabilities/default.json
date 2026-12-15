@@ -1,10 +1,10 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The window talks HTTP to its engine on loopback; through Tauri it opens native file dialogs and reveals files.",
+  "description": "The window talks HTTP to its engine on loopback; through Tauri it opens native file dialogs and reveals files. On Linux and Windows the main window has no decorations: the page's titlebar minimises, maximises, closes, drags and resizes it, and on Linux reads or sets the desktop-titlebar setting (titlebar_get, titlebar_set); on macOS the page builds the global menu bar.",
   "windows": ["splash", "main"],
   "remote": {
     "urls": ["http://127.0.0.1:*"]
   },
-  "permissions": ["core:default", "core:window:allow-start-dragging", "core:window:allow-toggle-maximize", "dialog:default", "allow-set-window-title", "allow-app-ready", "allow-reveal-path", "allow-desktop-entry-status", "allow-desktop-entry-set", "allow-ui-scale-get", "allow-ui-scale-set", "core:webview:allow-set-webview-zoom"]
+  "permissions": ["core:default", "core:window:allow-start-dragging", "core:window:allow-toggle-maximize", "dialog:default", "allow-set-window-title", "allow-app-ready", "allow-reveal-path", "allow-desktop-entry-status", "allow-desktop-entry-set", "allow-ui-scale-get", "allow-ui-scale-set", "core:webview:allow-set-webview-zoom", "allow-titlebar-get", "allow-titlebar-set", "core:menu:default", "core:window:allow-minimize", "core:window:allow-internal-toggle-maximize", "core:window:allow-is-maximized", "core:window:allow-close", "core:window:allow-start-resize-dragging"]
 }
