@@ -11,8 +11,8 @@ PACKAGES = {"playwright": "Playwright, which drives the headless Chromium the fi
 ANDROID = f"{cfg.APP_NAME} for Android"
 HOSTS = "it is written by that app's own engine on a computer, and {app} cannot start or find another app's engine on this device"
 OUTPUTS = {
-    "film": f"Film export is not available in {ANDROID}: it renders every frame in a headless Chromium driven by Playwright, and neither has an Android build. Preview plays the promo here, and the film renders on a computer.",
-    "loop": f"Loop export (GIF and WebM) is not available in {ANDROID}: it renders the film first, in a headless Chromium that has no Android build.",
+    "film": f"In {ANDROID} the film renders in the window, not in the engine (Playwright and its headless Chromium have no Android build): use Render film on the Outputs page, which draws every frame on this device and encodes it with FFmpeg.",
+    "loop": f"Loop export (GIF and WebM) is not available in {ANDROID}: render the film on the Outputs page instead, which encodes an MP4 on this device.",
     "formcut": f"FormCut projects are not available in {ANDROID}: " + HOSTS.format(app=ANDROID) + ".",
     "formvfx": f"FormVFX projects are not available in {ANDROID}: " + HOSTS.format(app=ANDROID) + ".",
     "formencoder": f"FormEncoder deliveries are not available in {ANDROID}: " + HOSTS.format(app=ANDROID) + ".",
@@ -52,6 +52,12 @@ def missing() -> list[dict]:
 
 def output_refusal(name: str) -> str | None:
     return OUTPUTS.get(name) if on_android() else None
+
+
+def device_film() -> dict:
+    if program("ffmpeg"):
+        return {"available": True, "device": True, "reason": ""}
+    return {"available": False, "device": True, "reason": f"FFmpeg is not in this build of {ANDROID}, so the film cannot be encoded here.", "fix": ""}
 
 
 def helper_refusal(what: str) -> str | None:

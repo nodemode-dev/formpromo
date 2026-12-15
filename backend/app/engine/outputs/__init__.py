@@ -1,7 +1,7 @@
 import urllib.error
 from pathlib import Path
 
-from ...android_guard import output_refusal
+from ...android_guard import device_film, output_refusal
 from .. import EngineError, captions, credits, kits, resolve, templates
 from .base import Output
 from .film import Film
@@ -55,6 +55,8 @@ def get(name: str) -> Output:
 
 def _described(o: Output) -> dict:
     refused = output_refusal(o.name)
+    if refused and o.name == "film":
+        return {"name": o.name, "label": o.label, "makes": o.makes, "running": False, **device_film()}
     if refused:
         return {"name": o.name, "label": o.label, "makes": o.makes, "available": False, "running": False, "reason": refused, "fix": ""}
     return o.describe()

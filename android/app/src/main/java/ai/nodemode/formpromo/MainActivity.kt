@@ -32,6 +32,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
@@ -46,6 +47,8 @@ class MainActivity : AppCompatActivity() {
     private val io = Executors.newSingleThreadExecutor()
     private var choosing: ValueCallback<Array<Uri>>? = null
     private var saving: String? = null
+    private var savingFile: Pair<String, File>? = null
+    private var render: FilmRender? = null
     private var form = ""
     private var platform: ScriptHandler? = null
     private var asking: String? = null
@@ -94,8 +97,35 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val fileSaver = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val (token, file) = savingFile ?: return@registerForActivityResult
+        savingFile = null
+        val uri = result.data?.data
+        if (result.resultCode != RESULT_OK || uri == null) {
+            done(token, JSONObject().put("ok", true).put("name", file.name).put("saved", "").toString())
+            return@registerForActivityResult
+        }
+        io.execute {
+            val ok = Files.copyOut(this, file, uri)
+            val label = if (ok) Files.displayName(this, uri) ?: file.name else ""
+            runOnUiThread { done(token, JSONObject().put("ok", true).put("name", file.name).put("saved", label).toString()) }
+        }
+    }
+
+    private fun saveFile(token: String, file: File, mime: String) {
+        savingFile = token to file
+        val ask = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE, file.name)
+        try {
+            fileSaver.launch(ask)
+        } catch (_: ActivityNotFoundException) {
+            savingFile = null
+            done(token, JSONObject().put("ok", true).put("name", file.name).put("saved", "").toString())
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WebView.enableSlowWholeDocumentDraw()
         root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
         setContentView(root)
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
@@ -172,6 +202,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        render?.cancel()
         web?.let {
             root.removeView(it)
             it.destroy()
@@ -350,6 +381,33 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun termuxStart(token: String, id: String) = onOurs(token) {
             done(token, if (Termux.start(this@MainActivity, id)) "ok" else "")
+        }
+
+        @JavascriptInterface
+        fun renderFilm(token: String, spec: String) = onOurs(token) {
+            val said = runCatching { JSONObject(spec) }.getOrNull()
+            val url = said?.optString("url").orEmpty()
+            val bed = said?.optString("bed").orEmpty()
+            val name = said?.optString("name").orEmpty().replace(Regex("[^A-Za-z0-9 ._()-]"), "_").take(120)
+            val job = if (said == null || !ours(Uri.parse(url)) || (bed.isNotEmpty() && !ours(Uri.parse(bed))) || !name.endsWith(".mp4")) null
+            else FilmRender.Job(url, bed, said.optInt("width"), said.optInt("height"), said.optInt("fps"), said.optInt("frames"), name)
+            if (job == null || job.width !in 16..4096 || job.height !in 16..4096 || job.fps !in 1..120 || job.frames !in 1..36_000 || render != null) {
+                done(token, JSONObject().put("ok", false).put("said", if (render != null) "A film is already rendering." else "That film cannot be rendered here.").toString())
+                return@onOurs
+            }
+            render = FilmRender(this@MainActivity, root, job,
+                { at, all -> web?.evaluateJavascript("window.__formpromoRenderProgress && window.__formpromoRenderProgress($at, $all)", null) },
+                { file, why ->
+                    render = null
+                    if (file != null) saveFile(token, file, "video/mp4")
+                    else done(token, JSONObject().put("ok", false).put("said", why).toString())
+                }).also { it.start() }
+        }
+
+        @JavascriptInterface
+        fun renderCancel(token: String) = onOurs(token) {
+            render?.cancel()
+            done(token, "")
         }
     }
 }
