@@ -1,6 +1,7 @@
 import subprocess
 from pathlib import Path
 
+from ..android_guard import program
 from . import EngineError
 
 TOLERANCE_FRAMES = 1.0
@@ -51,7 +52,7 @@ def _nearest(frame: int, items: dict[str, int]) -> tuple[str | None, int | None]
 def kick_offsets(bed: Path, doc: dict, origin: float) -> dict | None:
     import numpy as np
     p = beat_frames(doc)
-    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-t", str(KICK_SECONDS), "-i", str(bed), "-ac", "1", "-ar", str(KICK_RATE),
+    r = subprocess.run([program("ffmpeg") or "ffmpeg", "-loglevel", "error", "-t", str(KICK_SECONDS), "-i", str(bed), "-ac", "1", "-ar", str(KICK_RATE),
                         "-af", f"lowpass=f={KICK_BAND_HZ}", "-f", "f32le", "-"], capture_output=True)
     if r.returncode or not r.stdout or not p:
         return None

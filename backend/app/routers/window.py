@@ -1,7 +1,6 @@
 import asyncio
 import os
 import re
-import shutil
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
@@ -9,6 +8,7 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from .. import __version__
 from ..agent import agent_config as cfg
+from ..android_guard import on_android, program
 from ..agent import consent, session, terminal
 from ..agent import workspace as agent_workspace
 from ..agent.bus import bus
@@ -63,7 +63,7 @@ async def boot(request: Request) -> dict:
     return {"app": cfg.APP_ID, "version": __version__, "window": session.is_window(request.headers),
             "roots": {"workspace": str(WORKSPACE), **{k: ROOTS[k] for k in ("kits", "templates_user", "film")},
                       "data": str(cfg.data_dir()), "data_source": "env" if cfg.env("DATA_DIR") else "platform", "agent": str(agent_workspace.root())},
-            "tools": {"ffmpeg": shutil.which("ffmpeg") is not None, "chromium": film.chromium_found(), "terminal": terminal.enabled()},
+            "tools": {"ffmpeg": program("ffmpeg") is not None, "chromium": not on_android() and film.chromium_found(), "terminal": terminal.enabled()},
             "kits": rows[0], "templates": rows[1], "policy": state["policy"], "windows": state["windows"],
             "open": cfg.env("OPEN").strip() or None}
 

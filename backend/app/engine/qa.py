@@ -1,9 +1,9 @@
 import json
 import re
-import shutil
 import subprocess
 from pathlib import Path
 
+from ..android_guard import no_program, on_android, program
 from . import EngineError
 from .outputs.film import FILM, python
 
@@ -35,9 +35,9 @@ LOOP_SCENES = ("hero-loop", "ambient-loop", "cover-loop")
 
 
 def _need(tool: str) -> str:
-    found = shutil.which(tool)
+    found = program(tool)
     if not found:
-        raise EngineError(f"{tool} is not on the PATH; install ffmpeg to check a film")
+        raise EngineError(f"{no_program(tool)}; checking a film needs it")
     return found
 
 
@@ -169,7 +169,7 @@ def load_frames(path: Path, width_hint: int, height_hint: int):
 
 
 def stage_seams(stage: Path | None) -> dict | None:
-    if stage is None or not (Path(stage) / "film.html").is_file():
+    if stage is None or not (Path(stage) / "film.html").is_file() or on_android():
         return None
     r = subprocess.run([*python(), str(FILM / "seams.py"), str(stage)], capture_output=True, text=True, timeout=180)
     if r.returncode:

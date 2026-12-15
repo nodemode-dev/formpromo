@@ -1,9 +1,10 @@
 import hashlib
 import json
 import re
-import shutil
 import subprocess
 from pathlib import Path
+
+from ..android_guard import program
 
 IMAGE = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".tif", ".tiff", ".bmp"}
 VIDEO = {".mp4", ".mov", ".m4v", ".webm", ".mkv"}
@@ -56,8 +57,8 @@ def probe(path: Path, kind: str) -> dict:
                 facts["width"], facts["height"] = im.size
         except Exception:
             pass
-    elif kind in ("video", "audio") and shutil.which("ffprobe"):
-        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,width,height,r_frame_rate",
+    elif kind in ("video", "audio") and program("ffprobe"):
+        r = subprocess.run([program("ffprobe"), "-v", "error", "-show_entries", "format=duration:stream=codec_type,width,height,r_frame_rate",
                             "-of", "json", str(path)], capture_output=True, text=True, timeout=60)
         if r.returncode == 0:
             data = json.loads(r.stdout or "{}")
@@ -81,16 +82,17 @@ def _first_picture(folder: Path) -> Path | None:
 
 
 def _video_frame(src: Path) -> bytes | None:
-    if not shutil.which("ffmpeg"):
+    ffmpeg, ffprobe = program("ffmpeg"), program("ffprobe")
+    if not ffmpeg:
         return None
     seek = "0.5"
-    if shutil.which("ffprobe"):
-        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(src)], capture_output=True, text=True, timeout=60)
+    if ffprobe:
+        r = subprocess.run([ffprobe, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(src)], capture_output=True, text=True, timeout=60)
         try:
             seek = f"{min(1.0, float(r.stdout.strip()) / 10):.3f}"
         except ValueError:
             pass
-    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", seek, "-i", str(src), "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-"],
+    r = subprocess.run([ffmpeg, "-loglevel", "error", "-ss", seek, "-i", str(src), "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-"],
                        capture_output=True, timeout=120)
     return r.stdout if r.returncode == 0 and r.stdout else None
 

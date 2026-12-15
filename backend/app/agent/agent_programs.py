@@ -31,6 +31,7 @@ SERVERS_KEY = {"opencode": "mcp"}
 OPENCODE_SCHEMA = "https://opencode.ai/config.json"
 GROK_PLAN = f"Grok Build needs a SuperGrok or X Premium+ plan to sign in; {cfg.APP_NAME} works the same without it."
 OLLAMA_WAIT = 15.0
+ON_ANDROID = f"The {{title}} program is not available in {cfg.APP_NAME} for Android. Claude Code, Codex, OpenCode and Grok Build run in Termux, and the Termux tab starts the ones Termux has."
 RESUME_CHARS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_")
 _cache: dict = {"at": 0.0, "value": None}
 
@@ -45,6 +46,8 @@ def located(kind: str, fresh: bool = False) -> agent_lookup.Found:
 
 
 def usable(kind: str) -> agent_lookup.Found:
+    if cfg.on_android():
+        return agent_lookup.Found(kind, TITLES[kind], error=ON_ANDROID.format(title=TITLES[kind]))
     found = located(kind)
     return found if found.state == "runs" else located(kind, fresh=True)
 
@@ -65,6 +68,9 @@ def claude_signed_in(path: str) -> bool | None:
 
 
 def status(fresh: bool = False) -> dict:
+    if cfg.on_android():
+        return {kind: {"installed": False, "version": None, "install": "", "signedIn": None, "title": TITLES[kind], "label": TITLES[kind], "finding": "missing",
+                       "said": ON_ANDROID.format(title=TITLES[kind])} for kind in KINDS}
     if not fresh and _cache["value"] is not None and time.time() - _cache["at"] < 60:
         return _cache["value"]
     out = {}

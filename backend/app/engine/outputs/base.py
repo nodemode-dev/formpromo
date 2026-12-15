@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Callable
 
 from ... import formportal_paths
+from ...android_guard import on_android, program
 from .. import EngineError
 
 PORTAL_CHANNELS = ("stable", "beta", "nightly")
@@ -108,6 +109,8 @@ class Peer:
         return {"app": self.app, "running": False, "url": None, "canStart": self.command() is not None}
 
     def command(self) -> list[str] | None:
+        if on_android():
+            return None
         named = self._env("ENGINE")
         if named:
             return shlex.split(named, posix=os.name != "nt")
@@ -198,7 +201,7 @@ def media_file(asset: dict, cache: Path, fps: int) -> tuple[Path | None, str]:
         digest = hashlib.sha256("\n".join(f"{p.name}:{p.stat().st_size}" for p in frames).encode()).hexdigest()[:12]
         out = cache / f"{asset['id']}-{digest}-hold.mp4"
         if not out.is_file():
-            ffmpeg = shutil.which("ffmpeg")
+            ffmpeg = program("ffmpeg")
             if not ffmpeg:
                 return None, f"{asset['id']} is a take of frames, and turning it into a clip needs ffmpeg on the PATH"
             cache.mkdir(parents=True, exist_ok=True)

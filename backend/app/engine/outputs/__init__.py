@@ -1,6 +1,7 @@
 import urllib.error
 from pathlib import Path
 
+from ...android_guard import output_refusal
 from .. import EngineError, captions, credits, kits, resolve, templates
 from .base import Output
 from .film import Film
@@ -22,6 +23,7 @@ def contact_sheet(name: str, doc: dict, kit_folder: Path, times: list[float] | N
     from .. import stage
     if name not in SHEETS:
         raise EngineError(f"a contact sheet is drawn by {' or '.join(SHEETS)}, not {name}")
+    get(name)
     made = realise(name, doc, kit_folder, {})
     seconds = doc["frames"] / doc["fps"]
     times = times or [round(seconds * (i + 0.5) / 6, 3) for i in range(6)]
@@ -45,11 +47,21 @@ def contact_sheet(name: str, doc: dict, kit_folder: Path, times: list[float] | N
 def get(name: str) -> Output:
     if name not in OUTPUTS:
         raise EngineError(f"no output called {name!r}; one of {', '.join(OUTPUTS)}")
+    refused = output_refusal(name)
+    if refused:
+        raise EngineError(refused)
     return OUTPUTS[name]
 
 
+def _described(o: Output) -> dict:
+    refused = output_refusal(o.name)
+    if refused:
+        return {"name": o.name, "label": o.label, "makes": o.makes, "available": False, "running": False, "reason": refused, "fix": ""}
+    return o.describe()
+
+
 def listing() -> list[dict]:
-    return [o.describe() for o in OUTPUTS.values()]
+    return [_described(o) for o in OUTPUTS.values()]
 
 
 def realise(name: str, doc: dict, kit_folder: Path, options: dict | None = None) -> dict:
@@ -85,7 +97,7 @@ def realise(name: str, doc: dict, kit_folder: Path, options: dict | None = None)
 
 def encode(docs: list[dict], kit_folder: Path, options: dict | None = None) -> dict:
     try:
-        return OUTPUTS["formencoder"].realise_many(docs, Path(kit_folder), options or {})
+        return get("formencoder").realise_many(docs, Path(kit_folder), options or {})
     except (urllib.error.URLError, OSError, ValueError) as e:
         raise EngineError(f"FormEncoder could not finish: {e}") from None
 

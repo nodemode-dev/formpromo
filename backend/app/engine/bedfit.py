@@ -2,6 +2,7 @@ import json
 import subprocess
 from pathlib import Path
 
+from ..android_guard import program
 from . import EngineError
 
 RATE = 22050
@@ -18,7 +19,7 @@ MIN_LEAD = 0.5
 
 def load(path: Path):
     import numpy as np
-    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(path), "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"], capture_output=True)
+    r = subprocess.run([program("ffmpeg") or "ffmpeg", "-loglevel", "error", "-i", str(path), "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"], capture_output=True)
     if r.returncode or not r.stdout:
         raise EngineError(f"ffmpeg could not read {path}: {r.stderr.decode(errors='replace').strip()[-200:]}")
     return np.frombuffer(r.stdout, dtype="<f4").astype(np.float32)
@@ -275,7 +276,7 @@ def render(src: Path, seg: list[tuple[float, float]], p: dict, seconds: float, o
     tail += [f"atrim=0:{seconds:.4f}", f"apad=whole_dur={seconds:.4f}", "afade=t=in:d=0.05", f"afade=t=out:st={seconds - fade:.4f}:d={fade:.4f}",
              "loudnorm=I=-14:TP=-1.5:LRA=11", "aresample=48000"]
     graph = ";".join(parts + chain + [f"[{last}]" + ",".join(tail) + "[o]"])
-    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-filter_complex", graph, "-map", "[o]", "-c:a", "pcm_s24le", str(out)],
+    r = subprocess.run([program("ffmpeg") or "ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-filter_complex", graph, "-map", "[o]", "-c:a", "pcm_s24le", str(out)],
                        capture_output=True, text=True)
     if r.returncode:
         raise EngineError(f"ffmpeg could not fit the bed: {r.stderr.strip()[-300:]}")
