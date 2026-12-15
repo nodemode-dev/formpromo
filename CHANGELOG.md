@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.14.0 · 2026-12-15
+
+- Android: FormPromo for Android (Android 14 or newer, arm64) runs the same window and engine on a tablet, a phone or a desktop-size Android window: kits, style, claims, templates, the editor and the preview. The layout follows the device: the desktop layout on a wide window with a mouse, a touch-sized one on tablets and one column on phones, with the full menu row always at the top, scrolling sideways when narrow
+- Android: Render film draws every frame on the device and encodes the MP4 with FFmpeg, then asks where to save it. The Loop export and FormCut, FormVFX and FormEncoder projects stay on the computer, and the app says so where you ask for them
+- Android: `.fptemplate` files open from other apps, and pictures, video and audio shared to FormPromo join the kit you are working on, with the licence from Preferences. Exported templates and other downloads go through Android's save sheet
+- Android: agents run in Termux. The dock's Termux tab starts Claude Code, Codex, OpenCode and Grok Build when Termux has them, or shows the two steps that allow it; Ollama is reached by its address. Other Form apps signed with the same key find FormPromo's engine on the device
+- Providers: Preferences, Providers sets a language model provider (OpenCode at its current address, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, or your own OpenAI-compatible address) with its model and key, and lists the models it offers. Keys go to the system keychain, or to an encrypted file readable only by you when there is none, and only ever to their own provider
+- Assistant: a new tab in the terminal dock (View, Assistant) takes a request in words and runs FormPromo's own commands through the chosen model. It is off until you turn it on in Preferences, Providers
+- Agents: OpenCode and Ollama join the dock, Home and the Install commands. OpenCode opens connected to FormPromo; Ollama runs the model chosen for it. Grok is now called Grok Build everywhere
+- Window: on Linux and Windows FormPromo draws its own titlebar with the icon, the menus, the title and minimise, maximise and close; drag or double-click empty titlebar space, and resize from any edge. A Window menu joins File, Edit, View and Help. Linux has Use the desktop's titlebar in Preferences, Interface, which puts the menus in a row under the desktop's titlebar
+- macOS: the menus are only in the menu bar at the top of the screen; Menus in Window is gone
+- FormPortal: FormCut, FormVFX and FormEncoder are also found where FormPortal installed them, including an apps folder you chose in FormPortal
+- Checked: the engine and interface test suites, the type check, the production build, `cargo check` of the desktop shell, the Android engine started on Linux with a stand-in key (window claim, outputs, providers, MCP), MCP `initialize` and `tools/list` over stdio (37 tools), the Kotlin of the Android app compiled with its Android wheels, and the notices, counts, text and agents checks. Not run: an APK build, the app on an Android device (the on-device film render, Termux, sharing and the save sheet), the titlebar on a real Linux or Windows desktop, the macOS menu bar, live provider calls, and the window smoke
+
 ## v2.13.0 · 2026-12-11
 
 - Agents: `./formpromo agents install` and the Install button on the Agents page set up Grok Build too, so Grok started anywhere on the computer (not only in FormPromo's own dock tab or in this repository) has the formpromo MCP server and the harness skill. FormPromo adds its own `[mcp_servers.formpromo]` table to `~/.grok/config.toml` (or `$GROK_HOME/config.toml`), keeps every other setting and comment in the file as it was, copies the file to a `.bak` beside it first, and leaves a file it cannot read safely alone with a message
