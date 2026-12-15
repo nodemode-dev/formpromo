@@ -73,8 +73,10 @@ async def open_file(request: Request, path: str = "") -> FileResponse:
     require_window(request)
     target = Path(path)
     opened = cfg.env("OPEN").strip()
-    if not opened or not target.is_absolute() or target.suffix.lower() != ".fptemplate" or not target.is_file() \
-            or target.resolve() != Path(opened).resolve():
+    inbox = (cfg.data_dir().parent / "Inbox").resolve() if on_android() else None
+    shared = inbox is not None and target.is_absolute() and inbox in target.resolve().parents
+    if not (opened or shared) or not target.is_absolute() or target.suffix.lower() != ".fptemplate" or not target.is_file() \
+            or not (shared or target.resolve() == Path(opened).resolve()):
         raise HTTPException(404, f"there is no template file at {path}")
     return FileResponse(target, media_type="application/zip", filename=target.name)
 

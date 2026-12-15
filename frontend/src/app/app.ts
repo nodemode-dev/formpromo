@@ -5,6 +5,7 @@ import { Prefs } from '../engine/prefs';
 import { Store } from '../engine/store';
 import type { BootInfo } from '../engine/types';
 import { claimWindow, keptWindowKey, loadSigningKey, takeClaim, useWindowKey } from '../engine/window-key';
+import { startAndroid } from '../ui/android';
 import { mountConsent } from '../ui/consent';
 import { announceEntry } from '../ui/desktop-entry';
 import { revealApp, setHidden, setText } from '../ui/dom';
@@ -115,6 +116,7 @@ async function start(): Promise<void> {
   shell.init();
   shell.mountDock();
   mountConsent(store);
+  startAndroid(store, () => ({ licence: prefs.value.licence, role: prefs.value.role }));
 
   if (import.meta.env.DEV) (window as unknown as { __formpromo: unknown }).__formpromo = { store, client, prefs, shell, catalog };
 

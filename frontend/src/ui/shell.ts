@@ -8,6 +8,7 @@ import type { State } from '../engine/store';
 import type { Aspect } from '../engine/types';
 import { importFlow } from '../panels/templates';
 import { VERSION } from '../version';
+import { onAndroid } from './android';
 import { mountAssistant, type WindowCommand } from './assistant';
 import { anyDialogOpen } from './dialogs';
 import { isMac, q, qa, setAttr, setClass, setHidden, setText, setTitle, syncOptions, el } from './dom';
@@ -23,6 +24,7 @@ import { Preferences, type Section } from './preferences';
 import { StatusBar } from './status';
 import { inTauri } from './tauri';
 import { DEFAULT_THEME, THEMES, readChoice, setTheme } from './themes';
+import { TERMUX_TAB, mountTermux } from './termux';
 import { bindTitlebar, ownsWindow, windowAction } from './titlebar';
 import { scaleChord, zoomIn, zoomOut, zoomReset } from './ui-scale';
 
@@ -115,8 +117,9 @@ export class Shell {
   }
 
   private ownTabs(): DockAppTab[] {
-    if (!this.assistantOn) return [];
-    return [{ id: ASSISTANT_TAB, label: t('Assistant'), icon: icon('agents', 14), mount: (node: HTMLElement) => mountAssistant(node, () => this.windowCommands(), () => this.openPreferences('Providers')) }];
+    const termux: DockAppTab[] = onAndroid() ? [{ id: TERMUX_TAB, label: t('Termux'), icon: icon('terminal', 14), mount: (node: HTMLElement) => mountTermux(node, () => this.openPreferences('Providers')) }] : [];
+    if (!this.assistantOn) return termux;
+    return [...termux, { id: ASSISTANT_TAB, label: t('Assistant'), icon: icon('agents', 14), mount: (node: HTMLElement) => mountAssistant(node, () => this.windowCommands(), () => this.openPreferences('Providers')) }];
   }
 
   private windowCommands(): WindowCommand[] {
@@ -130,8 +133,11 @@ export class Shell {
       this.openPreferences('Providers');
       return;
     }
+    this.showOwnTab(t('Assistant'));
+  }
+
+  private showOwnTab(title: string): void {
     this.setDock(true);
-    const title = t('Assistant');
     const tab = Array.from(document.querySelectorAll<HTMLElement>('.ft-dock-tab.is-app')).find((x) => x.textContent?.trim() === title);
     tab?.click();
   }
@@ -309,7 +315,7 @@ export class Shell {
         this.activate('agents', false);
       },
       layerOpen: () => anyDialogOpen(),
-      firstRun: () => !this.home?.isShown && !anyDialogOpen(),
+      firstRun: () => !onAndroid() && !this.home?.isShown && !anyDialogOpen(),
       ownTabs: () => this.ownTabs(),
     }));
     this.dock = dock;
@@ -385,10 +391,12 @@ export class Shell {
         },
       })),
       { id: 'terminal', label: 'Terminal', keys: ['Mod+J'], inFields: true, checked: () => this.dockOpen, run: () => this.setDock(!this.dockOpen) },
-      { id: 'new-terminal', label: 'New Terminal', run: () => void this.dock?.newTerminal() },
-      { id: 'claude-code', label: 'Claude Code', run: () => void this.dock?.show('claude') },
+      ...(onAndroid() ? [{ id: 'termux-agents', label: 'Termux Agents', run: () => this.showOwnTab(t('Termux')) }] : [
+        { id: 'new-terminal', label: 'New Terminal', run: () => void this.dock?.newTerminal() },
+        { id: 'claude-code', label: 'Claude Code', run: () => void this.dock?.show('claude') },
+        ...INSTALLS.map(([kind, name]) => ({ id: `install-${kind}`, label: `Install ${name}`, run: () => void this.dock?.install(kind) })),
+      ]),
       { id: 'assistant', label: 'Assistant', run: () => this.showAssistant() },
-      ...INSTALLS.map(([kind, name]) => ({ id: `install-${kind}`, label: `Install ${name}`, run: () => void this.dock?.install(kind) })),
       { id: 'zoom-in', label: 'Zoom In', keys: ['Mod+='], inFields: true, run: () => void zoomIn() },
       { id: 'zoom-out', label: 'Zoom Out', keys: ['Mod+-'], inFields: true, run: () => void zoomOut() },
       { id: 'zoom-reset', label: 'Actual Size', keys: ['Mod+0'], inFields: true, run: () => void zoomReset() },
@@ -403,7 +411,7 @@ export class Shell {
     const menus: MenuDef[] = [
       { label: 'File', items: ['new-kit', 'open-kit', 'import-template', '-', 'home'] },
       { label: 'Edit', items: ['undo', 'redo', '-', 'cut', 'copy', 'paste', 'select-all', '-', 'settings'] },
-      { label: 'View', items: [...pages.map(([p]) => `go-${p}`), '-', 'terminal', 'new-terminal', 'claude-code', 'assistant', 'light-theme', '-', 'zoom-in', 'zoom-out', 'zoom-reset'] },
+      { label: 'View', items: [...pages.map(([p]) => `go-${p}`), '-', 'terminal', 'new-terminal', 'claude-code', 'termux-agents', 'assistant', 'light-theme', '-', 'zoom-in', 'zoom-out', 'zoom-reset'] },
       { label: 'Window', items: ['window-minimize', 'window-zoom', '-', 'window-fullscreen', '-', 'window-close'] },
       { label: 'Help', items: ['help', 'about'] },
     ];
