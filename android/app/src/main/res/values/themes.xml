@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="formpromo_background">#000000</color>
+
+    <style name="Theme.Formpromo" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/formpromo_background</item>
+        <item name="android:statusBarColor">@color/formpromo_background</item>
+        <item name="android:navigationBarColor">@color/formpromo_background</item>
+        <item name="colorPrimary">@color/formpromo_background</item>
+        <item name="colorAccent">#FF4F7A</item>
+    </style>
+</resources>
