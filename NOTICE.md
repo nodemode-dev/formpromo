@@ -15,6 +15,11 @@ FormPromo's own code is licensed under the GNU General Public License v3.0 only,
 | NumPy | the film renderer's frames and sound, bed fitting and smoothness checks | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
 | Playwright (Python package and its Node driver) | the film renderer, timeline rendering and stepped capture; Chromium is never bundled: the desktop engine downloads Playwright's Chromium build (BSD-style licence) into the per-person ms-playwright cache the first time the Film output finds none | Apache-2.0 |
 | pywinpty (Windows builds only) | terminals on Windows | MIT |
+| keyring, jaraco.classes, jaraco.context, jaraco.functools, more-itertools; SecretStorage and jeepney on Linux | provider keys in the system keychain | MIT |
+| cryptography, cffi, pycparser | the AES-GCM key file when a computer has no keychain, and on Android | Apache-2.0 OR BSD-3-Clause, MIT, BSD-3-Clause |
+| Android app only: Chaquopy 17.2.0 and the CPython 3.13 it embeds (with OpenSSL, SQLite, bzip2, xz and libffi), AndroidX AppCompat, Activity and WebKit, the Kotlin standard library | running the engine and showing the window on Android (`android/`) | MIT; PSF-2.0; Apache-2.0, blessing, bzip2-1.0.6, 0BSD, MIT; Apache-2.0; Apache-2.0 |
+| Android app only: NumPy 1.26.2 and Pillow 11.0.0 from Chaquopy's repository; pydantic-core and rpds-py built for Android from their sources | the engine on Android | BSD-3-Clause; MIT-CMU; MIT; MIT |
+| Android app only: FFmpeg and ffprobe for `aarch64-linux-android` from nodemode-dev/formai-binaries, shipped as separate programs in the APK's native library folder with FFmpeg's shared libraries, checked against `backend/app/ffmpeg_record.py`; its written offer of source is in the APK's notices | probing media, thumbnails, bed fitting and encoding the film on the device | LGPL-2.1-or-later |
 | Tauri, tauri-build, tauri-plugin-shell, tauri-plugin-dialog, @tauri-apps/api, @tauri-apps/plugin-dialog | the desktop shell, the engine sidecar and native file dialogs in `src-tauri` and `frontend` | Apache-2.0 OR MIT |
 | regex, serde_json, rand | the shell's announce-line parsing, health reply and launch token | MIT OR Apache-2.0 |
 | objc2, objc2-app-kit, objc2-foundation (macOS builds only) | the macOS title bar inset | MIT |

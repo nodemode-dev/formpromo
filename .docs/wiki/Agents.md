@@ -5,7 +5,7 @@ FormPromo is built to be driven by agents as well as by hand.
 ## Connect one
 
 ```bash
-./formpromo agents install      # the MCP server and the harness skill into Claude Code, Codex, Cursor, Antigravity and Grok
+./formpromo agents install      # the MCP server and the harness skill into Claude Code, Codex, Cursor, Antigravity and Grok Build
 ./formpromo agents uninstall    # the MCP server out of the same five again; the skill folders stay
 ./formpromo agents status       # clients found, whether each has the MCP server, the consent policy, skills in step
 ./formpromo claude              # Claude Code in the agent folder with this server and the skill
@@ -35,4 +35,4 @@ They live in `.claude/skills`; `./formpromo agents sync` regenerates the harness
 
 ## Terminals
 
-The window's Terminal panel opens a shell, Claude Code, Codex, Cursor, Antigravity or Grok per tab, in the agent folder. Antigravity and Grok each start in a folder of their own in FormPromo's data folder, where the tab's `formpromo_tab` server entry is written for as long as the tab is open (Antigravity's `.agents/mcp_config.json`, Grok's `.mcp.json`). An agent can open its own with `terminal_open`, which asks the person every time. `FORMPROMO_TERMINAL=0` turns terminals off.
+The window's Terminal panel opens a shell, Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity or Ollama per tab, in the agent folder. Antigravity, Grok Build and OpenCode each start in a folder of their own in FormPromo's data folder, where the tab's `formpromo_tab` server entry is written for as long as the tab is open (Antigravity's `.agents/mcp_config.json`, Grok Build's `.mcp.json`, OpenCode's `opencode.json`). Ollama runs the model chosen for the Ollama provider in Preferences, Providers. On Android, agents run in Termux and the dock's Termux tab starts them. An agent can open its own with `terminal_open`, which asks the person every time. `FORMPROMO_TERMINAL=0` turns terminals off.
