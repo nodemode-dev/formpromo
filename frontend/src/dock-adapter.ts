@@ -1,4 +1,4 @@
-import type { DockAdapter, DockAgentStatus, DockChannel, DockLegacy, DockProgram, DockState, DockStore, DockTerminal, PtyKind } from './dock/adapter';
+import type { DockAdapter, DockAgentStatus, DockAppTab, DockChannel, DockLegacy, DockProgram, DockState, DockStore, DockTerminal, PtyKind } from './dock/adapter';
 import { LOCAL_HEADERS, RpcFailure, api, wsUrl } from './engine/client';
 import { PREFS_KEY } from './engine/prefs';
 import { signedUrl } from './engine/signed-url';
@@ -19,6 +19,7 @@ export interface DockHost {
   openSettings(): void;
   layerOpen(): boolean;
   firstRun(): boolean;
+  ownTabs?(): DockAppTab[];
 }
 
 const text = (v: unknown): string => (typeof v === 'string' ? v : '');
@@ -146,7 +147,7 @@ export function formpromoDock(host: DockHost): DockAdapter<OwnKind> {
     isDockChord: (e) => mod(e) && !e.altKey && !e.shiftKey && (e.code === 'Backquote' || e.code === 'KeyJ') && !(host.layerOpen() && !inDock(e)),
     chordLabel: () => `${isMac ? 'Cmd' : 'Ctrl'}+J`,
     passKey: (e) => mod(e) && e.shiftKey && !e.altKey && (e.code === 'Backquote' || e.code === 'KeyP'),
-    tabs: () => ({ builtin: host.terminalOn() ? ['shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'] : [] }),
+    tabs: () => ({ builtin: host.terminalOn() ? ['shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'] : [], own: host.ownTabs?.() ?? [] }),
     classes: { iconButton: 'icon-btn', button: 'btn btn-sm', primaryButton: 'btn-primary', input: 'input', select: 'select', note: 'muted' },
     t: (_key, english) => t(english.replace(/\{(app|noun|start)\}/g, (_m, name: 'app' | 'noun' | 'start') => words[name])),
     onTheme: (handler) => { document.addEventListener('nm:ui-settings-changed', handler); },

@@ -59,13 +59,13 @@ afterEach(() => {
 });
 
 describe('opening', () => {
-  it('is closed until opened and opens a dialog with five sections', () => {
+  it('is closed until opened and opens a dialog with six sections', () => {
     expect(dlg.isOpen).toBe(false);
     dlg.open();
     expect(dlg.isOpen).toBe(true);
     const names = Array.from(root().querySelectorAll('.fp-prefs-sec')).map((s) => (s as HTMLElement).dataset.section);
-    expect(names).toEqual(['General', 'Interface', 'Workspace', 'Outputs', 'Plugins']);
-    expect(root().querySelectorAll('.fp-prefs-railtab')).toHaveLength(5);
+    expect(names).toEqual(['General', 'Interface', 'Workspace', 'Outputs', 'Plugins', 'Providers']);
+    expect(root().querySelectorAll('.fp-prefs-railtab')).toHaveLength(6);
   });
 
   it('builds the dialog once and reopens the same one', () => {

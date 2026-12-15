@@ -8,8 +8,10 @@ import { Dialog } from './dialogs';
 import { el, escapeHtml, patchList, q, setAttr, setClass, setHidden, setText, setTitle, setValue } from './dom';
 import { icon } from './icons';
 import { isTauriMac, menusInWindow, setMenusInWindow } from './native-menu';
+import { t } from './i18n';
 import { noticesSection } from './notices';
 import type { PanelCtx } from './panel';
+import { providersParts } from './providers-prefs';
 import { ACCENTS, OFFERED, STORAGE_KEY as THEME_KEY, THEMES, readChoice, setAccent, setIntensity, setTheme } from './themes';
 import { UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS, readScale, setScale } from './ui-scale';
 import { segmented, slider, switchControl } from './widgets';
@@ -17,9 +19,9 @@ import { segmented, slider, switchControl } from './widgets';
 const RAIL_KEY = 'formpromo.prefsRailCollapsed';
 const KEY_PREFIX = 'formpromo.';
 
-export type Section = 'General' | 'Interface' | 'Workspace' | 'Outputs' | 'Plugins';
+export type Section = 'General' | 'Interface' | 'Workspace' | 'Outputs' | 'Plugins' | 'Providers';
 
-const SECTIONS: Array<[Section, string]> = [['General', 'pfGeneral'], ['Interface', 'pfInterface'], ['Workspace', 'pfWorkspace'], ['Outputs', 'pfOutputs'], ['Plugins', 'pfPlugins']];
+const SECTIONS: Array<[Section, string]> = [['General', 'pfGeneral'], ['Interface', 'pfInterface'], ['Workspace', 'pfWorkspace'], ['Outputs', 'pfOutputs'], ['Plugins', 'pfPlugins'], ['Providers', 'key']];
 
 const POLICY_TEXT: Record<AgentPolicy, string> = {
   ask: 'FormPromo asks before an agent outside this window uses it.',
@@ -78,6 +80,7 @@ export class Preferences {
     this.fillWorkspace();
     this.fillOutputs();
     this.fillPlugins();
+    this.fillProviders();
     const done = d.button('Done', 'primary', () => d.close());
     done.dataset.automationId = 'preferences.done';
     this.dialog = d;
@@ -327,6 +330,12 @@ export class Preferences {
     this.syncs.push(syncApps);
     this.ctx.store.events.on('outputs', syncApps);
     this.group('Plugins', 'Connected Apps', list, this.note('FormCut, FormVFX and FormEncoder are found on this computer, or where FORMCUT_URL, FORMVFX_URL and FORMENCODER_URL point when the engine starts. The Outputs page starts them and shows what each one needs.'));
+  }
+
+  private fillProviders(): void {
+    const parts = providersParts(this.ctx.toast);
+    this.group('Providers', t('Assistant'), ...parts.assistant);
+    this.group('Providers', t('Language Model Provider'), parts.provider);
   }
 
   private buildShell(d: Dialog): void {

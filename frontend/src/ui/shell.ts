@@ -1,16 +1,21 @@
+import type { DockAppTab } from '../dock/adapter';
 import { Dock } from '../dock/dock';
 import { formpromoDock, reserveDock, type OwnKind } from '../dock-adapter';
 import { LOCAL_HEADERS } from '../engine/client';
 import { PAGES, type PageId } from '../engine/prefs';
+import { watchProviders } from '../engine/providers';
 import type { State } from '../engine/store';
 import type { Aspect } from '../engine/types';
 import { importFlow } from '../panels/templates';
 import { VERSION } from '../version';
+import { mountAssistant, type WindowCommand } from './assistant';
 import { anyDialogOpen } from './dialogs';
 import { isMac, q, qa, setAttr, setClass, setHidden, setText, setTitle, syncOptions, el } from './dom';
 import { collectDropped, filePicker } from './dropzone';
-import { Commands } from './commands';
+import { Commands, PALETTE_ID } from './commands';
 import { HomeScreen } from './home';
+import { t } from './i18n';
+import { icon } from './icons';
 import { MenuBar, type MenuDef } from './menu';
 import { NativeMenus, isTauriMac, menusInWindow, setMenusInWindow, wantsNativeMenus } from './native-menu';
 import type { PanelDescriptor, PanelCtx, PanelHandle, PanelId } from './panel';
@@ -21,6 +26,7 @@ import { DEFAULT_THEME, THEMES, readChoice, setTheme } from './themes';
 import { scaleChord, zoomIn, zoomOut, zoomReset } from './ui-scale';
 
 const APP = 'formpromo';
+const ASSISTANT_TAB = 'assistant';
 const INSTALLS: Array<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']];
 
 const modules = import.meta.glob<{ default: PanelDescriptor }>('../panels/*.ts', { eager: true });
@@ -54,6 +60,7 @@ export class Shell {
   private page: PageId;
   private dock: Dock<OwnKind> | null = null;
   private terminalOn: boolean | null = null;
+  private assistantOn = false;
 
   private get dockOpen(): boolean {
     return this.dock?.isOpen() === true;
@@ -103,6 +110,28 @@ export class Shell {
   openPreferences(section?: Section): void {
     this.prefsDialog ??= new Preferences(this.ctx);
     this.prefsDialog.open(section);
+  }
+
+  private ownTabs(): DockAppTab[] {
+    if (!this.assistantOn) return [];
+    return [{ id: ASSISTANT_TAB, label: t('Assistant'), icon: icon('agents', 14), mount: (node: HTMLElement) => mountAssistant(node, () => this.windowCommands(), () => this.openPreferences('Providers')) }];
+  }
+
+  private windowCommands(): WindowCommand[] {
+    return this.commands.list()
+      .filter((c) => c.id !== 'assistant' && c.id !== PALETTE_ID && this.commands.enabled(c.id))
+      .map((c) => ({ id: c.id, title: t(c.label), run: () => this.commands.run(c.id) }));
+  }
+
+  private showAssistant(): void {
+    if (!this.assistantOn) {
+      this.openPreferences('Providers');
+      return;
+    }
+    this.setDock(true);
+    const title = t('Assistant');
+    const tab = Array.from(document.querySelectorAll<HTMLElement>('.ft-dock-tab.is-app')).find((x) => x.textContent?.trim() === title);
+    tab?.click();
   }
 
   private mountHome(): void {
@@ -279,8 +308,14 @@ export class Shell {
       },
       layerOpen: () => anyDialogOpen(),
       firstRun: () => !this.home?.isShown && !anyDialogOpen(),
+      ownTabs: () => this.ownTabs(),
     }));
     this.dock = dock;
+    watchProviders((v) => {
+      if (v.assistant.enabled === this.assistantOn) return;
+      this.assistantOn = v.assistant.enabled;
+      dock.refresh();
+    });
     dock.onChange = () => this.syncDock();
     dock.mount(q(document, '#app'), q(document, '.cv-status'));
     this.syncDock();
@@ -350,6 +385,7 @@ export class Shell {
       { id: 'terminal', label: 'Terminal', keys: ['Mod+J'], inFields: true, checked: () => this.dockOpen, run: () => this.setDock(!this.dockOpen) },
       { id: 'new-terminal', label: 'New Terminal', run: () => void this.dock?.newTerminal() },
       { id: 'claude-code', label: 'Claude Code', run: () => void this.dock?.show('claude') },
+      { id: 'assistant', label: 'Assistant', run: () => this.showAssistant() },
       ...INSTALLS.map(([kind, name]) => ({ id: `install-${kind}`, label: `Install ${name}`, run: () => void this.dock?.install(kind) })),
       { id: 'zoom-in', label: 'Zoom In', keys: ['Mod+='], inFields: true, run: () => void zoomIn() },
       { id: 'zoom-out', label: 'Zoom Out', keys: ['Mod+-'], inFields: true, run: () => void zoomOut() },
@@ -373,7 +409,7 @@ export class Shell {
     const menus: MenuDef[] = [
       { label: 'File', items: ['new-kit', 'open-kit', 'import-template', '-', 'home'] },
       { label: 'Edit', items: ['undo', 'redo', '-', 'cut', 'copy', 'paste', 'select-all', '-', 'settings'] },
-      { label: 'View', items: [...pages.map(([p]) => `go-${p}`), '-', 'terminal', 'new-terminal', 'claude-code', 'light-theme', '-', 'zoom-in', 'zoom-out', 'zoom-reset', '-', 'menus-in-window'] },
+      { label: 'View', items: [...pages.map(([p]) => `go-${p}`), '-', 'terminal', 'new-terminal', 'claude-code', 'assistant', 'light-theme', '-', 'zoom-in', 'zoom-out', 'zoom-reset', '-', 'menus-in-window'] },
       { label: 'Window', items: ['window-minimize', 'window-zoom', '-', 'window-fullscreen'], nativeOnly: true },
       { label: 'Help', items: ['help', 'about'] },
     ];
