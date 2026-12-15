@@ -48,7 +48,7 @@ ui-ux-icons-skills/
 
 Paths inside a sub-skill's `SUB-SKILL.md` (`references/...`, `scripts/...`,
 `assets/...`) are relative to that sub-skill's folder. When a sub-skill names
-a sibling, resolve it under `sub-skills/<sibling>/...`. The shared repos
+a sibling, resolve it under `sub-skills/[sibling]/...`. The shared repos
 live at `assets/repos/` relative to this file.
 
 ## Routing: Which Sub-Skill To Load

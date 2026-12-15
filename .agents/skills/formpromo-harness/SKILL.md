@@ -41,6 +41,7 @@ A new promo or a vague request: `sub-skills/harness-director/SUB-SKILL.md`, whic
 | The HTML timeline, scenes, pacing, zoom panels | `sub-skills/timeline/SUB-SKILL.md` |
 | Rendering, encoding, the 30 MB review copy, 4K, sync checks | `sub-skills/render-deliver/SUB-SKILL.md` |
 | Swapping the intro picture or another placeholder | `sub-skills/intro-swap/SUB-SKILL.md` |
+| FormPromo on Android, the Assistant's provider, starting agents from the dock or Termux, where the menus are | `sub-skills/android-providers-menus/SUB-SKILL.md` |
 
 ## Reference pages
 
