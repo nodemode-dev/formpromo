@@ -6,23 +6,31 @@ import threading
 import time
 from pathlib import Path
 
+from .. import providers
 from . import agent_config as cfg
-from . import agent_lookup, claude_code, session, terminal, workspace
+from . import agent_extra, agent_lookup, claude_code, session, terminal, workspace
 
+agent_extra.register(agent_lookup)
 TOKEN_VAR = f"{cfg.ENV_PREFIX}_INAPP_TOKEN"
 TAB_ENTRY = f"{cfg.APP_ID}_tab"
 TOKEN_DIR = "AgentTokens"
 SHELL_WAIT = 10.0
 CHECK_WAIT = 15.0
-KINDS = ("claude", "codex", "cursor", "antigravity", "grok")
+KINDS = agent_extra.KINDS
 OVERRIDES = {kind: (f"{cfg.ENV_PREFIX}_{kind.upper()}_BIN",) for kind in KINDS}
 PROGRAMS = {
     "codex": {"title": "Codex", "config": (".codex", "config.toml")},
     "cursor": {"title": "Cursor", "config": (".cursor", "mcp.json")},
     "antigravity": {"title": "Antigravity", "config": (".agents", "mcp_config.json")},
-    "grok": {"title": "Grok", "config": (".mcp.json",)},
+    "grok": {"title": agent_extra.TITLES["grok"], "config": (".mcp.json",)},
+    "opencode": {"title": agent_extra.TITLES["opencode"], "config": ("opencode.json",)},
+    "ollama": {"title": agent_extra.TITLES["ollama"], "config": ()},
 }
-OWN_FOLDER = ("antigravity", "grok")
+OWN_FOLDER = ("antigravity", "grok", "opencode")
+SERVERS_KEY = {"opencode": "mcp"}
+OPENCODE_SCHEMA = "https://opencode.ai/config.json"
+GROK_PLAN = f"Grok Build needs a SuperGrok or X Premium+ plan to sign in; {cfg.APP_NAME} works the same without it."
+OLLAMA_WAIT = 15.0
 RESUME_CHARS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_")
 _cache: dict = {"at": 0.0, "value": None}
 
@@ -64,9 +72,33 @@ def status(fresh: bool = False) -> dict:
         found = located(kind, fresh)
         install = agent_lookup.install(kind)
         signed = claude_signed_in(found.path) if kind == "claude" and found.path and found.state == "runs" else None
-        out[kind] = agent_lookup.answer(found, install) | {"signedIn": signed, "install": install, "title": found.title}
+        out[kind] = agent_lookup.answer(found, install) | {"signedIn": signed, "install": install, "title": found.title, "label": found.title}
+        if kind == "grok" and found.state != "runs":
+            out[kind]["said"] = f"{out[kind].get('said') or ''} {GROK_PLAN}".strip()
+        if kind == "ollama":
+            address = ollama_entry().get("base_url") or ""
+            if address and providers.answers({"id": "ollama", "name": "Ollama", "kind": "preset", "base_url": address}):
+                out[kind]["server"] = address
+                if found.state != "runs":
+                    out[kind]["said"] = f"An Ollama server answers at {address}. Choose Ollama in Preferences, Providers to use its models in the Assistant."
     _cache["value"], _cache["at"] = out, time.time()
     return out
+
+
+def ollama_entry() -> dict:
+    return providers.find(providers.normalised(providers.section("providers")), "ollama") or {}
+
+
+def ollama_argv(path: str) -> list[str]:
+    chosen = ollama_entry().get("model")
+    if chosen:
+        return [path, "run", chosen]
+    try:
+        out = agent_lookup.run([path, "list"], child_env(path, terminal.clean_env()), OLLAMA_WAIT)
+        rows = [line.split()[0] for line in (out.stdout or "").splitlines()[1:] if line.strip()]
+    except (OSError, ValueError, subprocess.SubprocessError):
+        rows = []
+    return [path, "run", rows[0]] if rows else [path, "list"]
 
 
 def issue(name: str) -> str:
@@ -125,29 +157,38 @@ def _mcp_file(folder: Path, kind: str = "antigravity") -> Path:
     return folder.joinpath(*PROGRAMS[kind]["config"])
 
 
-def _servers(path: Path) -> dict:
+def _servers(path: Path, kind: str = "antigravity") -> dict:
     data = json.loads(path.read_text(encoding="utf-8") or "{}") if path.exists() else {}
-    if not isinstance(data, dict) or not isinstance(data.get("mcpServers", {}), dict):
+    if not isinstance(data, dict) or not isinstance(data.get(SERVERS_KEY.get(kind, "mcpServers"), {}), dict):
         raise OSError(f"{path} is not an MCP servers file {cfg.APP_NAME} can read, so it was left alone")
     return data
 
 
+def _entry(kind: str, url: str, headers: dict) -> dict:
+    if kind == "opencode":
+        return {"type": "remote", "url": url, "headers": headers, "enabled": True}
+    return {"type": "http", "url": url, "headers": headers} if kind == "grok" else {"serverUrl": url, "headers": headers}
+
+
 def write_tab_entry(folder: Path, token: str, kind: str = "antigravity") -> None:
     path = _mcp_file(folder, kind)
-    data = _servers(path)
+    data = _servers(path, kind)
+    if kind == "opencode":
+        data.setdefault("$schema", OPENCODE_SCHEMA)
     url, headers = terminal.base_url() + "/mcp", _headers(token, PROGRAMS[kind]["title"])
-    data.setdefault("mcpServers", {})[TAB_ENTRY] = {"type": "http", "url": url, "headers": headers} if kind == "grok" else {"serverUrl": url, "headers": headers}
+    data.setdefault(SERVERS_KEY.get(kind, "mcpServers"), {})[TAB_ENTRY] = _entry(kind, url, headers)
     _private(path, json.dumps(data, indent=2) + "\n")
 
 
 def remove_tab_entry(folder: Path, token: str, kind: str = "antigravity") -> None:
     path = _mcp_file(folder, kind)
+    servers = SERVERS_KEY.get(kind, "mcpServers")
     try:
-        data = _servers(path)
-        entry = data.get("mcpServers", {}).get(TAB_ENTRY)
+        data = _servers(path, kind)
+        entry = data.get(servers, {}).get(TAB_ENTRY)
         if not isinstance(entry, dict) or (entry.get("headers") or {}).get(cfg.HEADER_INAPP) != token:
             return
-        del data["mcpServers"][TAB_ENTRY]
+        del data[servers][TAB_ENTRY]
         _private(path, json.dumps(data, indent=2) + "\n")
     except (OSError, ValueError):
         return
@@ -191,7 +232,8 @@ def open_agent(kind: str, cols=100, rows=30) -> terminal.Session:
         if own:
             write_tab_entry(own, token, kind)
         env = child_env(found.path, terminal.environment(token))
-        s = terminal._open(kind, "window", agent_lookup.start_argv([found.path], env), env, cols, rows, program["title"], str(own) if own else None)
+        argv = ollama_argv(found.path) if kind == "ollama" else [found.path]
+        s = terminal._open(kind, "window", agent_lookup.start_argv(argv, env), env, cols, rows, program["title"], str(own) if own else None)
     except BaseException:
         revoke(token)
         if own:

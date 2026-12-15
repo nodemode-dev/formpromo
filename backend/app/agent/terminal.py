@@ -14,7 +14,7 @@ import time
 from collections import deque
 
 from . import agent_config as cfg
-from . import workspace
+from . import agent_extra, workspace
 
 POSIX = os.name == "posix"
 SCROLLBACK = 256 * 1024
@@ -23,7 +23,7 @@ MAX_SOCKETS = 24
 MAX_INPUT = 64 * 1024
 COLS = (10, 1000)
 ROWS = (4, 500)
-AGENTS = {"codex": ("codex", "Codex"), "cursor": ("cursor-agent", "Cursor"), "antigravity": ("agy", "Antigravity"), "grok": ("grok", "Grok")}
+AGENTS = {kind: (agent_extra.BINS[kind], agent_extra.TITLES[kind]) for kind in agent_extra.KINDS if kind != "claude"}
 DOCK = "2.3.1"
 PASS = ("PORT", "DATA_DIR", "CONFIG", "WORKSPACE")
 PASTE = ("\x1b[200~", "\x1b[201~")

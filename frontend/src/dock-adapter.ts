@@ -1,4 +1,4 @@
-import type { DockAdapter, DockAgentStatus, DockAppTab, DockChannel, DockLegacy, DockProgram, DockState, DockStore, DockTerminal, PtyKind } from './dock/adapter';
+import type { DockAdapter, DockAgentStatus, DockAppTab, DockChannel, DockKind, DockLegacy, DockProgram, DockState, DockStore, DockTerminal, PtyKind } from './dock/adapter';
 import { LOCAL_HEADERS, RpcFailure, api, wsUrl } from './engine/client';
 import { PREFS_KEY } from './engine/prefs';
 import { signedUrl } from './engine/signed-url';
@@ -8,9 +8,11 @@ import { t } from './ui/i18n';
 export const DOCK_KEY = 'formpromo.dock';
 export const DOCK_SIZES = { minHeight: 140, maxHeightShare: 0.7, defaultHeight: 280, minWidth: 460, maxWidthShare: 0.6, defaultWidth: 460, keepWidth: 440 };
 const RIGHT_FROM = 900;
-export type OwnKind = 'antigravity' | 'grok';
-const KINDS: Array<PtyKind | OwnKind> = ['shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok', 'agent'];
-const PROGRAMS = ['claude', 'codex', 'cursor', 'antigravity', 'grok'] as const;
+export type OwnKind = 'antigravity' | 'grok' | 'opencode' | 'ollama';
+const KINDS: Array<PtyKind | OwnKind> = ['shell', 'claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama', 'agent'];
+const PROGRAMS = ['claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'] as const;
+const BUILTIN: Array<DockKind | OwnKind> =['shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok', 'opencode', 'ollama'];
+const LABELS: Record<string, string> = { opencode: 'OpenCode', ollama: 'Ollama' };
 
 export interface DockHost {
   context(): string;
@@ -135,8 +137,9 @@ export function formpromoDock(host: DockHost): DockAdapter<OwnKind> {
   return {
     words: { ...words, example: 'make a 15 second cutdown of this promo', lead: 'Chat with an assistant about this promo' },
     strings: {
-      empty: 'No terminal is open. Start a shell with the plus button, or Claude Code, Codex, Cursor, Antigravity or Grok with their buttons, in the agent folder where FormPromo is already loaded.',
+      empty: 'No terminal is open. Start a shell with the plus button, or Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity or Ollama with their buttons, in the agent folder where FormPromo is already loaded.',
       agentTab: "An agent's terminal, read only",
+      grok: 'Grok Build',
     },
     placement: {
       mode: 'own',
@@ -147,9 +150,9 @@ export function formpromoDock(host: DockHost): DockAdapter<OwnKind> {
     isDockChord: (e) => mod(e) && !e.altKey && !e.shiftKey && (e.code === 'Backquote' || e.code === 'KeyJ') && !(host.layerOpen() && !inDock(e)),
     chordLabel: () => `${isMac ? 'Cmd' : 'Ctrl'}+J`,
     passKey: (e) => mod(e) && e.shiftKey && !e.altKey && (e.code === 'Backquote' || e.code === 'KeyP'),
-    tabs: () => ({ builtin: host.terminalOn() ? ['shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'] : [], own: host.ownTabs?.() ?? [] }),
+    tabs: () => ({ builtin: host.terminalOn() ? BUILTIN : [], own: host.ownTabs?.() ?? [] }),
     classes: { iconButton: 'icon-btn', button: 'btn btn-sm', primaryButton: 'btn-primary', input: 'input', select: 'select', note: 'muted' },
-    t: (_key, english) => t(english.replace(/\{(app|noun|start)\}/g, (_m, name: 'app' | 'noun' | 'start') => words[name])),
+    t: (key, english) => t((LABELS[key] ?? english).replace(/\{(app|noun|start)\}/g, (_m, name: 'app' | 'noun' | 'start') => words[name])),
     onTheme: (handler) => { document.addEventListener('nm:ui-settings-changed', handler); },
     keyHeaders: () => ({ ...LOCAL_HEADERS }),
     errors: {
@@ -192,7 +195,7 @@ export function formpromoDock(host: DockHost): DockAdapter<OwnKind> {
     },
     install: async (kind, o) => record(await api<EngineTerminal>('/api/terminal/install', { method: 'POST', body: JSON.stringify({ kind, cols: o.cols, rows: o.rows }) })),
     agentStatus: async () => {
-      let said: Partial<Record<DockProgram | OwnKind, { installed?: unknown; version?: unknown; install?: unknown; signedIn?: unknown; said?: unknown; finding?: unknown }>>;
+      let said: Partial<Record<DockProgram | OwnKind, { installed?: unknown; version?: unknown; install?: unknown; signedIn?: unknown; said?: unknown; finding?: unknown; label?: unknown }>>;
       try {
         said = await api('/api/agent/status');
       } catch (err) {
@@ -202,7 +205,7 @@ export function formpromoDock(host: DockHost): DockAdapter<OwnKind> {
       const out: DockAgentStatus<OwnKind> = {};
       for (const kind of PROGRAMS) {
         const s = said[kind];
-        if (s) out[kind] = { installed: s.installed === true, version: text(s.version) || null, install: text(s.install), signedIn: typeof s.signedIn === 'boolean' ? s.signedIn : null, ...(s.installed !== true && s.finding !== 'missing' && text(s.said) ? { note: text(s.said) } : {}) };
+        if (s) out[kind] = { installed: s.installed === true, version: text(s.version) || null, install: text(s.install), signedIn: typeof s.signedIn === 'boolean' ? s.signedIn : null, ...(text(s.label) ? { label: t(text(s.label)) } : {}), ...(s.installed !== true && (s.finding !== 'missing' || kind === 'ollama' || kind === 'grok') && text(s.said) ? { note: text(s.said) } : {}) };
       }
       return out;
     },

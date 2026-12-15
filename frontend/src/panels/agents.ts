@@ -17,7 +17,7 @@ const CLIENTS: Array<{ id: Client; name: string }> = [
   { id: 'codex', name: 'Codex' },
   { id: 'cursor', name: 'Cursor' },
   { id: 'antigravity', name: 'Antigravity' },
-  { id: 'grok', name: 'Grok' },
+  { id: 'grok', name: 'Grok Build' },
 ];
 
 function copyText(toast: (t: string, k?: 'info' | 'error' | 'ok') => void, text: string): void {
