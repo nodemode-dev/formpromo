@@ -8,6 +8,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from ..agent import tools
 from ..engine import EngineError, jobs, music, outputs, posters, stage, templates
 from .agents import require_window
+from .api import _engine
 
 router = APIRouter(prefix="/api", tags=["jobs"])
 BUILD_KINDS = ("film", "formcut", "formvfx", "encode", "contact-sheet", "preview")
@@ -166,7 +167,7 @@ def _detect() -> list[dict]:
 
 @router.get("/outputs/formencoder/presets")
 async def formencoder_presets() -> dict:
-    return await asyncio.get_running_loop().run_in_executor(None, outputs.OUTPUTS["formencoder"].presets)
+    return await asyncio.get_running_loop().run_in_executor(None, _engine, lambda: outputs.get("formencoder").presets())
 
 
 @router.get("/outputs")

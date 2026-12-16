@@ -8,6 +8,9 @@ import { icon } from '../ui/icons';
 import type { PanelCtx, PanelDescriptor } from '../ui/panel';
 import { meter, slider, switchControl, type Meter } from '../ui/widgets';
 import { signedUrl } from '../engine/signed-url';
+import { onAndroid } from '../ui/android';
+import { cancelOnDevice, renderOnDevice } from '../ui/device-film';
+import { t } from '../ui/i18n';
 
 type OutName = 'film' | 'formcut' | 'formvfx' | 'formencoder';
 
@@ -373,6 +376,7 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
     if (name === 'film' && !o.available) return o.reason || 'The film renderer is not ready';
     if (name !== 'film' && !o.running && !o.canStart) return `${o.label} is not running and was not found on this computer`;
     if (row.pending) return 'Starting';
+    if (name === 'film' && device.busy) return t('The film is rendering on this device');
     if (row.job && isActive(row.job)) return 'A job for this output is already running';
     if (forSheet) {
       const other = Object.values(st.jobs).find((j) => j.kind === 'contact-sheet' && isActive(j));
@@ -409,6 +413,35 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
   }
 
   const sheetWatch = new Set<string>();
+  const device = { busy: false, said: '', tone: '' };
+
+  async function filmOnDevice(row: Row, body: Record<string, unknown>): Promise<void> {
+    device.busy = true;
+    device.said = t('Staging the film');
+    device.tone = '';
+    row.error = '';
+    row.bar.set(0);
+    render();
+    try {
+      const made = await renderOnDevice(ctx.client, body, (done, total) => {
+        row.bar.set(total ? done / total : 0);
+        const said = t('Drawing frame {done} of {total} on this device').replace('{done}', String(done)).replace('{total}', String(total));
+        setText(row.msg, said);
+        device.said = said;
+      });
+      device.said = made.ok
+        ? made.saved ? t('Rendered {name} on this device and saved it as {saved}.').replace('{name}', made.name ?? '').replace('{saved}', made.saved) : t('Rendered {name} on this device; it was not saved.').replace('{name}', made.name ?? '')
+        : made.said || t('The film did not render');
+      device.tone = made.ok ? '' : 'error';
+      row.bar.set(made.ok ? 1 : 0);
+    } catch (e) {
+      device.said = e instanceof Error ? e.message : String(e);
+      device.tone = 'error';
+    } finally {
+      device.busy = false;
+      render();
+    }
+  }
 
   async function submit(row: Row, kind: string, body: Record<string, unknown>): Promise<void> {
     row.pending = true;
@@ -442,6 +475,10 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
         render();
         return;
       }
+      if (name === 'film' && onAndroid()) {
+        void filmOnDevice(row, body);
+        return;
+      }
       void submit(row, name === 'formencoder' ? 'encode' : name, body);
     });
     row.sheetBtn?.addEventListener('click', () => {
@@ -457,6 +494,10 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
       void submit(row, 'contact-sheet', { kit: body.kit, template: body.template, cut: body.cut, track: body.track, aspect: body.aspect, output: name, width: 480 });
     });
     row.cancelBtn.addEventListener('click', () => {
+      if (device.busy && name === 'film') {
+        cancelOnDevice();
+        return;
+      }
       if (row.job) void store.cancelJob(row.job.id).catch((e: unknown) => ctx.toast(e instanceof Error ? e.message : String(e), 'error'));
     });
     row.viewBtn.addEventListener('click', () => {
@@ -516,6 +557,7 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
     const s = row.spec;
     if (!o) return { line: 'Looking for it', fix: '' };
     if (s.name === 'film') {
+      if (o.available && onAndroid()) return { line: t('Renders on this device: the window draws every frame and FFmpeg encodes the MP4, then the save sheet asks where to keep it'), fix: '' };
       if (o.available) return { line: "Renders here with FormPromo's own renderer, ffmpeg and Chromium", fix: '' };
       return { line: o.reason || 'The film renderer is not ready', fix: (o as unknown as { fix?: string }).fix ?? '' };
     }
@@ -598,7 +640,7 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
         setClass(row.sheetBtn, 'is-off', !!sw);
         setTitle(row.sheetBtn, sw || 'Render six frames of the project in the app and show them as one picture');
       }
-      setHidden(row.cancelBtn, !(name === 'film' && active));
+      setHidden(row.cancelBtn, !(name === 'film' && (active || device.busy)));
 
       const isSheet = job?.kind === 'contact-sheet';
       const file = fileOf(job);
@@ -646,6 +688,10 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
           const sum = name === 'formencoder' ? encodeSummary(job) : '';
           msg = [secs ? `Finished in ${secs < 90 ? `${secs} s` : `${Math.round(secs / 60)} min`}.` : 'Finished.', sum, ...notes].filter(Boolean).join(' ');
         }
+      }
+      if (name === 'film' && device.said && !row.error) {
+        msg = device.said;
+        tone = device.tone;
       }
       setText(row.msg, msg);
       setTitle(row.msg, msg);

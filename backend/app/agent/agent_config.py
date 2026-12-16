@@ -26,6 +26,10 @@ def env(name: str, default: str = "") -> str:
     return os.environ.get(f"{ENV_PREFIX}_{name}", default)
 
 
+def on_android() -> bool:
+    return env("PLATFORM") == "android"
+
+
 def engine_port() -> int:
     try:
         return int(env("PORT", str(ENGINE_PORT)))

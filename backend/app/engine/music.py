@@ -3,6 +3,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from ..android_guard import helper_refusal, program
 from . import EngineError
 from .paths import REPO, helper_env
 
@@ -87,7 +88,7 @@ def cut_bed(ref: str, track_id: str, cut: str, seconds: float, replace: bool = F
         fade = min(1.5, seconds / 4)
     graph += (f"atrim=0:{seconds:.4f},apad=whole_dur={seconds:.4f},afade=t=in:d=0.05,afade=t=out:st={seconds - fade:.4f}:d={fade:.4f},"
               "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[o]")
-    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(source), "-filter_complex", graph, "-map", "[o]", "-c:a", "pcm_s24le", str(out)],
+    r = subprocess.run([program("ffmpeg") or "ffmpeg", "-loglevel", "error", "-y", "-i", str(source), "-filter_complex", graph, "-map", "[o]", "-c:a", "pcm_s24le", str(out)],
                        capture_output=True, text=True)
     if r.returncode:
         raise EngineError(f"ffmpeg could not cut the bed: {r.stderr.strip()[-300:]}")
@@ -134,7 +135,7 @@ def end_on_hit(ref: str, track_id: str, cut: str) -> dict:
     graph = (f"[0:a]atrim=0:{keep + xf:.4f},asetpts=PTS-STARTPTS[a];[1:a]atrim={t0:.4f}:{t0 + seconds - keep + 1:.4f},asetpts=PTS-STARTPTS[b];"
              f"[a][b]acrossfade=d={xf}:c1=qsin:c2=qsin,atrim=0:{seconds:.4f},apad=whole_dur={seconds:.4f},"
              f"afade=t=out:st={seconds - fade:.4f}:d={fade:.4f},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[o]")
-    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str((folder / current["path"]).resolve()), "-i", str((folder / master["path"]).resolve()),
+    r = subprocess.run([program("ffmpeg") or "ffmpeg", "-loglevel", "error", "-y", "-i", str((folder / current["path"]).resolve()), "-i", str((folder / master["path"]).resolve()),
                         "-filter_complex", graph, "-map", "[o]", "-c:a", "pcm_s24le", str(out)], capture_output=True, text=True)
     if r.returncode:
         raise EngineError(f"ffmpeg could not rebuild the ending: {r.stderr.strip()[-300:]}")
@@ -151,6 +152,9 @@ def analyze(files: list[str]) -> None:
     missing = [p for p in paths if not Path(p).is_file()]
     if missing:
         raise EngineError("no such file: " + ", ".join(missing))
+    refused = helper_refusal("Music analysis")
+    if refused:
+        raise EngineError(refused)
     env = helper_env()
     for script in ANALYSIS:
         r = subprocess.run([sys.executable, str(REPO / "pipeline" / "audio" / script), *paths], env=env)

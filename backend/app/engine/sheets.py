@@ -103,9 +103,9 @@ def frames_for(doc: dict, mode: str, names: list[str] | None = None, at=None, co
 
 
 def render_frames(doc: dict, kit_folder: Path, frames: list[int]) -> dict[int, Path]:
-    from .outputs import OUTPUTS
+    from .outputs import get
     wanted = sorted(set(frames))
-    done = OUTPUTS["film"].realise(doc, Path(kit_folder), {"frames": wanted, "sfx": False})
+    done = get("film").realise(doc, Path(kit_folder), {"frames": wanted, "sfx": False})
     folder = Path(done["stills"])
     out = {f: folder / f"{f:05d}.png" for f in wanted}
     missing = [f for f, p in out.items() if not p.is_file()]

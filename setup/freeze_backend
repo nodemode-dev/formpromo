@@ -96,6 +96,7 @@ pyinstaller --noconfirm --clean "$MODE" --name formpromo-engine \
   --collect-submodules app --collect-submodules uvicorn --collect-submodules websockets \
   --collect-submodules jsonschema --collect-data jsonschema --collect-data jsonschema_specifications \
   --collect-all playwright --collect-submodules numpy --collect-submodules PIL \
+  --collect-submodules keyring --copy-metadata keyring --collect-submodules cryptography \
   --hidden-import python_multipart --hidden-import multipart \
   --hidden-import filecmp --hidden-import bisect --hidden-import csv --hidden-import wave --hidden-import glob --hidden-import math --hidden-import multiprocessing \
   "$ROOT/backend/formpromo_engine.py"

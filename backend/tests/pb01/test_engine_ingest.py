@@ -104,7 +104,7 @@ def test_thumbnail_refuses_what_it_cannot_picture(tmp_path):
 
 
 def test_thumbnail_of_a_video_without_ffmpeg_is_refused(tmp_path, monkeypatch):
-    monkeypatch.setattr(ingest.shutil, "which", lambda name: None)
+    monkeypatch.setattr(ingest, "program", lambda name: None)
     src = tmp_path / "v.mp4"
     src.write_bytes(b"x")
     assert ingest.thumbnail(src, tmp_path / "t.webp", "video") is False

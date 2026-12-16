@@ -2,6 +2,14 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## v2.14.0 · Providers, the Assistant, the titlebar, Android
+
+- Preferences gains a sixth section, Providers (`ui/providers-prefs.ts`). The Assistant is an own tab of the hash-locked dock (`DockAppTab`), added through the adapter's optional `ownTabs`, and shown only while it is turned on, so the dock looks as before for everyone who leaves it off. It sends the window's command list (every enabled command but itself and the palette) with each question and runs the commands the model asks for through `Commands.run`.
+- The dock lists OpenCode and Ollama as builtin kinds the module does not know; their labels come through the adapter's `t` and the status `label`. Grok reads Grok Build through the `grok` string.
+- Titlebar: the window controls are in `index.html`, hidden by CSS unless the boot script set `tb-own` from `window.__FORMPROMO_TITLEBAR` (written by the shell before the page loads), so they hold their place from the first paint. macOS gets `has-native-menus` in the same boot script and keeps it even if the native menu fails to build: no menu bar is drawn in a Mac window. Menus in Window is gone, and `native-menu.test.ts` follows.
+- Android: the boot script reads `window.__FORM_PLATFORM__` into `data-platform` and `data-form` before the first paint; `styles/android.css` keeps the full menu row on every form factor, scrolling sideways. The dock shows a Termux tab and the Assistant; terminal commands and installs are not offered. Render film on the Outputs page calls the shell (`ui/device-film.ts`) instead of submitting a job, and writes the progress into the film row in place.
+- Every new sentence goes through `t()`; FormPromo ships English only, so there is no table to fill.
+
 ## v2.13.0 · Grok on the Agents page
 
 `panels/agents.ts` lists Grok as the fifth client row, after Antigravity, with the same chips (Installed, MCP, Skill), What will change and Install; Install posts `{clients: ["grok"]}` to `/api/agent/install`, which writes `~/.grok/config.toml`. The row is part of the markup built once at mount, like the other four, and `render` fills it from `workspace.clients.grok`, so nothing is added or rebuilt later. `ui/icons.ts` gains `grok`, the same circle and arrow as the dock's own `dock/icons.ts` entry, drawn in `currentColor`.

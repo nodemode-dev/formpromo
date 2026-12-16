@@ -11,6 +11,9 @@ def frozen() -> bool:
 
 
 def bundle_root() -> Path:
+    given = os.environ.get("FORMPROMO_BUNDLE", "").strip()
+    if given:
+        return Path(given)
     return Path(sys._MEIPASS) if frozen() else Path(__file__).resolve().parents[3]
 
 

@@ -11,8 +11,8 @@
 </p>
 
 <p align="center">
-  <img alt="Status: Live - v2.13.0" src="https://img.shields.io/badge/status-Live%20--%20v2.13.0-2ea043?style=flat-square">
-  <img alt="version v2.13.0" src="https://img.shields.io/badge/version-v2.13.0-eef0f4?style=flat-square">
+  <img alt="Status: Live - v2.14.0" src="https://img.shields.io/badge/status-Live%20--%20v2.14.0-2ea043?style=flat-square">
+  <img alt="version v2.14.0" src="https://img.shields.io/badge/version-v2.14.0-eef0f4?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-3776ab?style=flat-square&logo=python&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
@@ -83,13 +83,21 @@ The window, the command line and the MCP server all call the same engine, and th
 
 ```sh
 ./formpromo serve                      # the engine on http://127.0.0.1:8350, this computer only
-./formpromo mcp                        # MCP server on stdio for Claude Code, Codex, Cursor, Antigravity and Grok
-./formpromo agents install             # add the server and the harness skill to Claude Code, Codex, Cursor, Antigravity (~/.gemini/config/mcp_config.json) and Grok (~/.grok/config.toml)
+./formpromo mcp                        # MCP server on stdio for Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity
+./formpromo agents install             # add the server and the harness skill to Claude Code, Codex, Cursor, Antigravity (~/.gemini/config/mcp_config.json) and Grok Build (~/.grok/config.toml)
 ./formpromo template list              # built-in and your own templates
 ./formpromo export film --kit my-app --template feature-spotlight --cut s30 --out ~/Promos/spotlight.mp4
 ```
 
-`.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. In the window, the terminal dock opens Claude Code, Codex, Cursor, Antigravity or Grok in a tab with the FormPromo server already connected, and installs a missing one with one click, showing the maker's install command as it runs. A changing tool asks in the FormPromo window on each call (deny, once, or always for that tool until FormPromo restarts). See [`AGENTS.md`](AGENTS.md).
+`.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. In the window, the terminal dock opens Claude Code, Codex, OpenCode, Grok Build, Cursor or Antigravity in a tab with the FormPromo server already connected (OpenCode through an `opencode.json` of its own tab folder), runs the model you chose for Ollama, and installs a missing one with one click, showing the maker's install command as it runs. A changing tool asks in the FormPromo window on each call (deny, once, or always for that tool until FormPromo restarts). See [`AGENTS.md`](AGENTS.md).
+
+**Providers and the Assistant.** Preferences, Providers sets a language model provider: OpenCode (`https://opencode.ai/inference/openai/v1`, the endpoint picked per model), OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, or any OpenAI-compatible address of your own, with its model and key. Keys go to the system keychain, or to an encrypted file readable only by you when there is none, and only ever to their own provider. The Assistant, a tab in the terminal dock (View, Assistant), runs FormPromo's own commands through the model's tool calls; it is off until you turn it on there.
+
+**Menus.** On Linux and Windows FormPromo draws its own titlebar: its icon, File, Edit, View, Window and Help, the title, and minimise, maximise and close; drag or double-click empty titlebar space. On Linux, Preferences, Interface, Use the desktop's titlebar gives the window back to the desktop and puts the menus in a row under it. On macOS the menus are only in the menu bar at the top of the screen.
+
+## Android
+
+FormPromo for Android (Android 14 or newer, arm64) is the same window and the same engine in a small app: kits, style, claims, templates, the editor and the preview work as on a computer, laid out for a desktop-size window with a mouse, a tablet, or a phone. Render film draws every frame on the device and encodes the MP4 with FFmpeg, then asks where to save it. The Loop export and FormCut, FormVFX and FormEncoder projects stay on the computer, and the app says so. Agents run in Termux: the dock's Termux tab starts Claude Code, Codex, OpenCode and Grok Build when Termux has them. `.fptemplate` files open from other apps, and pictures, video and audio shared to FormPromo join the kit you are working on. `setup/build_android` builds the APK; [`android/README.md`](android/README.md) says how it works.
 
 ## Under the hood
 
@@ -134,6 +142,7 @@ cd formpromo
 | `backend/app/` | The engine: kits, templates, resolver, music, outputs, and the agent stack |
 | `frontend/` | The window: vanilla TypeScript and Vite |
 | `src-tauri/` | The desktop shell (Tauri, Rust) |
+| `android/` | The Android app (Kotlin, Chaquopy), built by `setup/build_android` |
 | `templates/builtin/` | The 76 built-in templates, one folder each |
 | `pipeline/` | Capture, audio, timeline and render scripts behind the films |
 
@@ -145,15 +154,15 @@ Lines that are not blank, in files git tracks, by area (`./formpromo counts` pri
 
 | Area | Files | Lines |
 | --- | ---: | ---: |
-| Engine service (Python) | 72 | 10,213 |
-| Interface (TypeScript) | 68 | 15,440 |
-| Interface styles (CSS) | 23 | 1,952 |
-| Desktop shell (Rust, Tauri) | 8 | 747 |
+| Engine service (Python) | 78 | 11,177 |
+| Interface (TypeScript) | 75 | 16,085 |
+| Interface styles (CSS) | 25 | 2,014 |
+| Desktop shell (Rust, Tauri) | 9 | 798 |
 | FormVFX panel | 10 | 1,124 |
-| Setup and CLI | 31 | 1,941 |
+| Setup and CLI | 35 | 2,370 |
 | Film pipeline (v1, Python and HTML) | 71 | 10,100 |
 | Contracts (JSON Schema) | 4 | 15,604 |
-| Total | 287 | 57,121 |
+| Total | 307 | 59,272 |
 
 <br>
 
@@ -172,6 +181,6 @@ Code owners are set in [`.github/CODEOWNERS`](.github/CODEOWNERS).
 
 FormPromo is licensed under the GNU General Public License v3.0 only ([`LICENSE`](LICENSE), SPDX `GPL-3.0-only`). Copyright 2026 NodeAgentc, Inc. Third-party notices: [`NOTICE.md`](NOTICE.md), [`LICENSES.md`](LICENSES.md) (what each component is and why) and [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt) (their full licence texts, written and checked by `./formpromo notices`). Footage, music and stock photos belong to their owners and are not in this repo.
 
-<sub>Claude Code, Codex, Cursor, Antigravity, Grok, Chromium and FFmpeg are trademarks of their respective owners. FormPromo is an independent project and is not affiliated with or endorsed by them.</sub>
+<sub>Claude Code, Codex, OpenCode, Cursor, Antigravity, Grok Build, Ollama, Android, Chromium and FFmpeg are trademarks of their respective owners. FormPromo is an independent project and is not affiliated with or endorsed by them.</sub>
 
 <sub>FormPromo is built and released for macOS, Windows and Linux.</sub>

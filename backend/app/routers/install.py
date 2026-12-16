@@ -31,6 +31,8 @@ async def agent_workspace() -> dict:
 @router.post("/install")
 async def agent_install(request: Request) -> dict:
     require_window(request)
+    if cfg.on_android():
+        raise HTTPException(409, f"Setting up agent programs is not available in {cfg.APP_NAME} for Android: agents run in Termux, and the Termux tab of the terminal dock starts the ones Termux has.")
     try:
         body = await request.json() if await request.body() else {}
     except ValueError:

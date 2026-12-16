@@ -70,6 +70,7 @@
     {
       "name": "formpromo-harness",
       "sub_skills": [
+        "android-providers-menus",
         "brand-intake",
         "building",
         "capture",
@@ -89,6 +90,7 @@
       "name": "formpromo-skillset",
       "sub_skills": [
         "agent-stack",
+        "android-providers-menus",
         "engine-and-contracts",
         "pipeline-and-timeline",
         "release-discipline"

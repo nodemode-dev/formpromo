@@ -230,7 +230,7 @@ def _grok_file(path: Path, entry: dict | None, dry: bool, said: list) -> None:
 
 
 def install_grok(home: Path, dry: bool, said: list) -> None:
-    said.append("Grok:")
+    said.append("Grok Build:")
     _grok_file(_grok_config(home), _grok_entry(), dry, said)
     _copy_skill(home / ".agents" / "skills" / SKILL, dry, said)
 
@@ -328,7 +328,7 @@ def uninstall_antigravity(home: Path, dry: bool, said: list) -> None:
 
 
 def uninstall_grok(home: Path, dry: bool, said: list) -> None:
-    said.append("Grok:")
+    said.append("Grok Build:")
     _grok_file(_grok_config(home), None, dry, said)
     _skill_kept(home / ".agents" / "skills" / SKILL, said)
 

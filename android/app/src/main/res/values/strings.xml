@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FormPromo</string>
+    <string name="engine_failed">FormPromo could not start its engine: %1$s</string>
+    <string name="no_claim">the engine gave the window no claim code</string>
+    <string name="webview_old">FormPromo needs a newer Android System WebView. Update it from the Play Store, then open FormPromo again.</string>
+    <string name="open_failed">FormPromo could not read that file. It opens .fptemplate templates, and adds images, video and audio shared from other apps to the kit you are working on.</string>
+    <string name="saved">Saved %1$s.</string>
+    <string name="save_failed">The file was not saved.</string>
+</resources>

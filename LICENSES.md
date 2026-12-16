@@ -18,16 +18,22 @@ FormPromo's own code is GPL-3.0-only (`LICENSE`; the short form is `NOTICE.md`).
 | annotated-doc, annotated-types, typing-inspection | 0.0.7, 0.8.0, 0.4.5 | MIT | fastapi dependencies | yes |
 | typing-extensions | 4.16.0 | PSF-2.0 | fastapi dependency | yes |
 | anyio | 4.16.0 | MIT | starlette dependency | yes |
-| idna | 3.20 | BSD-3-Clause | anyio dependency | yes |
-| opentelemetry-api | 1.45.2 | Apache-2.0 | fastapi dependency | yes |
+| idna | 3.22 | BSD-3-Clause | anyio dependency | yes |
+| opentelemetry-api | 1.46.1 | Apache-2.0 | fastapi dependency | yes |
 | uvicorn | 0.54.0 | BSD-3-Clause | serves the engine | yes |
-| h11, httptools, uvloop, watchfiles | 0.16.0, 0.9.0, 0.23.0, 1.3.0 | MIT | uvicorn[standard] | yes |
+| h11, httptools, uvloop, watchfiles | 0.16.0, 0.9.0, 0.24.0, 1.3.0 | MIT | uvicorn[standard] | yes |
 | websockets | 17.4 | BSD-3-Clause | uvicorn[standard], the window and live sockets | yes |
 | python-dotenv | 1.2.4 | BSD-3-Clause | uvicorn[standard] | yes |
-| PyYAML | 6.0.4 | MIT | uvicorn[standard] | yes |
+| PyYAML | 6.0.5 | MIT | uvicorn[standard] | yes |
 | click | 8.5.1 | BSD-3-Clause | uvicorn dependency | yes |
 | python-multipart | 0.0.32 | Apache-2.0 | uploads | yes |
 | pywinpty | 3.0.5 | MIT | terminals on Windows only (`sys_platform == "win32"`) | yes, Windows builds |
+| keyring | 25.7.0 | MIT | provider keys in the system keychain | yes |
+| jaraco.classes, jaraco.context, jaraco.functools, more-itertools | 3.4.0, 6.1.2, 4.6.0, 11.2.1 | MIT | keyring dependencies | yes |
+| SecretStorage, jeepney | 3.5.0, 0.9.0 | BSD-3-Clause, MIT | keyring on Linux | yes, Linux builds |
+| cryptography | 48.0.1 (42.0.8 on Android) | Apache-2.0 OR BSD-3-Clause | the AES-GCM key file when there is no keychain, and on Android | yes |
+| cffi, pycparser | 2.1.1, 3.12 (1.17.1, 2.22 on Android) | MIT, BSD-3-Clause | cryptography dependencies | yes |
+| wsproto | 1.2.0 | MIT | the engine's websockets on Android (`requirements_android.txt`) | yes, the Android app |
 | pytest | 9.1.1 | MIT | the family test layers (`requirements-test.txt`) | no, development only |
 | httpx | 0.28.1 | BSD-3-Clause | the test client for the family test layers | no, development only |
 | numpy | 2.5.4 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | the film renderer's frames and sound, and the film staging's detail maps of takes (`requirements.txt`, so also inside the frozen engine) | yes, the desktop engine |
@@ -41,6 +47,18 @@ FormPromo's own code is GPL-3.0-only (`LICENSE`; the short form is `NOTICE.md`).
 The licences above are read from each installed package's own metadata (`pip show` in `backend/venv`, as `./formpromo install` made it, checked again on 2026-11-29).
 
 This ledger is the human list. The full licence texts (copyright lines, conditions and disclaimers) of everything a distributed build contains, from the Python packages, the window's JavaScript packages, every Rust crate in `src-tauri/Cargo.lock`, the licence files of the agent skills frozen into the engine, the film renderer's data and the programs the engine downloads, are in `THIRD-PARTY-NOTICES.txt`. `./formpromo notices` writes it and `./formpromo notices --check` (in CI) fails when it no longer covers what ships. It ships in every installer beside this file and inside the frozen engine, which shows it under Preferences, General, About.
+
+## The Android app (`android/`)
+
+| Component | Version | Licence | Used for | Ships |
+| --- | --- | --- | --- | --- |
+| Chaquopy and CPython | 17.2.0, 3.13 | MIT, PSF-2.0 | running the engine inside the app | yes, the Android app |
+| AndroidX AppCompat, Activity, WebKit | 1.7.1, 1.10.1, 1.14.0 | Apache-2.0 | the app's shell and its WebView | yes, the Android app |
+| Kotlin standard library | 2.2.21 | Apache-2.0 | the app's shell | yes, the Android app |
+| NumPy, Pillow | 1.26.2, 11.0.0 | BSD-3-Clause, MIT-CMU | the engine on Android, from Chaquopy's repository | yes, the Android app |
+| FFmpeg and ffprobe (`aarch64-linux-android`, nodemode-dev/formai-binaries) | the release `backend/app/ffmpeg_record.py` names | LGPL-2.1-or-later, separate programs with their shared libraries | probing, thumbnails, bed fitting and encoding the film on the device | yes, the Android app, once formai-binaries publishes the Android build |
+
+`setup/notices_android.py` writes the APK's own `THIRD-PARTY-NOTICES.txt` with these and every Python package installed for Android, at each `setup/build_android`.
 
 ## Frontend packages (the window, `frontend/`)
 

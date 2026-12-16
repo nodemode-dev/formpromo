@@ -22,7 +22,7 @@ Start servers (`start_servers.sh` pattern), survey the UI (`survey*.py`, `probe_
 
 ## For an app that is not a form* app
 
-No new driver code: declare the takes in a JSON file and run `./formpromo capture take takes.json` (README, Capturing any web app). Camera moves (zoom, pan, scroll) are `wheel` or `drag` motions on the `paint` clock, one step per film frame, never a real-time screencast sped up in the edit, which plays choppy. Animations the app runs itself (a Flutter CanvasKit ticker, a time-lapse, particles) go on the `film` clock, or the `hook` clock when the app exposes a step function. Test accounts are masked at capture time with the take's `redact` block (`replace` and `forbid` for DOM text, `rect` masks for a canvas), not repainted afterwards. Check every moving take with `./formpromo capture smooth rec/<slug> --strict` before it goes into the edit.
+No new driver code: declare the takes in a JSON file and run `./formpromo capture take takes.json` (README, Capturing any web app). Camera moves (zoom, pan, scroll) are `wheel` or `drag` motions on the `paint` clock, one step per film frame, never a real-time screencast sped up in the edit, which plays choppy. Animations the app runs itself (a Flutter CanvasKit ticker, a time-lapse, particles) go on the `film` clock, or the `hook` clock when the app exposes a step function. Test accounts are masked at capture time with the take's `redact` block (`replace` and `forbid` for DOM text, `rect` masks for a canvas), not repainted afterwards. Check every moving take with `./formpromo capture smooth rec/[slug] --strict` before it goes into the edit.
 
 ## Hard lessons
 

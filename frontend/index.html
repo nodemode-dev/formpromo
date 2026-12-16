@@ -19,7 +19,13 @@
   <script>
     (function () {
       var root = document.documentElement;
-      if (/Mac/.test(navigator.platform) && '__TAURI_INTERNALS__' in window) root.classList.add('has-overlay-titlebar');
+      var mode = window.__FORMPROMO_TITLEBAR, form = window.__FORM_PLATFORM__;
+      if (mode === 'own' || mode === 'desktop' || mode === 'mac') root.classList.add('tb-' + mode);
+      if (form && form.os === 'android') {
+        root.dataset.platform = 'android';
+        root.dataset.form = form.form === 'desktop' || form.form === 'tablet' ? form.form : 'phone';
+      }
+      if (/Mac/.test(navigator.platform) && '__TAURI_INTERNALS__' in window) root.classList.add('has-overlay-titlebar', 'has-native-menus');
       var pages = ['kits', 'style', 'info', 'templates', 'editor', 'preview', 'outputs', 'agents'];
       try {
         var s = JSON.parse(localStorage.getItem('formpromo.prefs') || localStorage.getItem('formpromo.ui') || '{}');
@@ -136,6 +142,7 @@
 <body>
   <div id="app">
     <header class="cv-titlebar" data-tauri-drag-region>
+      <img class="cv-tb-icon" src="/favicon.png" width="18" height="18" alt="" draggable="false" data-tauri-drag-region>
       <nav class="cv-menubar" role="menubar" aria-label="Menu" data-tauri-drag-region></nav>
       <div class="cv-tb-doc" data-tauri-drag-region></div>
       <div class="cv-tb-app" data-tauri-drag-region>formpromo</div>
@@ -143,6 +150,11 @@
         <button type="button" class="cv-tt-btn" data-tt="theme" title="Light or dark" aria-label="Switch between light and dark"><span class="cv-tt-sun"><i data-icon="sun" data-size="16"></i></span><span class="cv-tt-moon"><i data-icon="moon" data-size="16"></i></span></button>
         <button type="button" class="cv-tt-btn" data-tt="terminal" title="Terminal (Ctrl+J)" aria-label="Terminal"><i data-icon="terminal" data-size="16"></i></button>
         <button type="button" class="cv-tt-btn" data-tt="settings" id="tt-settings" title="Preferences" aria-label="Preferences"><i data-icon="settings" data-size="16"></i></button>
+      </div>
+      <div class="cv-win-ctl" role="group" aria-label="Window">
+        <button type="button" class="cv-win-btn" data-win="min" title="Minimise" aria-label="Minimise"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 12h12"/></svg></button>
+        <button type="button" class="cv-win-btn" data-win="max" title="Maximise" aria-label="Maximise"><svg class="cv-win-max" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="1"/></svg><svg class="cv-win-restore" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><rect x="6" y="9" width="9" height="9" rx="1"/><path d="M9 9V6.8a.8.8 0 0 1 .8-.8h7.4a.8.8 0 0 1 .8.8v7.4a.8.8 0 0 1-.8.8H15"/></svg></button>
+        <button type="button" class="cv-win-btn is-close" data-win="close" title="Close" aria-label="Close"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
     </header>
 

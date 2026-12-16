@@ -121,7 +121,7 @@ function kitsLibraryPlugin(): Plugin {
 }
 
 export default defineConfig({
-  server: { port: 5180, host: true },
+  server: { port: 5180, host: false },
   build: { target: "es2022" },
   plugins: [kitsLibraryPlugin()],
 });

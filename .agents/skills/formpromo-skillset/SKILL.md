@@ -20,7 +20,7 @@ Route the change, read the living log for that area, then edit by hand.
 | Templates | `templates/builtin/[id]/template.json` | `contracts/README.md` |
 | FormVFX panel and its socket | `plugins/formvfx-panel/`, `setup/build_packages.py`, `backend/app/panel.py`, `backend/app/engine/outputs/program.py` | `plugins/formvfx-panel/HASHOUT_LOG.md`, `backend/HASHOUT_LOG.md` |
 
-Specialists: `sub-skills/engine-and-contracts/SUB-SKILL.md`, `sub-skills/agent-stack/SUB-SKILL.md`, `sub-skills/pipeline-and-timeline/SUB-SKILL.md`, `sub-skills/release-discipline/SUB-SKILL.md`.
+Specialists: `sub-skills/engine-and-contracts/SUB-SKILL.md`, `sub-skills/agent-stack/SUB-SKILL.md`, `sub-skills/pipeline-and-timeline/SUB-SKILL.md`, `sub-skills/release-discipline/SUB-SKILL.md`, and `sub-skills/android-providers-menus/SUB-SKILL.md` for the Android app, the language model providers and the Assistant, the dock's programs and Termux, and the titlebar and menus.
 
 ## Invariants that break silently
 

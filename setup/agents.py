@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""./formpromo agents: Claude Code, Codex, Cursor, Antigravity and Grok driving FormPromo.
+"""./formpromo agents: Claude Code, Codex, Cursor, Antigravity and Grok Build driving FormPromo.
 
   sync [--check]       regenerate the formpromo-harness skill's generated references (tools.md, templates.md) from the engine,
                        mirror .claude/skills to .agents/skills and write agents/manifest.json; --check exits 1 when anything drifted
   install [--dry-run] [claude|codex|cursor|antigravity|grok|claude-desktop ...]
                        set the clients up for this user account: the MCP server and the skill (claude, codex, cursor, antigravity
-                       and grok by default; Antigravity's file is ~/.gemini/config/mcp_config.json, Grok's is ~/.grok/config.toml
+                       and grok by default; Antigravity's file is ~/.gemini/config/mcp_config.json, Grok Build's is ~/.grok/config.toml
                        or $GROK_HOME/config.toml); each file is backed up beside itself before it changes
   uninstall [--dry-run] [claude|codex|cursor|antigravity|grok|claude-desktop ...]
                        take the MCP server out of the same files (the same five by default); the skill folders are kept

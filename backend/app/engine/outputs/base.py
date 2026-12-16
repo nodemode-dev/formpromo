@@ -12,8 +12,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+from ... import formportal_paths
+from ...android_guard import on_android, program
 from .. import EngineError
 
+PORTAL_CHANNELS = ("stable", "beta", "nightly")
+PORTAL_DEPTH = 5
 PICTURE = {"image", "video", "take", "still-set", "logo"}
 HOLD_SECONDS = 30
 END_CARD = {"logo": (17.6, -18.1, 0, 14), "name": (9.26, -1.0, 5, 12), "by": (2.41, 5.6, 10, 12), "url": (2.41, 12.4, 16, 12), "licence": (1.85, 16.5, 22, 12)}
@@ -41,6 +45,17 @@ def _platform_data(app: str) -> Path:
     if os.name == "nt":
         return Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / app
     return Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local" / "share"))) / app
+
+
+def _engine_under(folder: Path, exe: str) -> Path | None:
+    if not folder.is_dir():
+        return None
+    for top, dirs, files in os.walk(folder):
+        if exe in files:
+            return Path(top) / exe
+        if len(Path(top).relative_to(folder).parts) >= PORTAL_DEPTH:
+            dirs.clear()
+    return None
 
 
 @dataclass
@@ -94,6 +109,8 @@ class Peer:
         return {"app": self.app, "running": False, "url": None, "canStart": self.command() is not None}
 
     def command(self) -> list[str] | None:
+        if on_android():
+            return None
         named = self._env("ENGINE")
         if named:
             return shlex.split(named, posix=os.name != "nt")
@@ -101,6 +118,10 @@ class Peer:
         found = shutil.which(exe)
         if found:
             return [found]
+        for folder in [formportal_paths.install_path(self.app, channel) for channel in PORTAL_CHANNELS] + [formportal_paths.apps_folder(self.app) / self.app]:
+            hit = _engine_under(folder, exe) if folder else None
+            if hit:
+                return [str(hit)]
         places: list[Path] = []
         if sys.platform == "darwin":
             places += [Path("/Applications") / f"{self.app}.app" / "Contents" / "MacOS" / exe, Path.home() / "Applications" / f"{self.app}.app" / "Contents" / "MacOS" / exe]
@@ -118,8 +139,8 @@ class Peer:
             return where
         cmd = self.command()
         if not cmd:
-            raise EngineError(f"{self.label} is not running and is not installed on this computer (looked for {self.app}-engine on the PATH and in the usual "
-                              f"install folders; {self.app.upper()}_ENGINE names it). FormPortal can install {self.label}; or open it and try again.")
+            raise EngineError(f"{self.label} is not running and is not installed on this computer (looked for {self.app}-engine on the PATH, in FormPortal's apps "
+                              f"folder and in the usual install folders; {self.app.upper()}_ENGINE names it). FormPortal can install {self.label}; or open it and try again.")
         logs.mkdir(parents=True, exist_ok=True)
         log = logs / f"{self.app}-engine.log"
         env = {**{k: v for k, v in os.environ.items() if not k.startswith("FORMPROMO_")}, **(extra or {})}
@@ -180,7 +201,7 @@ def media_file(asset: dict, cache: Path, fps: int) -> tuple[Path | None, str]:
         digest = hashlib.sha256("\n".join(f"{p.name}:{p.stat().st_size}" for p in frames).encode()).hexdigest()[:12]
         out = cache / f"{asset['id']}-{digest}-hold.mp4"
         if not out.is_file():
-            ffmpeg = shutil.which("ffmpeg")
+            ffmpeg = program("ffmpeg")
             if not ffmpeg:
                 return None, f"{asset['id']} is a take of frames, and turning it into a clip needs ffmpeg on the PATH"
             cache.mkdir(parents=True, exist_ok=True)
