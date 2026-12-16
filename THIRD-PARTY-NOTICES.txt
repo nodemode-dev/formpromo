@@ -23707,10 +23707,10 @@ Source: https://playwright.dev/docs/browsers
 Note: Not bundled. The first time the Film output finds no browser, the engine runs Playwright 1.64.1's own installer, which downloads its Chromium build into the per-person ms-playwright cache. Chromium is BSD-3-Clause with the third-party licences it lists itself (chrome://credits in that browser).
 
 ==============================================================================
-binary: ffmpeg 7.1.5-2
+binary: ffmpeg 7.1.5-3
 Licence: LGPL-2.1-or-later
-Source: https://github.com/nodemode-dev/formcut-binaries/releases/tag/ffmpeg-7.1.5-2
-Note: Not bundled. When no ffmpeg is on PATH the engine downloads this LGPL build (--disable-gpl --disable-nonfree; libopus and libvpx BSD-3-Clause) from https://github.com/nodemode-dev/formcut-binaries/releases/tag/ffmpeg-7.1.5-2 and checks every file against backend/app/ffmpeg_record.py. That release carries its own THIRD-PARTY-NOTICES.txt, the LGPL-2.1 licence text and the source code; the LGPL-2.1 text also ships in licenses/LGPL-2.1.txt and is at https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt. An ffmpeg already on PATH is used instead and keeps its own licence.
+Source: https://github.com/nodemode-dev/formcut-binaries/releases/tag/ffmpeg-7.1.5-3
+Note: Not bundled. When no ffmpeg is on PATH the engine downloads this LGPL build (--disable-gpl --disable-nonfree; libopus and libvpx BSD-3-Clause) from https://github.com/nodemode-dev/formcut-binaries/releases/tag/ffmpeg-7.1.5-3 and checks every file against backend/app/ffmpeg_record.py. That release carries its own THIRD-PARTY-NOTICES.txt, the LGPL-2.1 licence text and the source code; the LGPL-2.1 text also ships in licenses/LGPL-2.1.txt and is at https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt. An ffmpeg already on PATH is used instead and keeps its own licence.
 
 ==============================================================================
 Shared licence texts

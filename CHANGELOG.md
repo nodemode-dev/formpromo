@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.14.1 · 2026-12-16
+
+A small fix release.
+
+### Fixed
+
+- Android: the app now carries its FFmpeg, so Render film encodes the MP4 on the device; before, the build found no Android FFmpeg to put in the app.
+- Licences: the third-party notices name the FFmpeg release FormPromo now downloads, 7.1.5-3.
+
 ## v2.14.0 · 2026-12-15
 
 - Android: FormPromo for Android (Android 14 or newer, arm64) runs the same window and engine on a tablet, a phone or a desktop-size Android window: kits, style, claims, templates, the editor and the preview. The layout follows the device: the desktop layout on a wide window with a mouse, a touch-sized one on tablets and one column on phones, with the full menu row always at the top, scrolling sideways when narrow
