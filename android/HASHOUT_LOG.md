@@ -2,6 +2,12 @@
 
 Living record of decisions for the Android shell, newest first. Read before editing.
 
+## The FFmpeg record names 7.1.5-3, with the Android pins · 2.14.1 (../backend/app/ffmpeg_record.py, ../THIRD-PARTY-NOTICES.txt)
+
+- formai-binaries published `ffmpeg-7.1.5-3`: the four desktop archives of 7.1.5-2 byte for byte under new names, plus `aarch64-linux-android`. `ffmpeg_record.py` names `RELEASE = "7.1.5-3"` and gains the nine Android pins exactly as the published `ffmpeg-licence.json` lists them, in its own `(path, sha256)` form, edited by hand; the desktop pins are unchanged. `setup/android_binaries.py` now packs FFmpeg instead of stopping with exit 2.
+- The desktop download still uses the formcut-binaries address, which redirects to formai-binaries; it installs into a new `ffmpeg-7.1.5-3` folder, so a computer that fetched 7.1.5-2 fetches the same files once more.
+- The notices' ffmpeg section follows the record (three lines `setup/notices.py` writes from it), edited by hand.
+
 ## The Android app · 2.14.0 (app/, ../setup/build_android, ../setup/android_wheels.py, ../setup/android_binaries.py, ../setup/notices_android.py, ../backend/formpromo_android.py)
 
 - FormPDF's frame: `MainActivity`, `Engine`, `Files` and `FormpromoApp` in `ai.nodemode.formpromo`, `applicationId` `ai.nodemode.formpromo` (formcompiler's `catalog.identifier`), minSdk 34, targetSdk and compileSdk 35, `arm64-v8a`, AGP 8.13.2, Kotlin 2.2.21, Chaquopy 17.2.0 with Python 3.13, Gradle 8.14.3.
