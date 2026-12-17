@@ -20,11 +20,21 @@ Step by step:
 
 ## The engine inside the app
 
-On macOS the engine is frozen as one folder and shipped as `Resources/engine` (`tauri.macos.conf.json`); the shell starts it by path (`src-tauri/src/packaged.rs`), so a launch does not unpack the engine to a temporary folder first, which the sister apps measured at about a third of the one-file start time. With `APPLE_SIGNING_IDENTITY` set, PyInstaller signs every binary in the folder with the app's entitlements. On Windows and Linux the engine is one file, bundled as the Tauri sidecar.
+On macOS the engine is frozen as one folder and shipped as Resources/engine inside the app (`src-tauri/tauri.macos.conf.json`); the shell starts it by path (`src-tauri/src/packaged.rs`), so a launch does not unpack the engine to a temporary folder first, which the sister apps measured at about a third of the one-file start time. With `APPLE_SIGNING_IDENTITY` set, PyInstaller signs every binary in the folder with the app's entitlements. On Windows and Linux the engine is one file, bundled as the Tauri sidecar.
 
 ## Menus
 
-On macOS the menus are native, built from the same command list the window's own menu bar uses (`frontend/src/ui/commands.ts`). On Windows and Linux the window draws its menu bar. Both show the same items and shortcuts.
+On macOS the menus are native and live only in the menu bar at the top of the screen, built (`frontend/src/ui/native-menu.ts`) from the same command list the window's own menu bar uses (`frontend/src/ui/commands.ts`, filled in `frontend/src/ui/shell.ts`). On Windows and Linux FormPromo draws its own titlebar (`frontend/src/ui/titlebar.ts`): the icon, File, Edit, View, Window and Help, the centred title, and minimise, maximise and close. On Linux, Preferences, Interface, Use the desktop's titlebar gives the window back to the desktop and puts the menus in a row under it; the setting is read when the window is built. Both forms show the same items and shortcuts.
+
+## Linux specifics
+
+- The AppImage adds FormPromo to the applications menu on first start (`src-tauri/src/desktop_entry.rs`), says so once with a Remove button, and Preferences, General has Add to the applications menu (AppImage) to turn it off.
+- On Wayland the AppImage restarts itself once with the system's Wayland libraries (`src-tauri/src/system_wayland.rs`); `FORMPROMO_BUNDLED_WAYLAND=1` keeps its own copies.
+- The interface size is kept by the shell in ui-scale.json in the app's config folder (`src-tauri/src/ui_scale.rs`) and applied before the first paint.
+
+## Windows specifics
+
+The installer hook `src-tauri/windows/hooks.nsh` ends a running `formpromo-engine.exe` before it replaces or removes files.
 
 ## Updates
 
@@ -32,4 +42,6 @@ The shell checks the `formpromo-updates` feed in nodemode-dev/formcompiler at st
 
 ## Preferences
 
-Edit, Preferences holds the theme and accent, Home at start, reopening the last kit, reduce motion, the default licence and role for new assets, the agent policy, the folders the engine reads (shown, with a button to open each) and the connected Form apps. The window keeps them in its storage as `formpromo.prefs`; Reset puts them back as formpromo comes, keeping kits and templates.
+Edit, Preferences has six sections (`frontend/src/ui/preferences.ts`): General, Interface, Workspace, Outputs, Plugins and Providers. [[Manual-Preferences-and-Shortcuts]] lists every setting. The window keeps its own settings in its storage as `formpromo.prefs`; provider settings live with the engine in `settings.json` in the data folder, and keys in the key store (`backend/app/form_secrets.py`). Reset All Preferences puts the window's settings back as FormPromo comes, keeping kits, templates and the engine's agent approvals.
+
+Related: [[Architecture]] · [[Releasing]] · [[Troubleshooting]]
