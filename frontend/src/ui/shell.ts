@@ -1,6 +1,7 @@
 import type { DockAppTab } from '../dock/adapter';
 import { Dock } from '../dock/dock';
 import { formpromoDock, reserveDock, type OwnKind } from '../dock-adapter';
+import { dockTourDue } from '../dock-tour';
 import { LOCAL_HEADERS } from '../engine/client';
 import { PAGES, type PageId } from '../engine/prefs';
 import { watchProviders } from '../engine/providers';
@@ -21,6 +22,7 @@ import { MenuBar, type MenuDef } from './menu';
 import { NativeMenus, wantsNativeMenus } from './native-menu';
 import type { PanelDescriptor, PanelCtx, PanelHandle, PanelId } from './panel';
 import { Preferences, type Section } from './preferences';
+import { listSelects } from './select-list';
 import { StatusBar } from './status';
 import { inTauri } from './tauri';
 import { DEFAULT_THEME, THEMES, readChoice, setTheme } from './themes';
@@ -91,6 +93,7 @@ export class Shell {
     this.mountPanels();
     this.mountHome();
     this.bindWindowDrop();
+    if (!onAndroid()) listSelects();
     const s = this.ctx.store;
     const render = (): void => this.render(s.state);
     for (const ev of ['boot', 'conn', 'kits', 'templates', 'kit', 'kitCheck', 'template', 'selection', 'jobs', 'outputs', 'agents', 'asks', 'draft'] as const) s.events.on(ev, render);
@@ -112,8 +115,18 @@ export class Shell {
   }
 
   openPreferences(section?: Section): void {
-    this.prefsDialog ??= new Preferences(this.ctx);
+    if (!this.prefsDialog) {
+      this.prefsDialog = new Preferences(this.ctx);
+      this.prefsDialog.showDockTour = () => this.showDockTour();
+    }
     this.prefsDialog.open(section);
+  }
+
+  private showDockTour(): boolean {
+    if (!this.dock || !this.dockOpen || this.home?.isShown) return false;
+    this.prefsDialog?.close();
+    if (dockTourDue()) void this.dock.guide();
+    return true;
   }
 
   private ownTabs(): DockAppTab[] {
@@ -315,7 +328,7 @@ export class Shell {
         this.activate('agents', false);
       },
       layerOpen: () => anyDialogOpen(),
-      firstRun: () => !onAndroid() && !this.home?.isShown && !anyDialogOpen(),
+      firstRun: () => !onAndroid() && !this.home?.isShown && !anyDialogOpen() && dockTourDue(),
       ownTabs: () => this.ownTabs(),
     }));
     this.dock = dock;

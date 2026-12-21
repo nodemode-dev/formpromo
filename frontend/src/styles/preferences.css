@@ -38,6 +38,7 @@
 .fp-prefs-sec.is-folded .fp-prefs-chev { rotate: -90deg; }
 .fp-prefs-secbody { display: flex; flex-direction: column; gap: 10px; padding: 0 14px 14px; }
 .fp-prefs-group { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; padding: 12px 14px 14px; border-radius: var(--radius-lg); background: color-mix(in srgb, var(--bg-tertiary) 55%, var(--bg-secondary)); box-shadow: var(--shadow-sm); }
+.fp-prefs-looks { margin: var(--space-2) 0 0; color: var(--text-muted); font-size: var(--fs-12); font-weight: 500; }
 .fp-prefs-gtitle { margin: 0; color: var(--accent-color); font-size: var(--fs-11); font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; }
 .fp-prefs-rows { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .fp-prefs-row { display: grid; grid-template-columns: minmax(0, 1fr) 46%; align-items: center; gap: 12px; flex: none; min-height: 30px; color: var(--text-secondary); font-size: var(--fs-12); }

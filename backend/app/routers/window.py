@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from .. import __version__
 from ..agent import agent_config as cfg
 from ..android_guard import on_android, program
-from ..agent import consent, session, terminal
+from ..agent import consent, session, terminal, window_flags
 from ..agent import workspace as agent_workspace
 from ..agent.bus import bus
 from ..engine import EngineError, catalog, ingest, jsonfile, kits, outputs, posters, templates
@@ -66,6 +66,18 @@ async def boot(request: Request) -> dict:
             "tools": {"ffmpeg": program("ffmpeg") is not None, "chromium": not on_android() and film.chromium_found(), "terminal": terminal.enabled()},
             "kits": rows[0], "templates": rows[1], "policy": state["policy"], "windows": state["windows"],
             "open": cfg.env("OPEN").strip() or None}
+
+
+@router.get("/window/flags")
+async def flags_read(request: Request) -> dict:
+    require_window(request)
+    return window_flags.read()
+
+
+@router.post("/window/flags")
+async def flags_write(request: Request) -> dict:
+    require_window(request)
+    return window_flags.write(await _json(request))
 
 
 @router.get("/open-file")

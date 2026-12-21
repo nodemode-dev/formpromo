@@ -41,7 +41,7 @@ Open with **Edit, Preferences...** (Mod+,) or the gear on the rail. Sections:
 
 ### Interface
 
-- **Theme**: 26 themes, FORM-DARK by default; **Accent** and **Accent strength**. **View, Light Theme** and the light or dark button switch quickly.
+- **Theme**: the Form family's 26 themes, FORM-DARK by default, and FormPromo's own under **More looks**; **Accent** and **Accent strength**. **View, Light Theme** and the light or dark button switch quickly.
 - **Interface Size**: 75, 90, 100, 110, 125 or 150 percent, or **Custom (%)** from 50 to 200.
 - **Motion**: **Reduce motion** turns off the window's transitions (your films are not changed).
 - **Window** (Linux only): **Use the desktop's titlebar** puts the menus in a row under the desktop's own titlebar.
@@ -49,6 +49,7 @@ Open with **Edit, Preferences...** (Mod+,) or the gear on the rail. Sections:
 ### Workspace
 
 - **Terminal**: **Terminal open** at the next start.
+- **Agent dock tour**: the short tour shows once, the first time the dock opens. **Show agent dock tour again** brings it back.
 - **Remembered selection**: **Forget the remembered kit and template**.
 
 ### Outputs

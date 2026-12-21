@@ -51,6 +51,11 @@ export class Commands {
     if (c && this.enabled(id)) c.run();
   }
 
+  owns(e: KeyboardEvent): boolean {
+    const combo = comboOf(e);
+    return !!combo && this.byKey.has(normalize(combo));
+  }
+
   handleKey(e: KeyboardEvent): boolean {
     const combo = comboOf(e);
     if (!combo) return false;

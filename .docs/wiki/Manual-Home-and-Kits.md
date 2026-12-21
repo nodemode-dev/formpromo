@@ -16,6 +16,8 @@ Home opens at start (turn this off in Preferences, General, Startup, **Show Home
 | **Recent kits** | The kits you opened lately; **See all** and **All kits** open the full list |
 | **Film formats** | The aspects FormPromo makes: 16:9 (YouTube and sites), 9:16 (Reels and Stories), 1:1 (Feed square), 4:5 (Feed portrait), 3:4 (App Store portrait), 9:19 (Tall phone) |
 
+Drag the edge of the side list to make it wider or narrower, or double-click the edge for the usual width; the arrow hides the list and brings it back. FormPromo keeps your choice.
+
 ## Make a kit
 
 1. Choose **New kit** on the Kits page (or **File, New Kit...**, Ctrl+N or Cmd+N).

@@ -1,4 +1,5 @@
 import { reserveDock } from '../dock-adapter';
+import { loadDockTour } from '../dock-tour';
 import { Catalog } from '../engine/catalog';
 import { Client, RpcFailure, onDenied } from '../engine/client';
 import { Prefs } from '../engine/prefs';
@@ -93,6 +94,7 @@ async function start(): Promise<void> {
     return;
   }
 
+  const tour = loadDockTour();
   if (boot) {
     store.hydrate(boot);
     const want = prefs.value;
@@ -113,6 +115,7 @@ async function start(): Promise<void> {
     if (document.visibilityState === 'hidden') store.flushPatches();
   });
 
+  await tour;
   shell.init();
   shell.mountDock();
   mountConsent(store);

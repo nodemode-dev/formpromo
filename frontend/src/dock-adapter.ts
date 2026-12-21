@@ -140,6 +140,7 @@ export function formpromoDock(host: DockHost): DockAdapter<OwnKind> {
       empty: 'No terminal is open. Start a shell with the plus button, or Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity or Ollama with their buttons, in the agent folder where FormPromo is already loaded.',
       agentTab: "An agent's terminal, read only",
       grok: 'Grok Build',
+      tourClose: 'Skip',
     },
     placement: {
       mode: 'own',

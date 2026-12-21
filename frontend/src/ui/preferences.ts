@@ -2,6 +2,7 @@ import '../styles/preferences.css';
 import { LICENCE_PRESETS } from '../engine/catalog';
 import type { UiPrefs } from '../engine/prefs';
 import type { AgentPolicy, OutputStatus } from '../engine/types';
+import { dockTourAgain } from '../dock-tour';
 import { VERSION } from '../version';
 import { entryKnown, setEntry } from './desktop-entry';
 import { Dialog } from './dialogs';
@@ -11,12 +12,14 @@ import { t } from './i18n';
 import { noticesSection } from './notices';
 import type { PanelCtx } from './panel';
 import { providersParts } from './providers-prefs';
-import { ACCENTS, OFFERED, STORAGE_KEY as THEME_KEY, THEMES, readChoice, setAccent, setIntensity, setTheme } from './themes';
+import { ACCENTS, OFFERED, OWN_LOOKS, STORAGE_KEY as THEME_KEY, THEMES, readChoice, setAccent, setIntensity, setTheme } from './themes';
 import { titlebarState, useDesktopTitlebar } from './titlebar';
 import { UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS, readScale, setScale } from './ui-scale';
 import { segmented, slider, switchControl } from './widgets';
+import { movable, type Mover } from './window-move';
 
 const RAIL_KEY = 'formpromo.prefsRailCollapsed';
+const SPOT_KEY = 'formpromo.dialogSpots';
 const KEY_PREFIX = 'formpromo.';
 
 export type Section = 'General' | 'Interface' | 'Workspace' | 'Outputs' | 'Plugins' | 'Providers';
@@ -46,6 +49,8 @@ export class Preferences {
   private spyMuted = 0;
   private wireD = '';
   private portY = -1;
+  private mover: Mover | null = null;
+  showDockTour: (() => boolean) | null = null;
 
   constructor(private readonly ctx: PanelCtx) {}
 
@@ -58,6 +63,8 @@ export class Preferences {
     const d = this.dialog as Dialog;
     for (const s of this.syncs) s();
     d.open(this.tabs.get((this.current || section) as Section) ?? null);
+    this.expanded(true);
+    this.mover?.place();
     this.markSection(section);
     this.queueWire();
     if (section !== 'General') this.scrollToSection(section, 'auto');
@@ -203,8 +210,9 @@ export class Preferences {
 
   private fillInterface(): void {
     const grid = el('<div class="fp-prefs-themes"></div>');
+    const looks = el('<div class="fp-prefs-themes"></div>');
     const chips = new Map<string, HTMLElement>();
-    for (const id of OFFERED) {
+    for (const id of [...OFFERED, ...OWN_LOOKS]) {
       const th = THEMES[id];
       const b = el<HTMLButtonElement>(`<button class="fp-theme-chip" type="button" data-automation-id="preferences.theme.${id}"><span class="fp-theme-sw" style="background:${th.vars['--bg-secondary']}"></span><span class="fp-theme-name"></span></button>`);
       setText(q(b, '.fp-theme-name'), th.label);
@@ -213,7 +221,7 @@ export class Preferences {
         for (const [cid, x] of chips) setClass(x, 'is-active', cid === id);
       });
       chips.set(id, b);
-      grid.appendChild(b);
+      (OWN_LOOKS.includes(id) ? looks : grid).appendChild(b);
     }
     const swatches = el(`<span class="fp-prefs-accents" role="group" aria-label="Accent">${ACCENTS.map((c) => `<button type="button" class="fp-accent" data-c="${c}" title="${c}" aria-label="Accent ${c}" style="--swatch:${c}"></button>`).join('')}<input type="color" class="fp-color" aria-label="Custom accent"></span>`);
     const custom = q<HTMLInputElement>(swatches, '.fp-color');
@@ -238,7 +246,7 @@ export class Preferences {
       mark(c.accentColor);
       strength.set(c.intensity ?? 1);
     });
-    this.group('Interface', 'Theme', grid, this.row('Accent', swatches, 'accent'), this.row('Accent strength', strength.el, 'intensity'), this.note('Themes and accents are the Form family\'s; formpromo keeps its own choice.'));
+    this.group('Interface', 'Theme', grid, el('<h4 class="fp-prefs-looks">More looks</h4>'), looks, this.row('Accent', swatches, 'accent'), this.row('Accent strength', strength.el, 'intensity'), this.note('Themes and accents are the Form family\'s; formpromo keeps its own choice.'));
     const sizes = segmented<string>(UI_SCALE_PRESETS.map((v) => ({ value: String(v), label: `${Math.round(v * 100)}%` })), (v) => void setScale(Number(v)), 'Interface size');
     const customScale = el<HTMLInputElement>(`<input class="input fp-prefs-scale" type="number" min="${UI_SCALE_MIN * 100}" max="${UI_SCALE_MAX * 100}" step="5" aria-label="Custom interface size in percent">`);
     customScale.addEventListener('change', () => {
@@ -274,6 +282,12 @@ export class Preferences {
     this.syncs.push(() => open.set(this.ctx.prefs.value.dock.open));
     this.ctx.prefs.events.on('change', (p) => open.set(p.dock.open));
     this.group('Workspace', 'Terminal', this.row('Terminal open', open.el, 'dockOpen'), this.note('The terminal stays as you leave it, open or closed, at the next start. Ctrl or Cmd J opens and closes it; drag its top edge to resize.'));
+    const tourNote = this.note('The short tour shows once, the first time the agent dock opens.');
+    const tour = this.button('Show agent dock tour again', 'dockTour', () => void dockTourAgain().then(() => {
+      if (this.showDockTour?.()) this.close();
+      else setText(tourNote, 'The tour starts the next time you open the agent dock.');
+    }));
+    this.group('Workspace', 'Agent dock tour', tour, tourNote);
     const forget = this.button('Forget the remembered kit and template', 'forgetSelection', () => {
       this.ctx.prefs.set({ kitId: null, templateId: null, recentKits: [], selection: { cut: null, aspect: null, track: null } });
       this.ctx.toast('The remembered kit, template and recent kits are cleared', 'info');
@@ -377,9 +391,31 @@ export class Preferences {
     const port = el('<span class="fp-prefs-port" aria-hidden="true"></span>');
     frame.append(rail, wire, port);
     this.shell = { frame, rail, port, shade: q<SVGPathElement>(wire, '.fp-prefs-wire-shade'), line: q<SVGPathElement>(wire, '.fp-prefs-wire-line') };
+    this.mover = movable(frame, d.head, SPOT_KEY);
+    this.nav.addEventListener('keydown', (e) => this.railKey(e));
+    d.scrim.addEventListener('keydown', (e) => {
+      if (!(e.metaKey || e.ctrlKey) || e.key !== ',') return;
+      e.preventDefault();
+      d.close();
+    });
+    d.onClose = () => this.expanded(false);
     this.pages.addEventListener('scroll', () => this.queueSpy(), { passive: true });
     new ResizeObserver(() => this.queueWire()).observe(frame);
     window.addEventListener('resize', () => this.queueWire());
+  }
+
+  private expanded(on: boolean): void {
+    for (const b of document.querySelectorAll('[data-prefs-open]')) b.setAttribute('aria-expanded', String(on));
+  }
+
+  private railKey(e: KeyboardEvent): void {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const names = SECTIONS.map(([name]) => name);
+    const at = names.indexOf(this.current as Section);
+    const next = names[e.key === 'Home' ? 0 : e.key === 'End' ? names.length - 1 : (at + (e.key === 'ArrowDown' ? 1 : names.length - 1)) % names.length];
+    this.showSection(next);
+    this.tabs.get(next)?.focus();
   }
 
   private showSection(name: Section): void {
@@ -395,6 +431,7 @@ export class Preferences {
     for (const [n, tab] of this.tabs) {
       setClass(tab, 'is-active', n === name);
       setAttr(tab, 'aria-selected', String(n === name));
+      setAttr(tab, 'tabindex', n === name ? '0' : '-1');
     }
     this.queueWire();
   }
