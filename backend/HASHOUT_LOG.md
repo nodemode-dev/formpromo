@@ -2,6 +2,15 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v2.15.0 · Windows start, one MCP command, a key index, window flags
+
+- Windows start: `engine_start.py` is the family's file, unchanged. `formpromo_engine.py` calls `prepare()` before it imports the app, because `app.main` imports `ffmpeg_fetch`, whose platform lookup asks WMI on Windows and can stall there. A source boot through `uvicorn app.main:app` does not pass that entry and is not covered. `watch_start` writes every thread's stack to stderr when the start takes too long; with `--announce` (the shell's start) stderr also goes to `logs/formpromo-engine.log` in the data folder, which the shell names in its dialog.
+- The Windows engine is one folder: `setup/freeze_backend.bat` freezes with `--onedir --contents-directory formpromo-engine-files` and `src-tauri/tauri.windows.conf.json` ships the folder as a resource. The one-file engine unpacked itself to the temporary folder at every start, and a scanner reads each file as it is written.
+- Shell: `engine_start.rs` waits 90 seconds, reads the engine's lines while it waits, and shows a dialog with the last ones and the log path. A missing or blocked engine file used to be a panic with no window.
+- MCP: `run mcp`, `mcp` and `--mcp` are one command. `engine_mcp.py` is the family's file; the stdio server answers `initialize`, `ping` and the lists in its own process and starts an engine only for a tool call. A client that got no answer before the engine was up gave the server up. `_url()` finds a running engine and `_started_url()` starts one, so the tests that replace `_url` still hold.
+- Keys: `key_index.py` keeps, per provider, that a key exists and its last four characters in `keys.json`, so the Providers page and the Assistant's status read no keychain. The key itself stays in `form_secrets`.
+- `agent/window_flags.py` keeps what the window must not forget in `window-flags.json` in the data folder: today only that the dock tour was seen. Local storage is no place for it, because Reset All Preferences and a new origin both clear it. `/api/window/flags` is window only.
+
 ## v2.14.0 · Android, providers and the Assistant, OpenCode and Ollama, FormPortal's folders
 
 - C1: `formportal_paths.py` is the family's copy (FormPDF's, byte for byte). `Peer.command` (outputs/base.py) looks for `<app>-engine` after the PATH in the install FormPortal recorded for stable, beta and nightly and then in the apps folder its preferences name, five folders deep at most, before the usual install folders.

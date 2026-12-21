@@ -1,8 +1,11 @@
 import json
+import logging
 import os
 import runpy
 import sys
 from pathlib import Path
+
+import engine_start
 
 FROZEN = bool(getattr(sys, "frozen", False)) and hasattr(sys, "_MEIPASS")
 BUNDLE = Path(sys._MEIPASS) if FROZEN else Path(__file__).resolve().parent.parent
@@ -14,6 +17,22 @@ def prepare() -> None:
     if FROZEN:
         os.environ.setdefault("FORMPROMO_WORKSPACE", str(Path.home() / "FormPromo" / "Workspace"))
         sys.path.insert(0, str(BUNDLE))
+
+
+def keep_log() -> None:
+    from logging.handlers import RotatingFileHandler
+
+    from app.agent import agent_config as cfg
+
+    handlers: list[logging.Handler] = [logging.StreamHandler()]
+    try:
+        folder = cfg.data_dir() / "logs"
+        folder.mkdir(exist_ok=True)
+        handlers.append(RotatingFileHandler(folder / "formpromo-engine.log", maxBytes=1_048_576, backupCount=1, encoding="utf-8"))
+    except OSError:
+        pass
+    logging.basicConfig(level=logging.INFO, handlers=handlers, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    logging.getLogger("formpromo").info("the engine is starting (process %s)", os.getpid())
 
 
 def importable(name: str) -> bool:
@@ -62,6 +81,7 @@ def run_script(args: list[str]) -> int:
 
 
 def main() -> int:
+    engine_start.prepare()
     args = sys.argv[1:]
     prepare()
     if args and args[0] == "--script":
@@ -87,9 +107,12 @@ def main() -> int:
         args = args[1:]
         head = args[0] if args else ""
     if not head or head.split("=")[0] in SERVE_FLAGS:
+        if "--announce" in args:
+            keep_log()
+        starting = engine_start.watch_start("formpromo")
         from app.server import main as serve
 
-        return serve(args)
+        return serve(args, starting.set)
     from app.cli import main as cli
 
     return cli(args)
