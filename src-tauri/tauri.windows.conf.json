@@ -1,0 +1,8 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "resources": {
+      "binaries/formpromo-engine-files": "formpromo-engine-files"
+    }
+  }
+}
