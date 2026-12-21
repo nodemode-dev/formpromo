@@ -12,6 +12,7 @@ TIMEOUT = 900
 WORKERS = 8
 _name = {"value": ""}
 _session = {"id": ""}
+_inside = {"session": None, "hello": ""}
 _finding = threading.Lock()
 _writing = threading.Lock()
 
@@ -20,8 +21,52 @@ def _url() -> str | None:
     explicit = cfg.env("MCP_URL").strip()
     if explicit:
         return explicit if discovery.loopback_url(explicit) else None
+    base = discovery.running_engine()
+    return f"{base}/mcp" if base else None
+
+
+def _started_url() -> str | None:
     base = client.engine_url()
     return f"{base}/mcp" if base else None
+
+
+def _route():
+    from ..routers import mcp
+
+    return mcp.router
+
+
+def _answer_inside(line: str, msg: dict, version: str) -> str | None:
+    try:
+        if _inside["session"] is None:
+            import engine_mcp
+
+            _inside["session"] = engine_mcp.Session(cfg.APP_NAME, _route, str, dict)
+        _inside["session"].version = version
+        answer = _inside["session"].ask_inside(line).strip()
+    except ImportError:
+        return None
+    if msg.get("method") == "initialize":
+        _inside["hello"] = line
+    return answer
+
+
+def _headers(version: str) -> dict:
+    h = client.headers(_name["value"] or "mcp:agent")
+    h["MCP-Protocol-Version"] = version
+    return h
+
+
+def _join(url: str, version: str) -> None:
+    hello, _inside["hello"] = _inside["hello"], ""
+    if not hello:
+        return
+    req = urllib.request.Request(url, data=hello.encode(), method="POST", headers=_headers(version))
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            _session["id"] = r.headers.get("Mcp-Session-Id") or ""
+    except (urllib.error.URLError, OSError):
+        pass
 
 
 def _reply(rid, result=None, error=None) -> str:
@@ -45,17 +90,23 @@ def forward(line: str) -> str | None:
     explicit = cfg.env("MCP_URL").strip()
     if explicit and not discovery.loopback_url(explicit):
         return None if rid is None else _reply(rid, error={"code": -32000, "message": f"{cfg.ENV_PREFIX}_MCP_URL must be on this computer (127.0.0.1, localhost or [::1])"})
+    version = (params.get("_meta") or {}).get("io.modelcontextprotocol/protocolVersion") or params.get("protocolVersion") or "2025-11-25"
     with _finding:
         url = _url()
+        if not url and rid is not None:
+            answer = _answer_inside(line, msg, version) if msg.get("method") != "tools/call" else None
+            if answer:
+                return answer
+            url = _started_url()
+        if url and msg.get("method") != "initialize":
+            _join(url, version)
     if not url:
         if rid is None:
             return None
         if not client.installed():
             return _reply(rid, error={"code": -32000, "message": f"{cfg.APP_NAME} is not installed in {client.REPO}: run ./{cfg.APP_ID} install in that folder, then restart this MCP server."})
         return _reply(rid, error={"code": -32000, "message": f"The {cfg.APP_NAME} engine is not running and could not be started: run ./{cfg.APP_ID} serve in the {cfg.APP_ID} folder, then retry."})
-    version = (params.get("_meta") or {}).get("io.modelcontextprotocol/protocolVersion") or params.get("protocolVersion") or "2025-11-25"
-    h = client.headers(_name["value"] or "mcp:agent")
-    h["MCP-Protocol-Version"] = version
+    h = _headers(version)
     if _session["id"]:
         h["Mcp-Session-Id"] = _session["id"]
     req = urllib.request.Request(url, data=line.encode(), method="POST", headers=h)

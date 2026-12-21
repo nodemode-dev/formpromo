@@ -16,7 +16,7 @@ formpromo, promo films from your own media, style and sourced claims
   ./formpromo install-desktop      desktop build tools (Rust, Tauri, PyInstaller)
   ./formpromo desktop build|dev    build or run the desktop app (./build_app does the whole build)
   ./formpromo doctor               check what is installed
-  ./formpromo mcp                  the MCP server over stdio, for agents
+  ./formpromo run mcp [--check]    the MCP server over stdio, for agents (--check: its version and tool count; mcp alone works too)
   ./formpromo agents install       set up Claude Code, Codex, Cursor, Antigravity and Grok for making promos in plain language
   ./formpromo agents uninstall     take FormPromo's MCP server out of the same agents' settings
   ./formpromo agents sync [--check]  regenerate and mirror the agent skills
@@ -31,6 +31,7 @@ formpromo, promo films from your own media, style and sourced claims
   ./formpromo kit|template|build|render|lint|film|music ...   promo commands (./formpromo help-cli lists them)
 EOF
 }
+[ "${1:-} ${2:-}" = "run mcp" ] && shift
 case "${1:-}" in
   help|-h|--help) usage; exit 0 ;;
   help-cli) shift; exec "$PY" -m app.cli --help ;;
@@ -59,7 +60,7 @@ case "${1:-}" in
       *) printf 'usage: ./formpromo desktop build [--config FILE] [--target TRIPLE]\n       ./formpromo desktop dev\n' >&2; exit 2 ;;
     esac ;;
   serve) shift; exec "$PY" -m app.server "$@" ;;
-  mcp) shift; exec "$PY" "$ROOT/setup/mcp_stdio.py" "$@" ;;
+  mcp) shift; exec "$PY" "$ROOT/backend/formpromo_engine.py" run mcp "$@" ;;
   agents) shift; exec "$PY" "$ROOT/setup/agents.py" "$@" ;;
   doctor) shift; exec "$PY" "$ROOT/setup/doctor.py" "$@" ;;
   packages) shift; exec "$PY" "$ROOT/setup/build_packages.py" "$@" ;;

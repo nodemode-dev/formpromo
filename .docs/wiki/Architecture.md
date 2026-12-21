@@ -33,7 +33,7 @@ FormPromo is three parts that run as separate processes on one computer.
 
 The window reaches the engine over HTTP and one WebSocket on `127.0.0.1`. Every request carries the launch token, which travels only inside the address handed to the window. The engine's guard refuses other hosts, other origins and cross-site requests.
 
-Agents reach the engine through the MCP server, over stdio (`./formpromo mcp`) or HTTP at `/mcp`. The FormVFX panel uses a second loopback socket with its own token; see `docs/PLUGINS.md`.
+Agents reach the engine through the MCP server, over stdio (`./formpromo run mcp`) or HTTP at `/mcp`. The FormVFX panel uses a second loopback socket with its own token; see `docs/PLUGINS.md`.
 
 ## How an action flows
 

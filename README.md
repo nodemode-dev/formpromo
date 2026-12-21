@@ -83,7 +83,7 @@ The window, the command line and the MCP server all call the same engine, and th
 
 ```sh
 ./formpromo serve                      # the engine on http://127.0.0.1:8350, this computer only
-./formpromo mcp                        # MCP server on stdio for Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity
+./formpromo run mcp                    # MCP server on stdio for Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity; --check prints the version and the number of tools
 ./formpromo agents install             # add the server and the harness skill to Claude Code, Codex, Cursor, Antigravity (~/.gemini/config/mcp_config.json) and Grok Build (~/.grok/config.toml)
 ./formpromo template list              # built-in and your own templates
 ./formpromo export film --kit my-app --template feature-spotlight --cut s30 --out ~/Promos/spotlight.mp4
@@ -154,15 +154,15 @@ Lines that are not blank, in files git tracks, by area (`./formpromo counts` pri
 
 | Area | Files | Lines |
 | --- | ---: | ---: |
-| Engine service (Python) | 78 | 11,188 |
-| Interface (TypeScript) | 75 | 16,085 |
-| Interface styles (CSS) | 25 | 2,014 |
-| Desktop shell (Rust, Tauri) | 9 | 798 |
+| Engine service (Python) | 80 | 11,350 |
+| Interface (TypeScript) | 79 | 16,546 |
+| Interface styles (CSS) | 25 | 2,026 |
+| Desktop shell (Rust, Tauri) | 11 | 949 |
 | FormVFX panel | 10 | 1,124 |
-| Setup and CLI | 35 | 2,370 |
+| Setup and CLI | 35 | 2,382 |
 | Film pipeline (v1, Python and HTML) | 71 | 10,100 |
 | Contracts (JSON Schema) | 4 | 15,604 |
-| Total | 307 | 59,283 |
+| Total | 315 | 60,081 |
 
 <br>
 
