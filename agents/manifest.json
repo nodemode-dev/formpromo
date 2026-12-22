@@ -64,7 +64,14 @@
     "transports": [
       "stdio",
       "http"
-    ]
+    ],
+    "launch": {
+      "binary": "formpromo-engine",
+      "args": [
+        "run",
+        "mcp"
+      ]
+    }
   },
   "skills": [
     {

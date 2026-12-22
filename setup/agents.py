@@ -88,6 +88,15 @@ def catalogue_md() -> str:
     return "\n".join(out)
 
 
+def launch() -> dict:
+    bundled = json.loads((ROOT / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))["bundle"]["externalBin"]
+    engine = next((Path(b).name for b in bundled if Path(b).name.endswith("-engine")), None)
+    entry = (ROOT / "backend" / "formpromo_engine.py").read_text(encoding="utf-8")
+    if not engine or "engine_start.prepare(" not in entry:
+        sys.exit("agents: the bundled engine no longer answers `run mcp`")
+    return {"binary": engine, "args": ["run", "mcp"]}
+
+
 def manifest_json() -> str:
     names = [t["name"] for t in tools.TOOLS]
     data = {
@@ -99,6 +108,7 @@ def manifest_json() -> str:
             "read_only": [t["name"] for t in tools.TOOLS if t["annotations"]["readOnlyHint"]],
             "approval_gated": [n for n in names if cfg.gated_action(n, {"replace": True})],
             "transports": ["stdio", "http"],
+            "launch": launch(),
         },
         "skills": [{"name": s, "sub_skills": sorted(p.name for p in (SKILLS / s / "sub-skills").iterdir() if p.is_dir()) if (SKILLS / s / "sub-skills").is_dir() else []} for s in cfg.SKILLS],
         "clients": list(connect.CLIENTS),

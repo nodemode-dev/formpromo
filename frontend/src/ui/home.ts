@@ -22,6 +22,10 @@ export interface HomeDeps {
 
 type Page = 'start' | Tab;
 
+const NAV_MIN = 180;
+const NAV_MAX = 420;
+const NAV_DEFAULT = 232;
+
 const FORMATS = ['MP4', 'FC', 'FVXPROJ', 'FPTEMPLATE', 'GIF', 'SRT'];
 
 const TILES: ReadonlyArray<{ aspect: Aspect; label: string; name: string; w: number; h: number }> = [
@@ -113,9 +117,9 @@ export class HomeScreen {
       <div class="cv-home-nav-sep"></div>
       <div class="cv-home-nav-title">Agents</div>
       <button class="cv-home-nav-item" type="button" data-cmd="agent" title="Build with an agent">${icon('agents', 16)}<span>Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity, Ollama</span></button>
-      <div class="cv-home-nav-foot"><button class="cv-home-nav-item" type="button" data-cmd="local" title="Your kits, templates and films stay on this computer">${icon('lock', 16)}<span>Local only</span></button>${cmdItem('settings', 'settings', 'Preferences')}${cmdItem('help', 'infoCircle', 'Help')}<div class="cv-home-version" translate="no">formpromo v${VERSION}</div></div>
+      <div class="cv-home-nav-foot">${cmdItem('help', 'infoCircle', 'Help')}<button class="cv-home-nav-item" type="button" data-cmd="local" title="Your kits, templates and films stay on this computer">${icon('lock', 16)}<span>Local only</span></button><button class="cv-home-nav-item" type="button" data-cmd="settings" data-prefs-open aria-haspopup="dialog" aria-expanded="false">${icon('settings', 16)}<span>Preferences</span></button><div class="cv-home-version" translate="no">formpromo v${VERSION}</div></div>
     </nav>
-    <div class="cv-home-resizer" role="separator" aria-orientation="vertical" aria-label="Resize the side panel"></div>
+    <div class="cv-home-resizer" role="separator" aria-orientation="vertical" aria-label="Resize the side panel" tabindex="0" aria-valuemin="${NAV_MIN}" aria-valuemax="${NAV_MAX}" aria-valuenow="${NAV_DEFAULT}" title="Drag to resize, double-click to reset"></div>
     <button class="cv-home-nav-hide" type="button" title="Hide the side panel" aria-label="Hide the side panel">${icon('chevronLeft', 14)}</button>
     <button class="cv-home-nav-show" type="button" title="Show the side panel" aria-label="Show the side panel">${icon('chevronRight', 14)}</button>
     <div class="cv-home-main">
@@ -225,16 +229,36 @@ export class HomeScreen {
       save();
       q(root, on ? '.cv-home-nav-show' : '.cv-home-nav-hide').focus();
     };
+    const paint = (px: number): void => {
+      const w = Math.round(Math.max(NAV_MIN, Math.min(NAV_MAX, px)));
+      setStyleVar(root, '--cv-home-nav-w', `${w}px`);
+      setAttr(bar, 'aria-valuenow', String(w));
+    };
     try {
-      const w = localStorage.getItem('formpromo.homeNav');
-      if (w) setStyleVar(root, '--cv-home-nav-w', w.trim());
+      const w = parseFloat(localStorage.getItem('formpromo.homeNav') ?? '');
+      if (Number.isFinite(w)) paint(w);
       if (localStorage.getItem('formpromo.homeNavHidden') === '1') root.classList.add('is-nav-hidden');
     } catch {
       void 0;
     }
     q(root, '.cv-home-nav-hide').addEventListener('click', () => hide(true));
     q(root, '.cv-home-nav-show').addEventListener('click', () => hide(false));
+    bar.addEventListener('dblclick', () => {
+      paint(NAV_DEFAULT);
+      save();
+    });
+    bar.addEventListener('keydown', (e) => {
+      const now = Number(bar.getAttribute('aria-valuenow'));
+      const step = e.shiftKey ? 32 : 8;
+      const to: Record<string, number> = { ArrowRight: now + step, ArrowLeft: now - step, Home: NAV_MIN, End: NAV_MAX, Enter: NAV_DEFAULT };
+      if (!(e.key in to)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      paint(to[e.key]);
+      save();
+    });
     bar.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
       e.preventDefault();
       const x0 = e.clientX;
       const start = q(root, '.cv-home-nav').getBoundingClientRect().width || 232;
@@ -243,7 +267,7 @@ export class HomeScreen {
         const raw = start + ev.clientX - x0;
         const collapse = raw < 120;
         setClass(root, 'is-nav-hidden', collapse);
-        if (!collapse) setStyleVar(root, '--cv-home-nav-w', `${Math.round(Math.max(180, Math.min(420, raw)))}px`);
+        if (!collapse) paint(raw);
       };
       const up = (): void => {
         bar.classList.remove('is-dragging');

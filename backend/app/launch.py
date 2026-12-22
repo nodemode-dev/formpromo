@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPTS = {"mcp": "mcp_stdio.py", "agents": "agents.py", "doctor": "doctor.py", "packages": "build_packages.py", "paths-check": "paths_check.py"}
+SCRIPTS = {"agents": "agents.py", "doctor": "doctor.py", "packages": "build_packages.py", "paths-check": "paths_check.py"}
 ROOT_FLAGS = {"--workspace": "FORMPROMO_WORKSPACE", "--config": "FORMPROMO_CONFIG"}
 
 
@@ -111,6 +111,11 @@ def main() -> int:
     head = argv[0] if argv else ""
     if not argv:
         return window()
+    if head == "mcp" or argv[:2] == ["run", "mcp"]:
+        entry = REPO / "backend" / "formpromo_engine.py"
+        sys.argv = [str(entry), *argv]
+        runpy.run_path(str(entry), run_name="__main__")
+        return 0
     if head == "dev":
         return dev()
     if head == "serve":

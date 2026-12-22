@@ -47,7 +47,7 @@ echo   formpromo build-window         build the window into frontend\dist
 echo   formpromo freeze               freeze the engine for the desktop app
 echo   formpromo install-desktop      desktop build tools
 echo   formpromo desktop build^|dev    build or run the desktop app
-echo   formpromo mcp                  the MCP server over stdio, for agents
+echo   formpromo run mcp [--check]    the MCP server over stdio, for agents (--check: its version and tool count)
 echo   formpromo agents install^|uninstall^|sync  set up Claude Code, Codex, Cursor, Antigravity and Grok for making promos in plain language (install), take FormPromo's MCP server out again (uninstall), or refresh the skills (sync)
 echo   formpromo lint-text            the text rules
 echo   formpromo counts [--check]     lines of code, as the README's Code size table

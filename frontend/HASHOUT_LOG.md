@@ -2,6 +2,16 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## v2.15.0 · Menus, the dock tour, Preferences, Home and themes as the family has them
+
+- Menus (`ui/popup.ts`, `ui/menu.ts`, `ui/menubar-keys.ts`): one key handler for every popup, so arrows, Home, End, letters, Enter, Tab and Esc behave the same in the menu bar and in context menus, and focus goes back to where it was. A lone Alt or F10 goes to the bar and Alt with a letter opens a menu, except where a FormPromo shortcut owns the key (`Commands.owns`) or a terminal has focus. FormPromo's menus are flat, so there is nothing for a submenu to open.
+- Value lists (`ui/select-list.ts`): on Linux and Windows the web view draws a native select in the system's colours. The list is drawn by the window from the select's own options and writes back through `input` and `change`, so no panel changed. Enter opens it only when nothing on the way up took the key, since a dialog reads Enter on a select as its main button. Android keeps its own picker.
+- Dock tour (`dock-tour.ts`): the dock module only stores that the tour was seen inside its layout. The engine keeps it now; a layout that already says seen is carried over once. The observer watches the tour element rather than the module, which is hash locked. `app.ts` waits for the flag before it mounts the dock, so a dock left open at the last start does not begin without it.
+- Preferences: moves by its head (`ui/window-move.ts`, kept in `formpromo.dialogSpots` and clamped to the window), arrow keys on the rail, and Mod and comma closes what it opened.
+- Themes: the family's 26 are offered first. Aurora, Cocoa, Dusk, Fjord and Graphite are new here, and Ember, Violet Haze, Slate, Mono Ink, Deep Ocean, Rose Noir, Terminal Green and High Contrast were in the code but hidden. The looks only FormPromo and a few others have follow under More looks, so a saved choice keeps its chip.
+- Home: Help and Local only come before Preferences at the foot of the side panel, and the seam takes focus, arrow keys and a double-click.
+- `preferences.test.ts` counts the chips of both groups.
+
 ## v2.14.0 · Providers, the Assistant, the titlebar, Android
 
 - Preferences gains a sixth section, Providers (`ui/providers-prefs.ts`). The Assistant is an own tab of the hash-locked dock (`DockAppTab`), added through the adapter's optional `ownTabs`, and shown only while it is turned on, so the dock looks as before for everyone who leaves it off. It sends the window's command list (every enabled command but itself and the palette) with each question and runs the commands the model asks for through `Commands.run`.

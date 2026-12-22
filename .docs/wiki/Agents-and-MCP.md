@@ -1,6 +1,6 @@
 # Agents and MCP
 
-FormPromo is built to be driven by agents as well as by hand. The MCP server (`backend/app/agent/tools.py` holds the 37 tools in `TOOLS`) runs over two transports: stdio through `./formpromo mcp` (`setup/mcp_stdio.py`, which starts the engine headless when nothing answers) and HTTP at `/mcp` on the engine (`backend/app/routers/mcp.py`). The window's terminal dock (`frontend/src/dock/`, the family's shared dock module) opens agent programs in tabs already connected to it.
+FormPromo is built to be driven by agents as well as by hand. The MCP server (`backend/app/agent/tools.py` holds the 37 tools in `TOOLS`) runs over two transports: stdio through `./formpromo run mcp` (`mcp` and `--mcp` mean the same; the installed app takes `run mcp` too) and `./formpromo run mcp --check`, which prints the version and the number of tools as JSON. It answers `initialize` and the lists at once and starts the engine headless only when a tool is called and nothing answers (`backend/app/agent/stdio.py`), and HTTP at `/mcp` on the engine (`backend/app/routers/mcp.py`). The window's terminal dock (`frontend/src/dock/`, the family's shared dock module) opens agent programs in tabs already connected to it.
 
 ## Which agents, and how each connects
 
@@ -25,7 +25,7 @@ The dock and the View menu's Install commands (Install Claude Code, Install Code
 ./formpromo claude              # Claude Code in the agent folder with this server and the skill
 ```
 
-In this repository `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` already run `./formpromo mcp`, which starts the engine headless when nothing answers. Antigravity has no file in the repository: `agents install` adds formpromo to its `~/.gemini/config/mcp_config.json`, keeping the servers already there, and leaves an older `~/.gemini/antigravity-cli/mcp_config.json` alone. The engine also answers MCP over HTTP at `http://127.0.0.1:8350/mcp`.
+In this repository `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` already run `./formpromo mcp`, which is the same as `run mcp`. Antigravity has no file in the repository: `agents install` adds formpromo to its `~/.gemini/config/mcp_config.json`, keeping the servers already there, and leaves an older `~/.gemini/antigravity-cli/mcp_config.json` alone. The engine also answers MCP over HTTP at `http://127.0.0.1:8350/mcp`.
 
 Grok Build gets a `[mcp_servers.formpromo]` table (`command`, `args = ["mcp"]`, `enabled = true`) in `~/.grok/config.toml` (%USERPROFILE%\\.grok\\config.toml on Windows, `$GROK_HOME/config.toml` when `GROK_HOME` is set). Every other table and comment in the file stays as it was; only that table and its sub-tables are replaced, the file is copied to `config.toml.bak-<time>` first and written in one step, and a file that is not valid TOML, or that names formpromo in a form other than its own table, is left alone with a message. Grok reads the harness skill from `~/.agents/skills`, where Codex, Cursor and Antigravity read it too.
 

@@ -2,6 +2,7 @@
 
 #[cfg(target_os = "linux")]
 mod desktop_entry;
+mod engine_start;
 mod packaged;
 mod reveal;
 mod reveal_path;
@@ -10,6 +11,7 @@ mod system_wayland;
 mod titlebar;
 mod traffic_lights;
 mod ui_scale;
+mod window_store;
 
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream};
@@ -19,7 +21,7 @@ use std::time::{Duration, Instant};
 
 use rand::RngCore;
 use tauri::{Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent};
-use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 use tauri_plugin_shell::ShellExt;
 use tauri_plugin_updater::UpdaterExt;
@@ -29,7 +31,7 @@ struct Backend(Mutex<Option<CommandChild>>);
 const FALLBACK_LOGICAL: (f64, f64) = (1440.0, 900.0);
 const MIN_LOGICAL: (f64, f64) = (1100.0, 700.0);
 const SCREEN_FRACTION: f64 = 0.9;
-const START_TIMEOUT: Duration = Duration::from_secs(60);
+static FAILED: AtomicBool = AtomicBool::new(false);
 
 #[cfg(target_os = "linux")]
 const DESKTOP: desktop_entry::Spec = desktop_entry::Spec {
@@ -126,8 +128,10 @@ fn open_main(handle: &tauri::AppHandle, url: tauri::Url) {
             ((size.width as f64 / scale) * SCREEN_FRACTION, (size.height as f64 / scale) * SCREEN_FRACTION)
         })
         .unwrap_or(FALLBACK_LOGICAL);
+    let origin = url.origin().ascii_serialization();
     let builder = WebviewWindowBuilder::new(handle, "main", WebviewUrl::External(url))
         .title("FormPromo")
+        .initialization_script(window_store::script(handle, &origin))
         .visible(reveal::BUILD_VISIBLE)
         .background_color(reveal::BACKGROUND)
         .disable_drag_drop_handler()
@@ -180,15 +184,27 @@ fn check_for_updates(handle: tauri::AppHandle) {
     });
 }
 
-fn fail_start(handle: &tauri::AppHandle) {
-    close_splash(handle);
-    handle
-        .dialog()
-        .message("The FormPromo engine failed to start. Please relaunch the app.")
-        .buttons(MessageDialogButtons::Ok)
-        .blocking_show();
-    kill_backend(handle);
-    std::process::exit(1);
+fn fail_start(handle: &tauri::AppHandle, failure: engine_start::Failure, tail: &Mutex<engine_start::Tail>) {
+    if FAILED.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let text = engine_start::message(&failure, &tail.lock().unwrap());
+    let handle = handle.clone();
+    std::thread::spawn(move || {
+        eprintln!("formpromo: {text}");
+        if let Some(splash) = handle.get_webview_window("splash") {
+            let _ = splash.hide();
+        }
+        handle
+            .dialog()
+            .message(text)
+            .title(engine_start::APP)
+            .kind(MessageDialogKind::Error)
+            .buttons(MessageDialogButtons::Ok)
+            .blocking_show();
+        kill_backend(&handle);
+        handle.exit(1);
+    });
 }
 
 fn main() {
@@ -212,7 +228,7 @@ fn main() {
                 traffic_lights::place(window);
             }
         })
-        .invoke_handler(tauri::generate_handler![traffic_lights::set_window_title, reveal::app_ready, reveal_path::reveal_path, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set, titlebar::titlebar_get, titlebar::titlebar_set])
+        .invoke_handler(tauri::generate_handler![traffic_lights::set_window_title, reveal::app_ready, reveal_path::reveal_path, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set, titlebar::titlebar_get, titlebar::titlebar_set, window_store::window_store_set])
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -231,9 +247,14 @@ fn main() {
             }
 
             let token = launch_token();
+            let tail = Arc::new(Mutex::new(engine_start::Tail::default()));
             let engine = match packaged::engine_program(&handle) {
-                Some(program) => app.shell().command(program),
-                None => app.shell().sidecar(packaged::ENGINE).expect("sidecar binary is bundled"),
+                Some(program) => Ok(app.shell().command(program)),
+                None => app.shell().sidecar(packaged::ENGINE),
+            };
+            let Ok(engine) = engine else {
+                fail_start(&handle, engine_start::Failure::Missing, &tail);
+                return Ok(());
             };
             let mut sidecar = engine
                 .args(["--announce"])
@@ -243,16 +264,23 @@ fn main() {
             if let Some(path) = open_argument() {
                 sidecar = sidecar.env("FORMPROMO_OPEN", path);
             }
-            let (mut rx, child) = sidecar.spawn().expect("the FormPromo engine failed to spawn");
+            let (mut rx, child) = match sidecar.spawn() {
+                Ok(running) => running,
+                Err(err) => {
+                    fail_start(&handle, engine_start::Failure::NotStarted(err.to_string()), &tail);
+                    return Ok(());
+                }
+            };
             app.state::<Backend>().0.lock().unwrap().replace(child);
 
             let started = Arc::new(AtomicBool::new(false));
             let watchdog_flag = started.clone();
             let watchdog_handle = handle.clone();
+            let watchdog_tail = tail.clone();
             std::thread::spawn(move || {
-                std::thread::sleep(START_TIMEOUT);
+                std::thread::sleep(engine_start::START_WAIT);
                 if !watchdog_flag.load(Ordering::SeqCst) {
-                    fail_start(&watchdog_handle);
+                    fail_start(&watchdog_handle, engine_start::Failure::TimedOut, &watchdog_tail);
                 }
             });
 
@@ -262,26 +290,31 @@ fn main() {
                 while let Some(event) = rx.recv().await {
                     let line = match event {
                         CommandEvent::Stdout(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
-                        CommandEvent::Terminated(_) => {
+                        CommandEvent::Stderr(bytes) => {
+                            tail.lock().unwrap().push(&String::from_utf8_lossy(&bytes));
+                            continue;
+                        }
+                        CommandEvent::Terminated(ended) => {
                             if !started.load(Ordering::SeqCst) {
-                                fail_start(&handle);
+                                fail_start(&handle, engine_start::Failure::Stopped(ended.code), &tail);
                             }
                             break;
                         }
                         _ => continue,
                     };
+                    tail.lock().unwrap().push(&line);
                     if opened {
                         continue;
                     }
                     let Some(captures) = pattern.captures(&line) else { continue };
                     let Ok(port) = captures[2].parse::<u16>() else { continue };
                     opened = true;
-                    let deadline = Instant::now() + START_TIMEOUT;
+                    let deadline = Instant::now() + engine_start::START_WAIT;
                     let ready = tauri::async_runtime::spawn_blocking(move || wait_healthy(port, deadline))
                         .await
                         .unwrap_or(false);
                     if !ready {
-                        fail_start(&handle);
+                        fail_start(&handle, engine_start::Failure::TimedOut, &tail);
                         break;
                     }
                     started.store(true, Ordering::SeqCst);

@@ -1,6 +1,7 @@
 import { PALETTE_ID, type Commands } from './commands';
 import { el, setClass } from './dom';
 import { keyText } from './keys';
+import { menubarKeys } from './menubar-keys';
 import type { Popup, PopupEntry } from './popup';
 
 export type MenuItem = string | '-';
@@ -61,9 +62,20 @@ export class MenuBar {
       host.appendChild(b);
       this.buttons.push(b);
     });
+    menubarKeys({
+      buttons: () => this.buttons,
+      isOpen: () => this.open !== null,
+      openAt: (at) => this.show(Number(this.buttons[at].dataset.menu), true),
+      taken: (e) => commands.owns(e),
+    });
   }
 
-  private show(i: number): void {
+  private side(step: 1 | -1): void {
+    const at = this.buttons.findIndex((x) => x.dataset.menu === String(this.open));
+    this.show(Number(this.buttons[(at + step + this.buttons.length) % this.buttons.length].dataset.menu), true);
+  }
+
+  private show(i: number, keyboard = false): void {
     const b = this.buttons.find((x) => x.dataset.menu === String(i));
     if (!b) return;
     for (const x of this.buttons) setClass(x, 'is-open', x === b);
@@ -71,7 +83,10 @@ export class MenuBar {
     this.popup.onClose = null;
     this.popup.close();
     this.popup.below(b, entriesOf(this.commands, this.menus[i].items), 220, true);
+    this.popup.onSide = (step) => this.side(step);
+    if (keyboard) this.popup.focusFirst();
     this.popup.onClose = () => {
+      this.popup.onSide = null;
       if (this.open === i) {
         this.open = null;
         setClass(b, 'is-open', false);

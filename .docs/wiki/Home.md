@@ -4,7 +4,7 @@ FormPromo is the Form family's promo app. A Promo Kit (your images, video, audio
 
 The same engine answers the window, the `./formpromo` command line and an MCP server with 37 tools, so a person and an agent make the same films. Every claim a film makes needs a source, and a claim without one stops the build.
 
-**Current version:** v2.14.1 · **Stack:** Python 3.11+ and FastAPI (engine), vanilla TypeScript and Vite (window), Rust and Tauri 2 (desktop shell), Kotlin and Chaquopy (Android shell), headless Chromium and FFmpeg (film render) · **Platforms:** macOS, Windows, Linux, Android (in testing), web (the window from source in a browser)
+**Current version:** v2.15.0 · **Stack:** Python 3.11+ and FastAPI (engine), vanilla TypeScript and Vite (window), Rust and Tauri 2 (desktop shell), Kotlin and Chaquopy (Android shell), headless Chromium and FFmpeg (film render) · **Platforms:** macOS, Windows, Linux, Android (in testing), web (the window from source in a browser)
 
 ## Status at a glance
 

@@ -12,7 +12,7 @@ export interface PopupItem {
 
 export type PopupEntry = PopupItem | '-';
 
-const MENU_SHARE = 0.75, MENU_PAD = 4;
+const MENU_SHARE = 0.75, MENU_PAD = 4, LETTERS_MS = 700;
 const menuCap = (top: number): number => Math.max(0, Math.min(Math.floor(window.innerHeight * MENU_SHARE), Math.floor(window.innerHeight - top - MENU_PAD)));
 const barFloor = (): number => {
   const r = document.querySelector('.cv-menubar')?.getBoundingClientRect();
@@ -26,7 +26,11 @@ export class Popup {
   private focusIndex = -1;
   private anchor: HTMLElement | null = null;
   private pressedAnchor: HTMLElement | null = null;
+  private returnTo: HTMLElement | null = null;
+  private typed = '';
+  private typedAt = 0;
   onClose: (() => void) | null = null;
+  onSide: ((step: 1 | -1) => void) | null = null;
 
   constructor() {
     this.panel = el('<div class="menu" role="menu" tabindex="-1" hidden><div class="menu-list" role="none"></div><div class="menu-more" aria-hidden="true"><svg viewBox="0 0 12 8"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>');
@@ -111,6 +115,12 @@ export class Popup {
     this.panel.style.top = `${Math.round(top)}px`;
     this.showMore(true);
     this.panel.style.visibility = '';
+    this.takeFocus();
+  }
+
+  private takeFocus(): void {
+    const from = document.activeElement;
+    if (from instanceof HTMLElement && !this.panel.contains(from)) this.returnTo = from;
     this.focusIndex = -1;
     this.panel.focus({ preventScroll: true });
   }
@@ -128,8 +138,7 @@ export class Popup {
     this.panel.style.top = `${Math.round(y)}px`;
     this.showMore(true);
     this.panel.style.visibility = '';
-    this.focusIndex = -1;
-    this.panel.focus({ preventScroll: true });
+    this.takeFocus();
   }
 
   below(anchor: HTMLElement, items: PopupEntry[], minWidth?: number, under = false): void {
@@ -153,10 +162,36 @@ export class Popup {
       e.preventDefault();
       this.focusIndex = e.key === 'Home' ? 0 : enabled.length - 1;
       enabled[this.focusIndex].focus();
-    } else if (e.key === 'Escape') {
+    } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      if (!this.onSide) return;
+      e.preventDefault();
+      this.onSide(e.key === 'ArrowRight' ? 1 : -1);
+    } else if (e.key === 'Escape' || e.key === 'Tab') {
       e.preventDefault();
       this.close();
+    } else if (e.key.length === 1 && /\S/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      this.letter(e.key.toLowerCase(), enabled);
     }
+  }
+
+  private letter(key: string, enabled: HTMLButtonElement[]): void {
+    const now = performance.now();
+    this.typed = now - this.typedAt < LETTERS_MS ? this.typed + key : key;
+    this.typedAt = now;
+    const at = enabled.indexOf(document.activeElement as HTMLButtonElement);
+    const from = this.typed.length === 1 ? at + 1 : Math.max(0, at);
+    for (let i = 0; i < enabled.length; i += 1) {
+      const next = (from + i) % enabled.length;
+      if (!(q(enabled[next], '.mi-label').textContent ?? '').trim().toLowerCase().startsWith(this.typed)) continue;
+      this.focusIndex = next;
+      enabled[next].focus();
+      return;
+    }
+  }
+
+  focusFirst(): void {
+    this.rows.find((r) => !r.disabled)?.focus();
   }
 
   private showMore(instant = false): void {
@@ -172,7 +207,11 @@ export class Popup {
 
   close(): void {
     if (this.panel.hidden) return;
+    const inside = this.panel.contains(document.activeElement);
     this.panel.hidden = true;
+    const back = this.returnTo;
+    this.returnTo = null;
+    if (inside && back?.isConnected) back.focus({ preventScroll: true });
     this.anchor = null;
     this.onClose?.();
   }

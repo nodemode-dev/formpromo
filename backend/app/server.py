@@ -77,7 +77,7 @@ def open_when_started(server, url: str) -> None:
     threading.Thread(target=run, name=f"{cfg.APP_ID}-open", daemon=True).start()
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, ready=None) -> int:
     p = argparse.ArgumentParser(prog=f"{cfg.APP_ID} serve", description=f"The {cfg.APP_NAME} engine on this computer only (127.0.0.1).")
     p.add_argument("--port", type=int, default=None, help=f"default {cfg.ENGINE_PORT}, or {cfg.ENV_PREFIX}_PORT; 0 picks a free port")
     p.add_argument("--headless", action="store_true", help="no window URL on the console (for agents and the desktop shell)")
@@ -117,6 +117,8 @@ def main(argv: list[str] | None = None) -> int:
     watch_parent(server)
     if a.open_window:
         open_when_started(server, f"http://127.0.0.1:{port}/#claim={token}")
+    if ready:
+        ready()
     try:
         server.run(sockets=[sock])
     except KeyboardInterrupt:
