@@ -1,5 +1,24 @@
 # Changelog
 
+## v2.15.0 · 2026-12-21
+
+### Fixed
+
+- Windows: FormPromo starts without unpacking its engine first. Two ways a start could hang are closed: the engine no longer asks a Windows service (WMI) that may never answer, and nothing it loads or starts can wait on the pipe to its window, which stopped FormWav on one PC. Neither was reported for FormPromo. If the engine does not start, a dialog says so with its last lines and where its log is, instead of nothing appearing.
+- Agents: Claude Code, Codex and the others get an answer from FormPromo's MCP server at once, also when FormPromo is not open. The engine starts when a tool is first used.
+
+### Changed
+
+- Agents: `./formpromo run mcp` starts the MCP server, the same words as in every Form app. `mcp` still works, and `./formpromo run mcp --check` prints the version and how many tools it has.
+- Menus: on Windows and Linux the menus work from the keyboard. Alt or F10 goes to the menu bar, Alt with a letter opens a menu, the arrows move, and a letter jumps to an item. Value lists look like the rest of the window instead of the system's.
+- Agent dock: the tour shows once, the first time you open the dock. Skip or finish it and it stays away, after a restart and after an update. Preferences, Workspace, Show agent dock tour again brings it back.
+- Preferences: drag the window by its title; it stays where you put it. The arrow keys move through the sections, and Ctrl or Cmd and comma closes it again.
+- Themes: all 26 Form themes are here, with Aurora, Cocoa, Dusk, Fjord and Graphite new. FormPromo's other looks are under More looks.
+- Home: Preferences sits at the foot of the side panel under Help and Local only, and the panel's edge can be moved with the arrow keys. Double-click it for the usual width.
+- The settings button has the same gear as the other Form apps.
+- Providers: opening the page no longer asks the system keychain for every key; it shows the last four characters of a stored key instead.
+- The desktop app keeps the window's settings with the app, so they survive a restart and an update.
+
 ## v2.14.1 · 2026-12-16
 
 A small fix release.
