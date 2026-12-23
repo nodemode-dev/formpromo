@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.15.1 · 2026-12-23
+
+A small fix release.
+
+### Fixed
+
+- Right-clicking the window or a preview no longer opens the browser's menu (Back, Refresh, Save as, Print). Text fields and the terminal keep Cut, Copy and Paste.
+
 ## v2.15.0 · 2026-12-21
 
 ### Fixed
