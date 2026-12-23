@@ -15,6 +15,7 @@
   </style>
 </head>
 <body><img src="formpromo-logo.png" width="72" height="72" alt="formpromo" draggable="false"><p>Starting formpromo</p><div class="bar" role="progressbar" aria-label="Starting formpromo"><div class="fill"></div></div><script>
+document.addEventListener('contextmenu', (e) => e.preventDefault());
 window.formpromoSplashDone = function () {
   var fill = document.querySelector('.fill');
   fill.style.transform = getComputedStyle(fill).transform;
