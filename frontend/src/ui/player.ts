@@ -2,6 +2,7 @@ import '../styles/player.css';
 import { Emitter } from '../engine/events';
 import { timecode } from '../engine/timing';
 import type { PreviewResult } from '../engine/types';
+import { hideBrowserMenu } from './browser-menu';
 import { delayedIndicator, el, mountOnce, patchList, q, setAttr, setClass, setDisabled, setHidden, setHtml, setStyleVar, setText } from './dom';
 import { icon } from './icons';
 import { signedStage } from '../engine/signed-url';
@@ -125,6 +126,12 @@ export function createPlayer(host: HTMLElement, opts: PlayerOptions = {}): Playe
   const root = q(host, '.pl');
   const stage = q(root, '.pl-stage');
   const frames = Array.from(root.querySelectorAll<HTMLIFrameElement>('.pl-frame'));
+  for (const frame of frames) {
+    frame.addEventListener('load', () => {
+      const page = frame.contentDocument;
+      if (page) hideBrowserMenu(page);
+    });
+  }
   const emptyEl = q(root, '.pl-empty');
   const busyEl = q(root, '.pl-busy');
   const errorEl = q(root, '.pl-error');

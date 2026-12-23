@@ -17,6 +17,7 @@ The window is FormPromo's interface: vanilla TypeScript built by Vite into `fron
 | `frontend/src/ui/player.ts`, `tview.ts` | The film player and the template preview |
 | `frontend/src/ui/android.ts`, `termux.ts`, `device-film.ts` | Android form factor, the Termux tab and the on-device film render request |
 | `frontend/src/ui/themes.ts`, `ui-scale.ts`, `i18n.ts` | Themes, interface size and the language scaffold |
+| `frontend/src/ui/browser-menu.ts` | Keeps the browser's right-click menu to text fields and the terminal |
 | `frontend/src/panels/` | One module per page: `kits.ts`, `style.ts`, `info.ts`, `templates.ts`, `editor.ts`, `preview.ts`, `outputs.ts`, `agents.ts` |
 | `frontend/src/dock/` | The family's shared terminal dock (`CONTRACT.md`, `MANIFEST.json`), wired through `frontend/src/dock-adapter.ts` |
 | `frontend/src/styles/` | One sheet per area; colours only from `tokens.css` |

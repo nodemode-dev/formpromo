@@ -2,6 +2,14 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## v2.15.1 · Right-click never opens the browser's menu
+
+- Why (`ui/browser-menu.ts`, the family's file copied whole): the window is a web page, so a right-click opened the browser's menu (Back, Refresh, Save as, Print). `main.ts` calls `hideBrowserMenu()` first, one listener on `document` in the bubble phase. The splash has no module script, so it carries one line of its own.
+- The browser's menu stays only where text is typed. `closest("input")` alone would also keep it on sliders, checkboxes and colour swatches, so the module names the input types that are not typed in.
+- The terminal keeps it: xterm moves its text box under the pointer on a right-click, so the menu there is Cut, Copy, Paste.
+- Android is skipped: a long press there selects text, and no browser menu exists.
+- Previews (`ui/player.ts`): a frame is a page of its own, so the player adds the listener to each frame's document on every load, from outside. Nothing is written into the film's files, so an exported or rendered promo never holds it. The frames already take no pointer (`.pl-frame`), so today a right-click lands on the stage; the listener keeps the rule if that changes.
+
 ## v2.15.0 · Menus, the dock tour, Preferences, Home and themes as the family has them
 
 - Menus (`ui/popup.ts`, `ui/menu.ts`, `ui/menubar-keys.ts`): one key handler for every popup, so arrows, Home, End, letters, Enter, Tab and Esc behave the same in the menu bar and in context menus, and focus goes back to where it was. A lone Alt or F10 goes to the bar and Alt with a letter opens a menu, except where a FormPromo shortcut owns the key (`Commands.owns`) or a terminal has focus. FormPromo's menus are flat, so there is nothing for a submenu to open.
