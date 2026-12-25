@@ -13,6 +13,10 @@ RING = 3.0
 SHORT_LEAD = 0.25
 
 
+class TooShort(EngineError):
+    pass
+
+
 def _one_writer(fn):
     @functools.wraps(fn)
     def run(ref, *args, **kwargs):
@@ -79,8 +83,8 @@ def cut_bed(ref: str, track_id: str, cut: str, seconds: float, replace: bool = F
     body = seconds - tail_len
     longest = src_end - xf + tail_len if body >= bar else src_end + SHORT_LEAD
     if seconds > longest:
-        raise EngineError(f"track {track_id!r} is {src_end:.1f} s long and can fill a bed of at most {math.floor(longest * 10) / 10:.1f} s, not {seconds:g} s; "
-                          "use a longer track or a shorter cut")
+        raise TooShort(f"track {track_id!r} is {src_end:.1f} s long and can fill a bed of at most {math.floor(longest * 10) / 10:.1f} s, not {seconds:g} s; "
+                       "use a longer track or a shorter cut")
     out = folder / "audio" / "beds" / f"{cut}__{track_id}.wav"
     out.parent.mkdir(parents=True, exist_ok=True)
     if body >= bar:

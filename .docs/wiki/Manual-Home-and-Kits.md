@@ -46,6 +46,8 @@ An audio file with the role `music` (or the first audio file when the kit has no
 2. Type the **Cut id** (for example `s30`) and the **Seconds**.
 3. Turn on **Replace an existing bed for this cut** to redo one.
 
+A bed always has music to its end. When the track is too short for the length you typed, no bed is made and the message says how long a bed it can fill.
+
 Music analysis does not run on Android.
 
 ### The Targets and motion tab
