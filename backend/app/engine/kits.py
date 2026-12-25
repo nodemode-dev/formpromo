@@ -416,6 +416,8 @@ def rebase(base, mine, now):
         return now
     if now == base:
         return mine
+    if base is _GONE and type(mine) is type(now) and isinstance(mine, (dict, list)):
+        base = type(mine)()
     if all(isinstance(v, dict) for v in (base, mine, now)):
         merged = {k: rebase(*(v.get(k, _GONE) for v in (base, mine, now))) for k in [*now, *(k for k in mine if k not in now)]}
         return {k: v for k, v in merged.items() if v is not _GONE}
