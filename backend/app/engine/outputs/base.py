@@ -200,7 +200,8 @@ def media_file(asset: dict, cache: Path, fps: int) -> tuple[Path | None, str]:
             return frames[0], ""
         digest = hashlib.sha256("\n".join(f"{p.name}:{p.stat().st_size}" for p in frames).encode()).hexdigest()[:12]
         out = cache / f"{asset['id']}-{digest}-hold.mp4"
-        if not out.is_file():
+        part = out.with_suffix(".partial.mp4")
+        if not out.is_file() or not out.stat().st_size:
             ffmpeg = program("ffmpeg")
             if not ffmpeg:
                 return None, f"{asset['id']} is a take of frames, and turning it into a clip needs ffmpeg on the PATH"
@@ -213,11 +214,13 @@ def media_file(asset: dict, cache: Path, fps: int) -> tuple[Path | None, str]:
             else:
                 listing.write_text("".join(f"file '{p.as_posix()}'\nduration {1 / fps:.6f}\n" for p in frames), encoding="utf-8")
             r = subprocess.run([ffmpeg, "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing), "-r", str(fps),
-                                "-vf", f"tpad=stop_mode=clone:stop_duration={HOLD_SECONDS}", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "16", str(out)],
+                                "-vf", f"crop=trunc(iw/2)*2:trunc(ih/2)*2:0:0,tpad=stop_mode=clone:stop_duration={HOLD_SECONDS}", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "16", str(part)],
                                capture_output=True, text=True)
             listing.unlink(missing_ok=True)
             if r.returncode:
+                part.unlink(missing_ok=True)
                 return None, f"{asset['id']}: ffmpeg could not make a clip of its frames ({r.stderr.strip()[-200:]})"
+            os.replace(part, out)
         return out, ""
     return None, f"{asset['id']} is not on disk at {file}"
 
