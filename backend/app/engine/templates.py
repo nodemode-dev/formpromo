@@ -337,7 +337,9 @@ def import_(file: Path, replace: bool = False, dry: bool = False) -> Path | dict
             _taken(tid)
         base = root("templates_user")
         dest = base / tid
-        if dest.exists() and dest != old:
+        if dest.is_dir() and not any(dest.iterdir()):
+            dest.rmdir()
+        if dest.exists() and not (old and dest.samefile(old)):
             raise EngineError(f"{dest} is in the way: it is not the template {tid!r}. Move it out of the templates folder and import again")
         base.mkdir(parents=True, exist_ok=True)
         tmp = Path(tempfile.mkdtemp(dir=base, prefix=".import-"))
