@@ -220,7 +220,7 @@ def _credits(doc: dict, assets: dict) -> dict:
         found = assets.get(a["id"]) or {}
         used.append({"id": a["id"], "kind": a.get("kind") or found.get("kind"), "licence": a.get("licence") or found.get("licence") or "",
                      "credit": a.get("credit") or found.get("credit") or ""})
-    return {"assets": used, "claims": [{"text": c["text"], "source": c.get("source", "")} for c in doc.get("claims", [])]}
+    return {"assets": used, "claims": [{"id": c.get("id"), "text": c["text"], "source": c.get("source", "")} for c in doc.get("claims", [])]}
 
 
 def stage_film(doc: dict, kit_folder: Path, out: Path, link: Link | None = None, overlay: bool = False) -> Path:

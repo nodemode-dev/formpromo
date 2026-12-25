@@ -6,6 +6,7 @@ Context for the pipeline scripts, kept here instead of in code comments. Newest 
 
 - `timeline.html` takes `FPS` from the staged document (30 without one, as before), because the engine now counts a document's frames at its target's own rate.
 - `film.html`, the typed `headline`: a line with as many characters as the shot has frames, or more, was cut off before its end (63 characters in a 60 frame shot stopped at 59). It now types in 60 percent of the shot, the rule the host exports use (`typing_steps` in `backend/app/engine/outputs/base.py`); change both together. A shorter line draws the same frames as before.
+- `film.html`, a claim's Source line (`annotate`, and the plain `kinetic` scenes through `claimSource`): `claimRow` finds the claim by the id the slot carries, which `data.js` now lists in `credits.claims`, and by its words only when there is no id (a film staged by an older build, or wording that is not bound to a claim). By words alone, two claims with one sentence and different sources both showed the first one's source.
 
 ## v2.13.0 · capture scripts start Claude Code through the family finder, prompt on stdin
 
