@@ -203,10 +203,10 @@ def media_file(asset: dict, cache: Path, fps: int) -> tuple[Path | None, str]:
             return None, f"{asset['id']} has no frames in {file}"
         if kind == "still-set":
             return frames[0], ""
-        digest = hashlib.sha256("\n".join(f"{p.name}:{p.stat().st_size}" for p in frames).encode()).hexdigest()[:12]
+        digest = hashlib.sha256("\n".join([str(fps), *(f"{p.name}:{p.stat().st_size}" for p in frames)]).encode()).hexdigest()[:12]
         out = cache / f"{asset['id']}-{digest}-hold.mp4"
         part = out.with_suffix(".partial.mp4")
-        if not out.is_file() or not out.stat().st_size:
+        if not out.is_file():
             ffmpeg = program("ffmpeg")
             if not ffmpeg:
                 return None, f"{asset['id']} is a take of frames, and turning it into a clip needs ffmpeg on the PATH"

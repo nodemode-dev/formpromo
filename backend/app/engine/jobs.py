@@ -181,6 +181,11 @@ def untrack(proc) -> None:
         _children.discard(proc)
 
 
+def rendering() -> bool:
+    with _lock:
+        return bool(_children)
+
+
 def shutdown() -> None:
     for job in list(_jobs.values()):
         job.cancel_requested = True

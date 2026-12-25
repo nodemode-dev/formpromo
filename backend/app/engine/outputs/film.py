@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import re
@@ -173,10 +174,16 @@ def _style(style: dict) -> dict:
     return out
 
 
+def _frames_name(asset: dict, file: Path, fps: int) -> str:
+    facts = file.stat()
+    digest = hashlib.sha256(f"{asset.get('sha256')}:{facts.st_size}:{facts.st_mtime_ns}:{fps}".encode()).hexdigest()[:12]
+    return f"{asset['id']}-{digest}-frames"
+
+
 def _take(asset: dict, cache: Path, fps: int, link: Link | None = None) -> dict | None:
     folder = Path(asset["file"])
     if asset["kind"] == "video" and folder.is_file():
-        out = cache / f"{asset['id']}-frames"
+        out = cache / _frames_name(asset, folder, fps)
         if not (out / "shot.json").is_file():
             out.mkdir(parents=True, exist_ok=True)
             (out / "f").mkdir(exist_ok=True)

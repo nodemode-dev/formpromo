@@ -6,7 +6,7 @@ import shutil
 import threading
 from pathlib import Path
 
-from . import EngineError, ingest, jsonfile, music, sample, schema
+from . import EngineError, ingest, jobs, jsonfile, music, sample, schema
 from .paths import REPO, root
 
 SHIPPED = sample.SHIPPED
@@ -575,4 +575,9 @@ def remove_asset(ref: str, asset_id: str, files: bool = False) -> dict:
         if target != base and base in target.parents and not shared and target.exists():
             (shutil.rmtree if target.is_dir() else os.unlink)(target)
             removed.append(str(target))
+        if not jobs.rendering():
+            ours = re.compile(rf"{re.escape(asset_id)}(-[0-9a-f]{{12}})?-frames")
+            for made in (folder / "builds" / "media").glob("*-frames"):
+                if ours.fullmatch(made.name):
+                    shutil.rmtree(made, ignore_errors=True)
     return {"removed": asset_id, "files": removed}
