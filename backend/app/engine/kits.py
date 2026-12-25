@@ -403,8 +403,40 @@ def listing() -> list[dict]:
 SECTIONS = ("info", "style", "music", "targets")
 
 
+_GONE = object()
+
+
+def _by_key(items: list) -> dict | None:
+    keys = [i.get("id") if isinstance(i, dict) else i for i in items]
+    return dict(zip(keys, items)) if all(isinstance(k, str) for k in keys) and len(set(keys)) == len(keys) else None
+
+
+def rebase(base, mine, now):
+    if mine == base:
+        return now
+    if now == base:
+        return mine
+    if all(isinstance(v, dict) for v in (base, mine, now)):
+        merged = {k: rebase(*(v.get(k, _GONE) for v in (base, mine, now))) for k in [*now, *(k for k in mine if k not in now)]}
+        return {k: v for k, v in merged.items() if v is not _GONE}
+    if all(isinstance(v, list) for v in (base, mine, now)):
+        b, m, n = _by_key(base), _by_key(mine), _by_key(now)
+        if b is not None and m is not None and n is not None:
+            first, then = (n, m) if list(m) == list(b) else (m, n)
+            picked = {k: n.get(k, _GONE) if m.get(k, _GONE) == b.get(k, _GONE) else m.get(k, _GONE) for k in [*first, *then]}
+            return [v for v in picked.values() if v is not _GONE]
+    return mine
+
+
+def _typed(base: dict, mine: dict, now: dict, merged: dict) -> dict:
+    was, sent, kept = (s.get("palette") or {} for s in (base, mine, merged))
+    origin = {n: o for n, o in (now.get("palette_origin") or {}).items() if n in kept and sent.get(n) == was.get(n)}
+    out = {k: v for k, v in merged.items() if k != "palette_origin"}
+    return {**out, "palette_origin": origin} if origin else out
+
+
 @one_writer
-def update(ref: str, section: str, value, merge: bool = True) -> dict:
+def update(ref: str, section: str, value, merge: bool = True, base=...) -> dict:
     if section not in SECTIONS:
         raise EngineError(f"a kit's {section!r} is not changed this way; the sections are {', '.join(SECTIONS)} (assets come in through add)")
     kit, folder = load(ref)
@@ -416,7 +448,11 @@ def update(ref: str, section: str, value, merge: bool = True) -> dict:
                 value = {**value, "claims": enter_drafts(kit["info"].get("claims", []), value["claims"])}
             kit[section] = {**kit[section], **value}
     else:
-        kit[section] = value
+        now = kit.get(section)
+        was = now if base is ... else type(value)() if base is None else base
+        kit[section] = rebase(was, value, now)
+        if section == "style" and all(isinstance(v, dict) for v in (was, value, now)):
+            kit[section] = _typed(was, value, now, kit[section])
     save(kit, folder)
     return kit
 

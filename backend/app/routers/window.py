@@ -98,8 +98,8 @@ async def scene_types() -> dict:
     return await _run(catalog.scene_types)
 
 
-def _patched(kit_id: str, section: str, value, merge: bool) -> dict:
-    kit = kits.update(kit_id, section, value, merge)
+def _patched(kit_id: str, section: str, value, merge: bool, base) -> dict:
+    kit = kits.update(kit_id, section, value, merge, base)
     return {"section": section, "value": kit[section], "revision": kits.revision(kits.locate(kit_id).parent)}
 
 
@@ -109,7 +109,7 @@ async def kit_section(request: Request, kit_id: str, section: str) -> dict:
     body = await _json(request)
     if "value" not in body:
         raise HTTPException(400, "a section change needs a value")
-    out = await _run(_patched, kit_id, section, body["value"], bool(body.get("merge", True)))
+    out = await _run(_patched, kit_id, section, body["value"], bool(body.get("merge", True)), body.get("base", ...))
     await bus.broadcast({"type": "kit", "id": kit_id})
     return out
 

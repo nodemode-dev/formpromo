@@ -2,6 +2,11 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## v2.17.1 · A kit edit is saved with the section it began from
+
+- `Store.patchSection` keeps the section as it was before the first change of a waiting edit (`base`) and `flush` sends it beside the value, so the engine can keep what an agent or another window changed in between (`kits.rebase`, see the backend log). While an edit waits, the window still shows the person's version; the reply brings the merged section.
+- When a save fails and a newer edit already waits, that edit takes over the failed one's `base`: it was made on top of a change the engine never stored.
+
 ## v2.15.1 · Right-click never opens the browser's menu
 
 - Why (`ui/browser-menu.ts`, the family's file copied whole): the window is a web page, so a right-click opened the browser's menu (Back, Refresh, Save as, Print). `main.ts` calls `hideBrowserMenu()` first, one listener on `document` in the bubble phase. The splash has no module script, so it carries one line of its own.
