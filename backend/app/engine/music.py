@@ -1,4 +1,5 @@
 import functools
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -48,6 +49,11 @@ def track_for(path: Path, asset_id: str, title: str, taken: set[str]) -> dict:
     return {"id": track_id, "asset": asset_id, "title": title, "bpm": a["bpm"], "beds": {"master": master}}
 
 
+def _earlier(start: float, length: float, end: float, bar: float) -> float:
+    over = start + length - end
+    return max(0.0, start - math.ceil(over / bar) * bar) if over > 1e-6 else start
+
+
 @_one_writer
 def cut_bed(ref: str, track_id: str, cut: str, seconds: float, replace: bool = False) -> dict:
     from . import kits
@@ -71,20 +77,25 @@ def cut_bed(ref: str, track_id: str, cut: str, seconds: float, replace: bool = F
     ring = max(bar, min(src_end - end_mark, RING))
     tail_len = bar + ring
     body = seconds - tail_len
+    longest = src_end - xf + tail_len if body >= bar else src_end + SHORT_LEAD
+    if seconds > longest:
+        raise EngineError(f"track {track_id!r} is {src_end:.1f} s long and can fill a bed of at most {math.floor(longest * 10) / 10:.1f} s, not {seconds:g} s; "
+                          "use a longer track or a shorter cut")
     out = folder / "audio" / "beds" / f"{cut}__{track_id}.wav"
     out.parent.mkdir(parents=True, exist_ok=True)
     if body >= bar:
         k = int((body - bar) // bar)
-        h0 = max(0.0, marks["drop1"] - bar - (body - bar - k * bar))
+        h0 = _earlier(max(0.0, marks["drop1"] - bar - (body - bar - k * bar)), body + xf, src_end, bar)
         t0 = end_mark - bar
-        graph = (f"[0:a]atrim={h0:.4f}:{h0 + body + xf:.4f},asetpts=PTS-STARTPTS[a];[0:a]atrim={t0:.4f}:{t0 + tail_len + 1:.4f},asetpts=PTS-STARTPTS[b];"
+        graph = (f"[0:a]atrim={h0:.4f}:{h0 + body + xf:.4f},asetpts=PTS-STARTPTS[a];[0:a]atrim={t0:.4f}:{t0 + tail_len + 1:.4f},asetpts=PTS-STARTPTS,apad[b];"
                  f"[a][b]acrossfade=d={xf}:c1=qsin:c2=qsin,")
         markers = {"drop1": round(marks["drop1"] - h0, 3), "hit": round(body + bar, 3)}
         fade = min(1.5, ring / 2)
     else:
-        start = (marks.get("launch") or marks["drop1"]) - SHORT_LEAD
+        launch = marks.get("launch") or marks["drop1"]
+        start = _earlier(launch - SHORT_LEAD, seconds, src_end + SHORT_LEAD, bar)
         graph = f"[0:a]atrim=start={start:.4f},asetpts=PTS-STARTPTS,"
-        markers = {"hit": SHORT_LEAD}
+        markers = {"hit": round(launch - start, 3)}
         fade = min(1.5, seconds / 4)
     graph += (f"atrim=0:{seconds:.4f},apad=whole_dur={seconds:.4f},afade=t=in:d=0.05,afade=t=out:st={seconds - fade:.4f}:d={fade:.4f},"
               "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[o]")
