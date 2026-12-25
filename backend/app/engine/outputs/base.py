@@ -186,6 +186,11 @@ def _frames_of(folder: Path) -> list[Path]:
     return sorted(p for p in sub.iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png"))
 
 
+def _concat_line(path: Path) -> str:
+    escaped = path.as_posix().replace("'", "'\\''")
+    return f"file '{escaped}'\n"
+
+
 def media_file(asset: dict, cache: Path, fps: int) -> tuple[Path | None, str]:
     file, kind = Path(asset["file"]), asset["kind"]
     if kind in ("image", "video", "audio", "logo") and file.is_file():
@@ -209,10 +214,10 @@ def media_file(asset: dict, cache: Path, fps: int) -> tuple[Path | None, str]:
             listing = cache / f"{asset['id']}-{digest}.txt"
             timed = file / "concat.txt"
             if timed.is_file():
-                listing.write_text("".join(f"file '{(file / line[6:-1]).as_posix()}'\n" if line.startswith("file '") else line + "\n"
+                listing.write_text("".join(_concat_line(file / line[6:-1]) if line.startswith("file '") else line + "\n"
                                            for line in timed.read_text(encoding="utf-8").splitlines()), encoding="utf-8")
             else:
-                listing.write_text("".join(f"file '{p.as_posix()}'\nduration {1 / fps:.6f}\n" for p in frames), encoding="utf-8")
+                listing.write_text("".join(f"{_concat_line(p)}duration {1 / fps:.6f}\n" for p in frames), encoding="utf-8")
             r = subprocess.run([ffmpeg, "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing), "-r", str(fps),
                                 "-vf", f"crop=trunc(iw/2)*2:trunc(ih/2)*2:0:0,tpad=stop_mode=clone:stop_duration={HOLD_SECONDS}", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "16", str(part)],
                                capture_output=True, text=True)

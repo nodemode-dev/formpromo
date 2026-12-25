@@ -2,7 +2,7 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
-## v2.17.1 · Template import, claims, build names, timing and hand-offs
+## v2.17.1 · Templates, claims, build names, timing, caches, music beds, hand-offs and kit writes
 
 - `templates.import_` reads every member of the archive (`testzip`, also in the dry run) before it touches the templates folder, unpacks into `.import-*/new` beside the templates, moves the old template to `.import-*/old`, moves the new one in, and only then deletes the old one. When a move fails the old one goes back. The two moves are renames on one disk, and `_scan` looks one folder deep, so the staging folder is never listed. A folder named like the template that is not that template is refused instead of written over.
 - Claims: only a `claim` binding looks at a claim's status and records its source, so `templates.claim_binding_errors` refuses a `from` or `fallback_from` that reaches a claim another way: anything under `info.claims`, and `item.text` or `item.data` in a scene an `each: info.claims` step uses. `check` reports it (save, import, export, Validate, build) and `resolve` repeats it for callers that skip the check. `item.id` and `item.source` stay allowed. No built-in template used such a path.
@@ -13,7 +13,7 @@ Context for the engine and the command line, kept here instead of in code commen
 - Transcripts: `captions.read` is the one reader for the build, the `.srt` and `.vtt` beside a film and `kit_check`. It takes UTF-8, UTF-16 with a byte order mark, then Windows-1252, which is what Windows subtitle tools often write; a file that fits none, or holds null bytes, is refused by name as an `EngineError` instead of a `UnicodeDecodeError` from the build. Latin-1 is left out on purpose: it accepts any byte, so a file in another alphabet would become wrong letters in the film without a word. Because Windows-1252 is a guess, `kit_check` notes it.
 - Colours and posters: `film._style` passes `accent` and `paint-1` to the film page only when they are hex colours, as it already did for the rest of the palette (with alpha too, which the kit schema allows); anything else becomes FormPromo's default. `posters.sample_kit` checks the kit against the schema, as every other way to a film does, so a kit that is not valid is refused with its first problems.
 - Template export: the route's temporary folder is removed by a background task once the file is sent, and at once when the export fails.
-
+- Frame lists (`outputs/base.py`, `_concat_line`): FFmpeg's concat list ends a path at the first single quote, so a quote in the path is written as `'\''`. Before, a take under a folder such as `o'brien` was left out of the FormCut and FormVFX projects.
 ## v2.15.0 · Windows start, one MCP command, a key index, window flags
 
 - The pipe from the window (2026-12-21): `own_stdin()`, called by `prepare()`, moves stdin to a private descriptor and gives 0 the null device before anything loads. On Windows the C runtime locks descriptor 0 while a read waits; NumPy's OpenBLAS (its Fortran runtime looks at stdin as it loads), or a program that inherits the pipe, then waits for ever. This, not WMI, is what stopped FormWav 2.48.5: no report has shown the WMI hang described below, so that part is a precaution. GFORTRAN_STDIN_UNIT=-1 is set with `os.putenv`, so programs given a copy of `os.environ` do not get it. Checked on Linux with a shim that adds Windows' lock; not run on Windows.
