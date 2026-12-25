@@ -296,7 +296,10 @@ def evidence_notes(kit: dict, folder: Path | None = None) -> tuple[list[str], li
         for a in spoken:
             if a["kind"] == "transcript" and (Path(folder) / a["path"]).is_file():
                 try:
-                    captions.parse((Path(folder) / a["path"]).read_text(encoding="utf-8"))
+                    text, encoding = captions.read(Path(folder) / a["path"])
+                    captions.parse(text)
+                    if encoding == "cp1252":
+                        notes.append(f"transcript {a['id']}: it is not saved as UTF-8, so FormPromo reads it as Windows-1252; if letters look wrong in the captions, save it as UTF-8 and add it again")
                 except (EngineError, ValueError, UnicodeDecodeError) as e:
                     errors.append(f"transcript {a['id']}: {e}")
     return errors, notes

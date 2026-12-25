@@ -1,3 +1,4 @@
+import codecs
 import re
 from pathlib import Path
 
@@ -20,6 +21,19 @@ def seconds(text: str) -> float:
         raise EngineError(f"not a caption time: {text!r}")
     h, mi, s, ms = int(m.group(1) or 0), int(m.group(2)), int(m.group(3)), m.group(4).ljust(3, "0")
     return h * 3600 + mi * 60 + s + int(ms) / 1000
+
+
+def read(path: Path) -> tuple[str, str]:
+    raw = Path(path).read_bytes()
+    first = "utf-16" if raw.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)) else "utf-8"
+    for encoding in (first, "cp1252"):
+        if encoding == "cp1252" and b"\0" in raw:
+            break
+        try:
+            return raw.decode(encoding), encoding
+        except UnicodeDecodeError:
+            continue
+    raise EngineError(f"{Path(path).name} is not text FormPromo can read (it tried UTF-8 and Windows-1252); save the transcript as UTF-8 and add it again")
 
 
 def _words_of(raw: str, start: float, end: float) -> tuple[list[dict], bool]:
@@ -63,7 +77,7 @@ def parse(text: str) -> list[dict]:
         if at is None:
             continue
         left, right = ARROW.split(lines[at], 1)
-        start, end = seconds(left), seconds(right.split()[0])
+        start, end = seconds(left), seconds((right.split() or [""])[0])
         raw = " ".join(lines[at + 1:])
         if not TAGS.sub("", raw).strip():
             continue
@@ -146,7 +160,7 @@ def pages(cues: list[dict], fps: int, offset: float = 0.0, limit: float | None =
 
 
 def build(path: Path, fps: int, total_frames: int, offset: float = 0.0) -> dict:
-    cues = parse(Path(path).read_text(encoding="utf-8"))
+    cues = parse(read(path)[0])
     limit = total_frames / fps
     made = pages(cues, fps, offset, limit)
     return {"estimated": any(c["estimated"] for c in cues), "pages": made}
@@ -204,7 +218,7 @@ def vtt(cues: list[dict]) -> str:
 
 def write_beside(file: str | Path, doc: dict, source: Path, offset: float = 0.0) -> list[Path]:
     path = Path(file)
-    cues = sidecar_cues(parse(Path(source).read_text(encoding="utf-8")), offset, doc["frames"] / doc["fps"])
+    cues = sidecar_cues(parse(read(source)[0]), offset, doc["frames"] / doc["fps"])
     made = []
     for ext, render in (("srt", srt), ("vtt", vtt)):
         target = path.with_name(path.stem + "." + ext)
