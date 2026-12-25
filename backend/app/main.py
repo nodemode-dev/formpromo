@@ -14,6 +14,7 @@ from .agent.local_guard import LocalGuard
 from .engine import jobs
 from .routers import agents, api, assistant, claude, files, install, mcp, preview, window, window_store
 from .routers import jobs as jobs_routes
+from .routers import outbox as outbox_routes
 from .routers import terminal as terminal_routes
 from .window_static import mount_window
 
@@ -34,6 +35,8 @@ async def lifespan(app: FastAPI):
         logging.getLogger(cfg.APP_ID).warning("saved provider keys cannot be used: %s", exc)
     terminal.bind(asyncio.get_running_loop())
     agent_programs.sweep()
+    if cfg.on_android():
+        outbox_routes.outbox.clear()
     jobs.bind(asyncio.get_running_loop(), bus.broadcast)
     session.issue_agent_key()
     try:
@@ -54,4 +57,5 @@ app.add_middleware(KeyGuard)
 app.add_middleware(LocalGuard)
 for r in ROUTERS:
     app.include_router(r)
+app.include_router(outbox_routes.router)
 mount_window(app)

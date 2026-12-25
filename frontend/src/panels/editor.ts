@@ -4,6 +4,7 @@ import type { State } from '../engine/store';
 import type { Aspect, Asset, Claim, Cut, PreviewResult, Scene, Step, Template } from '../engine/types';
 import { ASPECTS } from '../engine/types';
 import { el, escapeHtml, patchList, q, qa, setAttr, setClass, setDisabled, setHidden, setHtml, setStyleVar, setText, setTitle, setValue } from '../ui/dom';
+import { saveFromLink } from '../ui/android';
 import type { PanelCtx, PanelDescriptor, PanelHandle } from '../ui/panel';
 import { paramPanel, readableType, type ParamPanel, type SceneParams } from '../ui/param-controls';
 import { createPlayer } from '../ui/player';
@@ -1758,6 +1759,10 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     return !!done;
   };
 
+  saveFromLink(q<HTMLAnchorElement>(root, '.ed-export'), () => {
+    const id = draft()?.id;
+    return id ? { template: id } : null;
+  });
   q(root, '.ed-dup').addEventListener('click', () => void duplicateDialog());
   q(root, '.ed-saveas').addEventListener('click', () => void duplicateDialog());
   q(root, '.ed-save').addEventListener('click', async () => {

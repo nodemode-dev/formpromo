@@ -37,7 +37,7 @@ export async function renderOnDevice(client: Client, body: Record<string, unknow
   onRenderProgress(progress);
   try {
     const said = await ask((token) => b.renderFilm(token, JSON.stringify(spec)));
-    return JSON.parse(said) as DeviceFilm;
+    return said ? JSON.parse(said) as DeviceFilm : { ok: false };
   } finally {
     onRenderProgress(null);
   }
