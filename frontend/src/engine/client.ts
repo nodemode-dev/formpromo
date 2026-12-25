@@ -37,6 +37,11 @@ export function onDenied(fn: () => void): void {
   deniedHook = fn;
 }
 
+let changedHook: (() => void) | null = null;
+export function onChanged(fn: (() => void) | null): void {
+  changedHook = fn;
+}
+
 export async function api<T = unknown>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   for (const [k, v] of Object.entries(LOCAL_HEADERS)) headers.set(k, v);
@@ -51,6 +56,7 @@ export async function api<T = unknown>(path: string, init: RequestInit = {}): Pr
     if (res.status === 403) deniedHook?.();
     throw new RpcFailure(text, res.status, parsed);
   }
+  if (init.method && init.method !== 'GET') changedHook?.();
   const type = res.headers.get('content-type') || '';
   return (type.includes('json') ? await res.json() : await res.text()) as T;
 }
@@ -81,6 +87,7 @@ export function upload<T = unknown>(path: string, form: FormData, onProgress?: (
         } catch {
           resolve(xhr.responseText as unknown as T);
         }
+        changedHook?.();
         return;
       }
       const { text, body } = detailOf(xhr.responseText, xhr.status);
@@ -103,6 +110,24 @@ export interface SocketEvents {
 }
 
 export const STREAM_PATH = '/api/agent/agents/stream';
+const BEAT_MS = 20000;
+const PONG_MS = 3000;
+const LATE_MS = 1000;
+const OPEN_MS = 6000;
+
+export function onReturn(fn: () => void): () => void {
+  const seen = (): void => {
+    if (document.visibilityState === 'visible') fn();
+  };
+  const names = ['pageshow', 'focus', 'online', 'form-resume'];
+  const shown = ['visibilitychange', 'resume'];
+  for (const n of shown) document.addEventListener(n, seen);
+  for (const n of names) window.addEventListener(n, seen);
+  return () => {
+    for (const n of shown) document.removeEventListener(n, seen);
+    for (const n of names) window.removeEventListener(n, seen);
+  };
+}
 
 export class Socket {
   readonly events = new Emitter<SocketEvents>();
@@ -110,7 +135,11 @@ export class Socket {
   private ws: WebSocket | null = null;
   private retry = 250;
   private timer: number | undefined;
-  private ping: number | undefined;
+  private beat: number | undefined;
+  private probe: number | undefined;
+  private opening: number | undefined;
+  private asked = 0;
+  private unbind: (() => void) | null = null;
   private stopped = false;
   private fails = 0;
   connected = false;
@@ -118,29 +147,22 @@ export class Socket {
   connect(): void {
     this.stopped = false;
     window.clearTimeout(this.timer);
+    this.unbind ??= onReturn(() => this.check());
+    this.beat ??= window.setInterval(() => {
+      if (document.visibilityState === 'visible') this.check();
+    }, BEAT_MS);
     if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) return;
+    this.forget();
     const ws = new WebSocket(wsUrl(signedUrl(STREAM_PATH)));
     this.ws = ws;
     let opened = false;
-    ws.onopen = () => {
-      opened = true;
-      this.fails = 0;
-      this.retry = 250;
-      this.connected = true;
-      window.clearInterval(this.ping);
-      this.ping = window.setInterval(() => {
-        if (ws.readyState === WebSocket.OPEN) ws.send('ping');
-      }, 25000);
-      this.events.emit('open', undefined);
-    };
-    ws.onmessage = (ev) => this.receive(String(ev.data));
-    ws.onclose = (ev) => {
-      window.clearInterval(this.ping);
+    const lost = (code: number): void => {
+      if (this.ws !== ws) return;
+      this.forget();
       const was = this.connected;
       this.connected = false;
-      if (this.ws === ws) this.ws = null;
-      if (ev.code === 4403) {
-        this.stopped = true;
+      if (code === 4403) {
+        this.stop();
         this.events.emit('denied', undefined);
         return;
       }
@@ -153,13 +175,70 @@ export class Socket {
       this.timer = window.setTimeout(() => this.connect(), this.retry);
       this.retry = Math.min(4000, this.retry * 2);
     };
+    this.opening = window.setTimeout(() => lost(0), OPEN_MS);
+    ws.onopen = () => {
+      if (this.ws !== ws) return;
+      window.clearTimeout(this.opening);
+      opened = true;
+      this.fails = 0;
+      this.retry = 250;
+      this.connected = true;
+      this.events.emit('open', undefined);
+    };
+    ws.onmessage = (ev) => {
+      if (this.ws === ws) this.receive(String(ev.data));
+    };
+    ws.onclose = (ev) => lost(ev.code);
     ws.onerror = () => undefined;
   }
 
   close(): void {
+    this.stop();
+    this.forget();
+    this.connected = false;
+  }
+
+  check(): void {
+    if (this.stopped || !this.beat) return;
+    const ws = this.ws;
+    if (!ws || ws.readyState >= WebSocket.CLOSING) this.renew();
+    else if (ws.readyState === WebSocket.OPEN && this.probe === undefined) this.ping(ws);
+  }
+
+  private ping(ws: WebSocket): void {
+    this.asked += 1;
+    const sent = performance.now();
+    this.probe = window.setTimeout(() => {
+      this.probe = undefined;
+      if (this.ws !== ws) return;
+      if (performance.now() - sent > PONG_MS + LATE_MS) this.ping(ws);
+      else this.renew();
+    }, PONG_MS);
+    ws.send(JSON.stringify({ type: 'ping', n: this.asked }));
+  }
+
+  private renew(): void {
+    this.forget();
+    this.retry = 250;
+    this.connect();
+  }
+
+  private forget(): void {
+    window.clearTimeout(this.probe);
+    window.clearTimeout(this.opening);
+    this.probe = undefined;
+    const ws = this.ws;
+    this.ws = null;
+    ws?.close();
+  }
+
+  private stop(): void {
     this.stopped = true;
     window.clearTimeout(this.timer);
-    this.ws?.close();
+    window.clearInterval(this.beat);
+    this.beat = undefined;
+    this.unbind?.();
+    this.unbind = null;
   }
 
   private receive(text: string): void {
@@ -170,6 +249,12 @@ export class Socket {
       return;
     }
     if (!msg || typeof msg.type !== 'string') return;
+    if (msg.type === 'pong') {
+      if (msg.n !== this.asked) return;
+      window.clearTimeout(this.probe);
+      this.probe = undefined;
+      return;
+    }
     this.events.emit('event', msg);
     this.typed.emit(msg.type, msg);
   }

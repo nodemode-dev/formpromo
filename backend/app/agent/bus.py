@@ -1,7 +1,58 @@
 import asyncio
 import collections
+import contextlib
 import itertools
+import json
 import time
+
+MAX_WAITING = 512
+SEND_SECONDS = 5.0
+CLOSE_SECONDS = 1.0
+TOO_SLOW = 4408
+
+
+class Window:
+    def __init__(self, socket) -> None:
+        self.socket = socket
+        self.waiting: asyncio.Queue = asyncio.Queue(MAX_WAITING)
+        self.lost = asyncio.Event()
+
+    def give(self, event: dict) -> None:
+        try:
+            self.waiting.put_nowait(event)
+        except asyncio.QueueFull:
+            self.lost.set()
+            raise
+
+    async def send_json(self, event: dict) -> None:
+        self.give(event)
+
+    async def _write(self) -> None:
+        while True:
+            event = await self.waiting.get()
+            await asyncio.wait_for(self.socket.send_json(event), SEND_SECONDS)
+
+    async def _read(self) -> None:
+        while True:
+            text = await self.socket.receive_text()
+            try:
+                said = json.loads(text)
+            except ValueError:
+                continue
+            if isinstance(said, dict) and said.get("type") == "ping":
+                self.give({"type": "pong", "n": said.get("n")})
+
+    async def serve(self) -> None:
+        parts = [asyncio.ensure_future(work) for work in (self._read(), self._write(), self.lost.wait())]
+        try:
+            await asyncio.wait(parts, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            bus.windows.discard(self)
+            for part in parts:
+                part.cancel()
+            await asyncio.gather(*parts, return_exceptions=True)
+        with contextlib.suppress(Exception):
+            await asyncio.wait_for(self.socket.close(TOO_SLOW), CLOSE_SECONDS)
 
 
 class Bus:
