@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 from .. import EngineError
-from .. import stage
+from .. import jsonfile, stage
 from . import camera
 from .base import Output, Peer, _platform_data, asset_map, media_file, plan, typing_steps
 
@@ -116,8 +116,7 @@ class FormCut(Output):
         out = Path(options["out"]).expanduser() if options.get("out") else kit_folder / "builds" / f"{stage.key(doc)}.fc"
         if out.is_dir() or out.suffix.lower() != ".fc":
             out = out / f"{stage.key(doc)}.fc"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_bytes(data)
+        jsonfile.write_bytes(out, data)
         return {"output": self.name, "project": saved["id"], "file": str(out), "bytes": len(data), "engine": url, "started": bool(where.get("started")),
                 "clips": sum(len(c) for c in tracks.values()), "notes": notes}
 

@@ -2,7 +2,7 @@ import codecs
 import re
 from pathlib import Path
 
-from . import EngineError
+from . import EngineError, jsonfile
 
 MIN_PAGE = 0.7
 READ_CPS = 17.0
@@ -222,6 +222,6 @@ def write_beside(file: str | Path, doc: dict, source: Path, offset: float = 0.0)
     made = []
     for ext, render in (("srt", srt), ("vtt", vtt)):
         target = path.with_name(path.stem + "." + ext)
-        target.write_text(render(cues), encoding="utf-8")
+        jsonfile.write_text(target, render(cues))
         made.append(target)
     return made

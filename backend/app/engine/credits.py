@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from . import kits
+from . import jsonfile, kits
 
 SECTIONS = (
     ("Music and sound", ("audio",)),
@@ -80,5 +80,5 @@ def text(doc: dict, kit: dict) -> str:
 def write_beside(file: str | Path, doc: dict, kit: dict) -> Path:
     path = Path(file)
     target = path.with_name(path.stem + ".credits.txt")
-    target.write_text(text(doc, kit), encoding="utf-8")
+    jsonfile.write_text(target, text(doc, kit))
     return target
