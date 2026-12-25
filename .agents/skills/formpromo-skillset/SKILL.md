@@ -35,4 +35,4 @@ Specialists: `sub-skills/engine-and-contracts/SUB-SKILL.md`, `sub-skills/agent-s
 
 ## Rules
 
-Surgical, hand-made edits; no scripted rewrites; no comments in code (context goes to the HASHOUT_LOG beside it); no emoji; no em dash in Markdown; `v*.*.*` versions with no two-digit patch. Commits are `nodemode-ai <mackin@nodemode.ai>` with no attribution trailers (see `CLAUDE.md`).
+Surgical, hand-made edits; no scripted rewrites; no comments in code (context goes to the HASHOUT_LOG beside it); no emoji; no em dash in Markdown; `v*.*.*` versions with no two-digit patch. Commits of nodemode-ai's own work are `nodemode-ai <mackin@nodemode.ai>` with no attribution trailers (see `CLAUDE.md`); working for a contributor, commit under the contributor's own name and GitHub email instead. Never re-author, re-sign, squash or rebase anyone else's commits.

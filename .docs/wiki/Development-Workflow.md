@@ -7,7 +7,7 @@ How changes are made in this repository. The branch model and tag format are in 
 - **HASHOUT logs, not comments.** No comments are added to code. The context for a change goes in the log of the layer it touches: `backend/HASHOUT_LOG.md`, `frontend/HASHOUT_LOG.md`, `pipeline/HASHOUT_LOG.md`, `android/HASHOUT_LOG.md`, `plugins/formvfx-panel/HASHOUT_LOG.md`. Read the log before editing that layer. Planning documents (DEV_PLAN, BUILD_NOTES, the root HASHOUT_LOG) ship in the planning sidecar, not in this tree.
 - **Surgical edits.** Existing files are changed by hand, one region at a time. No scripted rewrites, no patches applied.
 - **Versions** are written `vX.Y.Z` with dots, and a patch number never reaches two digits.
-- **Commits** have one author and committer, `nodemode-ai <mackin@nodemode.ai>`, and no attribution trailers (`CLAUDE.md`, Commits). Subjects follow `type(area): summary`.
+- **Commits** of nodemode-ai's own work have one author and committer, `nodemode-ai <mackin@nodemode.ai>`, and no attribution trailers (`CLAUDE.md`, Commits). A contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased. Subjects follow `type(area): summary`.
 - **Text rules.** No emoji anywhere, no em dash in Markdown; `./formpromo lint-text` checks.
 - **No fixed paths.** A new root goes into `formpromo.config.json` and `pipeline/config.py`; `./formpromo paths-check` fails on fixed home or scratch paths.
 - **No media in the tree.** Footage, music, stock photos and renders live in the workspace.
