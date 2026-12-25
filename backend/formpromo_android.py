@@ -18,13 +18,32 @@ PROGRAMS = ("ffmpeg", "ffprobe")
 _HELD: dict = {}
 
 
-def _free_port() -> int:
+def _free_port(port: int = 0) -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-        probe.bind(("127.0.0.1", 0))
+        if port:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        probe.bind(("127.0.0.1", port))
         return probe.getsockname()[1]
 
 
-def _environment(home: str, native: str, port: int) -> Path:
+def _steady_port(folder: Path) -> int:
+    """The port of the last start when it is free, else a new one, kept for the next start: a WebView keeps settings by address."""
+    kept = folder / "window-port.txt"
+    try:
+        port = int(kept.read_text(encoding="utf-8"))
+        if 1024 <= port <= 65535:
+            return _free_port(port)
+    except (OSError, ValueError):
+        pass
+    port = _free_port()
+    try:
+        kept.write_text(str(port), encoding="utf-8")
+    except OSError:
+        pass
+    return port
+
+
+def _environment(home: str, native: str) -> Path:
     data = Path(home) / "FormPromo"
     resources = Path(importlib.import_module("formpromo_res").__file__).resolve().parent
     os.environ["HOME"] = home
@@ -34,7 +53,6 @@ def _environment(home: str, native: str, port: int) -> Path:
     os.environ["FORMPROMO_AGENT_DIR"] = str(data / "Agent")
     os.environ["FORMPROMO_BUNDLE"] = str(resources)
     os.environ["FORMPROMO_WINDOW_DIST"] = str(resources / "frontend_dist")
-    os.environ["FORMPROMO_PORT"] = str(port)
     os.environ["FORMPROMO_TERMINAL"] = "0"
     os.environ["FORMPROMO_PANEL"] = "0"
     os.environ["FORM_FFMPEG_AUTO"] = "0"
@@ -55,8 +73,9 @@ def start(home: str, native: str, secret_key) -> str:
         return _HELD["address"]
     if secret_key is None:
         raise RuntimeError("the app gave the engine no data key from the Android Keystore, so saved keys cannot be opened")
-    port = _free_port()
-    data = _environment(home, native, port)
+    data = _environment(home, native)
+    port = _steady_port(data / "Engine")
+    os.environ["FORMPROMO_PORT"] = str(port)
 
     from app import providers
 
@@ -106,6 +125,16 @@ def claim() -> str:
         session.LAUNCH_DIGEST = session._digest(code)
         session.STATE["claimed"] = False
     return code
+
+
+def window_script() -> str:
+    """A fresh document start script for the WebView the shell is about to open: it puts the kept settings back and sends changes."""
+    if not _HELD.get("address"):
+        return ""
+    from app import window_store
+    from app.agent import agent_config
+
+    return window_store.script(agent_config.data_dir(), _HELD["address"].split("\n", 1)[0])
 
 
 def alive() -> bool:

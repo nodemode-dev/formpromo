@@ -12,7 +12,7 @@ from .agent.bus import bus
 from .agent.key_guard import KeyGuard
 from .agent.local_guard import LocalGuard
 from .engine import jobs
-from .routers import agents, api, assistant, claude, files, install, mcp, preview, window
+from .routers import agents, api, assistant, claude, files, install, mcp, preview, window, window_store
 from .routers import jobs as jobs_routes
 from .routers import terminal as terminal_routes
 from .window_static import mount_window
@@ -23,7 +23,7 @@ mimetypes.add_type("text/css", ".css")
 ffmpeg_fetch.start()
 
 ROUTERS = (api.router, window.router, preview.router, jobs_routes.router, files.router, agents.router, install.router, claude.router,
-           terminal_routes.router, terminal_routes.agents, mcp.router, assistant.router)
+           terminal_routes.router, terminal_routes.agents, mcp.router, assistant.router, window_store.router)
 
 
 @asynccontextmanager
