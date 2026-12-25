@@ -281,6 +281,17 @@ def stage_film(doc: dict, kit_folder: Path, out: Path, link: Link | None = None,
     return out
 
 
+def _discard(part: Path) -> None:
+    for wait in (0, 0.2, 0.5, 1, 2):
+        time.sleep(wait)
+        try:
+            part.unlink(missing_ok=True)
+            return
+        except PermissionError as e:
+            held = e
+    print(f"formpromo: {part} could not be removed: {held}", file=sys.stderr)
+
+
 class Film(Output):
     name = "film"
     label = "Film"
@@ -316,7 +327,12 @@ class Film(Output):
         cmd += ["--blur", str(int(options.get("blur") or 4)), "--crf", str(int(options.get("crf") or 18))]
         if options.get("frames"):
             cmd += ["--frames", ",".join(str(int(f)) for f in options["frames"]), "--stills", str(work / "stills")]
-        code, report, tail = run(cmd, options.get("progress"), options.get("register"))
+        code = 1
+        try:
+            code, report, tail = run(cmd, options.get("progress"), options.get("register"))
+        finally:
+            if code and not options.get("frames"):
+                _discard(out.with_name(f"{out.stem}.partial{out.suffix}"))
         if code:
             raise EngineError(f"the film renderer stopped ({code}): {(report.get('errors') or [tail])}")
         return {"output": self.name, "file": str(out) if not options.get("frames") else None, "stills": report.get("stills"), "stage": str(work),
