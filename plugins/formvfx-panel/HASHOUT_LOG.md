@@ -2,6 +2,12 @@
 
 Context for the panel, kept here instead of in code comments. Newest first.
 
+## v2.17.1 · which of FormVFX's two hosts the panel is for
+
+- FormVFX 0.54 added a second host, for extensions installed through FormPortal (Form Extension Contract, API 1), and refuses a package with no `api` there. Adding `api`, `entry.ui` and a contributed panel makes it Ready, and the panel is then dead: that host serves pages with `script-src 'self'` and `connect-src 'none'`, answers none of the `csi-eval` messages, and has no `net.fetch`. Even with its scripts in files, the panel could not reach the engine's socket.
+- So the manifest stays without `api`, and the instructions name the HTML panel host. Running under API 1 needs FormVFX to let an extension reach a loopback engine and to let it import media, which `app.run` refuses for `file.` commands; then the panel can move to `host.hello` and `document.apply`.
+- Checked with FormVFX 0.83.2's own package check, page headers and host shim in a stand-in window: Connected in the HTML panel host, still "Looking for FormPromo" with every script blocked under API 1. Not run inside FormVFX itself.
+
 ## v1.12.0 · the first panel
 
 - Bridge. FormVFX 0.52.3 runs a panel in `<iframe sandbox="allow-scripts allow-forms allow-modals">` with an opaque origin. The only way out is `evalScript` over postMessage (`{fvx:'csi-eval', id, script}` answered by `{fvx:'csi-result', id, result}`); scripts call `app.executeCommand`. `host.js` uses the host's own CSInterface when present and otherwise speaks that protocol itself.
