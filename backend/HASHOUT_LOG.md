@@ -5,6 +5,7 @@ Context for the engine and the command line, kept here instead of in code commen
 ## v2.17.1 · Template import, claims, build names, timing and hand-offs
 
 - `templates.import_` reads every member of the archive (`testzip`, also in the dry run) before it touches the templates folder, unpacks into `.import-*/new` beside the templates, moves the old template to `.import-*/old`, moves the new one in, and only then deletes the old one. When a move fails the old one goes back. The two moves are renames on one disk, and `_scan` looks one folder deep, so the staging folder is never listed. A folder named like the template that is not that template is refused instead of written over.
+- Claims: only a `claim` binding looks at a claim's status and records its source, so `templates.claim_binding_errors` refuses a `from` or `fallback_from` that reaches a claim another way: anything under `info.claims`, and `item.text` or `item.data` in a scene an `each: info.claims` step uses. `check` reports it (save, import, export, Validate, build) and `resolve` repeats it for callers that skip the check. `item.id` and `item.source` stay allowed. No built-in template used such a path.
 
 ## v2.15.0 · Windows start, one MCP command, a key index, window flags
 

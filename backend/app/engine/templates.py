@@ -89,6 +89,28 @@ def scene_param_errors(scene: dict, sid: str) -> list[str]:
     return errs
 
 
+def _under(path: str, *fields: str) -> bool:
+    return any(path == f or path.startswith(f + ".") for f in fields)
+
+
+def claim_binding_errors(tpl: dict) -> list[str]:
+    each_claim = {s["scene"] for c in tpl["cuts"] for s in c["sequence"] if s.get("each") == "info.claims"}
+    errs = []
+    for sid, scene in tpl["scenes"].items():
+        for name, binding in scene.get("slots", {}).items():
+            for path in (binding.get("from"), binding.get("fallback_from")):
+                if not path:
+                    continue
+                if _under(path, "info.claims"):
+                    use = '{"claim": "<claim id>"}'
+                elif sid in each_claim and _under(path, "item.text", "item.data"):
+                    use = '{"claim": "item.id"}'
+                else:
+                    continue
+                errs.append(f"scenes/{sid}/slots/{name}: {path} would show a claim without its source and its \"Not yet verified\" label; use {use} instead")
+    return errs
+
+
 def _scan(base: Path) -> dict[str, Path]:
     found = {}
     if base.is_dir():
@@ -188,6 +210,7 @@ def check(tpl: dict) -> list[str]:
             if uses_item and not any(s["scene"] == sid or sid in s.get("scene_for", {}).values()
                                      for c in tpl["cuts"] for s in c["sequence"] if s.get("each")):
                 errs.append(f"scenes/{sid}/slots/{name}: binds to item but no each step uses this scene")
+    errs += claim_binding_errors(tpl)
     return errs
 
 

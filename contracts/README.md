@@ -50,6 +50,8 @@ These are optional and format_version stays 1: a kit or document without them is
 | `{"role": "maker-portrait", "fallback_role": "logo"}` | the first role's asset, or the second's when the kit has none |
 | `{"claim": "item.id"}` | inside an `each` step over claims, the current claim |
 
+A `from` or `fallback_from` binding may not read `info.claims`, nor `item.text` or `item.data` inside an `each` step over claims: the claim would be shown without its source and its check mark, and a claim that is cut could appear. The template check and the build refuse it; use a `claim` binding.
+
 ## Timing
 
 A cut's sequence is a list of steps, each a scene or one scene per item of a kit list (`each`). A step starts where the previous one ends unless `start_at` pins it to a bed marker (`offset_bars` moves it by whole or part bars). Between two pins, `bars` steps take their bars, `fit: item` steps take the bars each kit item gives for this cut (dropping in `drop` order and shrinking to `min` when the span is short, gaining bars in `grow` order when it is long), and `fill` steps share what is left by weight. Every boundary lands on a frame; every pinned boundary lands on its marker. Optional steps whose `requires` role the kit lacks drop out and give their time to their neighbours.

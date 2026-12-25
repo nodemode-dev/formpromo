@@ -283,6 +283,9 @@ def resolve(kit: dict, template: dict, cut: str, track: str | None = None, aspec
     bad = [e for sid, sc in template["scenes"].items() for e in templates.scene_param_errors(sc, sid)]
     if bad:
         raise EngineError(f"template {template['id']} has scene params FormPromo cannot use:\n  " + "\n  ".join(bad))
+    bare = templates.claim_binding_errors(template)
+    if bare:
+        raise EngineError(f"template {template['id']} shows claims without their source:\n  " + "\n  ".join(bare))
     placed = _timeline(_expand(kit, template, cut, roles), bed["markers"], bar, seconds, cut, 0.5 / fps)
     total = round(seconds * fps)
     slots = _Slots(kit, roles)

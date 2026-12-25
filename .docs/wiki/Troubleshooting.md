@@ -6,6 +6,7 @@ Real failure modes, taken from the CHANGELOG and the HASHOUT logs, each with its
 |---|---|---|
 | A build stops with "claim ... has no source" | Every claim needs a source (`unsourced` in `backend/app/engine/kits.py`) | Give the claim a document, code, a measurement or a note on Info and claims, Claims |
 | A build stops with "template ... needs ... in this kit" | The template needs a marker, an asset role or an info list the kit lacks | Add what it names on the Kits or Info and claims page, or pick a template with Fits the kit on |
+| A template is refused with "... would show a claim without its source" | One of its slots takes a claim's words from the kit's text instead of from the claim | Template editor, Scene, that slot: choose Claim and pick the claim (inside a step that repeats for each claim, `{"claim": "item.id"}`) |
 | A build stops because a cut has no bed | Each template cut needs a music bed of its length | Kits page, Music, Cut a bed for that cut |
 | Export to FormCut, FormVFX or Encode and deliver says Not found | The host app is not installed where FormPromo looks | Install it through FormPortal, or point `FORMCUT_URL`, `FORMVFX_URL` or `FORMENCODER_URL` at a running engine; Preferences, Plugins, Connected Apps shows what was found |
 | Render film fails on a computer without ffmpeg or Chromium | The desktop app downloads its own ffmpeg on first run and Chromium the first time Film needs it; from source you need them yourself | From source: put ffmpeg on the PATH and run `./formpromo install-desktop` for Playwright's Chromium |
