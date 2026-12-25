@@ -1,3 +1,4 @@
+import contextlib
 import json
 import os
 import tempfile
@@ -30,7 +31,8 @@ def _replace(path: Path, content: str | bytes, mode: str, encoding: str | None) 
     try:
         with os.fdopen(fd, mode, encoding=encoding) as f:
             f.write(content)
-        os.chmod(tmp, path.stat().st_mode & 0o777 if path.exists() else 0o644)
+        with contextlib.suppress(OSError):
+            os.chmod(tmp, path.stat().st_mode & 0o777 if path.exists() else 0o644)
         os.replace(tmp, path)
     except BaseException:
         Path(tmp).unlink(missing_ok=True)
