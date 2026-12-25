@@ -4,7 +4,7 @@ from pathlib import Path
 from .. import EngineError
 from .. import stage
 from . import camera
-from .base import Output, Peer, _platform_data, asset_map, media_file, plan
+from .base import Output, Peer, _platform_data, asset_map, media_file, plan, typing_steps
 
 PEER = Peer("formcut", "FormCut", 8040, "x-formcut-local", [
     lambda: Path(os.environ["FORMCUT_DATA_DIR"]) / "engine.json" if os.environ.get("FORMCUT_DATA_DIR") else None,
@@ -75,10 +75,11 @@ class FormCut(Output):
                 if layer.get("typed"):
                     step = 1 / doc["fps"]
                     text = layer["text"]
-                    for i in range(1, len(text)):
+                    steps = typing_steps(text, round(layer["duration"] * doc["fps"]))
+                    for i in range(1, steps):
                         tracks["title"].append({**clip, "id": f"fp{n:04d}t{i:03d}", "start": round(layer["start"] + step * i, 4), "duration": round(step - 0.002, 4),
-                                                "textStyle": {**clip["textStyle"], "content": text[:i]}})
-                    clip.update(start=round(layer["start"] + step * len(text), 4), duration=round(layer["duration"] - step * len(text), 4))
+                                                "textStyle": {**clip["textStyle"], "content": text[:len(text) * i // steps]}})
+                    clip.update(start=round(layer["start"] + step * steps, 4), duration=round(layer["duration"] - step * steps, 4))
                 elif layer.get("rise") is not None:
                     lift = layer["size"] * short * .6
                     clip["keyframes"] = [

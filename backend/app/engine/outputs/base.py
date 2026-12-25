@@ -496,6 +496,10 @@ def _captions(doc: dict) -> list[dict]:
     return out
 
 
+def typing_steps(text: str, frames: int) -> int:
+    return len(text) if len(text) < frames else int(frames * 0.6)
+
+
 def plan(doc: dict) -> dict:
     fps = doc["fps"]
     kinds = {a["id"]: a["kind"] for a in doc.get("assets", [])}
