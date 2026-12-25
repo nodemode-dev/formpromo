@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""Starts the Android engine twice, the way the app does, and fails when it does not start or answers with an error.
+
+  python3.13 setup/android_start_check [FOLDER]
+
+FOLDER holds formpromo_android.py, app and, when staged by setup/build_android, formpromo_res; backend by default. The
+Python that runs this has the packages of backend/requirements_android.txt and no others: a package that only came along
+with another one is a fault, because the APK is built from the list alone. The first engine is killed without a goodbye,
+as Android does it, and the record it leaves then names a process that is alive.
+"""
+
+import importlib.metadata
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LISTED = ROOT / "backend" / "requirements_android.txt"
+RESOURCES = ("contracts", "data", "assets", "formpromo.config.json", "VERSION", "templates", "pipeline", "examples")
+TOOLS = {"pip", "setuptools", "wheel"}
+LIMIT = 240
+SAMPLE = "formpromo-sample"
+CUT = "s30"
+MARK = "start-check-0000"
+
+
+def packages() -> list[str]:
+    sys.path.insert(0, str(ROOT / "setup"))
+    import no_telemetry
+
+    want = {}
+    for line in LISTED.read_text(encoding="utf-8").splitlines():
+        name, _, version = line.split("#", 1)[0].strip().partition("==")
+        if name:
+            want[no_telemetry.plain(name)] = version
+    have = {no_telemetry.plain(d.metadata["Name"]): d.version for d in importlib.metadata.distributions()}
+    wrong = [f"{name} is a package that reports about people or their use" for name in no_telemetry.reporting([*want, *have])]
+    for name, version in sorted(have.items()):
+        if name not in want and name not in TOOLS:
+            wrong.append(f"{name} {version} is installed but {LISTED.name} does not list it, so the APK would not carry it")
+    for name, version in sorted(want.items()):
+        if have.get(name) != version:
+            wrong.append(f"{LISTED.name} lists {name} {version}, but this Python has {have.get(name) or 'none'}")
+    return wrong
+
+
+def engine(folder: str, home: str, turn: str) -> None:
+    import platform
+    import shutil
+    import sysconfig
+
+    sysconfig.get_config_vars()
+    platform.uname()
+
+    def refused(*_args, **_named):
+        raise PermissionError(13, "Permission denied")
+
+    class NoProgram(subprocess.Popen):
+        def __init__(self, args, *_args, **_named):
+            raise FileNotFoundError(2, "No such file or directory", str(args))
+
+    sys.platform = "android"
+    sys.executable = ""
+    os.link = refused
+    shutil.which = lambda *_args, **_named: None
+    subprocess.Popen = NoProgram
+    sys.path.insert(0, folder)
+    import formpromo_android
+
+    address = formpromo_android.start(home, "", b"k" * 32).split("\n")[0]
+    wrong: list[str] = []
+    key = ""
+
+    def ask(method: str, path: str, body: dict | None = None, want: int | None = 200):
+        request = urllib.request.Request(address + path, method=method, data=None if body is None else json.dumps(body).encode(),
+                                         headers={"x-formpromo-window-key": key, "x-formpromo-local": "1", "origin": address, "content-type": "application/json"})
+        try:
+            with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=60) as reply:
+                status, raw, kind = reply.status, reply.read(), reply.headers.get("content-type", "")
+        except urllib.error.HTTPError as error:
+            status, raw, kind = error.code, error.read(), error.headers.get("content-type", "")
+        if status >= 500 or (want is not None and status != want):
+            wrong.append(f"{method} {path} answered {status}: {raw[:300].decode('utf-8', 'replace')}")
+        return json.loads(raw) if "json" in kind else {}
+
+    key = ask("POST", "/api/agent/session", {"code": formpromo_android.claim()}).get("key", "")
+    from app.main import app
+
+    plain = [path for path, ways in app.openapi()["paths"].items() if "get" in ways and "{" not in path]
+    for path in plain:
+        ask("GET", path, want=None)
+    for path in ("/api/health", "/api/boot", "/api/kits", "/api/providers", "/api/outputs", "/api/jobs", "/api/agent/status", "/api/agent/workspace"):
+        ask("GET", path)
+    rows = ask("GET", "/api/templates").get("templates", [])
+    if not rows:
+        wrong.append("the engine has no templates")
+    ask("GET", f"/api/kits/{SAMPLE}")
+    ask("GET", f"/api/kits/{SAMPLE}/check")
+    fits = next((row["id"] for row in rows if any((cut.get("id") if isinstance(cut, dict) else cut) == CUT for cut in row.get("cuts", []))), None)
+    if fits is None:
+        wrong.append(f"no template has the cut {CUT}")
+    else:
+        ask("GET", f"/api/templates/{fits}/export")
+        job = ask("POST", "/api/preview", {"kit": SAMPLE, "template": fits, "cut": CUT}, 202).get("id")
+        done = {}
+        until = time.monotonic() + 60
+        while job and done.get("state") not in ("done", "error", "cancelled") and time.monotonic() < until:
+            time.sleep(0.1)
+            done = ask("GET", f"/api/jobs/{job}")
+        if done.get("state") != "done":
+            wrong.append(f"a preview of {fits} with the sample kit ended as {done.get('state')}: {done.get('error')}")
+    if turn == "1":
+        ask("POST", "/api/providers/key", {"id": "openai", "key": MARK})
+    elif MARK[-4:] not in json.dumps(ask("GET", "/api/providers").get("keys")):
+        wrong.append("the key saved in the first start is gone")
+    print("RESULT " + json.dumps({"plain": len(plain), "wrong": wrong}), flush=True)
+    time.sleep(LIMIT)
+
+
+def once(turn: str, folder: Path, home: Path, extra: Path) -> list[str]:
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("FORMPROMO_", "FORM_", "XDG_"))}
+    env.update(PYTHONPATH=str(extra), PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(extra))
+    said = extra / f"start-{turn}.log"
+    with open(said, "wb") as log:
+        child = subprocess.Popen([sys.executable, __file__, "--engine", str(folder), str(home), turn], stdout=subprocess.PIPE, stderr=log,
+                                 stdin=subprocess.DEVNULL, env=env, cwd=home)
+        stop = threading.Timer(LIMIT, child.kill)
+        stop.start()
+        try:
+            found = next((line for line in child.stdout if line.startswith(b"RESULT ")), None)
+        finally:
+            stop.cancel()
+            child.kill()
+            child.wait()
+            child.stdout.close()
+    lines = said.read_text(encoding="utf-8", errors="replace").strip().splitlines()
+    if found is None:
+        return ["the engine did not start or did not finish", *lines[-25:]]
+    result = json.loads(found[7:])
+    if result["wrong"] or any(re.match(r"Traceback ", line) for line in lines):
+        return [*(result["wrong"] or ["the engine logged an error"]), *lines[-25:]]
+    print(f"start {turn}: {result['plain']} plain routes, a preview and a template export, no fault", flush=True)
+    return []
+
+
+def main() -> int:
+    folder = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "backend").resolve()
+    wrong = packages()
+    with tempfile.TemporaryDirectory(prefix="formpromo-start-") as scratch:
+        home, extra = Path(scratch) / "files", Path(scratch) / "extra"
+        home.mkdir()
+        extra.mkdir()
+        if not (folder / "formpromo_res").is_dir():
+            res = extra / "formpromo_res"
+            res.mkdir()
+            (res / "__init__.py").touch()
+            for name in RESOURCES:
+                (res / name).symlink_to(ROOT / name)
+        for turn in ("1", "2"):
+            if wrong:
+                break
+            wrong = [f"start {turn}: {line}" for line in once(turn, folder, home, extra)]
+            record = home / "FormPromo" / "Engine" / "engine.json"
+            if turn == "1" and not wrong:
+                record.write_text(json.dumps({**json.loads(record.read_text(encoding="utf-8")), "pid": os.getpid()}), encoding="utf-8")
+    if wrong:
+        print("\n".join(["The Android engine does not start as it should.", *wrong]), file=sys.stderr)
+        return 1
+    print("The Android engine starts, also after a kill.")
+    return 0
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--engine"]:
+        engine(*sys.argv[2:5])
+    else:
+        sys.exit(main())
