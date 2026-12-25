@@ -46,7 +46,7 @@ While a job runs its card shows progress and **Cancel**; the Jobs list in the st
 
 ### Builds in this kit
 
-The list of what was exported from the kit (**Nothing exported from this kit yet.** at first). Each build shows the **Files written**, with **View**, **Download** and **Show in the folder** (desktop). **Save as template** keeps a build's cut and aspect as a template of your own.
+The list of what was exported from the kit (**Nothing exported from this kit yet.** at first). Each build shows the **Files written**, with **View**, **Download** and **Show in the folder** (desktop). **Save as template** keeps a build's cut and aspect as a template of your own. A build and its files are named after the template, the cut, the track and the aspect (`launch-film__c26__graphite-run.mp4`), so films from two templates stay side by side.
 
 ## Loops and other exports
 

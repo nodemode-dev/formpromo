@@ -16,7 +16,7 @@ from .window import kit_folder
 
 router = APIRouter(prefix="/api", tags=["preview"])
 FILES = {"film.html": "text/html", "world.js": "text/javascript", "data.js": "text/javascript", "cursor.svg": "image/svg+xml"}
-KEY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,120}$")
+KEY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,219}$")
 DRAFTS_KEPT = 10
 _tables: dict[str, tuple[int, dict]] = {}
 
@@ -49,7 +49,7 @@ def run_preview(params: dict, job: jobs.Job) -> dict:
     job.check()
     job.update(0.2, "staging the film")
     film.stage_film(doc, folder, stages_root(folder) / key, link)
-    drafts = sorted((p for p in stages_root(folder).glob("draft-*") if p.is_dir()), key=lambda p: p.stat().st_mtime, reverse=True)
+    drafts = sorted((p for p in stages_root(folder).glob("draft-*") if p.is_dir() and "__" not in p.name), key=lambda p: p.stat().st_mtime, reverse=True)
     for old in drafts[DRAFTS_KEPT:]:
         shutil.rmtree(old, ignore_errors=True)
     return {"key": key, "draft": draft, "base": base, "entry": "film.html", "frames": doc["frames"], "fps": doc["fps"], "width": doc["width"],

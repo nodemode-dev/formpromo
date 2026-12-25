@@ -5,7 +5,7 @@ description: Building FormPromo promo documents from a kit and a template, readi
 
 # Building
 
-`build {kit, template, cut, track?, aspect?, stage?}` resolves the two into a promo document (`contracts/promo-document.schema.json`) and saves it beside the kit as `builds/[cut]__[track].document.json`.
+`build {kit, template, cut, track?, aspect?, stage?}` resolves the two into a promo document (`contracts/promo-document.schema.json`) and saves it beside the kit as `builds/[template]__[cut]__[track].document.json`; every export of the build takes the same name.
 
 - `track` defaults to the kit's target for that cut, then to the first track with a bed for it. A kit with no bed for the cut builds on a silent bed (the cut's own length, 2 s bars, no markers).
 - The reply lists every shot (id, scene type, start frame, frames) and the claims still under check. Read it: a missing feature means its drop order took it out of a short cut; a long shot means a fill step took the free time.
