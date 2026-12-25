@@ -130,6 +130,7 @@ SVG_ROOT = re.compile(r"<svg\b[^>]*>", re.I | re.S)
 SVG_NUMBER = re.compile(r"^\s*([0-9]*\.?[0-9]+)\s*(?:px)?\s*$")
 STYLE_NAME = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
 STYLE_HEX = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+STYLE_HEX_ALPHA = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
 STYLE_FACE = re.compile(r"^[A-Za-z0-9 ._-]{1,64}$")
 
 
@@ -156,7 +157,8 @@ def _svg_size(path: Path) -> tuple[int, int] | None:
 def _style(style: dict) -> dict:
     pal = style.get("palette") or {}
     named = {k: v.strip() for k, v in pal.items() if STYLE_NAME.match(str(k)) and isinstance(v, str) and STYLE_HEX.match(v.strip())}
-    out = {"accent": pal.get("accent") or "#f97316", "p1": pal.get("paint-1") or "#3A7BFF"}
+    main = {k: v.strip() for k, v in pal.items() if k in ("accent", "paint-1") and isinstance(v, str) and STYLE_HEX_ALPHA.match(v.strip())}
+    out = {"accent": main.get("accent") or "#f97316", "p1": main.get("paint-1") or "#3A7BFF"}
     if named:
         out["palette"] = named
     for n in (2, 3, 4):
