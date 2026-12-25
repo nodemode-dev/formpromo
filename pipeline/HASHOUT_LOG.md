@@ -2,6 +2,10 @@
 
 Context for the pipeline scripts, kept here instead of in code comments. Newest first.
 
+## v2.17.1 · the timeline's frame rate, a claim's own source
+
+- `timeline.html` takes `FPS` from the staged document (30 without one, as before), because the engine now counts a document's frames at its target's own rate.
+
 ## v2.13.0 · capture scripts start Claude Code through the family finder, prompt on stdin
 
 - `capture/run_cc.py`, `capture/pilot_cc.py` and `capture/shots/agent.py` ran `subprocess.Popen(["claude", "-p", PROMPT, ...])`. On Windows an npm install of Claude Code is `claude.cmd`, which `Popen` without a shell does not find, and through cmd.exe a multi-line prompt with quotes or `%` is refused or changed, so the scripts did not run there.
