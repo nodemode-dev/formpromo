@@ -1,7 +1,10 @@
 import json
+import os
 import re
 import shutil
+import tempfile
 import zipfile
+import zlib
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
 
@@ -282,6 +285,12 @@ def import_(file: Path, replace: bool = False, dry: bool = False) -> Path | dict
         if bad:
             raise EngineError(f"{file} holds files a template may not carry: {', '.join(bad[:5])}")
         try:
+            broken = z.testzip()
+        except (EOFError, NotImplementedError, OSError, RuntimeError, zipfile.BadZipFile, zlib.error) as e:
+            raise EngineError(f"{file} is damaged or cannot be read: {e}") from None
+        if broken:
+            raise EngineError(f"{file} is damaged: {broken} inside it cannot be read")
+        try:
             tpl = json.loads(z.read(TEMPLATE_FILE).decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as e:
             raise EngineError(f"{file}: {TEMPLATE_FILE} is not valid JSON: {e}") from None
@@ -300,15 +309,36 @@ def import_(file: Path, replace: bool = False, dry: bool = False) -> Path | dict
             if not exists:
                 _taken(tid)
             return {"valid": True, "template": summary(tpl), "errors": [], "exists": exists, "files": [n for n in names if n != TEMPLATE_FILE]}
-        if replace and tid in user() and tid not in builtin():
-            shutil.rmtree(user()[tid])
-        _taken(tid)
-        dest = _save_user(tpl)
-        for n in names:
-            if n != TEMPLATE_FILE:
-                target = dest / n
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(z.read(n))
+        old = user().get(tid) if replace and tid not in builtin() else None
+        if old is None:
+            _taken(tid)
+        base = root("templates_user")
+        dest = base / tid
+        if dest.exists() and dest != old:
+            raise EngineError(f"{dest} is in the way: it is not the template {tid!r}. Move it out of the templates folder and import again")
+        base.mkdir(parents=True, exist_ok=True)
+        tmp = Path(tempfile.mkdtemp(dir=base, prefix=".import-"))
+        fresh, kept = tmp / "new", tmp / "old"
+        try:
+            for n in names:
+                if n != TEMPLATE_FILE:
+                    target = fresh / n
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(z.read(n))
+            jsonfile.write(fresh / TEMPLATE_FILE, tpl)
+            if old:
+                os.replace(old, kept)
+            try:
+                os.replace(fresh, dest)
+            except OSError:
+                if old:
+                    os.replace(kept, old)
+                raise
+        except OSError as e:
+            raise EngineError(f"{file} could not be imported: {e}") from None
+        finally:
+            if dest.exists() or not kept.exists():
+                shutil.rmtree(tmp, ignore_errors=True)
     return dest
 
 

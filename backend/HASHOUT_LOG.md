@@ -2,6 +2,10 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v2.17.1 · Template import, claims, build names, timing and hand-offs
+
+- `templates.import_` reads every member of the archive (`testzip`, also in the dry run) before it touches the templates folder, unpacks into `.import-*/new` beside the templates, moves the old template to `.import-*/old`, moves the new one in, and only then deletes the old one. When a move fails the old one goes back. The two moves are renames on one disk, and `_scan` looks one folder deep, so the staging folder is never listed. A folder named like the template that is not that template is refused instead of written over.
+
 ## v2.15.0 · Windows start, one MCP command, a key index, window flags
 
 - The pipe from the window (2026-12-21): `own_stdin()`, called by `prepare()`, moves stdin to a private descriptor and gives 0 the null device before anything loads. On Windows the C runtime locks descriptor 0 while a read waits; NumPy's OpenBLAS (its Fortran runtime looks at stdin as it loads), or a program that inherits the pipe, then waits for ever. This, not WMI, is what stopped FormWav 2.48.5: no report has shown the WMI hang described below, so that part is a precaution. GFORTRAN_STDIN_UNIT=-1 is set with `os.putenv`, so programs given a copy of `os.environ` do not get it. Checked on Linux with a shim that adds Windows' lock; not run on Windows.
