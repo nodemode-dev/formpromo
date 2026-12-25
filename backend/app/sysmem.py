@@ -63,7 +63,7 @@ def memory() -> dict | None:
     if now - _cache[0] < _TTL:
         return _cache[1]
     try:
-        if sys.platform.startswith("linux"):
+        if sys.platform.startswith(("linux", "android")):
             used, total = _linux()
         elif sys.platform == "darwin":
             used, total = _mac()
