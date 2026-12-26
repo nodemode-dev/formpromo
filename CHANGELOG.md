@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.16.1 · 2026-12-26
+
+FormPromo starts on Android.
+
+### Fixed
+
+- Android: FormPromo did not start and showed "library "libjpeg_chaquopy.so" not found". The app now carries every library its pictures, fonts and film timing need, and a build that lacks one is stopped before it is released.
+
 ## v2.16.0 · 2026-12-25
 
 FormPromo starts on Android again, and the telemetry package that stopped it is gone on every system.

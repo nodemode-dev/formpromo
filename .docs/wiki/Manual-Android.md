@@ -42,7 +42,7 @@ Your theme, panel sizes and layout are kept between starts.
 
 ## If FormPromo does not start
 
-The screen says why, with a **Try again** button. Version 2.15.1 stopped with "No module named 'opentelemetry'"; update to 2.16.0 or later.
+The screen says why, with a **Try again** button. Version 2.15.1 stopped with "No module named 'opentelemetry'" and version 2.16.0 with "library "libjpeg_chaquopy.so" not found"; update to 2.16.1 or later.
 
 ## Agents in Termux
 
