@@ -1,7 +1,7 @@
 jsonschema
 pillow
 numpy
-fastapi
+fastapi==0.141.1
 uvicorn[standard]
 python-multipart
 keyring

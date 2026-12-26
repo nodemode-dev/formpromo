@@ -7,4 +7,6 @@
     <string name="open_failed">FormPromo could not read that file. It opens .fptemplate templates, and adds images, video and audio shared from other apps to the kit you are working on.</string>
     <string name="saved">Saved %1$s.</string>
     <string name="save_failed">The file was not saved.</string>
+    <string name="download_unhandled">This download cannot be saved on Android yet.</string>
+    <string name="try_again">Try again</string>
 </resources>

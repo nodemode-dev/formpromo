@@ -53,6 +53,8 @@ def usable(kind: str) -> agent_lookup.Found:
 
 
 def said(found: agent_lookup.Found) -> str:
+    if cfg.on_android():
+        return ON_ANDROID.format(title=found.title)
     return agent_lookup.sentence(found, agent_lookup.install(found.program))
 
 

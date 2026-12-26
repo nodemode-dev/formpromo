@@ -4,6 +4,7 @@ import type { Aspect, Kit, TemplateRow } from '../engine/types';
 import { ASPECTS } from '../engine/types';
 import { el, escapeHtml, patchList, q, setAttr, setClass, setDisabled, setHidden, setStyleVar, setText, setTitle } from '../ui/dom';
 import type { PanelCtx, PanelDescriptor, PanelHandle } from '../ui/panel';
+import { saveFromLink } from '../ui/android';
 import { openTemplateView } from '../ui/tview';
 import { segmented, switchControl } from '../ui/widgets';
 import { signedUrl } from '../engine/signed-url';
@@ -302,6 +303,7 @@ function mountGallery(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && e.target === card) open();
     });
+    saveFromLink(q<HTMLAnchorElement>(card, '.tg-export'), () => ({ template: id() }));
     q(card, '.tg-dup').addEventListener('click', () => void duplicate(id()));
     q(card, '.tg-del').addEventListener('click', () => void remove(id()));
     return card;

@@ -18,6 +18,8 @@ Real failure modes, taken from the CHANGELOG and the HASHOUT logs, each with its
 | Agent skill references drift and CI fails | Tools or templates changed without a sync | `./formpromo agents sync`, then commit |
 | CI fails on the Code size table | The README table is out of date | `./formpromo counts` and commit |
 | The Android build stops at the FFmpeg step | formai-binaries has no `aarch64-linux-android` archive matching `backend/app/ffmpeg_record.py` | Fixed by v2.14.1 (record names 7.1.5-3); otherwise `FORMAI_ANDROID_ALLOW_MISSING_BINARIES=1` builds without FFmpeg |
+| On Android the app says "No module named 'opentelemetry'" and does not start (v2.15.1) | The web framework, FastAPI 0.142, needs that package, and the APK does not carry it. FormPromo never used it | Update to v2.16.0, which uses FastAPI 0.141.1 and has the package on no system |
+| `setup/android_start_check` says a package is installed but not listed | A package came along with another one, and the APK is built from `backend/requirements_android.txt` alone | List it there, or go back to the version that did not need it |
 | On Android the engine does not start and the app says the key cannot be opened | The Keystore-wrapped key for `secrets.sealed` cannot be opened | By design nothing makes a new key in its place, so saved provider keys are never silently lost; the app has no in-app repair for this yet (a known gap) |
 | A cancelled render left no film | It should not: the old film stays until the new one finishes | If a `<name>.partial.mp4` remains, delete it; it is never the finished film |
 

@@ -30,7 +30,7 @@ The kit list on the left shows every kit; click one to open it. The **Check** bo
 
 1. Fill in **Licence (required)**, for example `Owner's image`. Preferences, General, Licence and Role sets the default.
 2. Optionally set **Role** (what the file is for, such as `backdrop`, `logo`, `intro-image`, `poster`, `music`) and **Credit** (the photographer or source).
-3. Drop images, video, audio or fonts onto **Drop images, video, audio or fonts here**, or choose **Add from disk** or **Choose files**. You can also drop files anywhere on the window: **Drop to add to the kit** appears.
+3. Drop images, video, audio or fonts onto **Drop images, video, audio or fonts here**, or choose **Add from disk** or **Choose files**. You can also drop files anywhere on the window: **Drop to add to the kit** appears. On Android use **Choose files**, which opens Android's own sheet.
 
 Every file needs a licence; FormPromo will not add one without it.
 

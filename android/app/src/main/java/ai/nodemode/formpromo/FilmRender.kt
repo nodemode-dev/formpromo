@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
@@ -123,6 +124,11 @@ class FilmRender(
                         "(function w(n){if(window.seekToFrame)window.__fpSeek(0);else if(n<240)setTimeout(function(){w(n+1)},250);else FormpromoRender.failed('the film page did not load')})(0)",
                     null,
                 )
+            }
+
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                finish(null, "The film page stopped: Android closed it.")
+                return true
             }
         }
         host.addView(page, 0, FrameLayout.LayoutParams(job.width, job.height))

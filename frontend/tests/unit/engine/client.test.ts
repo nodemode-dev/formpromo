@@ -309,17 +309,40 @@ describe('Socket', () => {
     expect(FakeSocket.all).toHaveLength(1);
   });
 
-  it('sends a ping every 25 seconds while open', () => {
+  it('asks every 20 seconds while open and keeps a link that answers', () => {
     const s = new Socket();
     s.connect();
     const ws = FakeSocket.last();
     ws.open();
-    vi.advanceTimersByTime(24999);
+    vi.advanceTimersByTime(19999);
     expect(ws.sent).toEqual([]);
     vi.advanceTimersByTime(1);
-    expect(ws.sent).toEqual(['ping']);
-    vi.advanceTimersByTime(50000);
-    expect(ws.sent).toHaveLength(3);
+    expect(ws.sent).toEqual(['{"type":"ping","n":1}']);
+    ws.message('{"type":"pong","n":1}');
+    vi.advanceTimersByTime(20000);
+    expect(ws.sent).toHaveLength(2);
+    expect(FakeSocket.all).toHaveLength(1);
+  });
+
+  it('replaces a link that stays silent for three seconds without reporting a close', () => {
+    const s = new Socket();
+    const closed = vi.fn();
+    const open = vi.fn();
+    s.events.on('close', closed);
+    s.events.on('open', open);
+    s.connect();
+    const ws = FakeSocket.last();
+    ws.open();
+    window.dispatchEvent(new CustomEvent('form-resume'));
+    vi.advanceTimersByTime(2999);
+    expect(ws.readyState).toBe(1);
+    vi.advanceTimersByTime(1);
+    expect(ws.readyState).toBe(3);
+    expect(FakeSocket.last()).not.toBe(ws);
+    FakeSocket.last().open();
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(closed).not.toHaveBeenCalled();
+    s.close();
   });
 
   it('emits generic and typed events for json messages and ignores malformed ones', () => {

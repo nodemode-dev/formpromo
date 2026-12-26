@@ -1,5 +1,34 @@
 # Changelog
 
+## v2.16.0 · 2026-12-25
+
+FormPromo starts on Android again, and the telemetry package that stopped it is gone on every system.
+
+### Fixed
+
+- Android: FormPromo did not start and showed "No module named 'opentelemetry'". It starts again.
+- Android: exporting a template opens Android's save sheet, and FormPromo says Saved, with the name you chose, once the file is in its place. Closing the sheet claims nothing.
+- Android: your theme, panel sizes and layout come back at each start. They were lost when the app started again.
+- Android: the window shows what changed while the app was in the background. A dead connection used to go unnoticed for a while.
+- Android: menus stay open when the on-screen keyboard appears, and the field you type in stays in view.
+- Android: controls no longer overlap or leave the page on phones and upright tablets. A tablet with a pen or touch screen gets the tablet layout, not the desktop one.
+- One window that stopped answering no longer holds up the other windows or the engine.
+- Template editor: a drag of a step that is interrupted changes nothing.
+
+### Added
+
+- Android: when FormPromo cannot start, the screen says why and has a Try again button.
+- Android: a rendered film stays on the Outputs page with a Download button, so closing the save sheet does not mean rendering it again.
+- Touch: a finger near the edge of a panel or a timeline step takes hold of it. A mouse works as before.
+
+### Changed
+
+- Privacy: the opentelemetry package is gone on macOS, Windows, Linux and Android. It came with the web framework FormPromo is built on, FastAPI, whose newer versions require it. FormPromo never used it, and the packages that send data were never installed. FormPromo uses the FastAPI version without it, and the project's checks now fail when a known telemetry package comes in.
+- Android: the usage statistics that Google's WebView can send are turned off for FormPromo.
+- Android: pages no longer show paths inside the app's private storage, and media is added with Choose files.
+
+Android was checked on a computer that imitates it, not on a phone or tablet, and no APK was built for the check.
+
 ## v2.15.1 · 2026-12-23
 
 A small fix release.
