@@ -1,5 +1,6 @@
 import { el, patchList, q, setClass, setDisabled, setText } from './dom';
 import { icon } from './icons';
+import { onResize } from './typing';
 
 export interface PopupItem {
   label: string;
@@ -29,6 +30,7 @@ export class Popup {
   private returnTo: HTMLElement | null = null;
   private typed = '';
   private typedAt = 0;
+  private place: () => void = () => undefined;
   onClose: (() => void) | null = null;
   onSide: ((step: 1 | -1) => void) | null = null;
 
@@ -67,7 +69,7 @@ export class Popup {
       true,
     );
     window.addEventListener('blur', () => this.close());
-    window.addEventListener('resize', () => this.close());
+    onResize(() => this.close(), () => { if (this.isOpen) this.place(); });
     document.addEventListener('formpromo:dialog-open', () => this.close());
   }
 
@@ -104,16 +106,19 @@ export class Popup {
     this.fill(items);
     this.panel.style.visibility = 'hidden';
     this.panel.hidden = false;
-    const floor = barFloor();
-    this.panel.style.maxHeight = `${menuCap(floor)}px`;
+    this.place = () => {
+      const floor = barFloor();
+      this.panel.style.maxHeight = `${menuCap(floor)}px`;
+      const w = this.panel.offsetWidth;
+      const h = this.panel.offsetHeight;
+      const left = Math.max(4, Math.min(x + w <= window.innerWidth - 4 ? x : x - w, window.innerWidth - w - 4));
+      const top = Math.max(floor, Math.min(y + h <= window.innerHeight - 4 ? y : y - h, window.innerHeight - h - 4));
+      this.panel.style.left = `${Math.round(left)}px`;
+      this.panel.style.top = `${Math.round(top)}px`;
+      this.showMore(true);
+    };
     this.list.scrollTop = 0;
-    const w = this.panel.offsetWidth;
-    const h = this.panel.offsetHeight;
-    const left = Math.max(4, Math.min(x + w <= window.innerWidth - 4 ? x : x - w, window.innerWidth - w - 4));
-    const top = Math.max(floor, Math.min(y + h <= window.innerHeight - 4 ? y : y - h, window.innerHeight - h - 4));
-    this.panel.style.left = `${Math.round(left)}px`;
-    this.panel.style.top = `${Math.round(top)}px`;
-    this.showMore(true);
+    this.place();
     this.panel.style.visibility = '';
     this.takeFocus();
   }
@@ -130,13 +135,16 @@ export class Popup {
     this.fill(items);
     this.panel.style.visibility = 'hidden';
     this.panel.hidden = false;
-    this.panel.style.maxHeight = `${menuCap(y)}px`;
+    this.place = () => {
+      this.panel.style.maxHeight = `${menuCap(y)}px`;
+      const w = this.panel.offsetWidth;
+      const left = Math.max(MENU_PAD, Math.min(x, window.innerWidth - w - MENU_PAD));
+      this.panel.style.left = `${Math.round(left)}px`;
+      this.panel.style.top = `${Math.round(y)}px`;
+      this.showMore(true);
+    };
     this.list.scrollTop = 0;
-    const w = this.panel.offsetWidth;
-    const left = Math.max(MENU_PAD, Math.min(x, window.innerWidth - w - MENU_PAD));
-    this.panel.style.left = `${Math.round(left)}px`;
-    this.panel.style.top = `${Math.round(y)}px`;
-    this.showMore(true);
+    this.place();
     this.panel.style.visibility = '';
     this.takeFocus();
   }

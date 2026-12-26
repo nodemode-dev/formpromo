@@ -1,4 +1,5 @@
 import '../styles/android.css';
+import '../styles/handheld.css';
 import { post } from '../engine/client';
 import type { Store } from '../engine/store';
 import { t } from './i18n';

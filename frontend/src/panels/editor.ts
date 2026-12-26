@@ -1413,14 +1413,14 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
         setStyleVar(lane, '--drag-end', px(ln.start + nf, total));
         setAttr(lane, 'data-tip', 'bars' in timing ? `${Math.max(1, Math.round(timing.bars + (delta / Math.max(1, ln.spans.length)) / barFrames()))} bars` : `weight ${Math.max(0.1, Math.round(timing.fill * (nf / len) * 10) / 10)}`);
       };
-      const up = (): void => {
+      const up = (ev: PointerEvent): void => {
         handle.removeEventListener('pointermove', move);
         handle.removeEventListener('pointerup', up);
         handle.removeEventListener('pointercancel', up);
         lane.classList.remove('is-dragging');
         setAttr(lane, 'data-tip', null);
         lane.style.removeProperty('--drag-end');
-        if (Math.abs(delta) < 1) return;
+        if (ev.type === 'pointercancel' || Math.abs(delta) < 1) return;
         stepIndex = ln.index;
         editStep((s) => {
           const tm = s.timing as J;
