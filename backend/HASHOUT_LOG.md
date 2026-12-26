@@ -2,6 +2,17 @@
 
 Context for the engine and the command line, kept here instead of in code comments. Newest first.
 
+## v2.16.0 · No telemetry package, start errors that say why, kept settings, an outbox, live links
+
+- FastAPI stays at 0.141.1: 0.142 requires `opentelemetry-api`. FormPromo never used it. The story and the two checks are in `android/HASHOUT_LOG.md`.
+- `formpromo_android.py`: uvicorn ends with exit code 3 for every failed start, which tells nobody anything, so `_noting` keeps the exception and `_reason` puts it in the error. `start` returns the kept address only while the engine is alive.
+- `_steady_port` takes the port of the last start when it is free, because a WebView keeps local storage by address. When it is not free, `window_store.py` does the rest: the window's entries are copied to `Engine/window-store.json` (0600, 8 MB at most) and put back before the page's first script. Entries named like a secret, or holding one of this launch's keys, are left out. The script carries no key; it reads the window key from the page's session storage at each save. If the kept port is taken between the check and the bind, the start fails and Try again picks a new one.
+- `outbox.py` and `routers/outbox.py` answer 404 anywhere but on Android and need the window key. `POST /api/android/outbox?name=` takes bytes (nothing uses it yet); `POST /api/android/outbox/made` takes `{template}`, `{job}` or `{film}` and answers a path, so the bytes never pass through the window. Each file has a folder of its own, and the outbox is emptied at each start.
+- `agent/bus.py`: each window has its own queue (512 events) and 5 seconds per send, so one window that stopped reading no longer holds up the others or a request that reports a change. A window too far behind is closed with 4408 and connects again. `{"type":"ping","n":7}` is answered with `{"type":"pong","n":7}`; uvicorn's own pings are not visible to a page.
+- Trap in `Window.serve`: wait for the cancelled parts with `asyncio.wait`, not `gather`. A cancelled `gather` raises a new cancellation, and the scope that cancelled the stream no longer knows it as its own.
+- Python 3.13 calls the platform "android", not "linux" (`sysmem.py`), and agent programs opened on Android say that agents run in Termux instead of naming an install command that cannot work.
+- Left open: `ffmpeg_fetch.py` imports httpx, which no shipping requirements file names, so the download in the installed desktop app most likely fails with only a log line (read, not tried). `POST /api/agent/agents/consent` with an id that is not a number and `POST /api/providers/key` without an id answer 500. Without FFmpeg, cutting music fails with "FileNotFoundError".
+
 ## v2.15.0 · Windows start, one MCP command, a key index, window flags
 
 - The pipe from the window (2026-12-21): `own_stdin()`, called by `prepare()`, moves stdin to a private descriptor and gives 0 the null device before anything loads. On Windows the C runtime locks descriptor 0 while a read waits; NumPy's OpenBLAS (its Fortran runtime looks at stdin as it loads), or a program that inherits the pipe, then waits for ever. This, not WMI, is what stopped FormWav 2.48.5: no report has shown the WMI hang described below, so that part is a precaution. GFORTRAN_STDIN_UNIT=-1 is set with `os.putenv`, so programs given a copy of `os.environ` do not get it. Checked on Linux with a shim that adds Windows' lock; not run on Windows.

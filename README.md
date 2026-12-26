@@ -97,7 +97,7 @@ The window, the command line and the MCP server all call the same engine, and th
 
 ## Android
 
-FormPromo for Android (Android 14 or newer, arm64) is the same window and the same engine in a small app: kits, style, claims, templates, the editor and the preview work as on a computer, laid out for a desktop-size window with a mouse, a tablet, or a phone. Render film draws every frame on the device and encodes the MP4 with FFmpeg, then asks where to save it. The Loop export and FormCut, FormVFX and FormEncoder projects stay on the computer, and the app says so. Agents run in Termux: the dock's Termux tab starts Claude Code, Codex, OpenCode and Grok Build when Termux has them. `.fptemplate` files open from other apps, and pictures, video and audio shared to FormPromo join the kit you are working on. `setup/build_android` builds the APK; [`android/README.md`](android/README.md) says how it works.
+FormPromo for Android (Android 14 or newer, arm64) is the same window and the same engine in a small app: kits, style, claims, templates, the editor and the preview work as on a computer, laid out for a desktop-size window with a mouse, a tablet, or a phone. Render film draws every frame on the device and encodes the MP4 with FFmpeg, then asks where to save it, as an exported template does. The Loop export and FormCut, FormVFX and FormEncoder projects stay on the computer, and the app says so. Agents run in Termux: the dock's Termux tab starts Claude Code, Codex, OpenCode and Grok Build when Termux has them. `.fptemplate` files open from other apps, and pictures, video and audio shared to FormPromo join the kit you are working on. `setup/build_android` builds the APK; [`android/README.md`](android/README.md) says how it works.
 
 ## Under the hood
 
@@ -154,15 +154,15 @@ Lines that are not blank, in files git tracks, by area (`./formpromo counts` pri
 
 | Area | Files | Lines |
 | --- | ---: | ---: |
-| Engine service (Python) | 80 | 11,359 |
-| Interface (TypeScript) | 80 | 16,574 |
-| Interface styles (CSS) | 25 | 2,026 |
+| Engine service (Python) | 84 | 11,619 |
+| Interface (TypeScript) | 82 | 16,824 |
+| Interface styles (CSS) | 26 | 2,209 |
 | Desktop shell (Rust, Tauri) | 11 | 949 |
 | FormVFX panel | 10 | 1,124 |
-| Setup and CLI | 35 | 2,382 |
+| Setup and CLI | 37 | 2,607 |
 | Film pipeline (v1, Python and HTML) | 71 | 10,100 |
 | Contracts (JSON Schema) | 4 | 15,604 |
-| Total | 316 | 60,118 |
+| Total | 325 | 61,036 |
 
 <br>
 
