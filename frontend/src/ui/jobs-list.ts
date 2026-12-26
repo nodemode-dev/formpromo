@@ -2,6 +2,7 @@ import { isActive } from '../engine/jobs';
 import type { Job } from '../engine/types';
 import { el, patchList, q, setHidden, setStyleVar, setText, setTitle } from './dom';
 import { icon } from './icons';
+import { onResize } from './typing';
 
 const KINDS: Record<string, string> = {
   film: 'Film',
@@ -51,7 +52,7 @@ export class JobsList {
         this.hide();
       }
     });
-    window.addEventListener('resize', () => this.hide());
+    onResize(() => this.hide(), () => { if (this.isOpen && this.anchor) this.show(this.anchor); });
   }
 
   get isOpen(): boolean {

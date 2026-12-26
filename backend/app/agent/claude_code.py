@@ -53,6 +53,8 @@ def _login_shell_lookup() -> str | None:
 
 
 def cli() -> str | None:
+    if cfg.on_android():
+        return None
     pref = cfg.env("CLAUDE_BIN").strip()
     if pref and Path(pref).expanduser().is_file():
         return str(Path(pref).expanduser())

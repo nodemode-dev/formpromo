@@ -2,6 +2,20 @@
 
 Living record of decisions for the Android shell, newest first. Read before editing.
 
+## The app starts again, and the shell does its share of saving, settings and waking up · 2.16.0 (app/, ../setup/android_start_check, ../setup/no_telemetry.py, ../setup/build_android)
+
+- The crash (issue 26): FastAPI 0.142 requires `opentelemetry-api` and imports it as it loads. The APK carries only what `requirements_android.txt` lists, installed without dependencies, so the package was missing there and the engine stopped; on a computer pip brought it along unseen. No FormPromo code used it, and the packages that send data were never installed. FastAPI is pinned to 0.141.1 in every requirements file, also the macOS one, which named no version. Raise it only after the two checks below pass.
+- `setup/android_start_check` runs before the APK is built and in CI: the Android packages only, Android's limits imitated, a start, a kill, a second start with the record the first one left pointing at a live process. A package that is installed but not listed is a fault. `setup/no_telemetry.py` fails when a package that reports on people or their use is in any requirements file with all it pulls in, in `package-lock.json` or in `Cargo.lock`. It reads names; it cannot prove what a package does.
+- NumPy 1.26.2 has no wheel for Python 3.13 on a computer and compiles for the check (about 6 minutes). `FORMPROMO_ANDROID_CHECK_PYTHON` names a Python that is ready.
+- `Engine.kt` keeps only a good start, so Try again starts the engine again. A turn number keeps an old start, stop or watcher from overwriting a newer one. The engine stops only when the last window has gone.
+- `save(token, path, name, mime)` answers the name Android gave, or an empty text when the person cancelled or the copy failed (the shell shows the failure itself). `saveFolder(token, path)` answers `{files, of, name}`; nothing calls it yet, because no export on Android makes several files. `Files.inside` allows `filesDir/FormPromo` but never its `Engine` folder, which holds the keys.
+- The type given to the save sheet follows the ending of the name, so Android adds no second ending.
+- `form-resume` goes to the page in onResume; the WebView resumes in onStart and pauses in onStop. The kept settings script (`formpromo_android.window_script()`) is added before the page loads.
+- A touch or pen screen no longer counts as a mouse, so such a tablet gets the tablet layout.
+- `android.webkit.WebView.MetricsOptOut`: Google's WebView can send usage statistics when the person shares diagnostics with Google; this turns that off for FormPromo. Google says it does not cover WebView crash reports.
+- Open: a failed copy can leave an empty document where the person chose to save; if Android drops the activity while a sheet is open the answer is lost; if the engine ends while the window is open, the window comes back only with a new activity; films stay in `filesDir/FormPromo/Renders` and are never deleted, since one may be the only copy.
+- Checked: the Kotlin and the manifest compile; the engine and the built window ran on imitated Android. No APK was built and nothing ran on a device.
+
 ## The FFmpeg record names 7.1.5-3, with the Android pins · 2.14.1 (../backend/app/ffmpeg_record.py, ../THIRD-PARTY-NOTICES.txt)
 
 - formai-binaries published `ffmpeg-7.1.5-3`: the four desktop archives of 7.1.5-2 byte for byte under new names, plus `aarch64-linux-android`. `ffmpeg_record.py` names `RELEASE = "7.1.5-3"` and gains the nine Android pins exactly as the published `ffmpeg-licence.json` lists them, in its own `(path, sha256)` form, edited by hand; the desktop pins are unchanged. `setup/android_binaries.py` now packs FFmpeg instead of stopping with exit 2.

@@ -4,6 +4,7 @@ import type { State } from '../engine/store';
 import type { Aspect, Asset, Claim, Cut, PreviewResult, Scene, Step, Template } from '../engine/types';
 import { ASPECTS } from '../engine/types';
 import { el, escapeHtml, patchList, q, qa, setAttr, setClass, setDisabled, setHidden, setHtml, setStyleVar, setText, setTitle, setValue } from '../ui/dom';
+import { saveFromLink } from '../ui/android';
 import type { PanelCtx, PanelDescriptor, PanelHandle } from '../ui/panel';
 import { paramPanel, readableType, type ParamPanel, type SceneParams } from '../ui/param-controls';
 import { createPlayer } from '../ui/player';
@@ -1412,14 +1413,14 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
         setStyleVar(lane, '--drag-end', px(ln.start + nf, total));
         setAttr(lane, 'data-tip', 'bars' in timing ? `${Math.max(1, Math.round(timing.bars + (delta / Math.max(1, ln.spans.length)) / barFrames()))} bars` : `weight ${Math.max(0.1, Math.round(timing.fill * (nf / len) * 10) / 10)}`);
       };
-      const up = (): void => {
+      const up = (ev: PointerEvent): void => {
         handle.removeEventListener('pointermove', move);
         handle.removeEventListener('pointerup', up);
         handle.removeEventListener('pointercancel', up);
         lane.classList.remove('is-dragging');
         setAttr(lane, 'data-tip', null);
         lane.style.removeProperty('--drag-end');
-        if (Math.abs(delta) < 1) return;
+        if (ev.type === 'pointercancel' || Math.abs(delta) < 1) return;
         stepIndex = ln.index;
         editStep((s) => {
           const tm = s.timing as J;
@@ -1758,6 +1759,10 @@ function mountEditor(host: HTMLElement, ctx: PanelCtx): PanelHandle {
     return !!done;
   };
 
+  saveFromLink(q<HTMLAnchorElement>(root, '.ed-export'), () => {
+    const id = draft()?.id;
+    return id ? { template: id } : null;
+  });
   q(root, '.ed-dup').addEventListener('click', () => void duplicateDialog());
   q(root, '.ed-saveas').addEventListener('click', () => void duplicateDialog());
   q(root, '.ed-save').addEventListener('click', async () => {

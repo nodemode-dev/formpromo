@@ -24,7 +24,8 @@ How changes are made in this repository. The branch model and tag format are in 
 
 | Job | What it runs |
 |---|---|
-| test | Engine tests with the family layers, `./formpromo agents sync --check`, `python setup/notices.py --check` |
+| test | Engine tests with the family layers, `./formpromo agents sync --check`, `python setup/notices.py --check`, `python setup/no_telemetry.py` (no telemetry package in anything that ships or builds) |
+| android-start | `setup/android_start_check` on Python 3.13 with only the Android packages: the engine starts twice, the second time after a kill |
 | tests | `npm test` in `frontend`, then `python -m pytest` in `backend` |
 | hygiene | `setup/lint_text.py`, `bash -n` on every shell script, `compileall` of `backend/app`, `setup` and `pipeline`, `setup/line_counts.py --check` |
 | packages | `setup/build_packages.py --check` (the panel builds the same bytes twice), `setup/paths_check.py` |

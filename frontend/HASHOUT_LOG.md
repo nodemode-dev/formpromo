@@ -2,6 +2,18 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## v2.16.0 · Android: saving, the live link, the keyboard and fingers
+
+- Saving (`ui/android.ts`, `saveFromLink`): the export links were plain downloads, and the window never heard what became of them. With a bridge the engine makes the file first, then Android's sheet opens, and "Saved [name]" comes only after the shell answers, with the name it answers. An empty answer says nothing. Templates go as `application/octet-stream`, because `application/zip` can make Android add `.zip`. Without a bridge the links download as before.
+- Outputs (`panels/outputs.ts`): a film rendered on the device stays listed with its Download button, so a cancelled sheet does not mean rendering again. Fields the device render never read (paths, blur, sound design, Only these frames) are hidden there. The list is lost at a restart although the films stay on the device.
+- Private paths are not shown on Android: Preferences says where data lives in words, and Add from disk and Copy full path are gone, since they led into the app's own folders.
+- Live link (`engine/client.ts`): Android can leave a socket open and dead. The window asks every 20 seconds while visible, at once on `form-resume` and the other ways back, and after each change of its own. No answer in 3 seconds replaces the socket and the store loads again; a question closed meanwhile closes too. A replaced link reports no "close", so the status bar does not flash.
+- Keyboard (`ui/typing.ts`): the on-screen keyboard changes the height of the page. Popups close only when the width changes and are placed again when the height does; the field being typed in is scrolled into view. On a computer they close on any resize, as before.
+- Fingers (`ui/reach.ts`): a touch within 22 px takes the nearest drag edge, buttons and fields win over it, and a still tap goes to what was tapped. The event is sent on to the edge, so the shared dock files are unchanged. A cancelled drag of a timeline step changes nothing.
+- Layout (`styles/handheld.css`): rules for `data-form` tablet and phone only. Pages have minimum heights and scroll, so a short window folds nothing.
+- Trap: Chrome 113 does not count what spills out of a size container as scrollable, so the info and style pages use `max-content` rows on a phone.
+- Left open: Outputs and Agents have container rules with a height and may rearrange when the keyboard opens on a large tablet; the field keeps the focus. On a wide desktop, rows on the info page's Copy tab can overlap.
+
 ## v2.15.1 · Right-click never opens the browser's menu
 
 - Why (`ui/browser-menu.ts`, the family's file copied whole): the window is a web page, so a right-click opened the browser's menu (Back, Refresh, Save as, Print). `main.ts` calls `hideBrowserMenu()` first, one listener on `document` in the bubble phase. The splash has no module script, so it carries one line of its own.

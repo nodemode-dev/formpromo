@@ -8,7 +8,7 @@ import { icon } from '../ui/icons';
 import type { PanelCtx, PanelDescriptor } from '../ui/panel';
 import { meter, slider, switchControl, type Meter } from '../ui/widgets';
 import { signedUrl } from '../engine/signed-url';
-import { onAndroid } from '../ui/android';
+import { onAndroid, saveFromLink } from '../ui/android';
 import { cancelOnDevice, renderOnDevice } from '../ui/device-film';
 import { t } from '../ui/i18n';
 
@@ -90,6 +90,8 @@ function slug(s: string): string {
 function fileName(p: string): string {
   return p.split(/[\\/]/).pop() || p;
 }
+
+const shownFile = (p: string): string => (onAndroid() ? fileName(p) : p);
 
 function copyText(ctx: PanelCtx, text: string): void {
   const done = (): void => ctx.toast('Copied');
@@ -259,6 +261,7 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
     save();
   }, 'Sound design');
   q(root, '[data-slot=sfx]').appendChild(sfx.el);
+  if (onAndroid()) for (const row of rows.values()) setHidden(q(row.root, row.spec.name === 'formencoder' ? '.out-f-out' : '.out-opts'), true);
 
   const input = (name: OutName, key: string): HTMLInputElement => q<HTMLInputElement>(rows.get(name)!.root, `[data-opt=${key}]`);
   const bindText = (name: OutName, key: 'out' | 'frames' | 'timeout'): void => {
@@ -374,6 +377,7 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
     const o = status(name);
     if (!o) return 'Checking what is installed';
     if (name === 'film' && !o.available) return o.reason || 'The film renderer is not ready';
+    if (name !== 'film' && onAndroid() && o.reason) return o.reason;
     if (name !== 'film' && !o.running && !o.canStart) return `${o.label} is not running and was not found on this computer`;
     if (row.pending) return 'Starting';
     if (name === 'film' && device.busy) return t('The film is rendering on this device');
@@ -393,7 +397,7 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
       if (!opts.film.sfx) base.sfx = false;
       if (opts.film.out.trim()) base.out = opts.film.out.trim();
       const text = opts.film.frames.trim();
-      if (text) {
+      if (text && !onAndroid()) {
         const list = text.split(/[\s,]+/).filter(Boolean);
         if (!list.every((f) => /^\d+$/.test(f))) return 'Frames are whole numbers separated by commas, for example 0, 120, 600';
         base.frames = list.map(Number);
@@ -413,12 +417,16 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
   }
 
   const sheetWatch = new Set<string>();
-  const device = { busy: false, said: '', tone: '' };
+  const device = { busy: false, said: '', tone: '', film: '', at: 0 };
+
+  const filmSaid = (name: string, saved: string): string =>
+    (saved ? t('Rendered {name} on this device and saved it as {saved}.') : t('Rendered {name} on this device; it was not saved.')).replace('{name}', () => name).replace('{saved}', () => saved);
 
   async function filmOnDevice(row: Row, body: Record<string, unknown>): Promise<void> {
     device.busy = true;
     device.said = t('Staging the film');
     device.tone = '';
+    device.film = '';
     row.error = '';
     row.bar.set(0);
     render();
@@ -430,9 +438,11 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
         device.said = said;
       });
       device.said = made.ok
-        ? made.saved ? t('Rendered {name} on this device and saved it as {saved}.').replace('{name}', made.name ?? '').replace('{saved}', made.saved) : t('Rendered {name} on this device; it was not saved.').replace('{name}', made.name ?? '')
+        ? filmSaid(made.name ?? '', made.saved ?? '')
         : made.said || t('The film did not render');
       device.tone = made.ok ? '' : 'error';
+      device.film = made.ok ? made.name ?? '' : '';
+      device.at = Date.now() / 1000;
       row.bar.set(made.ok ? 1 : 0);
     } catch (e) {
       device.said = e instanceof Error ? e.message : String(e);
@@ -503,6 +513,12 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
     row.viewBtn.addEventListener('click', () => {
       if (row.job) void openSheet(row.job);
     });
+    saveFromLink(row.dlLink, () => (name === 'film' && device.film ? { film: device.film } : row.job ? { job: row.job.id } : null), (made, saved) => {
+      if (!made.film || made.film !== device.film) return;
+      device.said = filmSaid(made.film, saved);
+      render();
+    });
+    setHidden(row.copyBtn, onAndroid());
     row.copyBtn.addEventListener('click', () => {
       const f = fileOf(row.job) || String(row.job?.result?.stills ?? '');
       if (f) copyText(ctx, f);
@@ -561,6 +577,7 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
       if (o.available) return { line: "Renders here with FormPromo's own renderer, ffmpeg and Chromium", fix: '' };
       return { line: o.reason || 'The film renderer is not ready', fix: (o as unknown as { fix?: string }).fix ?? '' };
     }
+    if (onAndroid() && o.reason) return { line: o.reason, fix: '' };
     if (o.running) return { line: `Running; found by ${o.found ?? 'its default port'}${o.version ? `, version ${o.version}` : ''}`, fix: o.url ?? '' };
     if (o.canStart) return { line: `${o.label} is closed; it starts headless when you export`, fix: '' };
     return { line: `${o.label} is not running and was not found on this computer`, fix: `${s.env}_URL names a running one; ${s.env}_ENGINE names the program` };
@@ -649,8 +666,8 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
       const shown = doneOk && !!(file || stills);
       setHidden(row.last, !shown);
       if (shown) {
-        setText(row.lastText, file || `Stills in ${stills}`);
-        setTitle(row.lastText, file || stills);
+        setText(row.lastText, file ? shownFile(file) : `Stills in ${shownFile(stills)}`);
+        setTitle(row.lastText, shownFile(file || stills));
         setText(row.lastWhen, when(job?.ended));
         setHidden(row.viewBtn, !(isSheet && !!file));
         const dl = !!file && !isSheet;
@@ -658,6 +675,14 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
         if (dl && job) setAttr(row.dlLink, 'href', signedUrl(`/api/jobs/${encodeURIComponent(job.id)}/file`));
         setAttr(row.dlLink, 'download', file ? fileName(file) : null);
         setHidden(row.revealBtn, !ctx.tauri);
+      }
+      if (name === 'film' && device.film) {
+        setHidden(row.last, false);
+        setText(row.lastText, device.film);
+        setTitle(row.lastText, device.film);
+        setText(row.lastWhen, when(device.at));
+        setHidden(row.dlLink, false);
+        setAttr(row.dlLink, 'href', '#');
       }
 
       if (!job) {
@@ -729,7 +754,7 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
       },
       update: (tr, d) => {
         setText(q(tr, '.out-c-key'), d.key);
-        setTitle(q(tr, '.out-c-key'), d.path);
+        setTitle(q(tr, '.out-c-key'), shownFile(d.path));
         setText(q(tr, '.out-c-tpl'), d.template);
         setText(q(tr, '.out-c-cut'), d.cut);
         setText(q(tr, '.out-c-asp'), d.aspect ? ASPECT_TEXT[d.aspect] ?? d.aspect : '');
@@ -750,13 +775,15 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
       create: () => {
         const d = el(`<div class="out-file"><span class="chip"></span><span class="out-file-name mono"></span><span class="out-file-path muted mono"></span><button type="button" class="icon-btn" title="Copy the path" aria-label="Copy the path">${icon('copy', 16)}</button></div>`);
         q(d, 'button').addEventListener('click', () => copyText(ctx, d.dataset.key ?? ''));
+        setHidden(q(d, 'button'), onAndroid());
+        setHidden(q(d, '.out-file-path'), onAndroid());
         return d;
       },
       update: (d, f) => {
         setText(q(d, '.chip'), f.kind);
         setText(q(d, '.out-file-name'), fileName(f.path));
         setText(q(d, '.out-file-path'), f.path);
-        setTitle(q(d, '.out-file-path'), f.path);
+        setTitle(q(d, '.out-file-path'), shownFile(f.path));
       },
     });
   }

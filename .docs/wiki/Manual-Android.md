@@ -36,7 +36,13 @@ The app says so where you ask for one of these:
 
 ## Saving files
 
-Every save opens Android's save sheet (`ACTION_CREATE_DOCUMENT`): you pick the folder and the name. This is how a rendered film, an exported template and any download from the window are saved.
+Every save opens Android's save sheet (`ACTION_CREATE_DOCUMENT`): you pick the folder and the name. This is how a rendered film and an exported template are saved. FormPromo says **Saved** with the file's name once the file is in its place; if you close the sheet, nothing is saved and nothing is claimed. A film you did not save stays on the Outputs page with a **Download** button until FormPromo restarts.
+
+Your theme, panel sizes and layout are kept between starts.
+
+## If FormPromo does not start
+
+The screen says why, with a **Try again** button. Version 2.15.1 stopped with "No module named 'opentelemetry'"; update to 2.16.0 or later.
 
 ## Agents in Termux
 

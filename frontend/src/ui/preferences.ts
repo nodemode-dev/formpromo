@@ -4,6 +4,7 @@ import type { UiPrefs } from '../engine/prefs';
 import type { AgentPolicy, OutputStatus } from '../engine/types';
 import { dockTourAgain } from '../dock-tour';
 import { VERSION } from '../version';
+import { onAndroid } from './android';
 import { entryKnown, setEntry } from './desktop-entry';
 import { Dialog } from './dialogs';
 import { el, escapeHtml, patchList, q, setAttr, setClass, setHidden, setText, setTitle, setValue } from './dom';
@@ -179,9 +180,9 @@ export class Preferences {
     const ver = this.note('');
     this.syncs.push(() => {
       const b = this.ctx.store.state.boot;
-      setText(ver, `formpromo v${VERSION}, engine ${b?.version || 'offline'}. These preferences stay in this window's web view; kits, templates and agent approvals live in the folders above.${b?.roots.data_source === 'env' ? ' The engine data folder is set by FORMPROMO_DATA_DIR.' : ''}`);
+      setText(ver, onAndroid() ? `formpromo v${VERSION}, engine ${b?.version || 'offline'}. ${t("Kits, templates and preferences live in the app's private storage on this device. Export a template or render a film to keep a copy elsewhere.")}` : `formpromo v${VERSION}, engine ${b?.version || 'offline'}. These preferences stay in this window's web view; kits, templates and agent approvals live in the folders above.${b?.roots.data_source === 'env' ? ' The engine data folder is set by FORMPROMO_DATA_DIR.' : ''}`);
     });
-    this.group('General', 'Settings Storage', ...paths, ver);
+    this.group('General', 'Settings Storage', ...(onAndroid() ? [] : paths), ver);
     const entry = switchControl((on) => void setEntry(on).then((st) => entry.set(!!st?.enabled)), 'Add to the applications menu (AppImage)');
     const menuGroup = this.group('General', 'Applications Menu', this.row('Add to the applications menu (AppImage)', entry.el, 'desktopEntry'), this.note('The AppImage adds FormPromo to your applications menu, with its icon, when it starts. Turning this off removes the entry and keeps it off.'));
     this.syncs.push(() => {

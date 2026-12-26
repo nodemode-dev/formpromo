@@ -8,13 +8,7 @@
 :root[data-form="tablet"], :root[data-form="phone"] { --cv-titlebar-h: 48px; }
 :root[data-form="tablet"] .cv-menu-btn, :root[data-form="phone"] .cv-menu-btn { height: 40px; padding: 0 var(--space-3); font-size: var(--fs-14); }
 :root[data-form="tablet"] .cv-tt-btn, :root[data-form="phone"] .cv-tt-btn { width: 40px; height: 40px; }
-:root[data-form="tablet"] .btn, :root[data-form="phone"] .btn { min-height: 40px; }
 :root[data-form="tablet"] .rail-btn, :root[data-form="phone"] .rail-btn { min-width: 44px; min-height: 44px; }
-
-:root[data-form="phone"] #topbar { overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap; scrollbar-width: none; }
-:root[data-form="phone"] #topbar::-webkit-scrollbar { display: none; }
-:root[data-form="phone"] #topbar > * { flex: none; }
-:root[data-form="phone"] .page-body { overflow-x: hidden; }
 
 .fp-termux { display: grid; align-content: start; gap: var(--space-2); height: 100%; padding: var(--space-3); overflow-y: auto; box-sizing: border-box; }
 .fp-termux-note { margin: 0; color: var(--text-secondary); font-size: var(--fs-12); line-height: 1.5; }
