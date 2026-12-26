@@ -2,6 +2,13 @@
 
 Living record of decisions for the Android shell, newest first. Read before editing.
 
+## The APK carries the libraries its packages load · 2.16.1 (app/build.gradle.kts, ../setup/build_android, ../setup/android_libraries.py)
+
+- Issue 26, second report: `dlopen failed: library "libjpeg_chaquopy.so" not found`, needed by Pillow. Chaquopy's Pillow, NumPy and cffi keep their native libraries in packages of their own (`chaquopy-libjpeg`, `-freetype`, `-openblas`, `-libgfortran`, `-libcxx`, `-libffi`), which pip brings as dependencies. The APK's pip ran with `--no-deps`, so none came along. Eleven libraries could not load; Pillow's was the first one met, since the engine stopped at `opentelemetry` before it in 2.15.1.
+- `--no-deps` is gone from Gradle's pip and from the notices step. `backend/requirements_android.txt` still pins every Python package; the `chaquopy-*` ones are not listed there, because the start check installs that file on a computer, where they do not exist. `setup/no_telemetry.py` still guards what may be listed.
+- `setup/android_start_check` could not see this: on a computer Pillow and NumPy are other builds, with their libraries inside. `setup/android_libraries.py` reads the finished APK instead: every ELF file's needed names must be in the APK or part of Android, or the build stops.
+- Checked on an emulated Android 14 (google_apis, arm64 code translated, no KVM) with the arm64 APKs: 2.16.0 shows the report's message; the fixed build's engine serves the page, its script and `/api/health`, and all of its Python libraries load. The emulator's WebView crashes without KVM, so the drawn window was not seen. Not run on a device.
+
 ## The app starts again, and the shell does its share of saving, settings and waking up · 2.16.0 (app/, ../setup/android_start_check, ../setup/no_telemetry.py, ../setup/build_android)
 
 - The crash (issue 26): FastAPI 0.142 requires `opentelemetry-api` and imports it as it loads. The APK carries only what `requirements_android.txt` lists, installed without dependencies, so the package was missing there and the engine stopped; on a computer pip brought it along unseen. No FormPromo code used it, and the packages that send data were never installed. FastAPI is pinned to 0.141.1 in every requirements file, also the macOS one, which named no version. Raise it only after the two checks below pass.

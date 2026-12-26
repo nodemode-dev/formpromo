@@ -81,7 +81,6 @@ chaquopy {
     defaultConfig {
         version = "3.13"
         pip {
-            options("--no-deps")
             options("--find-links", wheels.absolutePath)
             install("-r", File(repoRoot, "backend/requirements_android.txt").absolutePath)
         }

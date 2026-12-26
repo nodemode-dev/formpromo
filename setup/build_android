@@ -78,7 +78,7 @@ tar -C pipeline --exclude='__pycache__' -cf - config.py film render timeline | t
 : > "$RES/__init__.py"
 
 say "4 of 5: the notices for what the APK carries"
-"$STAGE/venv/bin/python" -m pip install -q --target "$STAGE/site" --no-compile --no-deps \
+"$STAGE/venv/bin/python" -m pip install -q --target "$STAGE/site" --no-compile \
   --platform android_24_arm64_v8a --platform android_23_arm64_v8a --platform android_21_arm64_v8a \
   --python-version 3.13 --implementation cp --abi cp313 --abi abi3 --abi none --only-binary=:all: \
   --find-links "$STAGE/wheels" --extra-index-url https://chaquo.com/pypi-13.1 \
@@ -105,6 +105,7 @@ mkdir -p "$STAGE/jniLibs"
 )
 apk="android/app/build/outputs/apk/release/app-release.apk"
 [ -f "$apk" ] || fail "no APK was built"
+python3 setup/android_libraries.py "$apk" || fail "Android could not load the libraries named above, so the app would not start"
 mkdir -p release-dist
 cp "$apk" "release-dist/formpromo-$VERSION-android-arm64.apk"
 say "release-dist/formpromo-$VERSION-android-arm64.apk ($(du -h "$apk" | cut -f1))"
