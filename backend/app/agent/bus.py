@@ -49,8 +49,9 @@ class Window:
         finally:
             bus.windows.discard(self)
             for part in parts:
+                part.add_done_callback(lambda done: done.cancelled() or done.exception())
                 part.cancel()
-            await asyncio.gather(*parts, return_exceptions=True)
+            await asyncio.wait(parts)
         with contextlib.suppress(Exception):
             await asyncio.wait_for(self.socket.close(TOO_SLOW), CLOSE_SECONDS)
 
