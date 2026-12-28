@@ -1,6 +1,7 @@
 import '../styles/p-agents.css';
 import type { ActivityEntry, AgentPolicy } from '../engine/types';
 import { el, escapeHtml, patchList, q, setAttr, setClass, setDisabled, setHidden, setText, setTitle } from '../ui/dom';
+import { onAndroid } from '../ui/android';
 import { icon } from '../ui/icons';
 import type { PanelDescriptor } from '../ui/panel';
 import { segmented } from '../ui/widgets';
@@ -86,6 +87,7 @@ const mount: PanelDescriptor['mount'] = (host, ctx) => {
 </section>
 </div>`);
   slot.appendChild(root);
+  if (onAndroid()) for (const v of ['mcp', 'folder']) setHidden(q(root, `[data-v=${v}]`).parentElement as HTMLElement, true);
 
   const seg = segmented<AgentPolicy>([
     { value: 'ask', label: 'Ask', title: 'Ask before an agent uses FormPromo' },

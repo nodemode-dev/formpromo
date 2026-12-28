@@ -1,4 +1,4 @@
-import { Client, RpcFailure, type ServerEvent } from './client';
+import { Client, RpcFailure, onChanged, type ServerEvent } from './client';
 import { Emitter } from './events';
 import { JobRegistry, isFinished } from './jobs';
 import type { Prefs } from './prefs';
@@ -147,6 +147,7 @@ export class Store {
       }, () => undefined);
     });
     sock.events.on('event', (ev) => this.handle(ev));
+    onChanged(() => sock.check());
     sock.connect();
   }
 
@@ -184,6 +185,10 @@ export class Store {
     switch (ev.type) {
       case 'state':
         this.applyAgents(ev as unknown as Partial<AgentsState>);
+        if (Array.isArray(ev.asking)) {
+          const open = new Set((ev.asking as ConsentAsk[]).map((a) => a.id));
+          this.commit('asks', this.state.asks.filter((a) => open.has(a.id)));
+        }
         break;
       case 'policy':
         this.applyAgents({ policy: ev.policy as AgentsState['policy'], forced: ev.forced as boolean | undefined });

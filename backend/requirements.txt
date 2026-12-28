@@ -1,7 +1,7 @@
 jsonschema==4.26.0
 pillow==12.3.0
 numpy==2.5.4
-fastapi==0.142.3
+fastapi==0.141.1
 uvicorn[standard]==0.54.0
 python-multipart==0.0.32
 keyring==25.7.0

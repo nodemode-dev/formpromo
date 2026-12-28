@@ -1,8 +1,8 @@
-from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, HTTPException, Request, WebSocket
 
 from ..agent import agent_config as cfg
 from ..agent import connect, consent, key_guard, session
-from ..agent.bus import bus
+from ..agent.bus import Window, bus
 
 router = APIRouter(prefix="/api/agent", tags=["agents"])
 
@@ -71,14 +71,9 @@ async def stream(ws: WebSocket) -> None:
         await ws.close(code=4403)
         return
     await ws.accept()
-    bus.windows.add(ws)
-    try:
-        await ws.send_json({"type": "state", **consent.state(), "activity": list(bus.activity)[-30:]})
-        for ask in list(bus.pending.values()):
-            await ws.send_json({"type": "consent", **ask})
-        while True:
-            await ws.receive_text()
-    except WebSocketDisconnect:
-        pass
-    finally:
-        bus.windows.discard(ws)
+    window = Window(ws)
+    bus.windows.add(window)
+    window.give({"type": "state", **consent.state(), "activity": list(bus.activity)[-30:]})
+    for ask in list(bus.pending.values()):
+        window.give({"type": "consent", **ask})
+    await window.serve()

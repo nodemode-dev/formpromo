@@ -17,7 +17,7 @@ The same engine answers the window, the `./formpromo` command line and an MCP se
 | Providers and the Assistant (v2.14.0) | **In testing**: live provider calls were not run for the release |
 | Own titlebar on Linux and Windows (v2.14.0) | **In testing**: not run on a real Linux or Windows desktop for the release |
 | Desktop updater | **Off** until `plugins.updater.pubkey` in `src-tauri/tauri.conf.json` holds the release key |
-| Android app (v2.14.0, v2.14.1) | **In testing**: the APK build and the app on a device were not run for the release; see [[Android]] |
+| Android app (since v2.14.0) | **In testing**: v2.16.0 was checked on a computer that imitates Android, not on a device; see [[Android]] |
 | Tests | Engine (pytest), interface (vitest) and window smoke (Playwright) suites, all in CI; see [[Development-Workflow]] |
 
 ## Where to go

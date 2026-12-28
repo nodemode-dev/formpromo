@@ -3,14 +3,14 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile, WebSocket
 from fastapi.responses import FileResponse, PlainTextResponse
 from starlette.background import BackgroundTask
 
 from .. import __version__, sysmem
 from ..agent import agent_config as cfg
 from ..agent import session
-from ..agent.bus import bus
+from ..agent.bus import Window, bus
 from ..agent.tools import _build
 from ..engine import EngineError, kits, paths, templates
 from .agents import require_window
@@ -188,12 +188,7 @@ async def live(ws: WebSocket) -> None:
         await ws.close(code=4403)
         return
     await ws.accept()
-    bus.windows.add(ws)
-    try:
-        await ws.send_json({"type": "hello", "version": __version__})
-        while True:
-            await ws.receive_text()
-    except WebSocketDisconnect:
-        pass
-    finally:
-        bus.windows.discard(ws)
+    window = Window(ws)
+    window.give({"type": "hello", "version": __version__})
+    bus.windows.add(window)
+    await window.serve()

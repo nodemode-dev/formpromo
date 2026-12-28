@@ -8,7 +8,6 @@ FormPromo's own code is licensed under the GNU General Public License v3.0 only,
 | Uvicorn, h11, httptools, uvloop, watchfiles, websockets, python-dotenv, PyYAML, click | serving the engine, the window and live sockets | BSD-3-Clause, MIT |
 | typing-extensions | FastAPI dependency | PSF-2.0 |
 | idna | anyio dependency | BSD-3-Clause |
-| opentelemetry-api | FastAPI dependency | Apache-2.0 |
 | python-multipart | kit uploads | Apache-2.0 |
 | jsonschema, jsonschema-specifications, referencing, rpds-py, attrs | validating kits, templates and promo documents against `contracts/` | MIT |
 | Pillow | image sizes, thumbnails, frame redaction and review sheets | MIT-CMU |

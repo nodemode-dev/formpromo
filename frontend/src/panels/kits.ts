@@ -5,6 +5,7 @@ import type { State } from '../engine/store';
 import { ASPECTS, type Asset, type AssetKind, type ChartData, type Claim, type Evidence, type Kit, type KitCheck, type MotionProfile, type SafePreset, type Target, type Track } from '../engine/types';
 import { el, escapeHtml, patchList, q, qa, setAttr, setClass, setDisabled, setHidden, setHtml, setText, setTitle, setValue, swapMedia, syncOptions } from '../ui/dom';
 import { attachDropzone, filePicker, type DroppedFile } from '../ui/dropzone';
+import { onAndroid } from '../ui/android';
 import { pickFiles } from '../ui/file-dialog';
 import { copyPath } from '../ui/tauri';
 import type { PanelDescriptor } from '../ui/panel';
@@ -516,9 +517,9 @@ const descriptor: PanelDescriptor = {
         if (!c) return;
         ctx.popup.below(more, [
           { label: 'Copy path', run: () => copyText(c.path, 'Path copied') },
-          ctx.tauri
+          ...(onAndroid() ? [] : [ctx.tauri
             ? { label: 'Show in folder', run: () => ctx.tauri?.reveal(`${st().boot?.roots.kits ?? ''}/${st().kitId}/${c.path}`) }
-            : { label: 'Copy full path', run: () => copyPath(`${st().boot?.roots.kits ?? ''}/${st().kitId}/${c.path}`) },
+            : { label: 'Copy full path', run: () => copyPath(`${st().boot?.roots.kits ?? ''}/${st().kitId}/${c.path}`) }]),
           '-' as const,
           { label: 'Remove from kit', run: () => void removeAsset(id, false) },
           { label: 'Remove and delete file', run: () => void ctx.dialogs.confirm({ title: 'Delete the file', text: `Remove ${id} and delete its file from the kit's folder?`, ok: 'Delete', danger: true }).then((ok) => (ok ? removeAsset(id, true) : undefined)) },
@@ -1100,7 +1101,7 @@ const descriptor: PanelDescriptor = {
     const picker = filePicker((files) => enqueue(files.map((file) => ({ file, relpath: file.name }))));
     dz.appendChild(picker.input);
     q(dz, '[data-act=choose]').addEventListener('click', () => picker.open());
-    setHidden(diskBtn, false);
+    setHidden(diskBtn, onAndroid());
     diskBtn.addEventListener('click', async () => {
       const kit = st().kitId;
       const licence = licIn.value.trim();

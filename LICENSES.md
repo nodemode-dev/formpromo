@@ -12,14 +12,13 @@ FormPromo's own code is GPL-3.0-only (`LICENSE`; the short form is `NOTICE.md`).
 | referencing | 0.37.0 | MIT | jsonschema dependency | yes |
 | rpds-py | 2026.9.1 | MIT | jsonschema dependency | yes |
 | pillow | 12.3.0 | MIT-CMU | image sizes and thumbnails on ingest | yes |
-| fastapi | 0.142.3 | MIT | the engine service | yes |
+| fastapi | 0.141.1 | MIT | the engine service | yes |
 | starlette | 1.10.0 | BSD-3-Clause | fastapi dependency, the request guard | yes |
 | pydantic, pydantic-core | 2.14.4, 2.50.5 | MIT | fastapi dependency | yes |
 | annotated-doc, annotated-types, typing-inspection | 0.0.7, 0.8.0, 0.4.5 | MIT | fastapi dependencies | yes |
 | typing-extensions | 4.16.0 | PSF-2.0 | fastapi dependency | yes |
 | anyio | 4.16.0 | MIT | starlette dependency | yes |
 | idna | 3.22 | BSD-3-Clause | anyio dependency | yes |
-| opentelemetry-api | 1.46.1 | Apache-2.0 | fastapi dependency | yes |
 | uvicorn | 0.54.0 | BSD-3-Clause | serves the engine | yes |
 | h11, httptools, uvloop, watchfiles | 0.16.0, 0.9.0, 0.24.0, 1.3.0 | MIT | uvicorn[standard] | yes |
 | websockets | 17.4 | BSD-3-Clause | uvicorn[standard], the window and live sockets | yes |

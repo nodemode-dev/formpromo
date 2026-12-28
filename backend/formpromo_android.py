@@ -18,13 +18,32 @@ PROGRAMS = ("ffmpeg", "ffprobe")
 _HELD: dict = {}
 
 
-def _free_port() -> int:
+def _free_port(port: int = 0) -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-        probe.bind(("127.0.0.1", 0))
+        if port:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        probe.bind(("127.0.0.1", port))
         return probe.getsockname()[1]
 
 
-def _environment(home: str, native: str, port: int) -> Path:
+def _steady_port(folder: Path) -> int:
+    """The port of the last start when it is free, else a new one, kept for the next start: a WebView keeps settings by address."""
+    kept = folder / "window-port.txt"
+    try:
+        port = int(kept.read_text(encoding="utf-8"))
+        if 1024 <= port <= 65535:
+            return _free_port(port)
+    except (OSError, ValueError):
+        pass
+    port = _free_port()
+    try:
+        kept.write_text(str(port), encoding="utf-8")
+    except OSError:
+        pass
+    return port
+
+
+def _environment(home: str, native: str) -> Path:
     data = Path(home) / "FormPromo"
     resources = Path(importlib.import_module("formpromo_res").__file__).resolve().parent
     os.environ["HOME"] = home
@@ -34,7 +53,6 @@ def _environment(home: str, native: str, port: int) -> Path:
     os.environ["FORMPROMO_AGENT_DIR"] = str(data / "Agent")
     os.environ["FORMPROMO_BUNDLE"] = str(resources)
     os.environ["FORMPROMO_WINDOW_DIST"] = str(resources / "frontend_dist")
-    os.environ["FORMPROMO_PORT"] = str(port)
     os.environ["FORMPROMO_TERMINAL"] = "0"
     os.environ["FORMPROMO_PANEL"] = "0"
     os.environ["FORM_FFMPEG_AUTO"] = "0"
@@ -48,15 +66,38 @@ def _environment(home: str, native: str, port: int) -> Path:
     return data
 
 
+def _noting(app, failure: list[BaseException]):
+    async def noted(scope, receive, send):
+        try:
+            await app(scope, receive, send)
+        except BaseException as error:
+            if scope["type"] == "lifespan":
+                failure.append(error)
+            raise
+
+    return noted
+
+
+def _reason(failure: list[BaseException], port: int) -> str:
+    if not failure:
+        return "no reason given"
+    error = failure[0]
+    if isinstance(error, SystemExit):
+        return f"exit code {error.code}, most likely because port {port} could not be opened"
+    return f"{type(error).__name__}: {error}"
+
+
 def start(home: str, native: str, secret_key) -> str:
     """secret_key: the data key FormSecretKey.load unwrapped with the Android Keystore. It stays in this process; it is never
     put in os.environ or handed to another program. Returns the address, the agent key and the MCP path, one per line."""
-    if _HELD.get("address"):
+    if alive():
         return _HELD["address"]
+    _HELD.clear()
     if secret_key is None:
         raise RuntimeError("the app gave the engine no data key from the Android Keystore, so saved keys cannot be opened")
-    port = _free_port()
-    data = _environment(home, native, port)
+    data = _environment(home, native)
+    port = _steady_port(data / "Engine")
+    os.environ["FORMPROMO_PORT"] = str(port)
 
     from app import providers
 
@@ -72,9 +113,9 @@ def start(home: str, native: str, secret_key) -> str:
     gone = [m["package"] for m in android_guard.missing()]
     if gone:
         log.info("android: not carried, so their features say they are not available: %s", ", ".join(gone))
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, loop="asyncio", http="h11", ws="wsproto",
+    failure: list[BaseException] = []
+    server = uvicorn.Server(uvicorn.Config(_noting(app, failure), host="127.0.0.1", port=port, loop="asyncio", http="h11", ws="wsproto",
                                            lifespan="on", log_level="warning", access_log=False, proxy_headers=False, server_header=False))
-    failure: list = []
 
     def serve() -> None:
         try:
@@ -88,8 +129,10 @@ def start(home: str, native: str, secret_key) -> str:
     deadline = time.monotonic() + START_LIMIT
     while not server.started:
         if failure or not thread.is_alive():
-            raise RuntimeError(f"the engine stopped before it served: {failure[0] if failure else 'no reason given'}")
+            thread.join(5)
+            raise RuntimeError(f"the engine stopped before it served: {_reason(failure, port)}")
         if time.monotonic() > deadline:
+            server.should_exit = True
             raise RuntimeError(f"the engine did not start within {int(START_LIMIT)} seconds")
         time.sleep(0.05)
     log.info("android engine serving on 127.0.0.1:%s with data in %s", port, data)
@@ -106,6 +149,16 @@ def claim() -> str:
         session.LAUNCH_DIGEST = session._digest(code)
         session.STATE["claimed"] = False
     return code
+
+
+def window_script() -> str:
+    """A fresh document start script for the WebView the shell is about to open: it puts the kept settings back and sends changes."""
+    if not _HELD.get("address"):
+        return ""
+    from app import window_store
+    from app.agent import agent_config
+
+    return window_store.script(agent_config.data_dir(), _HELD["address"].split("\n", 1)[0])
 
 
 def alive() -> bool:
