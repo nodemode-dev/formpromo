@@ -2,6 +2,7 @@ import '../styles/android.css';
 import '../styles/handheld.css';
 import { post } from '../engine/client';
 import type { Store } from '../engine/store';
+import { setHidden, setText } from './dom';
 import { t } from './i18n';
 import { toast } from './toast';
 
@@ -13,6 +14,7 @@ export interface AndroidBridge {
   renderCancel(token: string): void;
   save(token: string, path: string, name: string, mime: string): void;
   saveFolder(token: string, path: string): void;
+  reopen?(token: string): void;
 }
 
 interface Shared { path: string; name: string }
@@ -47,6 +49,24 @@ export function ask(start: (token: string) => void): Promise<string> {
     waiting.set(token, done);
     start(token);
   });
+}
+
+export function offerReopen(card: HTMLElement): void {
+  const b = bridge();
+  const again = card.querySelector<HTMLButtonElement>('.ns-again');
+  if (!b?.reopen || !again) return;
+  again.addEventListener('click', () => {
+    again.disabled = true;
+    b.reopen?.('');
+  });
+  setHidden(again, false);
+}
+
+export function sayNoSession(card: HTMLElement): void {
+  if (!bridge()?.reopen) return;
+  setText(card.querySelector('.ns-title'), t('FormPromo did not finish opening'));
+  setText(card.querySelector('.ns-text'), t('The window has no session with the engine. Try again opens it with a new key; your kits and templates are kept.'));
+  offerReopen(card);
 }
 
 export interface Made { template?: string; job?: string; film?: string }

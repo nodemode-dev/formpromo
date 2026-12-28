@@ -7,7 +7,8 @@
   .ft-dock-tab-x { width: 24px; height: 24px; }
   .select { background-position: calc(100% - 13px) 16px, calc(100% - 9px) 16px; }
   .btn { min-height: var(--ctl-md); }
-  .seg > button { min-width: 36px; height: 32px; }
+  .seg { padding: 0; }
+  .seg > button { min-width: 36px; height: 36px; }
   .switch { width: 44px; height: 28px; }
   .switch > span::after { width: 24px; height: 24px; }
   .switch > input:checked + span::after { transform: translateX(16px); }
@@ -15,7 +16,7 @@
   .range::-webkit-slider-runnable-track { height: 6px; }
   .range::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -9px; }
   :is(input[type="checkbox"], input[type="radio"]):not(.switch > input) { flex: none; width: 20px; height: 20px; }
-  button.chip { height: 32px; }
+  button.chip { height: 36px; }
   .chip > .icon-btn { width: 28px; height: 28px; }
 
   #rail { min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
@@ -26,7 +27,9 @@
   .cv-st-busy { height: 28px; }
   .cv-jobs { max-width: calc(100vw - 16px); }
   .cv-jobs-row { height: 44px; }
-  .cv-home-nav-hide, .cv-home-nav-show { width: 24px; }
+  .cv-home-nav-hide, .cv-home-nav-show { width: 36px; }
+  .cv-home-nav-hide { margin-left: -12px; }
+  .cv-home.is-nav-hidden { padding-left: 12px; }
 
   #pages .page-body { overflow: hidden auto; }
   .kits-root { min-height: 560px; }
@@ -45,7 +48,7 @@
   .kt-tab { height: 40px; }
   .kt-box-scroll td { height: 44px; }
   .tg-tagbox, .tg-tags { height: 36px; }
-  .tg-tag { height: 32px; }
+  .tg-tag { height: 36px; }
   .in-feat { height: auto; }
   .in-copy, .in-features { grid-auto-rows: max-content; }
   .ft-cut { height: 40px; }
@@ -54,6 +57,7 @@
   .in-claim { align-items: center; }
   .ag-kv { height: 40px; }
   .fp-files-row { height: 40px; }
+  .pl-bar { width: 100%; }
   .pl-scrub { height: 36px; }
   .pv-cut { align-items: center; }
   .pv-row { height: 40px; }
