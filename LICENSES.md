@@ -70,7 +70,7 @@ This ledger is the human list. The full licence texts (copyright lines, conditio
 | @xterm/xterm | 6.0.0 | MIT | the terminal view | yes |
 | @xterm/addon-fit | 0.11.0 | MIT | fitting the terminal to its box | yes |
 | typescript | 7.0.2 | Apache-2.0 | type checking | no, development only |
-| vite | 8.3.5 | MIT | dev server and bundler | no, development only |
+| vite | 8.3.8 | MIT | dev server and bundler | no, development only |
 | vitest | 5.0.5 | MIT | the interface tests (`frontend/tests/unit`) | no, development only |
 | happy-dom | 21.0.4 | MIT | the document the interface tests run in | no, development only |
 | @tauri-apps/cli | 2.12.1 | Apache-2.0 OR MIT | building the desktop app | no, development only |
