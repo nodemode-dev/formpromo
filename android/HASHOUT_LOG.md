@@ -2,6 +2,14 @@
 
 Living record of decisions for the Android shell, newest first. Read before editing.
 
+## A window that cannot open offers a way back · 2.17.0 (MainActivity, Engine, res/values/strings.xml, ../frontend/src/ui/android.ts)
+
+- Before, three endings had no way on: a window with no session (its text named `./formpromo in the repository`), a page that did not load, and an engine that ended while the window was open (it stayed on Reconnecting; the open point of 2.16.0).
+- `shut()` takes the WebView down and is used by all of them and by `onDestroy`. `Bridge.reopen(token)` runs `shut()` and `begin()`: a new claim code, a new WebView. A new WebView is needed, because loading the same address with another fragment does not load the page again.
+- `onReceivedError` for the main frame shows `window_failed` with Android's reason. The work is posted, since a WebView may not be destroyed inside its own callback; `broken` keeps `onPageFinished`, which follows, from showing Android's error page.
+- `Engine.onGone` is called by the watcher when the engine ended by itself; it can take `WATCH_MS` (5 s). It shows `engine_stopped` with Try again and does not restart by itself, so an engine that keeps stopping cannot loop. `onDestroy` clears it only when it is still its own, since a recreated activity may already have set another.
+- In the window, `sayNoSession` and `offerReopen` do nothing without the bridge's `reopen`, so a browser and the desktop keep their text.
+
 ## The window's claim code reaches the window · 2.17.0 (MainActivity.open)
 
 - Issue 26, third report: the app opened on "This window has no session with the engine". `Uri.Builder.fragment("claim=...")` takes plain text and percent-encodes it, `=` included, so the WebView was given `/#claim%3D...`. `takeClaim` (`frontend/src/engine/window-key.ts`) looks for `claim=`, found no code, and the window came up without its key.

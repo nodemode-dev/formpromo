@@ -9,7 +9,7 @@ import type { State } from '../engine/store';
 import type { Aspect } from '../engine/types';
 import { importFlow } from '../panels/templates';
 import { VERSION } from '../version';
-import { onAndroid } from './android';
+import { onAndroid, sayNoSession } from './android';
 import { mountAssistant, type WindowCommand } from './assistant';
 import { anyDialogOpen } from './dialogs';
 import { isMac, q, qa, setAttr, setClass, setHidden, setText, setTitle, syncOptions, el } from './dom';
@@ -256,6 +256,7 @@ export class Shell {
 
   showNoSession(): void {
     const n = q(document, '#no-session');
+    sayNoSession(n);
     setHidden(n, false);
   }
 

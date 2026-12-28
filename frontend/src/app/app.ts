@@ -6,7 +6,7 @@ import { Prefs } from '../engine/prefs';
 import { Store } from '../engine/store';
 import type { BootInfo } from '../engine/types';
 import { claimWindow, keptWindowKey, loadSigningKey, takeClaim, useWindowKey } from '../engine/window-key';
-import { startAndroid } from '../ui/android';
+import { offerReopen, startAndroid } from '../ui/android';
 import { mountConsent } from '../ui/consent';
 import { announceEntry } from '../ui/desktop-entry';
 import { revealApp, setHidden, setText } from '../ui/dom';
@@ -146,6 +146,7 @@ function failStart(err: unknown): void {
     if (card) {
       setText(card.querySelector('.ns-title'), 'FormPromo could not start');
       setText(card.querySelector('.ns-text'), `${(message || 'An unknown error stopped the window from loading').replace(/[.!?]?\s*$/, '.')} Close the window and open FormPromo again; if it keeps happening, the engine log has the details.`);
+      offerReopen(card);
       setHidden(card, false);
     } else {
       toast(`FormPromo could not start: ${message}`, 'error');

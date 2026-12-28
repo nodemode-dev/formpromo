@@ -22,6 +22,7 @@ class Engine(private val context: Context) {
     private var outcome: Result<Address>? = null
     private var starting = false
     private var turn = 0
+    var onGone: (() -> Unit)? = null
 
     private fun alive(): Boolean = runCatching { Python.getInstance().getModule(MODULE).callAttr("alive").toBoolean() }.getOrDefault(false)
 
@@ -32,6 +33,7 @@ class Engine(private val context: Context) {
                 if (mine == turn) {
                     outcome = null
                     EngineProvider.clear()
+                    onGone?.invoke()
                 }
             }
         }, "formpromo-engine-watch").apply { isDaemon = true }.start()
