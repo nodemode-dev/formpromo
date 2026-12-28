@@ -274,6 +274,9 @@ def resolve(kit: dict, template: dict, cut: str, track: str | None = None, aspec
     else:
         bed = music["beds"][cut]
         bar = bed.get("bar_seconds") or 240 / music["bpm"]
+    track_id = music["id"] if music else None
+    target = next((g for g in kit.get("targets", []) if g["cut"] == cut and g.get("track") in (None, track_id) and g["aspect"] == aspect), {})
+    fps = target.get("fps", fps)
     seconds = bed["seconds"]
     roles = _roles(kit)
     _needs(kit, template, bed["markers"], roles)
@@ -283,6 +286,9 @@ def resolve(kit: dict, template: dict, cut: str, track: str | None = None, aspec
     bad = [e for sid, sc in template["scenes"].items() for e in templates.scene_param_errors(sc, sid)]
     if bad:
         raise EngineError(f"template {template['id']} has scene params FormPromo cannot use:\n  " + "\n  ".join(bad))
+    bare = templates.claim_binding_errors(template)
+    if bare:
+        raise EngineError(f"template {template['id']} shows claims without their source:\n  " + "\n  ".join(bare))
     placed = _timeline(_expand(kit, template, cut, roles), bed["markers"], bar, seconds, cut, 0.5 / fps)
     total = round(seconds * fps)
     slots = _Slots(kit, roles)
@@ -315,8 +321,6 @@ def resolve(kit: dict, template: dict, cut: str, track: str | None = None, aspec
     slots.used_assets.update(a["id"] for a in kit["assets"] if a["kind"] == "font" and Path(a["path"]).suffix.lower() in FONT_FILES
                              and faces & {a["id"], Path(a["path"]).stem})
     assets = {a["id"]: a for a in kit["assets"]}
-    track_id = music["id"] if music else None
-    target = next((g for g in kit.get("targets", []) if g["cut"] == cut and g.get("track") in (None, track_id) and g["aspect"] == aspect), {})
     width, height = target.get("width"), target.get("height")
     if not width:
         width, height = {"16:9": (1920, 1080), "9:16": (1080, 1920), "1:1": (1080, 1080), "4:5": (1080, 1350),
@@ -327,13 +331,13 @@ def resolve(kit: dict, template: dict, cut: str, track: str | None = None, aspec
         file = Path(folder) / spoken["path"]
         if not file.is_file():
             raise EngineError(f"the transcript {spoken['id']} is not at {file}")
-        caps = {"asset": spoken["id"], **captions.build(file, target.get("fps", fps), total, float((spoken.get("hints") or {}).get("offset", 0)))}
+        caps = {"asset": spoken["id"], **captions.build(file, fps, total, float((spoken.get("hints") or {}).get("offset", 0)))}
         slots.used_assets.add(spoken["id"])
     doc = {
         "format": "formpromo-document", "format_version": 1,
         "kit": {"id": kit["id"], "name": kit["name"]},
         "template": {"id": template["id"], "version": template["version"], "origin": template["origin"]},
-        "cut": cut, "aspect": aspect, "fps": target.get("fps", fps), "width": width, "height": height,
+        "cut": cut, "aspect": aspect, "fps": fps, "width": width, "height": height,
         "frames": total,
         "markers": {k: round(s * fps) for k, s in bed["markers"].items()},
         "style": {k: v for k, v in kit["style"].items() if k not in KIT_ONLY_STYLE},

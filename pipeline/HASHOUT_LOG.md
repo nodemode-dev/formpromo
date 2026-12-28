@@ -2,6 +2,14 @@
 
 Context for the pipeline scripts, kept here instead of in code comments. Newest first.
 
+## v2.17.1 · the timeline's frame rate, a claim's own source, the blur number
+
+- `timeline.html` takes `FPS` from the staged document (30 without one, as before), because the engine now counts a document's frames at its target's own rate.
+- `film.html`, the typed `headline`: a line with as many characters as the shot has frames, or more, was cut off before its end (63 characters in a 60 frame shot stopped at 59). It now types in 60 percent of the shot, the rule the host exports use (`typing_steps` in `backend/app/engine/outputs/base.py`); change both together. A shorter line draws the same frames as before.
+- `film.html`, a claim's Source line (`annotate`, and the plain `kinetic` scenes through `claimSource`): `claimRow` finds the claim by the id the slot carries, which `data.js` now lists in `credits.claims`, and by its words only when there is no id (a film staged by an older build, or wording that is not bound to a claim). By words alone, two claims with one sentence and different sources both showed the first one's source.
+- `film/render.py`, `--blur`: since v2.0.5 the ceiling was 16 sub-frames whatever `--blur` said, so 2 to 8 drew the same film in the same time. It is now four for each step (`SAMPLES`): 2 allows 8, 8 allows 32. Four, so that the default of 4 keeps its 16 and an ordinary film looks as it did. Blur 1 is still one screenshot a frame.
+- Measured on 18 frames across a fast zoom (zoom-tour z20, frames 230 to 247) and across a cut (fast-explainer fx20, 172 to 189): 118 and 122 screenshots at a ceiling of 8, 205 and 206 at 16, 252 and 349 at 32. A film with little movement gains less, since still frames take two at any setting. 32 full frames at 4K are about 800 MB while one frame is averaged.
+
 ## v2.13.0 · capture scripts start Claude Code through the family finder, prompt on stdin
 
 - `capture/run_cc.py`, `capture/pilot_cc.py` and `capture/shots/agent.py` ran `subprocess.Popen(["claude", "-p", PROMPT, ...])`. On Windows an npm install of Claude Code is `claude.cmd`, which `Popen` without a shell does not find, and through cmd.exe a multi-line prompt with quotes or `%` is refused or changed, so the scripts did not run there.

@@ -14,4 +14,4 @@ Two of the owner's design skills ship here too: `.agents/skills/intro-ai-skillse
 
 ## Changing formpromo's code
 
-Read `CLAUDE.md` and `.claude/skills/formpromo-skillset/SKILL.md`, then `backend/HASHOUT_LOG.md` and `pipeline/HASHOUT_LOG.md`. After changing an MCP tool or a built-in template, run `./formpromo agents sync`. Edits are hand-made and surgical, scripts read roots only through `fpconfig.py`, and commits carry one identity, `nodemode-ai <mackin@nodemode.ai>`, with no attribution trailers.
+Read `CLAUDE.md` and `.claude/skills/formpromo-skillset/SKILL.md`, then `backend/HASHOUT_LOG.md` and `pipeline/HASHOUT_LOG.md`. After changing an MCP tool or a built-in template, run `./formpromo agents sync`. Edits are hand-made and surgical, scripts read roots only through `fpconfig.py`, and commits of nodemode-ai's own work carry one identity, `nodemode-ai <mackin@nodemode.ai>`, with no attribution trailers. A contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email instead, and nobody else's commits are re-authored, re-signed, squashed or rebased.

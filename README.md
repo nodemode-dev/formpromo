@@ -11,8 +11,8 @@
 </p>
 
 <p align="center">
-  <img alt="Status: Live - v2.17.0" src="https://img.shields.io/badge/status-Live%20--%20v2.17.0-2ea043?style=flat-square">
-  <img alt="version v2.17.0" src="https://img.shields.io/badge/version-v2.17.0-eef0f4?style=flat-square">
+  <img alt="Status: Live - v2.17.1" src="https://img.shields.io/badge/status-Live%20--%20v2.17.1-2ea043?style=flat-square">
+  <img alt="version v2.17.1" src="https://img.shields.io/badge/version-v2.17.1-eef0f4?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-3776ab?style=flat-square&logo=python&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
@@ -154,15 +154,15 @@ Lines that are not blank, in files git tracks, by area (`./formpromo counts` pri
 
 | Area | Files | Lines |
 | --- | ---: | ---: |
-| Engine service (Python) | 84 | 11,619 |
-| Interface (TypeScript) | 82 | 16,844 |
+| Engine service (Python) | 84 | 11,792 |
+| Interface (TypeScript) | 82 | 16,846 |
 | Interface styles (CSS) | 26 | 2,213 |
 | Desktop shell (Rust, Tauri) | 11 | 949 |
 | FormVFX panel | 10 | 1,124 |
 | Setup and CLI | 38 | 2,666 |
-| Film pipeline (v1, Python and HTML) | 71 | 10,100 |
+| Film pipeline (v1, Python and HTML) | 71 | 10,105 |
 | Contracts (JSON Schema) | 4 | 15,604 |
-| Total | 326 | 61,119 |
+| Total | 326 | 61,299 |
 
 <br>
 

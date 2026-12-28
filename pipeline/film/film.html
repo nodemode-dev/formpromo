@@ -457,20 +457,21 @@ B['headline'] = (sh, i) => {
   const amb = ambient(s, ty + fitSize * .55, 1);
   const node = el('div', 'line', `top:${ty}px;font-size:${fitSize}px;font-weight:700;letter-spacing:-.035em`);
   s.appendChild(node);
-  const ticks = [...text].map((c, k) => c === ' ' ? null : { t: k / FPS, k: 'tick' }).filter(Boolean);
+  const steps = text.length < sh.frames ? text.length : Math.floor(sh.frames * .6);
+  const ticks = [...text].map((c, k) => c === ' ' ? null : { t: k * steps / text.length / FPS, k: 'tick' }).filter(Boolean);
   const bar = el('div', '', `position:absolute;left:0;right:0;top:${ty - 90 * U}px;height:${260 * U}px;overflow:hidden;pointer-events:none`);
   const beam = el('div', '', 'position:absolute;top:0;bottom:0;left:0;width:30%;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.1),transparent 100%)');
   bar.appendChild(beam); s.appendChild(bar);
   const underline = el('div', '', `position:absolute;left:50%;top:${ty + 150 * U}px;width:${160 * U}px;height:${4 * U}px;margin-left:${-80 * U}px;border-radius:99px;background:var(--accent);transform-origin:50% 50%`);
   s.appendChild(underline);
-  const typed = text.length / FPS;
+  const typed = steps / FPS;
   return { root: s, cues: ticks, update(t) {
     amb.update(t, tw(t, 0, .6));
     set(beam, { transform: `translateX(${(-100 + 480 * ((Math.max(0, t - typed) * .35) % 1)).toFixed(2)}%)` });
     set(underline, { transform: `scaleX(${tw(t, typed, .6, expoOut).toFixed(4)})`, opacity: (.55 + .45 * Math.sin(t * 2)).toFixed(3) });
-    const lf = Math.round(t * FPS), n = Math.max(0, Math.min(text.length, lf));
-    const done = lf >= text.length;
-    const blinkOn = !done || Math.floor((lf - text.length) / 15) % 2 === 0;
+    const lf = Math.round(t * FPS), done = lf >= steps;
+    const n = done ? text.length : Math.max(0, Math.floor(text.length * lf / steps));
+    const blinkOn = !done || Math.floor((lf - steps) / 15) % 2 === 0;
     const at = fx.highlight ? text.toLowerCase().indexOf(fx.highlight.toLowerCase()) : -1;
     let body = esc(text.slice(0, n));
     if (at >= 0 && n > at) {
@@ -832,7 +833,7 @@ B['annotate'] = (sh, i) => {
   if (!marks.length && pic) marks = [[.28, .34], [.66, .5], [.42, .72]].slice(0, notes.length).map(([fx, fy]) => ({ x: fx * pic.w, y: fy * pic.h, label: '' }));
   marks = marks.map((m, k) => ({ ...m, label: notes[k] || m.label })).filter(m => m.label).sort((a, b) => row ? (Math.abs(a.y - b.y) < 40 ? a.x - b.x : a.y - b.y) : (Math.abs(a.x - b.x) < 40 ? a.y - b.y : a.x - b.x));
   const titleText = slotText(sh, 'title'), cs = sh.slots && sh.slots.claim, claimText = cs && typeof cs.text === 'string' ? cs.text : '';
-  const cl = ((F.credits || {}).claims || []).find(c => c.text === claimText), srcText = (cl && cl.source) || slotText(sh, 'source');
+  const cl = claimRow(claimText, cs), srcText = (cl && cl.source) || slotText(sh, 'source');
   const x0 = W * (row ? .06 : .07), wd = W * (row ? .88 : .86), sz = (row ? 72 : sq ? 60 : 72) * U;
   const y0 = Math.max(H * (row ? .09 : .075), SAFE ? SAFE.y0 : 0), yEnd = SAFE ? SAFE.y1 : H * .95;
   const svgH = inkLayer(s);
@@ -941,8 +942,12 @@ const kineticTakes = (sh, i) => {
     });
   } };
 };
-const claimSource = text => {
-  const cl = ((F.credits || {}).claims || []).find(c => c.text === text), r = cl && cl.source, v = typeof r === 'string' ? r : r && r.ref ? r.ref : '';
+const claimRow = (text, slot) => {
+  const all = (F.credits || {}).claims || [];
+  return (slot && slot.claim && all.find(c => c.id === slot.claim)) || all.find(c => c.text === text);
+};
+const claimSource = (text, slot) => {
+  const cl = claimRow(text, slot), r = cl && cl.source, v = typeof r === 'string' ? r : r && r.ref ? r.ref : '';
   return v.length > 150 ? v.slice(0, 147) + '...' : v;
 };
 const sourceRow = (parent, text, z, bottom) => {
@@ -983,7 +988,7 @@ const kineticPlain = (sh, i) => {
     };
     return { root: s, cues: st.map((a, k) => ({ t: a, k: k === 0 ? 'hit' : 'boom' })), update(t) { upd(t); const gl = st.reduce((a, b) => a + Math.exp(-Math.max(0, t - b) * 4) * (t >= b ? 1 : 0), 0); set(glow, { opacity: (.35 + .35 * Math.min(1, gl)).toFixed(3) }); if (kick) set(kick, { opacity: tw(t, 0, .4).toFixed(3) }); } };
   }
-  const text = slotText(sh, 'stat') || slotText(sh, 'text') || (raw0[0] || ''), srcT = P0.source === false ? '' : claimSource(text) || slotText(sh, 'by');
+  const text = slotText(sh, 'stat') || slotText(sh, 'text') || (raw0[0] || ''), srcT = P0.source === false ? '' : claimSource(text, Object.values(sh.slots || {}).find(x => x && x.claim && x.text === text)) || slotText(sh, 'by');
   srcRow = sourceRow(s, srcT, z, H - z.y1 + 30 * U);
   if (P0.stat) {
     const m = text.match(/([\d][\d,.]*)/), target = m ? parseFloat(m[1].replace(/,/g, '')) : 0, pre = m ? text.slice(0, m.index) : '', post = m ? text.slice(m.index + m[1].length) : text;

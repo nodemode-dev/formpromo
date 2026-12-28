@@ -6,7 +6,7 @@ import shutil
 import threading
 from pathlib import Path
 
-from . import EngineError, ingest, jsonfile, music, sample, schema
+from . import EngineError, ingest, jobs, jsonfile, music, sample, schema
 from .paths import REPO, root
 
 SHIPPED = sample.SHIPPED
@@ -296,7 +296,10 @@ def evidence_notes(kit: dict, folder: Path | None = None) -> tuple[list[str], li
         for a in spoken:
             if a["kind"] == "transcript" and (Path(folder) / a["path"]).is_file():
                 try:
-                    captions.parse((Path(folder) / a["path"]).read_text(encoding="utf-8"))
+                    text, encoding = captions.read(Path(folder) / a["path"])
+                    captions.parse(text)
+                    if encoding == "cp1252":
+                        notes.append(f"transcript {a['id']}: it is not saved as UTF-8, so FormPromo reads it as Windows-1252; if letters look wrong in the captions, save it as UTF-8 and add it again")
                 except (EngineError, ValueError, UnicodeDecodeError) as e:
                     errors.append(f"transcript {a['id']}: {e}")
     return errors, notes
@@ -400,8 +403,42 @@ def listing() -> list[dict]:
 SECTIONS = ("info", "style", "music", "targets")
 
 
+_GONE = object()
+
+
+def _by_key(items: list) -> dict | None:
+    keys = [i.get("id") if isinstance(i, dict) else i for i in items]
+    return dict(zip(keys, items)) if all(isinstance(k, str) for k in keys) and len(set(keys)) == len(keys) else None
+
+
+def rebase(base, mine, now):
+    if mine == base:
+        return now
+    if now == base:
+        return mine
+    if base is _GONE and type(mine) is type(now) and isinstance(mine, (dict, list)):
+        base = type(mine)()
+    if all(isinstance(v, dict) for v in (base, mine, now)):
+        merged = {k: rebase(*(v.get(k, _GONE) for v in (base, mine, now))) for k in [*now, *(k for k in mine if k not in now)]}
+        return {k: v for k, v in merged.items() if v is not _GONE}
+    if all(isinstance(v, list) for v in (base, mine, now)):
+        b, m, n = _by_key(base), _by_key(mine), _by_key(now)
+        if b is not None and m is not None and n is not None:
+            first, then = (n, m) if list(m) == list(b) else (m, n)
+            picked = {k: n.get(k, _GONE) if m.get(k, _GONE) == b.get(k, _GONE) else m.get(k, _GONE) for k in [*first, *then]}
+            return [v for v in picked.values() if v is not _GONE]
+    return mine
+
+
+def _typed(base: dict, mine: dict, now: dict, merged: dict) -> dict:
+    was, sent, kept = (s.get("palette") or {} for s in (base, mine, merged))
+    origin = {n: o for n, o in (now.get("palette_origin") or {}).items() if n in kept and sent.get(n) == was.get(n)}
+    out = {k: v for k, v in merged.items() if k != "palette_origin"}
+    return {**out, "palette_origin": origin} if origin else out
+
+
 @one_writer
-def update(ref: str, section: str, value, merge: bool = True) -> dict:
+def update(ref: str, section: str, value, merge: bool = True, base=...) -> dict:
     if section not in SECTIONS:
         raise EngineError(f"a kit's {section!r} is not changed this way; the sections are {', '.join(SECTIONS)} (assets come in through add)")
     kit, folder = load(ref)
@@ -413,7 +450,11 @@ def update(ref: str, section: str, value, merge: bool = True) -> dict:
                 value = {**value, "claims": enter_drafts(kit["info"].get("claims", []), value["claims"])}
             kit[section] = {**kit[section], **value}
     else:
-        kit[section] = value
+        now = kit.get(section)
+        was = now if base is ... else type(value)() if base is None else base
+        kit[section] = rebase(was, value, now)
+        if section == "style" and all(isinstance(v, dict) for v in (was, value, now)):
+            kit[section] = _typed(was, value, now, kit[section])
     save(kit, folder)
     return kit
 
@@ -572,4 +613,9 @@ def remove_asset(ref: str, asset_id: str, files: bool = False) -> dict:
         if target != base and base in target.parents and not shared and target.exists():
             (shutil.rmtree if target.is_dir() else os.unlink)(target)
             removed.append(str(target))
+        if not jobs.rendering():
+            ours = re.compile(rf"{re.escape(asset_id)}(-[0-9a-f]{{12}})?-frames")
+            for made in (folder / "builds" / "media").glob("*-frames"):
+                if ours.fullmatch(made.name):
+                    shutil.rmtree(made, ignore_errors=True)
     return {"removed": asset_id, "files": removed}

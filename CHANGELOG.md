@@ -1,5 +1,34 @@
 # Changelog
 
+## v2.17.1 · 2026-12-25
+
+A fix release: templates, films and kits keep what you made, and films come out at the right length with music to the end.
+
+### Changed
+
+- Templates: a slot can no longer show a claim's words without its source. Such a slot is refused with a message that says how to bind it, also in a template of your own, which stops building until you change the slot. Before, the claim appeared with no source and no "Not yet verified" label, even when it was marked cut. No built-in template is affected.
+- Builds: films, projects and build documents are named after their template too, such as `launch-film__c26__graphite-run.mp4`. Files made before keep their names and stay listed.
+- Music beds: a bed the track is too short for is refused, and the message gives the longest one it can fill. Before, the music stopped part way and the rest was silent. When the drop comes late in the track, the bed starts a few bars earlier.
+- Motion blur works at every step: a lower number renders faster, a higher one is smoother. Before, 2 to 8 gave the same film. The default looks as it did; 5 to 8 take longer than before.
+
+### Fixed
+
+- Importing a template with Replace keeps your own version when the file is damaged, and says so. Before, your version was deleted first and lost.
+- Kits: what an agent adds while you type in the same section stays. Before, your next save removed it.
+- Kits: a colour you typed is never replaced by one an agent sampled.
+- A second template no longer writes over the first one's film, project and build document.
+- An export that fails half way leaves your earlier FormCut project as it was.
+- A target with a frame rate other than 30 makes a film of the right length. Before, 15 seconds at 60 frames a second came out as 7.5.
+- Replacing a video in a kit shows the new one in the preview and the film. Before, the old recording was drawn, at its old length.
+- FormCut and FormVFX projects: takes with an odd width or height, and takes in a folder with an apostrophe in its name, are no longer missing.
+- A long headline no longer stops the FormCut export, and the film shows it to its last letter.
+- Subtitle files saved in Windows-1252 or UTF-16 work, accents included. Before, Preview and Render film stopped with a decoding error.
+- Two claims with the same wording each show their own source.
+- A colour in a kit that is not a real colour is drawn in FormPromo's own, and a poster is refused with the reasons when its kit is not valid.
+- Windows: cancelling a film render leaves no unfinished file in the builds folder.
+- Exporting a template leaves nothing in the temporary folder.
+- FormVFX panel: its instructions say how to install it so that it works, as an HTML panel in FormVFX and not through FormPortal.
+
 ## v2.17.0 · 2026-12-28
 
 FormPromo opens on Android, and a start that goes wrong has a way back.

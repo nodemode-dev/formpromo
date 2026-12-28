@@ -2,6 +2,15 @@
 
 Context and reasoning for the window's frontend. Code carries no comments; the why lives here.
 
+## v2.17.1 · Vite 8.3.8
+
+- GHSA-p4f5-76q4-ffq7 (critical, Vite 8.3.0 to 8.3.6) lets a development server that is open to the network run foreign code. This one never is (`server.host` is false), and Vite does not ship in the app, so nobody was at risk. Pinned exactly; the lock file is npm's own and moves nothing but Vite and its bundler.
+
+## v2.17.1 · A kit edit is saved with the section it began from
+
+- `Store.patchSection` keeps the section as it was before the first change of a waiting edit (`base`) and `flush` sends it beside the value, so the engine can keep what an agent or another window changed in between (`kits.rebase`, see the backend log). While an edit waits, the window still shows the person's version; the reply brings the merged section.
+- When a save fails and a newer edit already waits, that edit takes over the failed one's `base`: it was made on top of a change the engine never stored.
+
 ## v2.17.0 · Android: the scrubber, finger sizes and a way back
 
 - Player (`styles/handheld.css`, `.pl-bar`): the bar was as wide as the picture, and in the tablet's Template editor the picture is limited by its height, so the scrubber was left with 25 px. On tablets and phones the bar now takes the width it is given.

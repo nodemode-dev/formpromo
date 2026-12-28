@@ -239,8 +239,16 @@ def music_cut(args) -> int:
         wanted = [(args.cut, args.seconds)]
     else:
         raise EngineError("name a template (every cut of it) or a cut and its --seconds")
-    rows = [music.cut_bed(args.kit, args.track, cut, seconds, args.replace) for cut, seconds in wanted]
-    _out(args, rows, "\n".join(f"{r['track']} {r['cut']}: {r['seconds']:g} s, " + ("kept" if r.get("kept") else f"hit at {r['markers']['hit']} s") for r in rows))
+    rows, short = [], []
+    for cut, seconds in wanted:
+        try:
+            rows.append(music.cut_bed(args.kit, args.track, cut, seconds, args.replace))
+        except music.TooShort as e:
+            short.append(f"{cut}: {e}")
+    if rows or not short:
+        _out(args, rows, "\n".join(f"{r['track']} {r['cut']}: {r['seconds']:g} s, " + ("kept" if r.get("kept") else f"hit at {r['markers']['hit']} s") for r in rows))
+    if short:
+        raise EngineError("no bed was cut for " + "\n  ".join(short))
     return 0
 
 

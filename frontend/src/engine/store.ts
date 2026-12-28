@@ -99,7 +99,7 @@ export class Store {
   };
 
   private readonly sigs: Partial<Record<keyof State, string>> = {};
-  private readonly patches = new Map<string, { section: TemplateSection; value: unknown; timer: number; kit: string }>();
+  private readonly patches = new Map<string, { section: TemplateSection; base: unknown; value: unknown; timer: number; kit: string }>();
   private synced = false;
   private kitSeq = 0;
   private previewSeq = 0;
@@ -360,7 +360,7 @@ export class Store {
       : { ...(current as object), ...(value as object) };
     this.commit('kit', { ...kit, [section]: merged } as Kit);
     const timer = window.setTimeout(() => void this.flush(key), delay);
-    this.patches.set(key, { section, value: merged, timer, kit: id });
+    this.patches.set(key, { section, base: prev ? prev.base : current ?? null, value: merged, timer, kit: id });
   }
 
   flushPatches(): void {
@@ -373,12 +373,14 @@ export class Store {
     window.clearTimeout(p.timer);
     this.patches.delete(key);
     try {
-      const r = await this.client.patch<{ section: string; value: unknown; revision?: string }>(`/api/kits/${encodeURIComponent(p.kit)}/${p.section}`, { value: p.value, merge: false });
+      const r = await this.client.patch<{ section: string; value: unknown; revision?: string }>(`/api/kits/${encodeURIComponent(p.kit)}/${p.section}`, { value: p.value, base: p.base, merge: false });
       if (p.kit !== this.state.kitId) return;
       if (!this.patches.has(key) && this.state.kit && r.value !== undefined) this.commit('kit', { ...this.state.kit, [p.section]: r.value } as Kit);
       if (r.revision) this.commit('kitRevision', r.revision);
       this.refreshCheck();
     } catch (e) {
+      const newer = this.patches.get(key);
+      if (newer) newer.base = p.base;
       this.fail(`kit ${p.section}`, e);
       void this.refreshKit();
     }

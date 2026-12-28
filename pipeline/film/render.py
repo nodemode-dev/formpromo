@@ -23,7 +23,7 @@ import sfx
 
 SHUTTER = .5
 STEP = 1.0
-MOST = 16
+SAMPLES = 4
 PARTIAL: list[Path] = []
 
 
@@ -145,7 +145,7 @@ def main() -> int:
         enc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         cuts = pg.evaluate("window.filmCuts") + [total]
         n = max(1, a.blur)
-        most = max(n, MOST)
+        most = n * SAMPLES
         STEP_ = a.step
 
         shots_taken = 0

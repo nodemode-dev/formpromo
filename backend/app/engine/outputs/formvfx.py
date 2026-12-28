@@ -4,7 +4,7 @@ from pathlib import Path
 
 from .. import EngineError, ingest, stage
 from . import camera
-from .base import Output, Peer, asset_map, media_file, plan
+from .base import Output, Peer, asset_map, media_file, plan, typing_steps
 from .program import Recorder
 
 PEER = Peer("formvfx", "FormVFX", 8250, "x-formvfx-local", [
@@ -143,8 +143,9 @@ class FormVFX(Output):
                 local = 0.0
                 if layer.get("typed"):
                     text = layer["text"]
-                    for i in range(len(text) + 1):
-                        ex("prop.addKey", {"layer": made_layer, "path": "text/sourceText", "time": round(start + i / fps, 4), "value": text[:i]})
+                    steps = typing_steps(text, round(layer["duration"] * fps))
+                    for i in range(steps + 1):
+                        ex("prop.addKey", {"layer": made_layer, "path": "text/sourceText", "time": round(start + i / fps, 4), "value": text if i == steps else text[:len(text) * i // steps]})
                 elif layer.get("rise") is not None:
                     self._rise(ex, made_layer, start, layer["rise"], layer["duration"], size * .6)
                 if not layer.get("claim") and not layer.get("fixed"):

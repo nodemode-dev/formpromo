@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import re
@@ -130,6 +131,7 @@ SVG_ROOT = re.compile(r"<svg\b[^>]*>", re.I | re.S)
 SVG_NUMBER = re.compile(r"^\s*([0-9]*\.?[0-9]+)\s*(?:px)?\s*$")
 STYLE_NAME = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
 STYLE_HEX = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+STYLE_HEX_ALPHA = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
 STYLE_FACE = re.compile(r"^[A-Za-z0-9 ._-]{1,64}$")
 
 
@@ -156,7 +158,8 @@ def _svg_size(path: Path) -> tuple[int, int] | None:
 def _style(style: dict) -> dict:
     pal = style.get("palette") or {}
     named = {k: v.strip() for k, v in pal.items() if STYLE_NAME.match(str(k)) and isinstance(v, str) and STYLE_HEX.match(v.strip())}
-    out = {"accent": pal.get("accent") or "#f97316", "p1": pal.get("paint-1") or "#3A7BFF"}
+    main = {k: v.strip() for k, v in pal.items() if k in ("accent", "paint-1") and isinstance(v, str) and STYLE_HEX_ALPHA.match(v.strip())}
+    out = {"accent": main.get("accent") or "#f97316", "p1": main.get("paint-1") or "#3A7BFF"}
     if named:
         out["palette"] = named
     for n in (2, 3, 4):
@@ -171,10 +174,16 @@ def _style(style: dict) -> dict:
     return out
 
 
+def _frames_name(asset: dict, file: Path, fps: int) -> str:
+    facts = file.stat()
+    digest = hashlib.sha256(f"{asset.get('sha256')}:{facts.st_size}:{facts.st_mtime_ns}:{fps}".encode()).hexdigest()[:12]
+    return f"{asset['id']}-{digest}-frames"
+
+
 def _take(asset: dict, cache: Path, fps: int, link: Link | None = None) -> dict | None:
     folder = Path(asset["file"])
     if asset["kind"] == "video" and folder.is_file():
-        out = cache / f"{asset['id']}-frames"
+        out = cache / _frames_name(asset, folder, fps)
         if not (out / "shot.json").is_file():
             out.mkdir(parents=True, exist_ok=True)
             (out / "f").mkdir(exist_ok=True)
@@ -220,7 +229,7 @@ def _credits(doc: dict, assets: dict) -> dict:
         found = assets.get(a["id"]) or {}
         used.append({"id": a["id"], "kind": a.get("kind") or found.get("kind"), "licence": a.get("licence") or found.get("licence") or "",
                      "credit": a.get("credit") or found.get("credit") or ""})
-    return {"assets": used, "claims": [{"text": c["text"], "source": c.get("source", "")} for c in doc.get("claims", [])]}
+    return {"assets": used, "claims": [{"id": c.get("id"), "text": c["text"], "source": c.get("source", "")} for c in doc.get("claims", [])]}
 
 
 def stage_film(doc: dict, kit_folder: Path, out: Path, link: Link | None = None, overlay: bool = False) -> Path:
@@ -272,6 +281,17 @@ def stage_film(doc: dict, kit_folder: Path, out: Path, link: Link | None = None,
     return out
 
 
+def _discard(part: Path) -> None:
+    for wait in (0, 0.2, 0.5, 1, 2):
+        time.sleep(wait)
+        try:
+            part.unlink(missing_ok=True)
+            return
+        except PermissionError as e:
+            held = e
+    print(f"formpromo: {part} could not be removed: {held}", file=sys.stderr)
+
+
 class Film(Output):
     name = "film"
     label = "Film"
@@ -307,7 +327,12 @@ class Film(Output):
         cmd += ["--blur", str(int(options.get("blur") or 4)), "--crf", str(int(options.get("crf") or 18))]
         if options.get("frames"):
             cmd += ["--frames", ",".join(str(int(f)) for f in options["frames"]), "--stills", str(work / "stills")]
-        code, report, tail = run(cmd, options.get("progress"), options.get("register"))
+        code = 1
+        try:
+            code, report, tail = run(cmd, options.get("progress"), options.get("register"))
+        finally:
+            if code and not options.get("frames"):
+                _discard(out.with_name(f"{out.stem}.partial{out.suffix}"))
         if code:
             raise EngineError(f"the film renderer stopped ({code}): {(report.get('errors') or [tail])}")
         return {"output": self.name, "file": str(out) if not options.get("frames") else None, "stills": report.get("stills"), "stage": str(work),

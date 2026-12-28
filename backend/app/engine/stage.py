@@ -13,7 +13,7 @@ _staging = threading.Lock()
 
 
 def key(doc: dict) -> str:
-    k = f"{doc['cut']}__{doc['track']}" if doc.get("track") else doc["cut"]
+    k = "__".join(p for p in ((doc.get("template") or {}).get("id"), doc["cut"], doc.get("track")) if p)
     return k if doc["aspect"] == "16:9" else f"{k}__{doc['aspect'].replace(':', 'x')}"
 
 

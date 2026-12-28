@@ -186,7 +186,7 @@ describe('Store kit section patches', () => {
     const sent = calls.filter((c) => c.method === 'PATCH');
     expect(sent).toHaveLength(1);
     expect(sent[0]?.path).toBe('/api/kits/k1/style');
-    expect(sent[0]?.body).toEqual({ value: { s: 2, t: 3 }, merge: false });
+    expect(sent[0]?.body).toEqual({ value: { s: 2, t: 3 }, base: { s: 1 }, merge: false });
     expect(store.state.kitRevision).toBe('r2');
   });
 
@@ -212,7 +212,7 @@ describe('Store kit section patches', () => {
     await vi.advanceTimersByTimeAsync(500);
     const sent = calls.filter((c) => c.method === 'PATCH');
     expect(sent).toHaveLength(1);
-    expect(sent[0]?.body).toEqual({ value: { a: 1, x: 3 }, merge: false });
+    expect(sent[0]?.body).toEqual({ value: { a: 1, x: 3 }, base: { a: 1 }, merge: false });
   });
 
   it('flushPatches sends pending patches immediately and only once', async () => {

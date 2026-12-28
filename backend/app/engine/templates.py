@@ -1,7 +1,10 @@
 import json
+import os
 import re
 import shutil
+import tempfile
 import zipfile
+import zlib
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
 
@@ -83,6 +86,28 @@ def scene_param_errors(scene: dict, sid: str) -> list[str]:
     errs = param_errors(kind, scene.get("params", {}), f"scenes/{sid}/params")
     for asp, extra in (scene.get("layouts") or {}).items():
         errs += param_errors(kind, extra, f"scenes/{sid}/layouts/{asp}")
+    return errs
+
+
+def _under(path: str, *fields: str) -> bool:
+    return any(path == f or path.startswith(f + ".") for f in fields)
+
+
+def claim_binding_errors(tpl: dict) -> list[str]:
+    each_claim = {s["scene"] for c in tpl["cuts"] for s in c["sequence"] if s.get("each") == "info.claims"}
+    errs = []
+    for sid, scene in tpl["scenes"].items():
+        for name, binding in scene.get("slots", {}).items():
+            for path in (binding.get("from"), binding.get("fallback_from")):
+                if not path:
+                    continue
+                if _under(path, "info.claims"):
+                    use = '{"claim": "<claim id>"}'
+                elif sid in each_claim and _under(path, "item.text", "item.data"):
+                    use = '{"claim": "item.id"}'
+                else:
+                    continue
+                errs.append(f"scenes/{sid}/slots/{name}: {path} would show a claim without its source and its \"Not yet verified\" label; use {use} instead")
     return errs
 
 
@@ -185,6 +210,7 @@ def check(tpl: dict) -> list[str]:
             if uses_item and not any(s["scene"] == sid or sid in s.get("scene_for", {}).values()
                                      for c in tpl["cuts"] for s in c["sequence"] if s.get("each")):
                 errs.append(f"scenes/{sid}/slots/{name}: binds to item but no each step uses this scene")
+    errs += claim_binding_errors(tpl)
     return errs
 
 
@@ -282,6 +308,12 @@ def import_(file: Path, replace: bool = False, dry: bool = False) -> Path | dict
         if bad:
             raise EngineError(f"{file} holds files a template may not carry: {', '.join(bad[:5])}")
         try:
+            broken = z.testzip()
+        except (EOFError, NotImplementedError, OSError, RuntimeError, zipfile.BadZipFile, zlib.error) as e:
+            raise EngineError(f"{file} is damaged or cannot be read: {e}") from None
+        if broken:
+            raise EngineError(f"{file} is damaged: {broken} inside it cannot be read")
+        try:
             tpl = json.loads(z.read(TEMPLATE_FILE).decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as e:
             raise EngineError(f"{file}: {TEMPLATE_FILE} is not valid JSON: {e}") from None
@@ -300,15 +332,38 @@ def import_(file: Path, replace: bool = False, dry: bool = False) -> Path | dict
             if not exists:
                 _taken(tid)
             return {"valid": True, "template": summary(tpl), "errors": [], "exists": exists, "files": [n for n in names if n != TEMPLATE_FILE]}
-        if replace and tid in user() and tid not in builtin():
-            shutil.rmtree(user()[tid])
-        _taken(tid)
-        dest = _save_user(tpl)
-        for n in names:
-            if n != TEMPLATE_FILE:
-                target = dest / n
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(z.read(n))
+        old = user().get(tid) if replace and tid not in builtin() else None
+        if old is None:
+            _taken(tid)
+        base = root("templates_user")
+        dest = base / tid
+        if dest.is_dir() and not any(dest.iterdir()):
+            dest.rmdir()
+        if dest.exists() and not (old and dest.samefile(old)):
+            raise EngineError(f"{dest} is in the way: it is not the template {tid!r}. Move it out of the templates folder and import again")
+        base.mkdir(parents=True, exist_ok=True)
+        tmp = Path(tempfile.mkdtemp(dir=base, prefix=".import-"))
+        fresh, kept = tmp / "new", tmp / "old"
+        try:
+            for n in names:
+                if n != TEMPLATE_FILE:
+                    target = fresh / n
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(z.read(n))
+            jsonfile.write(fresh / TEMPLATE_FILE, tpl)
+            if old:
+                os.replace(old, kept)
+            try:
+                os.replace(fresh, dest)
+            except OSError:
+                if old:
+                    os.replace(kept, old)
+                raise
+        except OSError as e:
+            raise EngineError(f"{file} could not be imported: {e}") from None
+        finally:
+            if dest.exists() or not kept.exists():
+                shutil.rmtree(tmp, ignore_errors=True)
     return dest
 
 

@@ -267,9 +267,9 @@ def test_export_refuses_an_invalid_template(data_dir, tmp_path):
 def test_from_document_keeps_one_cut_its_scenes_and_its_needs(data_dir):
     src = base_tpl("source-tpl")
     src["aspects"] = ["16:9", "9:16"]
-    src["needs"] = {"roles": ["logo", "backdrop"], "lists": ["features", "claims"]}
+    src["needs"] = {"roles": ["logo", "backdrop"], "lists": ["features", "platforms"]}
     src["scenes"]["logo"] = {"type": "headline", "slots": {"l": {"role": "logo"}}}
-    src["scenes"]["unused"] = {"type": "headline", "slots": {"b": {"role": "backdrop"}, "c": {"from": "info.claims.first"}}}
+    src["scenes"]["unused"] = {"type": "headline", "slots": {"b": {"role": "backdrop"}, "c": {"from": "info.platforms.first"}}}
     src["cuts"].append({"id": "short", "label": "Short", "seconds": 5, "sequence": [{"scene": "logo", "timing": {"fill": 1}}]})
     templates._save_user(src)
     dest = templates.from_document({"template": {"id": "source-tpl"}, "cut": "short", "aspect": "9:16"}, "short-one")

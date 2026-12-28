@@ -1,9 +1,11 @@
 import asyncio
+import shutil
 import tempfile
 from pathlib import Path
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile, WebSocket
 from fastapi.responses import FileResponse, PlainTextResponse
+from starlette.background import BackgroundTask
 
 from .. import __version__, sysmem
 from ..agent import agent_config as cfg
@@ -142,8 +144,12 @@ async def template_duplicate(request: Request, template_id: str) -> dict:
 @router.get("/templates/{template_id}/export")
 def template_export(template_id: str) -> FileResponse:
     out = Path(tempfile.mkdtemp(prefix=f"{cfg.APP_ID}-export-"))
-    path = _engine(templates.export, template_id, out / f"{template_id}.fptemplate")
-    return FileResponse(path, media_type="application/zip", filename=path.name)
+    try:
+        path = _engine(templates.export, template_id, out / f"{template_id}.fptemplate")
+    except Exception:
+        shutil.rmtree(out, ignore_errors=True)
+        raise
+    return FileResponse(path, media_type="application/zip", filename=path.name, background=BackgroundTask(shutil.rmtree, out, ignore_errors=True))
 
 
 @router.post("/templates/import")

@@ -39,12 +39,16 @@ def find(tid: str, version: str, folder: Path, origin: str, aspect: str | None =
 
 
 def sample_kit(ref: str) -> tuple[dict, Path]:
-    from . import kits
+    from . import kits, schema
     try:
-        return kits.load(ref)
+        kit, folder = kits.load(ref)
     except EngineError:
         raise EngineError(f"posters are drawn from a kit, and the kit {ref!r} is not in the kits folder ({root('kits')})"
                           + ("; the sample kit ships in examples/formpromo-sample and this copy of FormPromo does not have it, so name another kit to draw them from" if ref == SAMPLE else "")) from None
+    errs = schema.errors("kit", kit)
+    if errs:
+        raise EngineError(f"the kit {ref!r} is not valid, so no poster is drawn from it: " + "; ".join(errs[:5]))
+    return kit, folder
 
 
 def render(tid: str, kit_ref: str = SAMPLE, cut: str | None = None, aspect: str | None = None,
