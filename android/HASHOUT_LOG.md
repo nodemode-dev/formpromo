@@ -10,6 +10,12 @@ Living record of decisions for the Android shell, newest first. Read before edit
 - `Engine.onGone` is called by the watcher when the engine ended by itself; it can take `WATCH_MS` (5 s). It shows `engine_stopped` with Try again and does not restart by itself, so an engine that keeps stopping cannot loop. `onDestroy` clears it only when it is still its own, since a recreated activity may already have set another.
 - In the window, `sayNoSession` and `offerReopen` do nothing without the bridge's `reopen`, so a browser and the desktop keep their text.
 
+## The window seen on an emulated Android 14 · 2.17.0 (the APK of setup/build_android)
+
+- The 2.17.0 APK, debug-signed and otherwise as built, on formai-binaries' `android-emulation-engine` tablet: the WebView's address is `/#claim=<code>`, the window opens with its key and 76 templates, a template goes through the save sheet to Downloads, the engine's `window` and `touch` checks pass, and `reopen` gives a new window with a new key in the same process. No page process ended.
+- Without KVM the image's WebView shows no page, because the emulated CPU computes `f01e1565` for V8's start-up snapshot where `a7dd7559` is stored (the engine's log, "boot"). Writing the computed value over the stored one in the device's own copy of `TrichromeLibrary.apk` (one place, before the text 11.3.244) makes pages work. Android unpacks that copy again when its framework restarts, so look again before trusting a crash. Only the emulator is changed, never the APK.
+- Not seen: a real device, a film render, an engine that ends by itself, a page that does not load.
+
 ## The window's claim code reaches the window · 2.17.0 (MainActivity.open)
 
 - Issue 26, third report: the app opened on "This window has no session with the engine". `Uri.Builder.fragment("claim=...")` takes plain text and percent-encodes it, `=` included, so the WebView was given `/#claim%3D...`. `takeClaim` (`frontend/src/engine/window-key.ts`) looks for `claim=`, found no code, and the window came up without its key.
