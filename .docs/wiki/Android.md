@@ -1,6 +1,6 @@
 # Android
 
-FormPromo for Android (since v2.14.0) is the desktop app's window and engine in a small Kotlin shell, built the way FormPDF's is. Chaquopy runs the engine inside the app on `127.0.0.1`, an Android WebView shows the window, and the film renders on the device. It needs Android 14 (API 34) or newer on an `arm64-v8a` device. It is **in testing**: the v2.14.0 and v2.14.1 changelogs list the APK build and the app on a device (the on-device film render, Termux, sharing and the save sheet) as not run, and v2.16.0 was checked on a computer that imitates Android, not on a device. `android/README.md` is the fuller description; read `android/HASHOUT_LOG.md` before changing anything here.
+FormPromo for Android (since v2.14.0) is the desktop app's window and engine in a small Kotlin shell, built the way FormPDF's is. Chaquopy runs the engine inside the app on `127.0.0.1`, an Android WebView shows the window, and the film renders on the device. It needs Android 14 (API 34) or newer on an `arm64-v8a` device. It is **in testing**: the v2.14.0 and v2.14.1 changelogs list the APK build and the app on a device (the on-device film render, Termux, sharing and the save sheet) as not run, v2.16.0 was checked on a computer that imitates Android, and v2.17.0's APK opened, exported a template and recovered with Try again on an emulated Android 14 tablet, not on a real device. `android/README.md` is the fuller description; read `android/HASHOUT_LOG.md` before changing anything here.
 
 ## Layout
 

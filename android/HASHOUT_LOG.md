@@ -2,6 +2,27 @@
 
 Living record of decisions for the Android shell, newest first. Read before editing.
 
+## A window that cannot open offers a way back · 2.17.0 (MainActivity, Engine, res/values/strings.xml, ../frontend/src/ui/android.ts)
+
+- Before, three endings had no way on: a window with no session (its text named `./formpromo in the repository`), a page that did not load, and an engine that ended while the window was open (it stayed on Reconnecting; the open point of 2.16.0).
+- `shut()` takes the WebView down and is used by all of them and by `onDestroy`. `Bridge.reopen(token)` runs `shut()` and `begin()`: a new claim code, a new WebView. A new WebView is needed, because loading the same address with another fragment does not load the page again.
+- `onReceivedError` for the main frame shows `window_failed` with Android's reason. The work is posted, since a WebView may not be destroyed inside its own callback; `broken` keeps `onPageFinished`, which follows, from showing Android's error page.
+- `Engine.onGone` is called by the watcher when the engine ended by itself; it can take `WATCH_MS` (5 s). It shows `engine_stopped` with Try again and does not restart by itself, so an engine that keeps stopping cannot loop. `onDestroy` clears it only when it is still its own, since a recreated activity may already have set another.
+- In the window, `sayNoSession` and `offerReopen` do nothing without the bridge's `reopen`, so a browser and the desktop keep their text.
+
+## The window seen on an emulated Android 14 · 2.17.0 (the APK of setup/build_android)
+
+- The 2.17.0 APK, debug-signed and otherwise as built, on formai-binaries' `android-emulation-engine` tablet: the WebView's address is `/#claim=<code>`, the window opens with its key and 76 templates, a template goes through the save sheet to Downloads, the engine's `window` and `touch` checks pass, and `reopen` gives a new window with a new key in the same process. No page process ended.
+- Without KVM the image's WebView shows no page, because the emulated CPU computes `f01e1565` for V8's start-up snapshot where `a7dd7559` is stored (the engine's log, "boot"). Writing the computed value over the stored one in the device's own copy of `TrichromeLibrary.apk` (one place, before the text 11.3.244) makes pages work. Android unpacks that copy again when its framework restarts, so look again before trusting a crash. Only the emulator is changed, never the APK.
+- Not seen: a real device, a film render, an engine that ends by itself, a page that does not load.
+
+## The window's claim code reaches the window · 2.17.0 (MainActivity.open)
+
+- Issue 26, third report: the app opened on "This window has no session with the engine". `Uri.Builder.fragment("claim=...")` takes plain text and percent-encodes it, `=` included, so the WebView was given `/#claim%3D...`. `takeClaim` (`frontend/src/engine/window-key.ts`) looks for `claim=`, found no code, and the window came up without its key.
+- The address is now written as text, `<origin>/#claim=<code>`. The code is `secrets.token_urlsafe`, so nothing in it needs encoding. Do not go back to `fragment()`; `encodedFragment()` would also be right.
+- It was wrong from the first Android build (2.14.0). Nobody met it, because the engine stopped earlier in 2.15.1 and 2.16.0, and the checks for 2.16.0 opened the window from a computer with a plain address.
+- Checked: Android 14's own `Uri` class (Robolectric's `android-all` 14) gives `#claim%3D` for the old line and `#claim=` for `encodedFragment`. The Android engine with the built window in Chromium shows the report's screen for the first address and the app with its 76 templates for the second.
+
 ## The APK carries the libraries its packages load · 2.16.1 (app/build.gradle.kts, ../setup/build_android, ../setup/android_libraries.py)
 
 - Issue 26, second report: `dlopen failed: library "libjpeg_chaquopy.so" not found`, needed by Pillow. Chaquopy's Pillow, NumPy and cffi keep their native libraries in packages of their own (`chaquopy-libjpeg`, `-freetype`, `-openblas`, `-libgfortran`, `-libcxx`, `-libffi`), which pip brings as dependencies. The APK's pip ran with `--no-deps`, so none came along. Eleven libraries could not load; Pillow's was the first one met, since the engine stopped at `opentelemetry` before it in 2.15.1.

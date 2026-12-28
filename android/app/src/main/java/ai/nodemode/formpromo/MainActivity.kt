@@ -17,6 +17,7 @@ import android.webkit.RenderProcessGoneDetail
 import android.webkit.URLUtil
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -63,6 +64,13 @@ class MainActivity : AppCompatActivity() {
     private var told = ""
     private var platform: ScriptHandler? = null
     private var asking: String? = null
+
+    private val gone: () -> Unit = {
+        if (!isDestroyed) {
+            shut()
+            say(getString(R.string.engine_stopped))
+        }
+    }
 
     private val allow = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         asking?.let { done(it, if (granted) "yes" else "") }
@@ -173,8 +181,20 @@ class MainActivity : AppCompatActivity() {
                 if (view != null && view.canGoBack()) view.goBack() else moveTaskToBack(true)
             }
         })
+        (application as FormpromoApp).engine.onGone = gone
         take(intent)
         begin()
+    }
+
+    private fun shut() {
+        render?.cancel()
+        web?.let {
+            root.removeView(it)
+            it.destroy()
+        }
+        web = null
+        loaded = false
+        shown = false
     }
 
     private fun begin() {
@@ -261,14 +281,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        render?.cancel()
-        web?.let {
-            root.removeView(it)
-            it.destroy()
-        }
-        web = null
+        val engine = (application as FormpromoApp).engine
+        if (engine.onGone === gone) engine.onGone = null
+        shut()
         windows--
-        if (isFinishing && windows == 0) (application as FormpromoApp).engine.stop()
+        if (isFinishing && windows == 0) engine.stop()
         super.onDestroy()
     }
 
@@ -372,14 +389,28 @@ class MainActivity : AppCompatActivity() {
             }
         }
         view.webViewClient = object : WebViewClient() {
+            private var broken = false
+
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (ours(request.url)) return false
                 runCatching { startActivity(Intent(Intent.ACTION_VIEW, request.url).addCategory(Intent.CATEGORY_BROWSABLE)) }
                 return true
             }
 
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                if (!request.isForMainFrame || broken) return
+                broken = true
+                val why = error.description.toString()
+                root.post {
+                    if (web === view) {
+                        shut()
+                        say(getString(R.string.window_failed, why))
+                    }
+                }
+            }
+
             override fun onPageFinished(view: WebView, url: String?) {
-                if (!ours(Uri.parse(url ?: ""))) return
+                if (broken || !ours(Uri.parse(url ?: ""))) return
                 loaded = true
                 if (!shown) {
                     shown = true
@@ -422,7 +453,7 @@ class MainActivity : AppCompatActivity() {
         }
         root.removeAllViews()
         root.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        view.loadUrl(Uri.parse(address.origin).buildUpon().path("/").fragment("claim=$code").build().toString())
+        view.loadUrl("${address.origin}/#claim=$code")
     }
 
     private fun ours(uri: Uri): Boolean {
@@ -446,6 +477,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     inner class Bridge {
+        @JavascriptInterface
+        fun reopen(token: String) = onOurs(token) {
+            shut()
+            begin()
+        }
+
         @JavascriptInterface
         fun save(token: String, path: String, name: String, mime: String) = onOurs(token) {
             val file = Files.inside(this@MainActivity, path)?.takeIf { it.isFile }

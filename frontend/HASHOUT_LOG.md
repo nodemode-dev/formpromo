@@ -7,6 +7,14 @@ Context and reasoning for the window's frontend. Code carries no comments; the w
 - `Store.patchSection` keeps the section as it was before the first change of a waiting edit (`base`) and `flush` sends it beside the value, so the engine can keep what an agent or another window changed in between (`kits.rebase`, see the backend log). While an edit waits, the window still shows the person's version; the reply brings the merged section.
 - When a save fails and a newer edit already waits, that edit takes over the failed one's `base`: it was made on top of a change the engine never stored.
 
+## v2.17.0 · Android: the scrubber, finger sizes and a way back
+
+- Player (`styles/handheld.css`, `.pl-bar`): the bar was as wide as the picture, and in the tablet's Template editor the picture is limited by its height, so the scrubber was left with 25 px. On tablets and phones the bar now takes the width it is given.
+- Finger sizes: the buttons of a segmented control and the tags were 32 px high, the family's Android check asks 36. The segmented control gives up its 2 px padding for it, so the control stays 38 px high and nothing around it moves.
+- Home's side panel toggle is 36 px wide. The extra width lies over the panel's edge, since to the right it met the New kit card; with the panel hidden Home gets 12 px on the left for the same reason.
+- Found with the `touch` code of formai-binaries' `android-emulation-engine`, run in Chromium on every page at 1280 by 752 and 412 by 840 with a kit and a template chosen. It still names "feature and 37 more" on a phone: the tag row scrolls and that tag is cut off before the button, so nothing overlaps on the screen. The colour strip in the Style preview is part of the picture and keeps its proportions; the same colours are in the list beside it.
+- No session (`ui/android.ts`, `sayNoSession` and `offerReopen`): see `android/HASHOUT_LOG.md`.
+
 ## v2.16.0 · Android: saving, the live link, the keyboard and fingers
 
 - Saving (`ui/android.ts`, `saveFromLink`): the export links were plain downloads, and the window never heard what became of them. With a bridge the engine makes the file first, then Android's sheet opens, and "Saved [name]" comes only after the shell answers, with the name it answers. An empty answer says nothing. Templates go as `application/octet-stream`, because `application/zip` can make Android add `.zip`. Without a bridge the links download as before.

@@ -29,6 +29,20 @@ A fix release: templates, films and kits keep what you made, and films come out 
 - Exporting a template leaves nothing in the temporary folder.
 - FormVFX panel: its instructions say how to install it so that it works, as an HTML panel in FormVFX and not through FormPortal.
 
+## v2.17.0 · 2026-12-28
+
+FormPromo opens on Android, and a start that goes wrong has a way back.
+
+### Fixed
+
+- Android: FormPromo opened on "This window has no session with the engine" and went no further. The window now receives its key and opens.
+- Android: in the Template editor on a tablet, the player's position slider was too short to drag. It now has the full width.
+- Android: the choices for aspect and wave, the template tags and the side panel's button were small for a finger. They are now at least 36 pixels.
+
+### Added
+
+- Android: when the window does not open, or the engine stops while you work, FormPromo says what happened and has a Try again button. Saved kits and templates are kept.
+
 ## v2.16.1 · 2026-12-26
 
 FormPromo starts on Android.
