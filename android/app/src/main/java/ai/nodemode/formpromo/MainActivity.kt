@@ -422,7 +422,7 @@ class MainActivity : AppCompatActivity() {
         }
         root.removeAllViews()
         root.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        view.loadUrl(Uri.parse(address.origin).buildUpon().path("/").fragment("claim=$code").build().toString())
+        view.loadUrl("${address.origin}/#claim=$code")
     }
 
     private fun ours(uri: Uri): Boolean {

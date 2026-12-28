@@ -2,6 +2,13 @@
 
 Living record of decisions for the Android shell, newest first. Read before editing.
 
+## The window's claim code reaches the window · 2.17.0 (MainActivity.open)
+
+- Issue 26, third report: the app opened on "This window has no session with the engine". `Uri.Builder.fragment("claim=...")` takes plain text and percent-encodes it, `=` included, so the WebView was given `/#claim%3D...`. `takeClaim` (`frontend/src/engine/window-key.ts`) looks for `claim=`, found no code, and the window came up without its key.
+- The address is now written as text, `<origin>/#claim=<code>`. The code is `secrets.token_urlsafe`, so nothing in it needs encoding. Do not go back to `fragment()`; `encodedFragment()` would also be right.
+- It was wrong from the first Android build (2.14.0). Nobody met it, because the engine stopped earlier in 2.15.1 and 2.16.0, and the checks for 2.16.0 opened the window from a computer with a plain address.
+- Checked: Android 14's own `Uri` class (Robolectric's `android-all` 14) gives `#claim%3D` for the old line and `#claim=` for `encodedFragment`. The Android engine with the built window in Chromium shows the report's screen for the first address and the app with its 76 templates for the second.
+
 ## The APK carries the libraries its packages load · 2.16.1 (app/build.gradle.kts, ../setup/build_android, ../setup/android_libraries.py)
 
 - Issue 26, second report: `dlopen failed: library "libjpeg_chaquopy.so" not found`, needed by Pillow. Chaquopy's Pillow, NumPy and cffi keep their native libraries in packages of their own (`chaquopy-libjpeg`, `-freetype`, `-openblas`, `-libgfortran`, `-libcxx`, `-libffi`), which pip brings as dependencies. The APK's pip ran with `--no-deps`, so none came along. Eleven libraries could not load; Pillow's was the first one met, since the engine stopped at `opentelemetry` before it in 2.15.1.
