@@ -16,7 +16,7 @@ The Android app is the desktop app's window and engine in a small Kotlin shell, 
 - Saving: the engine puts an exported template in `filesDir/FormPromo/Outbox` (`backend/app/routers/outbox.py`), the window calls `FormpromoAndroid.save`, and the shell opens Android's save sheet and answers the name the person chose, or nothing when they cancelled. `saveFolder` does the same for a folder. The outbox is emptied at each start.
 - Settings: the engine takes the same port again when it is free and keeps a copy of the window's settings in `Engine/window-store.json`, which is put back before the page loads, so the theme and the layout survive a restart.
 - After time in the background the shell sends `form-resume` to the window, which checks its link to the engine and loads what changed.
-- A failed start shows its reason and Try again.
+- A failed start, a window that does not load, a window without a session and an engine that stops while the app is open each say what happened and have Try again, which opens a new window with a new claim code.
 - Privacy: nothing in `android/` calls out by itself, and the manifest turns off the usage statistics Google's WebView can send (`android.webkit.WebView.MetricsOptOut`).
 
 Build from the repository root with `setup/build_android [VERSION]`; the APK is `release-dist/formpromo-VERSION-android-arm64.apk`. It needs Android 14 (API 34) or newer, `arm64-v8a`. Before the APK the build runs `setup/android_start_check`: the engine has to start twice, the second time after a kill, with only the packages in `backend/requirements_android.txt`. CI runs the same check.

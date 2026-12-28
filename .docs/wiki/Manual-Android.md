@@ -42,7 +42,9 @@ Your theme, panel sizes and layout are kept between starts.
 
 ## If FormPromo does not start
 
-The screen says why, with a **Try again** button. Version 2.15.1 stopped with "No module named 'opentelemetry'" and version 2.16.0 with "library "libjpeg_chaquopy.so" not found"; update to 2.16.1 or later.
+The screen says why, with a **Try again** button. Version 2.15.1 stopped with "No module named 'opentelemetry'", version 2.16.0 with "library "libjpeg_chaquopy.so" not found", and version 2.16.1 opened on "This window has no session with the engine"; update to 2.17.0 or later.
+
+If the engine stops while you work, FormPromo says so within about five seconds. **Try again** starts it and opens the window again; saved kits and templates are kept, and a change you had not saved is lost.
 
 ## Agents in Termux
 
