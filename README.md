@@ -108,6 +108,21 @@ FormPromo for Android (Android 14 or newer, arm64) is the same window and the sa
 - **Panel:** `plugins/formvfx-panel` lays a promo into an open FormVFX project, built as a byte-identical `.formpkg`.
 - **Tested:** engine and interface suites (request guard, consent, MCP, versions, boot, release profiles, window smoke), run in CI.
 
+<!-- formbench:start -->
+## FormBench
+
+<p>
+  <a href="https://formai.tools/benchmarks/formpromo/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://formai.tools/benchmarks/formpromo/score-dark.svg">
+      <img src="https://formai.tools/benchmarks/formpromo/score.svg" alt="FormPromo's current FormBench scores: Parity and Beyond" width="720">
+    </picture>
+  </a>
+</p>
+
+How FormPromo compares with what it replaces and with its open rivals, check by check: [formai.tools/benchmarks/formpromo](https://formai.tools/benchmarks/formpromo/). The picture always shows the newest scores.
+<!-- formbench:end -->
+
 ## Download
 
 | Platform | Download | Release |
